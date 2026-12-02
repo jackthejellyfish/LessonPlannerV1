@@ -51,7 +51,9 @@ const FRUIT_TRAIL_MAX_AGE_MS = 160;
 // sizing (tuned against this same reference width).
 const FRUIT_REFERENCE_WIDTH = 900;
 
-const FRUIT_SHAPE_TYPES = ['circle', 'square', 'triangle'];
+// Five fruit since 2026-12-02 (a banana and a kiwi joined the orange,
+// berry and watermelon).
+const FRUIT_SHAPE_TYPES = ['circle', 'square', 'triangle', 'banana', 'kiwi'];
 // Bomb/golden are spawned OUTSIDE this rotation (see spawnFruitShape) —
 // a fixed per-spawn chance each, not "one more entry in the array,"
 // since they need to stay rare rather than as common as the 3 base
@@ -93,6 +95,8 @@ function fruitShapeColor(type){
   if(type === 'golden') return '#FFD23F';
   return type === 'circle' ? '#FF9F1C'      // orange
     : type === 'square' ? '#9B5DE5'          // berry
+    : type === 'banana' ? '#FFE14D'          // banana
+    : type === 'kiwi' ? '#7A5A30'            // kiwi (the brown skin; the green inside is drawn over it)
     : '#FF4D6D';                             // watermelon
 }
 
@@ -150,6 +154,8 @@ renderGameIntro('fruitSetup', {
     { swatch: '<span class="fruit-legend-swatch circle"></span>', label: 'Orange', points: '+1' },
     { swatch: '<span class="fruit-legend-swatch square"></span>', label: 'Berry', points: '+1' },
     { swatch: '<span class="fruit-legend-swatch triangle"></span>', label: 'Watermelon', points: '+1' },
+    { swatch: '<span class="fruit-legend-swatch banana"></span>', label: 'Banana', points: '+1' },
+    { swatch: '<span class="fruit-legend-swatch kiwi"></span>', label: 'Kiwi', points: '+1' },
     { swatch: '<span class="fruit-legend-swatch golden"></span>', label: 'Golden star', points: '+3', tone: 'bonus' },
     { swatch: '<span class="fruit-legend-swatch bomb"></span>', label: 'Bomb', points: '&minus;5', tone: 'bad' },
     { swatch: '<span class="fruit-legend-swatch mega"></span>', label: 'MEGA bomb &mdash; halves your score!', points: '&divide;2', tone: 'bad' }
@@ -664,7 +670,12 @@ function drawFruitShape(ctx, canvas, s){
       const px = Math.sin(a) * rad, py = -Math.cos(a) * rad;
       if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
-  } else if(s.type === 'circle' || s.type === 'golden' || s.type === 'bomb' || s.type === 'mega'){
+  } else if(s.type === 'banana'){
+    // A crescent: the outer curve down, the inner curve back.
+    ctx.moveTo(-r * 0.98, -r * 0.3);
+    ctx.quadraticCurveTo(0, r * 1.35, r * 0.98, -r * 0.3);
+    ctx.quadraticCurveTo(0, r * 0.38, -r * 0.98, -r * 0.3);
+  } else if(s.type === 'circle' || s.type === 'kiwi' || s.type === 'golden' || s.type === 'bomb' || s.type === 'mega'){
     ctx.arc(0, 0, r, 0, Math.PI * 2);
   } else if(s.type === 'square'){
     // Rounded, slightly squashed — a berry, not a box.
@@ -721,6 +732,37 @@ function drawFruitShape(ctx, canvas, s){
       ctx.arc(-r * 0.28, -r * 0.05, r * 0.1, 0, Math.PI * 2);
       ctx.moveTo(r * 0.38, -r * 0.05);
       ctx.arc(r * 0.28, -r * 0.05, r * 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    } else if(s.type === 'banana'){
+      // Brown tips at both ends and a pale stripe along it.
+      ctx.fillStyle = '#6B4A1E';
+      ctx.beginPath();
+      ctx.arc(-r * 0.95, -r * 0.3, r * 0.1, 0, Math.PI * 2);
+      ctx.moveTo(r * 1.05, -r * 0.3);
+      ctx.arc(r * 0.95, -r * 0.3, r * 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.6, r * 0.05);
+      ctx.quadraticCurveTo(0, r * 0.62, r * 0.6, r * 0.05);
+      ctx.quadraticCurveTo(0, r * 0.48, -r * 0.6, r * 0.05);
+      ctx.fill();
+    } else if(s.type === 'kiwi'){
+      // A kiwi slice: the green inside (the silhouette above is the
+      // brown skin), a pale middle and a ring of black seeds. Fills
+      // only, one each: a stroked ring cost frames.
+      ctx.fillStyle = '#8BC34A';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F1F8D0';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1F1A14';
+      ctx.beginPath();
+      for(let i = 0; i < 7; i++){
+        const a = (Math.PI * 2 * i) / 7;
+        const sx = Math.cos(a) * r * 0.48, sy = Math.sin(a) * r * 0.48;
+        ctx.moveTo(sx + r * 0.06, sy);
+        ctx.arc(sx, sy, r * 0.06, 0, Math.PI * 2);
+      }
       ctx.fill();
     } else if(s.type === 'golden'){
       // A bright core so the star reads as lit from within.

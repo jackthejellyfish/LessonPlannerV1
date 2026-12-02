@@ -21,7 +21,7 @@ async function openGame(page, step, prefix) {
   await page.click(`#${prefix}BeginTurnBtn`);
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await page.waitForTimeout(300);
 }
 
@@ -33,10 +33,10 @@ async function answerAll(page) {
   for (let i = 0; i < 8 && !(await overlay.getAttribute('class')).includes('hidden'); i++) {
     if (await page.locator('#popCheckBtn').isVisible()) {
       await page.click('#popCheckBtn');
-      await page.click('#popCorrectBtn');
+      await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
     } else {
       await page.locator('.mc-choice').first().click();
-      await page.click('#popMcContinueBtn');
+      await page.click('#popMcContinueBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
     }
     await page.waitForTimeout(80);
   }
@@ -65,7 +65,7 @@ test('Spin the Wheel: answer first; a right answer spins, a bonus slice pays out
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
   expect(await page.evaluate(async () => (await import('/js/state.js')).state.wheelRoundActive)).toBe(false);
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   // Then the spin, the twist roll, and the result.
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 12000 });
   const { total, won } = await page.evaluate(async () => {
@@ -92,10 +92,10 @@ test('Spin the Wheel: answer first; a right answer spins, a bonus slice pays out
       const t = (await choices.nth(i).locator('.mc-text').textContent()).trim();
       if (!right.toLowerCase().includes(t.toLowerCase())) { await choices.nth(i).click(); break; }
     }
-    await page.click('#popMcContinueBtn');
+    await page.click('#popMcContinueBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   } else {
     await page.click('#popCheckBtn');
-    await page.click('#popWrongBtn');
+    await page.click('#popWrongBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   }
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 4000 });
   await expect(page.locator('#wheelLastSpinDisplay')).toHaveText('No spin');
@@ -122,7 +122,7 @@ test('Zombie Dash: zombies climb out, sweets and ball bonks score, and laps move
   const internals = () => page.evaluate(async () => (await import('/js/stages/stage17-zombies.js')).debugZombieInternals());
   await page.click('#zombieBeginTurnBtn');
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await expect(page.locator('#zombieLevels')).toBeHidden();
 
   // Walk about with the keyboard, then grab a sweet.
@@ -145,8 +145,8 @@ test('Zombie Dash: zombies climb out, sweets and ball bonks score, and laps move
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 25000 });
   await page.click('#zombieNextTeamBtn');
   await page.click('#zombieBeginTurnBtn');
-  if (await page.locator('#popCheckBtn').isVisible()) { await page.click('#popCheckBtn'); await page.click('#popCorrectBtn'); }
-  else { await page.locator('.mc-choice').first().click(); await page.click('#popMcContinueBtn'); }
+  if (await page.locator('#popCheckBtn').isVisible()) { await page.click('#popCheckBtn'); await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn'); }
+  else { await page.locator('.mc-choice').first().click(); await page.click('#popMcContinueBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn'); }
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 25000 });
   await page.click('#zombieNextTeamBtn');
   await expect(page.locator('#zombieLevels [data-level="1"]')).toHaveClass(/active/);
@@ -212,7 +212,7 @@ test('Whack-a-Jelly: jellyfish swim up and tapping them scores; the teacher can 
   await expect(page.locator('#whackLanes [data-lanes="1"]')).toHaveClass(/active/);
   await page.click('#whackBeginTurnBtn');
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await expect(page.locator('#whackLanes')).toBeHidden(); // hidden from "Get ready!" on
   await expect(page.locator('#whackReadySub')).toHaveText('One player, one lane.');
   await page.click('#whackGoBtn');
@@ -251,8 +251,8 @@ test('Whack-a-Jelly: every lane gets the same number of jellies, even when one l
   for (let i = 0; i < 4; i++) {
     await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
     labels.push((await page.locator('.modal-q-label').textContent()).trim());
-    if (await page.locator('#popCheckBtn').isVisible()) { await page.click('#popCheckBtn'); await page.click('#popCorrectBtn'); }
-    else { await page.locator('.mc-choice').first().click(); await page.click('#popMcContinueBtn'); }
+    if (await page.locator('#popCheckBtn').isVisible()) { await page.click('#popCheckBtn'); await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn'); }
+    else { await page.locator('.mc-choice').first().click(); await page.click('#popMcContinueBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn'); }
     await page.waitForTimeout(80);
   }
   expect(labels).toEqual(['Lane 1 of 4', 'Lane 2 of 4', 'Lane 3 of 4', 'Lane 4 of 4']);
@@ -395,7 +395,7 @@ test('Ninja Jump: the teacher picks the round length between turns', async ({ pa
   await expect(page.locator('#jumpTimes [data-seconds="30"]')).toHaveClass(/active/);
   await page.click('#jumpBeginTurnBtn');
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await expect(page.locator('#jumpTimes')).toBeHidden(); // hidden during the round
   await page.waitForTimeout(400);
   expect(Number(await page.locator('#jumpTimeDisplay').textContent())).toBeGreaterThan(25);
@@ -445,7 +445,7 @@ test('Ninja Jump: the teacher can pick any level, easy ones first, and laps move
   await expect(buttons.nth(2)).toHaveClass(/active/);
   await page.click('#jumpBeginTurnBtn');
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await expect(page.locator('#jumpLevels')).toBeHidden();
   expect(await jumpInternals(page, 'return J.levelIndex;')).toBe(2);
   await page.evaluate(async () => (await import('/js/stages/stage16-ninjajump.js')).debugCollectAllStars());
@@ -468,7 +468,7 @@ test('Ninja Jump: every updraft carries the ninja up onto the plank above it', a
   await page.click('#jumpTimes [data-seconds="30"]');
   await page.click('#jumpBeginTurnBtn');
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   const levels = await jumpInternals(page, 'return J.levels.map((l, i) => ({ i, name: l.name, fans: l.map.some(r => r.includes("F")) }));');
   for (const lv of levels.filter((l) => l.fans)) {
     const fans = await jumpInternals(page, 'J.loadLevel(a); return J.updrafts.map(u => ({ ...u }));', lv.i);
@@ -549,20 +549,23 @@ test('every other turn question is multiple choice, marked by the app', async ({
   await expect(page.locator('#popCheckBtn')).toBeVisible();
   await expect(page.locator('.mc-choice')).toHaveCount(0);
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await page.click('#whackGoBtn');
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 25000 });
   await page.click('#whackNextTeamBtn');
   // Turn 2: multiple choice.
   await page.click('#whackBeginTurnBtn');
   const options = page.locator('.mc-choice');
-  await expect(options).toHaveCount(2);
+  // Up to four options since 2026-12-02 (two extra safe wrong ones).
+  await expect(options.first()).toBeVisible();
+  expect(await options.count()).toBeGreaterThanOrEqual(2);
+  expect(await options.count()).toBeLessThanOrEqual(4);
   await expect(page.locator('#popCheckBtn')).toHaveCount(0);
   await options.first().click();
   await expect(page.locator('.mc-choice.is-correct')).toHaveCount(1);
   await expect(page.locator('#popMcVerdict')).toHaveText(/Correct|Not quite/);
   await expect(options.first()).toBeDisabled();
-  await page.click('#popMcContinueBtn');
+  await page.click('#popMcContinueBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await expect(page.locator('#popQuestionOverlay')).toHaveClass(/hidden/);
   await page.click('#whackGoBtn');
   await expect(page.locator('#whackPlayArea')).not.toHaveClass(/idle/); // the round runs
@@ -733,11 +736,122 @@ test('the follow-up under an answer suits the question', async ({ page }) => {
       open: followupFor({ prompt: 'What did you have for breakfast?', answer: 'e.g. I had toast.' })
     };
   });
-  expect(out.yes).not.toMatch(/make a sentence using/i);
-  expect(out.yes).not.toMatch(/correct!/);
-  expect(out.yes.length).toBeGreaterThan(10);
-  expect(out.no).toMatch(/correct sentence/);
-  expect(out.word).toMatch(/make a sentence using <strong>It<\/strong>/);
-  expect(out.question).toMatch(/ask your partner/i);
-  expect(out.open).toBe('');
+  // { title, html } since 2026-12-02 (its own step after the answer).
+  expect(out.yes.title).not.toMatch(/make a sentence/i);
+  expect(out.yes.html).not.toMatch(/correct!/);
+  expect(out.yes.html.length).toBeGreaterThan(10);
+  expect(out.no.title).toMatch(/correct sentence/);
+  expect(out.no.html).toBe('They tasted spicy.');
+  expect(out.word.title).toMatch(/make a sentence with/i);
+  expect(out.word.html).toMatch(/fu-word">It</);
+  expect(out.question.title).toMatch(/ask your partner/i);
+  expect(out.question.html).toBe('Did he have cereal?');
+  expect(out.open).toBe(null);
+});
+
+/* ---- The question modal, laid out and followed up (2026-12-02) ---- */
+test('a question shows its kind apart from the sentence, offers four options, then a "Your turn" step', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(2).click();   // Comparatives & Superlatives
+  const ask = (turn) => page.evaluate(async (turn) => {
+    const { askTeamQuestion } = await import('/js/questionChoices.js');
+    window.__answered = null;
+    askTeamQuestion({ prompt: "Which is correct? 'Today is the hottest / the hotest day.'", answer: 'the hottest' }, [], turn)
+      .then((r) => { window.__answered = r; });
+  }, turn);
+
+  // Open question: the kind is its own label, the options are marked.
+  await ask(0);
+  await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
+  await expect(page.locator('.modal-q-kind')).toHaveText('Which is correct?');
+  await expect(page.locator('.modal-q-text')).toHaveText(/^Today is the hottest\s*\/\s*the hotest day\.$/);
+  await expect(page.locator('.modal-q-text .q-opt')).toHaveCount(2);
+  await page.click('#popCheckBtn');
+  await expect(page.locator('.modal-answer-word')).toHaveText('the hottest');
+  await expect(page.locator('#popFollowupDoneBtn')).toHaveCount(0);   // not yet: answer first
+  await page.click('#popCorrectBtn');
+  // Then the follow-up, as its own step.
+  await expect(page.locator('.modal-q-kind')).toHaveText('Your turn!');
+  await expect(page.locator('.fu-title')).toHaveText(/make a sentence with/i);
+  await expect(page.locator('.fu-focus .fu-word')).toHaveText('the hottest');
+  await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
+  await page.click('#popFollowupDoneBtn');
+  await expect(page.locator('#popQuestionOverlay')).toHaveClass(/hidden/);
+  expect(await page.evaluate(() => window.__answered)).toBe(true);
+
+  // Multiple choice: four options (the pair plus "the most hottest" and a fallback).
+  await ask(1);
+  await expect(page.locator('.mc-choice')).toHaveCount(4);
+  const texts = await page.locator('.mc-choice .mc-text').allTextContents();
+  expect(texts).toContain('the hottest');
+  expect(texts).toContain('the hotest');
+  expect(texts).toContain('the most hottest');
+  await page.locator('.mc-choice').filter({ has: page.locator('.mc-text', { hasText: /^the hottest$/ }) }).click();
+  await expect(page.locator('#popMcContinueBtn')).toHaveText(/Next/);
+  await page.click('#popMcContinueBtn');
+  await expect(page.locator('.fu-focus')).toBeVisible();
+  await page.click('#popFollowupDoneBtn');
+  await expect(page.locator('#popQuestionOverlay')).toHaveClass(/hidden/);
+
+  // Word order: the chunks are tiles, and four orders to choose from.
+  await page.evaluate(async () => {
+    const { askTeamQuestion } = await import('/js/questionChoices.js');
+    askTeamQuestion({ prompt: 'Put the words in order: than / is / a cat / a tiger / stronger', answer: 'A tiger is stronger than a cat.' }, [], 1);
+  });
+  await expect(page.locator('.modal-q-kind')).toHaveText('Put the words in order');
+  await expect(page.locator('.modal-q-text .q-chip')).toHaveCount(5);
+  await expect(page.locator('.mc-choice')).toHaveCount(4);
+  expect(errors).toEqual([]);
+});
+
+/* ---- Jelly Blaster, more hectic (2026-12-02) ---- */
+test('Jelly Blaster: schools of fish, a shark with a warning, combos and a FRENZY finish', async ({ page }) => {
+  test.setTimeout(60000);
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.click('#neonNewGameBtn');
+  await page.click('#neonStartBtn');
+  await page.waitForTimeout(250);
+  await page.click('#neonBeginTurnBtn');
+  await answerAll(page);
+  const box = await page.locator('#neonCanvas').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.5);
+  await page.mouse.down();
+  const internals = () => page.evaluate(async () => (await import('/js/stages/stage11-neonarena.js')).debugNeonInternals());
+  const seen = { school: false, warn: false, shark: false, frenzy: false, combo: 0 };
+  for (let i = 0; i < 60; i++) {
+    const s = await internals();
+    if (s.enemies.includes('school')) seen.school = true;
+    if (s.sharkWarn) seen.warn = true;
+    if (s.enemies.includes('shark')) seen.shark = true;
+    if (s.frenzy) seen.frenzy = true;
+    seen.combo = Math.max(seen.combo, s.combo);
+    if (await page.locator('#popResultOverlay').evaluate((el) => !el.classList.contains('hidden'))) break;
+    await page.waitForTimeout(160);
+  }
+  await page.mouse.up();
+  expect(seen.school, 'a school of fish swam across').toBe(true);
+  expect(seen.warn, 'a shark lane was flagged first').toBe(true);
+  expect(seen.shark, 'then the shark charged').toBe(true);
+  expect(seen.frenzy, 'the last seconds were a FRENZY').toBe(true);
+  expect(seen.combo, 'holding fire into a crowd builds a combo').toBeGreaterThanOrEqual(2);
+  expect(errors).toEqual([]);
+});
+
+/* ---- Fruit Ninja: a banana and a kiwi (2026-12-02) ---- */
+test('Fruit Ninja: bananas and kiwis are thrown too', async ({ page }) => {
+  test.setTimeout(40000);
+  const errors = watchErrors(page);
+  await openGame(page, 15, 'fruit');
+  await page.evaluate(async () => {
+    const { state } = await import('/js/state.js');
+    window.__kinds = new Set();
+    window.__kindTimer = setInterval(() => state.fruitShapes.forEach((s) => window.__kinds.add(s.type)), 40);
+  });
+  await expect.poll(async () => page.evaluate(() => ['banana', 'kiwi'].every((k) => window.__kinds.has(k))), { timeout: 14000 }).toBe(true);
+  await page.evaluate(() => clearInterval(window.__kindTimer));
+  expect(errors).toEqual([]);
 });

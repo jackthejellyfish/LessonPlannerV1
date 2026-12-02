@@ -45,10 +45,10 @@ async function answerQuestion(page){
     const choice = page.locator('#popQuestionBody .mc-choice').first();
     if(await choice.count()){
       await choice.click();
-      await page.click('#popMcContinueBtn');
+      await page.click('#popMcContinueBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
     } else {
       await page.click('#popCheckBtn');
-      await page.click('#popCorrectBtn');
+      await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
     }
     await page.waitForTimeout(80);
   }

@@ -15,7 +15,7 @@ async function startTurn(page, stepIndex, prefix) {
   await page.waitForTimeout(300);
   await page.click(`#${prefix}BeginTurnBtn`);
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await page.waitForTimeout(300);
 }
 

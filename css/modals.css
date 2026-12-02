@@ -200,10 +200,57 @@
     0%{ transform:scale(0.94) translateY(-6px); opacity:0; }
     100%{ transform:scale(1) translateY(0); opacity:1; }
   }
-  .modal-followup-text{
-    color:var(--muted); font-size:clamp(17px,2.6vh,26px); margin-bottom:clamp(14px,2.6vh,28px);
+  /* The question's KIND ("Which is correct?") as a label over the part
+     to read, a hint in brackets under it, and inside the sentence: the
+     two options of "a / b", a gap, or word-order tiles (2026-12-02:
+     the kind and the question were squished into one line). */
+  .modal-q-kind{
+    align-self:center; margin:0 0 clamp(10px,1.8vh,20px);
+    padding:clamp(5px,0.9vh,10px) clamp(16px,1.8vw,28px); border-radius:999px;
+    background:color-mix(in srgb, var(--rule-b, var(--primary)) 16%, var(--surface));
+    color:color-mix(in srgb, var(--rule-b, var(--primary)) 70%, var(--ink));
+    font-family:var(--font-display); font-weight:800; letter-spacing:0.03em;
+    font-size:clamp(18px, min(3.2vh, 2.2vw), 32px);
   }
-  .modal-followup-text strong{ color:var(--ink); font-weight:700; }
+  .modal-q-hint{
+    margin:calc(clamp(22px,4.5vh,48px) * -0.6) 0 clamp(18px,3.4vh,36px);
+    color:var(--muted); font-weight:700; font-style:italic; font-size:clamp(18px,3vh,30px);
+  }
+  .modal-q-text .q-opt{
+    display:inline-block; padding:0 0.22em; border-radius:0.22em;
+    background:color-mix(in srgb, var(--primary) 14%, var(--surface));
+    box-shadow:inset 0 -0.08em 0 color-mix(in srgb, var(--primary) 45%, transparent);
+  }
+  .modal-q-text .q-slash{ margin:0 0.28em; color:var(--muted); font-weight:700; }
+  .modal-q-text .q-gap{
+    display:inline-block; width:2.4em; height:0.9em; vertical-align:-0.05em;
+    border-bottom:0.1em solid color-mix(in srgb, var(--primary) 70%, var(--ink)); margin:0 0.12em;
+  }
+  .modal-q-text .q-chip{
+    display:inline-block; margin:0.12em 0.08em; padding:0.08em 0.4em; border-radius:0.3em;
+    border:0.06em solid color-mix(in srgb, var(--primary) 50%, transparent);
+    background:color-mix(in srgb, var(--primary) 8%, var(--surface));
+    font-size:0.72em;
+  }
+
+  /* The follow-up step ("Your turn!"): its own screen after the answer. */
+  .modal-question .modal-q-badge.modal-q-badge-turn{
+    background:linear-gradient(135deg, var(--timer, #E8A33D), color-mix(in srgb, var(--timer, #E8A33D) 70%, #000));
+  }
+  .fu-title{
+    margin:0 0 clamp(10px,2vh,22px); color:var(--muted); font-weight:700;
+    font-size:clamp(20px, min(3.4vh, 2.4vw), 34px);
+  }
+  .fu-focus{
+    font-family:var(--font-display); font-weight:800; color:var(--ink); line-height:1.25;
+    font-size:clamp(30px, min(6.4vh, 4.2vw), 76px); text-wrap:balance;
+    margin-bottom:clamp(22px,4.5vh,48px);
+  }
+  .fu-focus .fu-word{
+    display:inline-block; padding:0.08em 0.45em; border-radius:0.35em;
+    color:var(--primary); background:var(--success-bg);
+  }
+  .fu-focus .fu-and{ color:var(--muted); font-size:0.7em; margin:0 0.2em; }
 
   /* The self-marking tick/cross pair — deliberately the biggest, most
      tactile controls in the whole modal system (see icons.js for the
@@ -236,6 +283,8 @@
     margin-bottom:clamp(14px,2.4vh,26px);
   }
   .mc-choices.mc-three{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  /* Four options: two rows of two, a little shorter so the modal fits. */
+  .mc-choices.mc-four .mc-choice{ padding-top:clamp(10px,1.8vh,20px); padding-bottom:clamp(10px,1.8vh,20px); }
   .mc-choice{
     display:flex; align-items:center; gap:clamp(10px,1.2vw,16px); text-align:left;
     padding:clamp(14px,2.4vh,26px) clamp(14px,1.6vw,24px); border-radius:18px; cursor:pointer;
@@ -273,6 +322,7 @@
 
   /* "Lane 2 of 4": whose question this is (Whack-a-Jelly asks one per lane). */
   .modal-q-label{
+    align-self:center;   /* a chip, not a bar across the modal */
     display:inline-block; margin:0 0 clamp(8px,1.4vh,14px);
     padding:clamp(4px,0.7vh,8px) clamp(14px,1.4vw,22px); border-radius:999px;
     background:var(--primary); color:#fff;

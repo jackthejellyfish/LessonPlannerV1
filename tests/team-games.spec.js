@@ -23,7 +23,7 @@ test('Billiards: a full turn answers a question, resolves a shot, and updates th
   await page.click('#billiardsBeginTurnBtn');
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await page.waitForTimeout(250);
 
   const canvasBox = await page.locator('#billiardsCanvas').boundingBox();
@@ -80,10 +80,10 @@ test('Billiards: several turns run one loop at a time and the table never goes b
     await page.click('#billiardsBeginTurnBtn');
     if (await page.locator('#popCheckBtn').isVisible()) {
       await page.click('#popCheckBtn');
-      await page.click('#popCorrectBtn');
+      await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
     } else {
       await page.locator('.mc-choice').first().click();
-      await page.click('#popMcContinueBtn');
+      await page.click('#popMcContinueBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
     }
     await page.waitForTimeout(250);
     const box = await page.locator('#billiardsCanvas').boundingBox();
@@ -132,7 +132,7 @@ test('Jelly Blaster (was Neon Arena): a full turn answers a question, plays a ro
   await page.click('#neonBeginTurnBtn');
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await page.waitForTimeout(200);
 
   await expect(page.locator('#neonPlayArea')).not.toHaveClass(/idle/);
@@ -165,7 +165,7 @@ test('Jelly Blaster: holding the mouse keeps firing, power-ups arrive early, and
   await page.waitForTimeout(300);
   await page.click('#neonBeginTurnBtn');
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await page.waitForTimeout(200);
 
   const internals = () => page.evaluate(async () => (await import('/js/stages/stage11-neonarena.js')).debugNeonInternals());
@@ -207,7 +207,7 @@ test('Star Defender: the ship follows the mouse, holding fires repeatedly, power
   await page.waitForTimeout(300);
   await page.click('#invBeginTurnBtn');
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await page.click('#confirmOkBtn'); // play now (not bank)
   await page.waitForTimeout(200);
 
@@ -252,7 +252,7 @@ test('Fruit Ninja: a swipe across the play area slices shapes and scores', async
   await page.click('#fruitBeginTurnBtn');
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
 
   // Let a volley get airborne before swiping at it.
   await page.waitForTimeout(1800);

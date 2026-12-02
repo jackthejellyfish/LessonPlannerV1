@@ -89,8 +89,8 @@ async function beginTurn(page, prefix) {
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
   // Whack-a-Jelly asks one question per lane: answer until play starts.
   for (let i = 0; i < 8 && await page.locator('#popCheckBtn, .mc-choice').first().isVisible().catch(() => false); i++) {
-    if (await page.locator('#popCheckBtn').isVisible()) { await page.click('#popCheckBtn'); await page.click('#popCorrectBtn'); }
-    else { await page.locator('.mc-choice').first().click(); await page.click('#popMcContinueBtn'); }
+    if (await page.locator('#popCheckBtn').isVisible()) { await page.click('#popCheckBtn'); await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn'); }
+    else { await page.locator('.mc-choice').first().click(); await page.click('#popMcContinueBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn'); }
     await page.waitForTimeout(80);
   }
   // Whack-a-Jelly waits on "Get ready!" for the teacher's Go.

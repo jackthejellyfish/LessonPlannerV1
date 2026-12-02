@@ -58,14 +58,14 @@ quiz the same language.
 | 6 | Running dictation | How-to slide; **Print sentences** gives six big sentences on one A4 page to cut out; the teacher reveals them one by one so pairs can check (`js/stages/dictation.js`, content `js/content/dictation.js`) |
 | 7 | Class survey | How-to slide with a filled-in example row; **Print survey** gives the handout (same questions, empty rows, no example) (`js/stages/survey.js`, content `js/content/survey.js`) |
 | 8 | Reading | ~100-word reading and six graded questions; tap a card once for the question, again for the answer. Prints: reading + answer sheet (2 pages, double-sided) and the six questions as cut-out strips (`js/stages/reading.js`, content `js/content/reading.js`) |
-| 9 | Speaking dice | Six questions; click the small felt tray (left column) to throw a colour-per-face dice (simulated bounces, spin and tip-overs, ~1s); the question it lands on opens in the big card that fills most of the page, with phrases and a word bank; the six questions are a strip under it; the same number twice in a row crosses that question out. Tiles can be opened by hand too (`js/stages/dice.js`, content `js/content/dice.js`). Reworked 2026-12-02: question bigger, dice smaller, less repainting |
+| 9 | Speaking dice | Six questions; click the small felt tray (left column) to roll a colour-per-face dice (one Web Animations hop-spin-land, ~0.8s, faces flick past on timers; the physics simulation was dropped 2026-12-02 as laggy); the question it lands on opens in the big card that fills most of the page, with phrases and a word bank; the six questions are a strip under it; the same number twice in a row crosses that question out. Tiles can be opened by hand too (`js/stages/dice.js`, content `js/content/dice.js`). Reworked 2026-12-02: question bigger, dice smaller, less repainting |
 | 10 | Balloon Pop | Team game, canvas: balloons float up with buoyancy, sway and springy strings; tap to pop |
 | 11 | Star Defender | Team game, canvas shooter: the ship follows the pointer, hold to fire, frequent power-ups (Rapid Fire, Spread Shot, Shield, Bomb) caught by shooting or flying into them |
 | 12 | Spin the Wheel | Team game, answer first: a right answer earns a spin and the slice's points (a wrong one: no spin); pegs and a flapping pointer, two ★ bonus slices a game (Double / Triple / Steal) |
 | 13 | Practice questions | The worksheet on the board: gap fill, unscramble and sentences side by side on one screen; tap a question (or a section's Show) to reveal its answer. Free writing is on the printed sheet only |
 | 14 | Billiards | Team game, canvas physics |
-| 15 | Jelly Blaster (was Neon Arena) | Team game, canvas, 10s rounds: Jack the jellyfish swims (WASD / arrows / held finger) and holds to blow bubbles at grumpy fish (+1), squid (+2), crabs (3 hits, +3) and the anglerfish boss (+15); bubble power-ups (Pearl Power, Turbo, Bubble Fan, Bubble Bomb). Six underwater levels (teacher picks, each lap moves on): Coral Reef, Kelp Forest (a current), Sunken Ship (treasure chests +5), Frozen Sea (slippery), Volcano Vents (eruptions pop creatures), The Deep (dark, the anglerfish always comes). Reworked 2026-12-02; ids keep the `neon` prefix |
-| 16 | Fruit Ninja | Team game, canvas: throws come in patterns (a single, a scatter from different edges a beat apart, a fan, a crossfire, rain from the top), and each shape's start is picked to keep its path clear of the others (2026-12-02: "more random, more space"); bombs cost 5; a mega bomb halves the score; the blade never freezes |
+| 15 | Jelly Blaster (was Neon Arena) | Team game, canvas, 10s rounds: Jack the jellyfish swims (WASD / arrows / held finger) and holds to blow bubbles at grumpy fish (+1), squid (+2), crabs (3 hits, +3) and the anglerfish boss (+15); bubble power-ups (Pearl Power, Turbo, Bubble Fan, Bubble Bomb). Six underwater levels (teacher picks, each lap moves on): Coral Reef, Kelp Forest (a current), Sunken Ship (treasure chests +5), Frozen Sea (slippery), Volcano Vents (eruptions pop creatures), The Deep (dark, the anglerfish always comes). Reworked 2026-12-02; ids keep the `neon` prefix. Made more hectic the same day: faster spawns (at most 13 creatures plus a school), schools of fish across the screen (all popped +5), a shark that charges a lane after a flashing warning (6 bubbles, +8), golden fish (+5), a COMBO multiplier (x2 at 4 quick pops, x3 at 8) and a 3-second FRENZY finish (double points). All fish are drawn in a few batched fills (`drawFishBatch`) |
+| 16 | Fruit Ninja | Team game, canvas, five fruit (orange, berry, watermelon, banana, kiwi): throws come in patterns (a single, a scatter from different edges a beat apart, a fan, a crossfire, rain from the top), and each shape's start is picked to keep its path clear of the others (2026-12-02: "more random, more space"); bombs cost 5; a mega bomb halves the score; the blade never freezes |
 | 17 | Football | Team game, canvas penalty shoot-out (rebuilt from Hoop Shot; ids keep the `hoop` prefix): tap the goal to aim, KICK, 3 kicks a turn; a swaying keeper who dives late, sometimes a hopping wall |
 | 18 | Whack! (Whack-a-Jelly) | Team game, canvas: jellyfish pop out of a grid of reef holes, 1-5 lanes x 3 rows (teacher picks lanes between turns); every lane gets the same deal. One question per lane before each turn ("Lane 2 of 4"), then the team plays together. Creatures: jelly +1, golden +3, Zippy (pops up twice) +2, Shell (first tap knocks the shell off) +3, pufferfish −2 |
 | 19 | Jelly Maze | Team game, canvas, 20s: Jack escapes a coral maze (escaping ends the turn, +1 per second left), sharks chase by BFS |
@@ -353,9 +353,23 @@ worst frame, and whether lite mode is on.
   a question borrowed from another game's bank takes its wrong options
   from that bank (`homeBank(q)`). An "X or Y?" option takes the answer's
   case, so "It or they?" offers "It" / "They", not "It" / "they".
+- **The question modal** (2026-12-02). `promptParts(q)` in
+  `js/questionChoices.js` splits a prompt into its KIND ("Which is
+  correct?", "Fill the gap", shown as a label) and the part to read
+  (quotes off, the two "a / b" options marked, `___` drawn as a line,
+  word-order chunks as tiles, a trailing "(hint)" on its own line).
+  Multiple choice offers up to four: bank and word-order questions take
+  three wrong options; "Which is correct?" / "X or Y?" get extra wrong
+  options only from safe rules (`extraWrong`: word families like in / on
+  -> at, to; "more taller"; "will to see") and "Which is correct?" tops
+  up with "Neither is correct" / "Both are correct" (always last).
+  "Is this correct?", "A or an?" and "Countable or uncountable?" stay
+  two. After the answer, the follow-up is its OWN step ("Your turn!",
+  `#popFollowupDoneBtn`), then the game starts; a test that answers a
+  question must click Done when it's visible.
 - **Follow-up speaking tasks** (2026-12-02: "making a sentence with
-  'Yes, that's correct' is not ideal"). The line under a game answer
-  comes from `followupFor(q)` in `js/questionChoices.js`: a word or short
+  'Yes, that's correct' is not ideal"). The follow-up step's text
+  comes from `followupFor(q)` in `js/questionChoices.js` ({ title, html }): a word or short
   phrase gets "Now make a sentence using X"; two forms get a sentence
   each; "Is this correct?" answered No gets "say the correct sentence";
   an answer that is a question gets "ask your partner"; everything else

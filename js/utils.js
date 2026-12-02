@@ -73,24 +73,50 @@ export function scramble(items, { textOf = (x) => x, rand = Math.random } = {}){
 // multiple-choice question instead: the class taps an option, the right
 // one lights up green (and a wrong pick red), the full answer shows,
 // and Continue carries on. The app marks it, so there's no tick/cross.
-// `followup` is a speaking task shown under the answer (HTML, already
-// escaped; js/questionChoices.js's followupFor() picks it to suit the
-// question).
-export function showQuestionModal(prompt, answer, { correctLabel = 'Correct', wrongLabel = 'Incorrect', followup = '', choices = null, label = '' } = {}){
+//
+// `prompt` is a string, or { kind, html, hint } from questionChoices.js's
+// promptParts(): the kind of question ("Which is correct?") as a label
+// over the part to read (feedback 2026-12-02: the two were squished
+// together). `followup` ({ title, html } from followupFor()) is a
+// speaking task shown as its OWN step once the answer has been marked
+// ("Now make a sentence with ___"), then Done goes on to the game.
+function questionHeader(prompt, label){
+  const parts = typeof prompt === 'string' ? { kind: '', html: escapeHtml(prompt), hint: '' } : prompt;
+  return `
+      <div class="modal-q-badge" aria-hidden="true">?</div>
+      ${label ? `<p class="modal-q-label">${escapeHtml(label)}</p>` : ''}
+      ${parts.kind ? `<p class="modal-q-kind">${escapeHtml(parts.kind)}</p>` : ''}
+      <h3 class="modal-q-text">${parts.html}</h3>
+      ${parts.hint ? `<p class="modal-q-hint">${escapeHtml(parts.hint)}</p>` : ''}`;
+}
+// The follow-up step: replaces the question in the same modal, and
+// resolves when the class has done it.
+function showFollowupStep(modalBody, followup, label, done){
+  modalBody.innerHTML = `
+      <div class="modal-q-badge modal-q-badge-turn" aria-hidden="true">★</div>
+      ${label ? `<p class="modal-q-label">${escapeHtml(label)}</p>` : ''}
+      <p class="modal-q-kind">Your turn!</p>
+      <p class="fu-title">${escapeHtml(followup.title)}</p>
+      <div class="fu-focus">${followup.html}</div>
+      <div class="modal-check-row">
+        <button class="btn btn-primary btn-check-answer" id="popFollowupDoneBtn" type="button">Done →</button>
+      </div>`;
+  const btn = document.getElementById('popFollowupDoneBtn');
+  btn.addEventListener('click', done);
+  btn.focus({ preventScroll: true });
+}
+export function showQuestionModal(prompt, answer, { correctLabel = 'Correct', wrongLabel = 'Incorrect', followup = null, choices = null, label = '' } = {}){
   if(choices) return showChoiceModal(prompt, answer, choices, followup, label);
   return new Promise(resolve => {
     const modalBody = document.getElementById('popQuestionBody');
     modalBody.className = 'modal modal-question';
     modalBody.innerHTML = `
-      <div class="modal-q-badge" aria-hidden="true">?</div>
-      ${label ? `<p class="modal-q-label">${escapeHtml(label)}</p>` : ''}
-      <h3 class="modal-q-text">${escapeHtml(prompt)}</h3>
+      ${questionHeader(prompt, label)}
       <div class="modal-check-row" id="modalCheckRow">
         <button class="btn btn-primary btn-check-answer" id="popCheckBtn" type="button">Check answer</button>
       </div>
       <div class="modal-answer-block hidden" id="popAnswerBlock">
         <div class="modal-answer-word">${escapeHtml(answer)}</div>
-        ${followup ? `<p class="modal-followup-text">${followup}</p>` : ''}
         <div class="modal-judge-row">
           <button class="judge-btn judge-correct" id="popCorrectBtn" type="button">
             ${tickIconSVG()}<span>${escapeHtml(correctLabel)}</span>
@@ -108,9 +134,10 @@ export function showQuestionModal(prompt, answer, { correctLabel = 'Correct', wr
       document.getElementById('popAnswerBlock').classList.remove('hidden');
     });
     const finish = (correct) => {
-      document.getElementById('popQuestionOverlay').classList.add('hidden');
       correct ? sfxCorrect() : sfxIncorrect();
-      resolve(correct);
+      const close = () => { document.getElementById('popQuestionOverlay').classList.add('hidden'); resolve(correct); };
+      if(followup) showFollowupStep(modalBody, followup, label, close);
+      else close();
     };
     document.getElementById('popCorrectBtn').addEventListener('click', () => finish(true));
     document.getElementById('popWrongBtn').addEventListener('click', () => finish(false));
@@ -127,10 +154,8 @@ function showChoiceModal(prompt, answer, { correct, options }, followup, label =
     const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const extra = norm(answer) !== norm(correct);
     modalBody.innerHTML = `
-      <div class="modal-q-badge" aria-hidden="true">?</div>
-      ${label ? `<p class="modal-q-label">${escapeHtml(label)}</p>` : ''}
-      <h3 class="modal-q-text">${escapeHtml(prompt)}</h3>
-      <div class="mc-choices${options.length > 2 ? ' mc-three' : ''}" id="popMcChoices">
+      ${questionHeader(prompt, label)}
+      <div class="mc-choices${options.length === 3 ? ' mc-three' : options.length === 4 ? ' mc-four' : ''}" id="popMcChoices">
         ${options.map((o, i) => `
           <button class="mc-choice" type="button" data-i="${i}">
             <span class="mc-letter">${CHOICE_LETTERS[i]}</span><span class="mc-text">${escapeHtml(o)}</span>
@@ -139,9 +164,8 @@ function showChoiceModal(prompt, answer, { correct, options }, followup, label =
       <div class="modal-answer-block hidden" id="popAnswerBlock">
         <div class="mc-verdict" id="popMcVerdict"></div>
         ${extra ? `<div class="modal-answer-word">${escapeHtml(answer)}</div>` : ''}
-        ${followup ? `<p class="modal-followup-text">${followup}</p>` : ''}
         <div class="modal-check-row">
-          <button class="btn btn-primary btn-check-answer" id="popMcContinueBtn" type="button">Continue</button>
+          <button class="btn btn-primary btn-check-answer" id="popMcContinueBtn" type="button">${followup ? 'Next →' : 'Continue'}</button>
         </div>
       </div>
     `;
@@ -167,8 +191,9 @@ function showChoiceModal(prompt, answer, { correct, options }, followup, label =
       right ? sfxCorrect() : sfxIncorrect();
     }));
     document.getElementById('popMcContinueBtn').addEventListener('click', () => {
-      document.getElementById('popQuestionOverlay').classList.add('hidden');
-      resolve(picked === correct);
+      const close = () => { document.getElementById('popQuestionOverlay').classList.add('hidden'); resolve(picked === correct); };
+      if(followup) showFollowupStep(modalBody, followup, label, close);
+      else close();
     });
   });
 }

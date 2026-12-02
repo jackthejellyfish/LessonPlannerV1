@@ -35,6 +35,15 @@ import { particleCount, noteFrame } from '../quality.js';
      Volcano Vents  (hard)   vents erupt: anything caught in the column pops (points!)
      The Deep       (hard)   dark water, glowing creatures, and the anglerfish always comes
 
+   MORE HECTIC (2026-12-02: "it seems a bit easy and the kids don't find
+   it exciting"): creatures come faster and sometimes two at once; a
+   SCHOOL of fish streams across in a wave (pop them all: +5); a SHARK
+   charges along a lane after a flashing warning (dodge it, or pop it
+   with 6 bubbles: +8); a rare GOLDEN fish zig-zags past (+5); pops in
+   quick succession build a COMBO (x2 at 4, x3 at 8); and the last 3
+   seconds are a FRENZY (double points, creatures pour in). Power-ups
+   come sooner too.
+
    The ids, the `neon` prefix and state fields keep the old name (like
    Football's `hoop`), so the shared helpers and the tests still fit.
 
@@ -86,8 +95,8 @@ const NEON_SPREAD_ARC = 0.5;
 const NEON_POWERUP_MS = 10000;
 const NEON_PICKUP_LIFE_MS = 8000;
 const NEON_PICKUP_MAX = 3;
-const NEON_PICKUP_FIRST_MS = [1200, 2200];
-const NEON_PICKUP_GAP_MS = [2600, 4200];
+const NEON_PICKUP_FIRST_MS = [800, 1600];
+const NEON_PICKUP_GAP_MS = [2000, 3200];
 const NEON_DROP_CHANCE = 0.1;
 const NEON_PICKUP_R = 2.8;
 
@@ -115,11 +124,26 @@ const NEON_SHRAPNEL_SPEED = 170;
 const NEON_SHRAPNEL_MAX_DIST = 62;
 const NEON_SHRAPNEL_HIT_R = 4.6;
 
+// The hectic extras (see the header).
+const COMBO_MS = 900;          // a pop within this of the last keeps the combo going
+const FRENZY_S = 3;            // the last seconds: double points, more creatures
+const SCHOOL_BONUS = 5;
+const SHARK_COLOR = '#7C93A8';
+const SHARK_WARN_MS = 900;
+const GOLD_FISH = '#FFD23F';
+let neonCombo = 0, neonComboAt = -1e9;
+let neonFrenzy = false;
+let neonSchools = new Map();   // id -> { size, popped, escaped }
+let neonSchoolId = 0;
+let neonSharkWarn = null;      // { y, dir, until }
+function comboMult(){ return neonCombo >= 8 ? 3 : neonCombo >= 4 ? 2 : 1; }
+
 function neonEnemyColor(type){
   return type === 'drifter' ? FISH_COLOR
        : type === 'zapper' ? SQUID_COLOR
        : type === 'juggernaut' ? CRAB_COLOR
        : type === 'chest' ? GOLD
+       : type === 'shark' ? SHARK_COLOR
        : ANGLER_LURE;
 }
 function neonPickupColor(type){
@@ -215,6 +239,10 @@ function sfxNeonBomb(){
   noise.start();
   for(let i = 0; i < 5; i++) beep(400 + i * 180, 0.06, 'sine', 0.08, i * 0.05);
 }
+function sfxSharkWarn(){ for(let i = 0; i < 3; i++) beep(520, 0.09, 'square', 0.06, i * 0.18); }
+function sfxSharkCharge(){ beep(90, 0.5, 'sawtooth', 0.08); beep(140, 0.35, 'sawtooth', 0.05, 0.05); }
+function sfxFrenzy(){ sfxRisingChime([523, 659, 784, 1047, 1319], { duration: 0.1, volume: 0.13, stagger: 0.05 }); }
+function sfxCombo(n){ beep(660 + Math.min(8, n) * 70, 0.06, 'triangle', 0.08); }
 function sfxChest(){ sfxRisingChime([988, 1319, 1568, 1976], { duration: 0.09, volume: 0.12, stagger: 0.05 }); }
 function sfxVentRumble(){ beep(70, 0.5, 'sawtooth', 0.07); beep(110, 0.4, 'triangle', 0.06, 0.05); }
 function sfxVentBlast(){ sfxImpact(0.7); for(let i = 0; i < 4; i++) beep(300 + i * 220, 0.07, 'sine', 0.07, i * 0.04); }
@@ -239,12 +267,12 @@ renderGameIntro('neonSetup', {
     { swatch: '<span class="neon-legend-swatch squid"></span>', label: 'Speedy squid', points: '+2' },
     { swatch: '<span class="neon-legend-swatch crab"></span>', label: 'Crabby crab (3 bubbles)', points: '+3' },
     { swatch: '<span class="neon-legend-swatch angler"></span>', label: 'Anglerfish boss', points: '+15', tone: 'bonus' },
+    { swatch: '<span class="neon-legend-swatch goldfish"></span>', label: 'Golden fish (fast!)', points: '+5', tone: 'bonus' },
+    { swatch: '<span class="neon-legend-swatch shark"></span>', label: 'Shark (6 bubbles)', points: '+8', tone: 'bonus' },
     { swatch: '<span class="neon-legend-swatch pearl"></span>', label: 'Pearl Power', points: 'pops through', tone: 'bonus' },
-    { swatch: '<span class="neon-legend-swatch turbo"></span>', label: 'Turbo Bubbles', points: 'faster bubbles', tone: 'bonus' },
-    { swatch: '<span class="neon-legend-swatch fan"></span>', label: 'Bubble Fan', points: '5 at once', tone: 'bonus' },
     { swatch: '<span class="neon-legend-swatch bubblebomb"></span>', label: 'Bubble Bomb', points: 'pops everything near', tone: 'bonus' }
   ],
-  tip: 'Touching a creature costs a heart. Six levels: a kelp current, treasure chests (+5), slippery ice, erupting volcano vents and the dark deep. The teacher can pick the level between turns.'
+  tip: 'Pop them fast for a COMBO (x2, x3)! A whole school of fish: +5. A red lane means a shark is coming. Last 3 seconds: FRENZY, double points! Swim through bubbles for power-ups.'
 });
 
 export function renderNeonTeamInputs(count){
@@ -449,10 +477,21 @@ function edgeSpawnPoint(W, margin, edges = [0, 1, 2, 3]){
   return { x: -margin, y: Math.random() * 100 };
 }
 
+// At most this many creatures (not counting a school arriving): the
+// screen stays busy without the frame rate falling off on a slow PC.
+const NEON_MAX_CREATURES = 13;
 function spawnNeonEnemy(W){
+  if(state.neonEnemies.filter(e => !e.school).length >= NEON_MAX_CREATURES) return;
   const lv = currentLevel();
   const roll = Math.random();
   let type, r, hp, speed, points, edges;
+  if(roll < lv.mix[0] && Math.random() < 0.08){
+    // A golden fish: small, fast, zig-zagging, +5.
+    const p = edgeSpawnPoint(W, 8, [1, 3]);
+    state.neonEnemies.push({ x: p.x, y: p.y, type: 'drifter', golden: true, hp: 1, maxHp: 1, speed: 58 * lv.speed, r: 3.4, baseR: 3.4,
+      points: 5, hitFlash: 0, dead: false, wobble: Math.random() * 6, kx: 0, ky: 0, face: p.x < W / 2 ? 1 : -1, heading: 0 });
+    return;
+  }
   if(roll < lv.mix[0]){ type = 'drifter'; r = 4.4; hp = 1; speed = 26 + Math.random() * 10; points = 1; edges = [1, 3, 1, 3, 0, 2]; }
   else if(roll < lv.mix[0] + lv.mix[1]){ type = 'zapper'; r = 3.2; hp = 1; speed = 50 + Math.random() * 14; points = 2; edges = [0, 1, 2, 3]; }
   else { type = 'juggernaut'; r = 6.6; hp = 3; speed = 15 + Math.random() * 5; points = 3; edges = [1, 2, 3, 2]; }
@@ -461,6 +500,39 @@ function spawnNeonEnemy(W){
     x: p.x, y: p.y, type, hp, maxHp: hp, speed: speed * lv.speed, r, baseR: r,
     points, hitFlash: 0, dead: false, wobble: Math.random() * Math.PI * 2, kx: 0, ky: 0, face: p.x < W / 2 ? 1 : -1, heading: 0
   });
+}
+
+// A school of fish: five to seven in a wavy line, swimming straight
+// across from one side to the other (they don't chase Jack).
+function spawnNeonSchool(W){
+  const n = 5 + Math.floor(Math.random() * 3);
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  const y0 = 18 + Math.random() * 62;
+  const id = ++neonSchoolId;
+  neonSchools.set(id, { size: n, popped: 0, escaped: 0 });
+  const speed = 34 + Math.random() * 10;
+  for(let i = 0; i < n; i++){
+    state.neonEnemies.push({
+      x: dir > 0 ? -6 - i * 7 : W + 6 + i * 7, y: y0, type: 'drifter', school: id, hp: 1, maxHp: 1, speed: 0, r: 3.4, baseR: 3.4,
+      points: 1, hitFlash: 0, dead: false, wobble: i * 0.7, kx: 0, ky: 0, face: dir, heading: 0,
+      path: { vx: dir * speed, y0, amp: 5, ph: i * 0.7 }
+    });
+  }
+}
+// The shark: warned first (a flashing lane), then it charges across.
+function warnNeonShark(W){
+  const y = 15 + Math.random() * 70;
+  neonSharkWarn = { y, dir: Math.random() < 0.5 ? 1 : -1, until: performance.now() + SHARK_WARN_MS };
+  sfxSharkWarn();
+}
+function spawnNeonShark(W){
+  const { y, dir } = neonSharkWarn;
+  state.neonEnemies.push({
+    x: dir > 0 ? -14 : W + 14, y, type: 'shark', hp: 6, maxHp: 6, speed: 0, r: 7, baseR: 7, points: 8,
+    hitFlash: 0, dead: false, wobble: 0, kx: 0, ky: 0, face: dir, heading: 0,
+    path: { vx: dir * 115, y0: y, amp: 1.5, ph: 0 }
+  });
+  sfxSharkCharge();
 }
 
 function spawnNeonWarden(){
@@ -486,9 +558,24 @@ function clearNeonBossTimeout(){
   state.neonBossTimeout = null;
 }
 
-function updateNeonEnemyMovement(e, dtSec){
+function updateNeonEnemyMovement(e, dtSec, W){
   if(e.type === 'chest'){ e.hitFlash = Math.max(0, e.hitFlash); return; }
   e.wobble += dtSec * 3;
+  if(e.path){
+    // Schools and sharks swim a set line across, with a wave in it.
+    e.x += e.path.vx * dtSec + e.kx * dtSec * 0.3 + neonFlow * dtSec;
+    e.y = e.path.y0 + Math.sin(e.wobble * 1.4 + e.path.ph) * e.path.amp;
+    e.heading = Math.cos(e.wobble * 1.4 + e.path.ph) * 0.35 * (e.path.vx > 0 ? 1 : -1);
+    if(Math.abs(e.x - W / 2) < W / 2) e.entered = true;
+    if(e.entered && (e.x < -16 || e.x > W + 16)){
+      e.dead = true; e.escaped = true;
+      if(e.school && neonSchools.has(e.school)) neonSchools.get(e.school).escaped++;
+    }
+    const fade = Math.pow(0.0005, dtSec);
+    e.kx *= fade; e.ky *= fade;
+    return;
+  }
+  if(e.golden && Math.random() < dtSec * 2.5){ e.kx += (Math.random() - 0.5) * 120; e.ky += (Math.random() - 0.5) * 120; }
   const dx = state.neonPlayer.x - e.x, dy = state.neonPlayer.y - e.y;
   const dist = Math.hypot(dx, dy) || 1;
   const nx = dx / dist, ny = dy / dist;
@@ -543,18 +630,36 @@ function triggerNeonNovaBomb(x, y, canvas){
 
 function killNeonEnemy(e, canvas, label = null){
   e.dead = true;
-  state.neonScore += e.points;
-  document.getElementById('neonScoreDisplay').textContent = String(state.neonScore);
+  // The combo: pops in quick succession multiply (x2 at 4, x3 at 8), and
+  // FRENZY doubles on top (never more than x4 in all).
+  const now = performance.now();
+  neonCombo = now - neonComboAt < COMBO_MS ? neonCombo + 1 : 1;
+  neonComboAt = now;
+  const mult = Math.min(4, comboMult() * (neonFrenzy ? 2 : 1));
+  const pts = e.points * mult;
+  state.neonScore += pts;
+  if(neonCombo === 4 || neonCombo === 8) sfxCombo(neonCombo);
   const p = toPx(canvas, e.x, e.y);
+  if(e.school && neonSchools.has(e.school)){
+    const sc = neonSchools.get(e.school);
+    sc.popped++;
+    if(sc.popped === sc.size){
+      state.neonScore += SCHOOL_BONUS;
+      spawnFloatText(neonFloatTexts, p.x, p.y - 26 * neonScale(canvas), `SCHOOL! +${SCHOOL_BONUS}`, '#7FE8FF');
+      sfxChest();
+    }
+  }
+  document.getElementById('neonScoreDisplay').textContent = String(state.neonScore);
   const big = e.type === 'warden';
-  const count = big ? 46 : e.type === 'juggernaut' ? 30 : e.type === 'chest' ? 26 : 18;
+  // Small pops stay small: a combo pops a lot of fish in a few seconds.
+  const count = big ? 46 : e.type === 'shark' ? 30 : e.type === 'juggernaut' ? 24 : e.type === 'chest' ? 22 : 9;
   spawnNeonParticles(p.x, p.y, neonEnemyColor(e.type), count, big ? 1.8 : 1);
   // Popped creatures turn into a little burst of bubbles.
-  spawnShockwave(neonShockwaves, p.x, p.y, '#D8F6FF', { big, maxRadius: big ? 46 : 18 + e.r * 1.5 });
-  spawnFloatText(neonFloatTexts, p.x, p.y, label ? `${label} +${e.points}` : `+${e.points}`, e.type === 'chest' ? GOLD : '#FFFFFF');
+  if(e.type !== 'drifter' && e.type !== 'zapper') spawnShockwave(neonShockwaves, p.x, p.y, '#D8F6FF', { big, maxRadius: big ? 46 : 18 + e.r * 1.5 });
+  spawnFloatText(neonFloatTexts, p.x, p.y, label ? `${label} +${pts}` : `+${pts}`, e.type === 'chest' || e.golden ? GOLD : mult > 1 ? '#FF9CF2' : '#FFFFFF');
   if(e.type === 'chest') sfxChest();
   else sfxNeonDestroy(big ? 1.4 : e.type === 'juggernaut' ? 1 : 0.5);
-  triggerShake(neonShake, big ? 10 : e.type === 'juggernaut' ? 4 : 1.5);
+  triggerShake(neonShake, big ? 10 : e.type === 'shark' ? 8 : e.type === 'juggernaut' ? 4 : 1.5);
   // Sometimes a power-up drops where it popped (the anglerfish always drops one).
   if(big || (e.type !== 'chest' && Math.random() < NEON_DROP_CHANCE)){
     const W = worldW(canvas);
@@ -563,14 +668,14 @@ function killNeonEnemy(e, canvas, label = null){
 }
 
 // A hit that may or may not pop it. (dirX, dirY) is the knock-back direction.
-const KNOCKBACK = { drifter: 70, zapper: 60, juggernaut: 34, warden: 12, chest: 0 };
+const KNOCKBACK = { drifter: 70, zapper: 60, juggernaut: 34, warden: 12, chest: 0, shark: 0 };
 function damageNeonEnemy(e, dmg, canvas, dirX, dirY){
   e.hp -= dmg;
   e.hitFlash = 1;
   e.kx += dirX * KNOCKBACK[e.type];
   e.ky += dirY * KNOCKBACK[e.type];
   if(e.hp <= 0) killNeonEnemy(e, canvas);
-  else { if(e.type !== 'chest') e.r = e.baseR * (0.65 + 0.35 * (e.hp / e.maxHp)); sfxNeonHitEnemy(); }
+  else { if(e.type !== 'chest' && e.type !== 'shark') e.r = e.baseR * (0.65 + 0.35 * (e.hp / e.maxHp)); sfxNeonHitEnemy(); }
 }
 
 function updateNeonShrapnel(dtSec, canvas){
@@ -775,8 +880,9 @@ function checkNeonPlayerCollisions(canvas){
     if(e.dead || e.type === 'chest') continue;
     const dx = state.neonPlayer.x - e.x, dy = state.neonPlayer.y - e.y;
     if(Math.hypot(dx, dy) < NEON_PLAYER_R + e.r * 0.85){
-      e.dead = true; // no points for a bump, only for a bubble
+      if(e.type !== 'shark') e.dead = true; // no points for a bump, only for a bubble (the shark charges on)
       const safe = wasInvuln || tookHit;
+      if(e.type === 'shark' && safe) continue;   // it charges on through; one heart per bump
       const p = toPx(canvas, e.x, e.y);
       spawnNeonParticles(p.x, p.y, safe ? '#FFFFFF' : '#FF6B6B', safe ? 12 : 22, safe ? 0.8 : 1.2);
       if(!safe){
@@ -802,7 +908,7 @@ function updateNeonBullets(dtSec, canvas, W){
       if(Math.hypot(b.x - e.x, b.y - e.y) >= hitR + e.r) continue;
       const sp = Math.hypot(b.vx, b.vy) || 1;
       const p = toPx(canvas, b.x, b.y);
-      spawnNeonParticles(p.x, p.y, '#D8F6FF', 6, 0.6);
+      spawnNeonParticles(p.x, p.y, '#D8F6FF', 3, 0.6);
       damageNeonEnemy(e, b.power ? 2 : 1, canvas, b.vx / sp, b.vy / sp);
       if(b.pierce > 0){ b.pierce--; (b.hitIds = b.hitIds || []).push(e); }
       else { b.dead = true; break; }
@@ -824,9 +930,10 @@ function updateNeonGame(dt, elapsedMs){
 
   const now = performance.now();
   state.neonEnemies.forEach(e => {
-    updateNeonEnemyMovement(e, dtSec);
+    updateNeonEnemyMovement(e, dtSec, W);
     if(e.hitFlash > 0) e.hitFlash -= dtSec * 4;
   });
+  state.neonEnemies = state.neonEnemies.filter(e => !e.dead);
   // Unopened chests sink back into the sand after a while.
   state.neonEnemies = state.neonEnemies.filter(e => e.type !== 'chest' || now - e.bornAt < 6500);
 
@@ -1165,13 +1272,16 @@ function drawNeonPickup(ctx, u, pu, now){
 function drawEye(ctx, x, y, r, lookX, lookY, brow){
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  // The pupil and the cross brow in ONE fill (the brow used to be a
+  // stroke: a stroke per creature per frame added up once the water
+  // got busy).
   ctx.fillStyle = '#1D2230';
-  ctx.beginPath(); ctx.arc(x + lookX * r * 0.35, y + lookY * r * 0.35, r * 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + lookX * r * 0.35, y + lookY * r * 0.35, r * 0.5, 0, Math.PI * 2);
   if(brow){
-    ctx.strokeStyle = '#1D2230';
-    ctx.lineWidth = Math.max(1, r * 0.35);
-    ctx.beginPath(); ctx.moveTo(x - r * 1.1, y - r * 1.4); ctx.lineTo(x + r * 1.0, y - r * 0.85); ctx.stroke();
+    ctx.moveTo(x - r * 1.15, y - r * 1.55); ctx.lineTo(x + r * 1.05, y - r * 1.0);
+    ctx.lineTo(x + r * 0.95, y - r * 0.65); ctx.lineTo(x - r * 1.2, y - r * 1.2); ctx.closePath();
   }
+  ctx.fill();
 }
 
 function drawFish(ctx, e, x, y, r, now, flash){
@@ -1179,8 +1289,8 @@ function drawFish(ctx, e, x, y, r, now, flash){
   ctx.translate(x, y);
   ctx.scale(e.face, 1);
   ctx.rotate(Math.max(-0.45, Math.min(0.45, Math.sin(e.heading || 0) * 0.6)));
-  const wag = Math.sin(now / 80 + e.wobble) * r * 0.32;
-  ctx.fillStyle = flash ? '#FFFFFF' : FISH_COLOR;
+  const wag = Math.sin(now / (e.golden ? 45 : 80) + e.wobble) * r * 0.32;
+  ctx.fillStyle = flash ? '#FFFFFF' : e.golden ? GOLD_FISH : FISH_COLOR;
   ctx.beginPath();
   ctx.ellipse(0, 0, r, r * 0.68, 0, 0, Math.PI * 2);
   ctx.moveTo(-r * 0.75, 0);
@@ -1189,7 +1299,15 @@ function drawFish(ctx, e, x, y, r, now, flash){
   ctx.lineTo(-r * 1.55, r * 0.62 + wag);
   ctx.closePath();
   ctx.fill();
-  if(!flash){
+  if(e.school){
+    // A fish in a school: just an eye (there can be seven of them).
+    if(!flash){
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(r * 0.45, -r * 0.15, r * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1D2230';
+      ctx.beginPath(); ctx.arc(r * 0.53, -r * 0.15, r * 0.12, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if(!flash){
     ctx.fillStyle = FISH_FIN;
     ctx.beginPath();
     ctx.moveTo(-r * 0.3, -r * 0.6); ctx.lineTo(r * 0.2, -r * 1.0); ctx.lineTo(r * 0.35, -r * 0.55); ctx.closePath();
@@ -1318,6 +1436,44 @@ function drawAngler(ctx, e, x, y, r, now, flash){
   ctx.restore();
 }
 
+// The shark: a long grey body, a tall fin, a toothy grin, a mean eye.
+function drawShark(ctx, e, x, y, r, now, flash){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(e.face, 1);
+  ctx.rotate(e.heading || 0);
+  const tail = Math.sin(now / 60) * r * 0.25;
+  ctx.fillStyle = flash ? '#FFFFFF' : SHARK_COLOR;
+  ctx.beginPath();
+  ctx.moveTo(r * 1.6, r * 0.05);
+  ctx.quadraticCurveTo(r * 0.9, -r * 0.75, -r * 0.6, -r * 0.42);
+  ctx.lineTo(-r * 1.25, -r * 0.12);
+  ctx.lineTo(-r * 1.9, -r * 0.7 + tail);
+  ctx.lineTo(-r * 1.65, r * 0.05 + tail * 0.5);
+  ctx.lineTo(-r * 1.9, r * 0.6 + tail);
+  ctx.lineTo(-r * 1.25, r * 0.2);
+  ctx.quadraticCurveTo(r * 0.5, r * 0.7, r * 1.6, r * 0.05);
+  // The fin.
+  ctx.moveTo(-r * 0.1, -r * 0.55);
+  ctx.lineTo(-r * 0.55, -r * 1.35);
+  ctx.lineTo(-r * 0.6, -r * 0.48);
+  ctx.closePath();
+  ctx.fill();
+  if(!flash){
+    ctx.fillStyle = '#E8EEF2';
+    ctx.beginPath();
+    ctx.moveTo(r * 1.5, r * 0.12); ctx.quadraticCurveTo(r * 0.5, r * 0.62, -r * 0.6, r * 0.3); ctx.quadraticCurveTo(r * 0.5, r * 0.3, r * 1.5, r * 0.12);
+    ctx.fill();
+    // Teeth.
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    for(let i = 0; i < 5; i++){ const tx = r * (0.7 + i * 0.17); ctx.moveTo(tx, r * 0.1); ctx.lineTo(tx + r * 0.08, r * 0.28); ctx.lineTo(tx + r * 0.16, r * 0.1); }
+    ctx.fill();
+    drawEye(ctx, r * 0.95, -r * 0.22, r * 0.13, 1, 0, true);
+  }
+  ctx.restore();
+}
+
 function drawChest(ctx, e, x, y, r, now, flash){
   const age = now - e.bornAt;
   if(age > 5000 && Math.floor(now / 120) % 2 === 0) return;
@@ -1334,12 +1490,80 @@ function drawChest(ctx, e, x, y, r, now, flash){
   ctx.restore();
 }
 
+// Every fish at once: the bodies by colour, then all the fins, all the
+// eye whites, all the pupils and brows, each ONE fill (it was five fills
+// and a save/restore per fish, and a school brings seven at a time).
+// Each fish is mirrored to face its way and tilted, as drawFish does.
+function drawFishBatch(ctx, u, fishes, now){
+  if(!fishes.length) return;
+  const glow = currentLevel().glow;
+  const pts = fishes.map(e => {
+    const r = e.r * u, x = e.x * u, y = e.y * u, f = e.face || 1;
+    const t = Math.max(-0.45, Math.min(0.45, Math.sin(e.heading || 0) * 0.6));
+    const c = Math.cos(t), sn = Math.sin(t);
+    // local (lx, ly) -> canvas
+    const at = (lx, ly) => [x + f * (lx * c - ly * sn), y + (lx * sn + ly * c)];
+    return { e, r, x, y, f, t, at, flash: e.hitFlash > 0.05, wag: Math.sin(now / (e.golden ? 45 : 80) + e.wobble) * r * 0.32 };
+  });
+  for(const p of pts){
+    if(p.e.golden) drawGlow(ctx, p.x, p.y, p.r * 2.2, GOLD_FISH, 0.6, 1.6);
+    else if(glow) drawGlow(ctx, p.x, p.y, p.r * 2, FISH_COLOR, 0.4, 1.7);
+  }
+  const poly = (list) => { ctx.moveTo(list[0][0], list[0][1]); for(let i = 1; i < list.length; i++) ctx.lineTo(list[i][0], list[i][1]); ctx.closePath(); };
+  // Bodies and tails, by colour.
+  for(const [color, pick] of [['#FFFFFF', p => p.flash], [GOLD_FISH, p => !p.flash && p.e.golden], [FISH_COLOR, p => !p.flash && !p.e.golden]]){
+    const group = pts.filter(pick);
+    if(!group.length) continue;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for(const p of group){
+      const { r, at, wag } = p;
+      const rot = p.f > 0 ? p.t : -p.t;   // a mirrored tilt turns the other way
+      ctx.moveTo(p.x + Math.cos(rot) * r, p.y + Math.sin(rot) * r);
+      ctx.ellipse(p.x, p.y, r, r * 0.68, rot, 0, Math.PI * 2);
+      poly([at(-r * 0.75, 0), at(-r * 1.55, -r * 0.62 + wag), at(-r * 1.35, wag * 0.5), at(-r * 1.55, r * 0.62 + wag)]);
+    }
+    ctx.fill();
+  }
+  const live = pts.filter(p => !p.flash);
+  // Fins (not on the small fish of a school).
+  ctx.fillStyle = FISH_FIN;
+  ctx.beginPath();
+  for(const p of live){
+    if(p.e.school) continue;
+    const { r, at, wag } = p;
+    poly([at(-r * 0.3, -r * 0.6), at(r * 0.2, -r * 1.0), at(r * 0.35, -r * 0.55)]);
+    poly([at(-r * 0.1, r * 0.15), at(-r * 0.55, r * 0.45 + wag * 0.3), at(-r * 0.05, r * 0.42)]);
+  }
+  ctx.fill();
+  // Eye whites, then pupils and cross brows.
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  for(const p of live){
+    const [ex, ey] = p.at(p.r * 0.45, -p.r * 0.15), er = p.r * 0.24;
+    ctx.moveTo(ex + er, ey); ctx.arc(ex, ey, er, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  ctx.fillStyle = '#1D2230';
+  ctx.beginPath();
+  for(const p of live){
+    const { r, at } = p, er = r * 0.24;
+    const [px, py] = at(r * 0.45 + er * 0.35, -r * 0.15);
+    ctx.moveTo(px + er * 0.5, py); ctx.arc(px, py, er * 0.5, 0, Math.PI * 2);
+    if(!p.e.school) poly([at(r * 0.45 - er * 1.15, -r * 0.15 - er * 1.55), at(r * 0.45 + er * 1.05, -r * 0.15 - er * 1.0),
+      at(r * 0.45 + er * 0.95, -r * 0.15 - er * 0.65), at(r * 0.45 - er * 1.2, -r * 0.15 - er * 1.2)]);
+  }
+  ctx.fill();
+}
+
 function drawNeonEnemy(ctx, u, e, now){
   const x = e.x * u, y = e.y * u;
   const r = e.r * u;
   const flash = e.hitFlash > 0.05;
   if(currentLevel().glow && e.type !== 'chest') drawGlow(ctx, x, y, r * 2, neonEnemyColor(e.type), 0.4, 1.7);
+  if(e.golden) drawGlow(ctx, x, y, r * 2.2, GOLD_FISH, 0.6, 1.6);
   if(e.type === 'drifter') drawFish(ctx, e, x, y, r, now, flash);
+  else if(e.type === 'shark') drawShark(ctx, e, x, y, r, now, flash);
   else if(e.type === 'zapper') drawSquid(ctx, e, x, y, r, now, flash);
   else if(e.type === 'juggernaut') drawCrab(ctx, e, x, y, r, now, flash);
   else if(e.type === 'chest') drawChest(ctx, e, x, y, r, now, flash);
@@ -1516,7 +1740,9 @@ function renderNeonCanvas(){
   if(lv.vents) drawVents(ctx, u, now);
 
   for(const pu of state.neonPickups) drawNeonPickup(ctx, u, pu, now);
-  for(const e of state.neonEnemies) drawNeonEnemy(ctx, u, e, now);
+  // Fish are drawn all together (drawFishBatch); the rest one by one.
+  drawFishBatch(ctx, u, state.neonEnemies.filter(e => e.type === 'drifter'), now);
+  for(const e of state.neonEnemies) if(e.type !== 'drifter') drawNeonEnemy(ctx, u, e, now);
 
   drawBubbles(ctx, u, state.neonBullets.filter(b => !b.power), 'rgba(190,240,255,0.3)', 'rgba(240,252,255,0.95)', 1.05, now);
   drawBubbles(ctx, u, state.neonBullets.filter(b => b.power), 'rgba(255,240,205,0.85)', '#FFFFFF', 1.35, now);
@@ -1540,6 +1766,43 @@ function renderNeonCanvas(){
 
   drawNeonPowerBar(ctx, canvas, scale, now);
   drawLevelBanner(ctx, canvas, scale, now);
+  drawHectic(ctx, canvas, u, scale, now);
+}
+
+// The shark's warning lane, the combo counter and the FRENZY frame.
+function drawHectic(ctx, canvas, u, scale, now){
+  if(neonSharkWarn){
+    const on = Math.floor(now / 110) % 2 === 0;
+    const y = neonSharkWarn.y * u, half = 9 * u;
+    ctx.globalAlpha = on ? 0.22 : 0.1;
+    ctx.fillStyle = '#FF3B3B';
+    ctx.fillRect(0, y - half, canvas.width, half * 2);
+    ctx.globalAlpha = 1;
+    const ex = neonSharkWarn.dir > 0 ? 30 * scale : canvas.width - 30 * scale;
+    ctx.fillStyle = on ? '#FFFFFF' : '#FF6B6B';
+    ctx.font = `900 ${Math.round(34 * scale)}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('!', ex, y);
+    ctx.font = `800 ${Math.round(14 * scale)}px sans-serif`;
+    ctx.fillText('SHARK!', ex + neonSharkWarn.dir * 52 * scale, y);
+  }
+  const combo = now - neonComboAt < COMBO_MS ? neonCombo : 0;
+  if(combo >= 3){
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillStyle = comboMult() > 1 ? '#FF9CF2' : '#FFFFFF';
+    ctx.font = `900 ${Math.round(24 * scale)}px sans-serif`;
+    ctx.fillText(`${combo} COMBO${comboMult() > 1 ? ` x${comboMult()}` : ''}`, 16 * scale, 14 * scale);
+  }
+  if(neonFrenzy){
+    const pulse = 0.5 + 0.5 * Math.sin(now / 90);
+    ctx.strokeStyle = `rgba(255,156,242,${(0.5 + 0.5 * pulse).toFixed(2)})`;
+    ctx.lineWidth = 8 * scale;
+    ctx.strokeRect(4 * scale, 4 * scale, canvas.width - 8 * scale, canvas.height - 8 * scale);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillStyle = '#FFE66D';
+    ctx.font = `900 ${Math.round((24 + 4 * pulse) * scale)}px sans-serif`;
+    ctx.fillText('FRENZY x2!', canvas.width - 16 * scale, 14 * scale);
+  }
 }
 
 // Between turns: the level's water, Jack waiting in the middle, and the
@@ -1649,6 +1912,12 @@ function startNeonRound(){
   let nextPickupAt = between(NEON_PICKUP_FIRST_MS);
   neonNextVentAt = 1400;
   neonNextChestAt = 700;
+  neonCombo = 0; neonComboAt = -1e9;
+  neonFrenzy = false;
+  neonSchools = new Map();
+  neonSharkWarn = null;
+  let nextSchoolAt = 1200 + Math.random() * 500;
+  let nextSharkAt = 2600 + Math.random() * 1200;
   const start = performance.now();
   neonBannerUntil = start + 1900;
   let lastTime = start;
@@ -1663,7 +1932,16 @@ function startNeonRound(){
     updateTimerHud(remaining);
 
     const W = worldW(neonCanvasResizer.getCanvas());
-    if(elapsedMs >= nextEnemyAt){ spawnNeonEnemy(W); nextEnemyAt = elapsedMs + between(lv.spawn); }
+    if(!neonFrenzy && remaining <= FRENZY_S){ neonFrenzy = true; sfxFrenzy(); }
+    const rate = neonFrenzy ? 0.5 : 1;   // FRENZY: twice as many creatures
+    if(elapsedMs >= nextEnemyAt){
+      spawnNeonEnemy(W);
+      if(Math.random() < 0.3) spawnNeonEnemy(W);   // sometimes two at once
+      nextEnemyAt = elapsedMs + between(lv.spawn) * 0.65 * rate;
+    }
+    if(elapsedMs >= nextSchoolAt && remaining > 1.5){ spawnNeonSchool(W); nextSchoolAt = elapsedMs + (2300 + Math.random() * 1000) * rate; }
+    if(elapsedMs >= nextSharkAt && !neonSharkWarn && remaining > 2){ warnNeonShark(W); nextSharkAt = elapsedMs + 3800 + Math.random() * 1600; }
+    if(neonSharkWarn && now >= neonSharkWarn.until){ spawnNeonShark(W); neonSharkWarn = null; }
     if(elapsedMs >= nextPickupAt){ spawnNeonPickup(W); nextPickupAt = elapsedMs + between(NEON_PICKUP_GAP_MS); }
 
     updateNeonGame(dt, elapsedMs);
@@ -1684,6 +1962,8 @@ export function cancelNeonRound(){
   neonFloatTexts = [];
   neonShockwaves = [];
   neonVents = [];
+  neonSharkWarn = null;
+  neonFrenzy = false;
   Object.keys(neonKeysDown).forEach(k => neonKeysDown[k] = false);
   if(state.neonRoundActive){
     state.neonRoundActive = false;
@@ -1704,6 +1984,8 @@ function finishNeonRound(){
   releaseNeonTrigger();
   neonSpaceDown = false;
   neonVents = [];
+  neonSharkWarn = null;
+  neonFrenzy = false;
 
   const playArea = document.getElementById('neonPlayArea');
   playArea.classList.add('idle');
@@ -1746,7 +2028,8 @@ export function debugNeonInternals(){
     W: worldW(canvas), bullets: state.neonBullets.length, pickups: state.neonPickups.length,
     player: { ...state.neonPlayer }, lastShotAt: state.neonLastShotAt,
     level: state.neonLevel, levels: LEVELS.length, levelName: currentLevel().name,
-    enemies: state.neonEnemies.map(e => e.type), vents: neonVents.length
+    enemies: state.neonEnemies.map(e => e.golden ? 'golden' : e.school ? 'school' : e.type), vents: neonVents.length,
+    combo: neonCombo, frenzy: neonFrenzy, sharkWarn: !!neonSharkWarn
   };
 }
 

@@ -35,7 +35,8 @@ function quoted(prompt){
 
 // Words that can't end an option: "the most / the tallest" was cut
 // after "most" ("the tallest / the most tall boy"), so take one more.
-const DANGLING = new Set(['the', 'a', 'an', 'most', 'more', 'very']);
+// Same for "to" / "don't" ("choose / to choose the music" gave "to").
+const DANGLING = new Set(['the', 'a', 'an', 'most', 'more', 'very', 'to', "don't", "doesn't", "didn't", 'not']);
 function slashChoices(prompt, answer){
   const q = quoted(prompt);
   if(!q || q.split(' / ').length !== 2) return null;
@@ -107,13 +108,27 @@ function wordOrderChoices(prompt, answer){
     return t.charAt(0).toUpperCase() + t.slice(1) + end;
   };
   const right = sentence.replace(/\s+/g, ' ');
+  // Swaps of two chunks: neighbours first (the most tempting mistakes),
+  // then any two. Never the two either side of "and" / "or": "juice and
+  // soup" for "soup and juice" is just as right.
+  const both = (i) => /^(and|or)$/i.test(parts[i] || '');
+  const swaps = [];
+  for(let i = 0; i < parts.length; i++) for(let j = i + 1; j < parts.length; j++){
+    if(j === i + 2 && both(i + 1)) continue;
+    swaps.push([i, j]);
+  }
+  const ordered = shuffle(swaps.filter(([i, j]) => j === i + 1)).concat(shuffle(swaps.filter(([i, j]) => j !== i + 1)));
+  // Nor one that just turns it into a question ("Is Everest the tallest
+  // mountain..."): a helping verb moved to the front.
+  const AUX = /^(is|are|was|were|am|will|can|do|does|did|have|has|should|would)$/i;
   const wrong = new Set();
-  for(const i of shuffle(parts.map((_, i) => i).slice(0, -1))){
+  for(const [i, j] of ordered){
     const arr = parts.slice();
-    [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    if(AUX.test(arr[0]) && !AUX.test(parts[0])) continue;
     const t = say(arr);
     if(norm(t) !== norm(right)) wrong.add(t);
-    if(wrong.size === 2) break;
+    if(wrong.size === 3) break;
   }
   if(!wrong.size) return null;
   return [right, ...wrong];
@@ -135,10 +150,67 @@ function bankChoices(q, bank){
     if(seen.has(norm(a))) continue;
     seen.add(norm(a));
     pool.push(a);
-    if(pool.length === 2) break;
+    if(pool.length === 3) break;
   }
   if(!pool.length) return null;
   return [answer, ...pool];
+}
+
+/* ---- Four options where it's safe (feedback 2026-12-02: "lots of
+   questions have only two options; make it four when possible") ----
+   "Which is correct? 'a / b'" and "X or Y?" questions come with one
+   right and one wrong option. These add up to two more wrong ones, but
+   only kinds that are wrong in ANY sentence (so the app never marks a
+   right answer wrong):
+   - a word from a small family gets other members that can't fit:
+     in / on -> at, to; have / has -> is, are; some / any -> lots, every;
+   - a comparative gets "more taller", a superlative "the most hottest";
+   - a modal + verb gets "will seeing" / "will to see";
+   - have / has + participle gets the other auxiliary ("has seen" when
+     the right one is "have seen": the subject only agrees with one).
+   "Is this correct?" stays Yes / No. */
+const FAMILIES = [
+  [['in', 'on', 'at'], ['at', 'to', 'in']],
+  [['have', 'has'], ['is', 'are']],
+  [["haven't", "hasn't"], ["isn't", "aren't"]],
+  [['is', 'are'], ['be', 'am']],
+  [['was', 'were'], ['be', 'been']],
+  [['some', 'any'], ['lots', 'every']],
+  [['will', "won't"], ['wills', 'will to']],
+  [['should', "shouldn't"], ['shoulds', 'should to']],
+  [['it', 'they'], ['he', 'she']],
+  [['want', 'wants'], ['wanting', 'to want']],
+  [['do', 'does', 'did'], ['done', 'doing']],
+  [['taste', 'tasted', 'tastes'], ['tasting']]
+];
+const IRREGULAR = { worse: ['more worse', 'worser'], better: ['more better', 'gooder'], 'the worst': ['the most worst', 'the worstest'] };
+const MODALS = new Set(['will', 'should', "shouldn't", "won't", 'can', "can't", 'must', 'did', 'does', 'do', "don't", "doesn't", "didn't", 'would']);
+const asCase = (model, t) => /^[A-Z]/.test(model) ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+function extraWrong(right, wrong){
+  const r = norm(right), w = norm(wrong);
+  const out = [];
+  for(const [fam, extra] of FAMILIES){
+    if(fam.includes(r) && fam.includes(w)) out.push(...extra.filter(e => e !== r && e !== w).map(e => asCase(right, e)));
+  }
+  let m;
+  // Only a real comparative pair: "taller / more tall", "hotter / hoter"
+  // (not "bitter / sweet": "more bitter" is fine English).
+  const sameWord = (a, b) => a.slice(0, 3) === b.replace(/^(more|most|the most|the) /, '').slice(0, 3);
+  if(!out.length && /^[a-z]+er$/.test(r) && (/^more /.test(w) || /er$/.test(w)) && sameWord(r, w)) out.push(`more ${right}`);
+  if(!out.length && IRREGULAR[r]) out.push(...IRREGULAR[r]);
+  if(!out.length && (m = r.match(/^the ([a-z]+est)$/)) && /^the /.test(w) && sameWord(m[1], w)) out.push(`the most ${m[1]}`);
+  if(!out.length && r === 'the best') out.push('the most best', 'the bestest');
+  if(!out.length && (m = r.match(/^more ([a-z]+)$/)) && /er$/.test(w) && sameWord(m[1], w)) out.push(`more ${wrong}`);
+  if(!out.length && (m = right.match(/^(\S+) ([a-z]+)$/)) && MODALS.has(norm(m[1])) && m[2] !== 'not'){
+    const ing = m[2].endsWith('e') && !m[2].endsWith('ee') ? m[2].slice(0, -1) + 'ing' : m[2] + 'ing';
+    out.push(`${m[1]} ${ing}`, `${m[1]} to ${m[2]}`);
+  }
+  if(!out.length && (m = right.match(/^(have|has|Have|Has) ([a-z]+)$/))){
+    const other = /^h/.test(m[1]) ? (m[1] === 'have' ? 'has' : 'have') : (m[1] === 'Have' ? 'Has' : 'Have');
+    out.push(`${other} ${m[2]}`);
+  }
+  const seen = new Set([r, w]);
+  return out.filter(t => { const k = norm(t); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, 2);
 }
 
 // Returns { correct, options } with the options in a random order, or
@@ -156,7 +228,56 @@ export function buildChoices(q, bank){
   else set = orChoices(p, q.answer);
   if(!set && !/^(is this|which is) correct\?/i.test(p) && !/^put the words/i.test(p)) set = bankChoices(q, bank);
   if(!set || set.length < 2) return null;
-  return { correct: set[0], options: shuffle(set) };
+  if(set.length === 2 && !/^is this correct\?/i.test(p)) set = set.concat(extraWrong(set[0], set[1]));
+  // An "a / b" pair still short of four: "Neither" and "Both" are always
+  // wrong there (each question has exactly one right option).
+  if(/^which is correct\?/i.test(p)) for(const t of ['Neither is correct', 'Both are correct']) if(set.length < 4) set = set.concat(t);
+  // "Neither" / "Both" go last, the way a quiz sets them out.
+  const last = set.filter(t => /^(Neither|Both) /.test(t));
+  return { correct: set[0], options: shuffle(set.filter(t => !last.includes(t))).concat(last) };
+}
+
+/* ---- The question, laid out (feedback 2026-12-02: "the question type
+   is all squished together with the question") ----
+   "Which is correct? 'Today is the hottest / the hotest day.'" becomes
+   a small label (the KIND: "Which is correct?") over the part to read,
+   with its quotes taken off, the two options marked, a gap drawn as a
+   line, word-order chunks as separate tiles and a trailing hint in
+   brackets ("(read)") on its own line. A prompt with no instruction in
+   front ("What is the comparative of 'tall'?") is shown whole. */
+const QUOTE_OPEN = /^['‘"“]/;
+export function promptParts(q){
+  let p = String(q.prompt || '').trim();
+  let kind = '', body = p, hint = '';
+  let m = p.match(/^(.{2,70}?[?:])\s+(['‘"“].*)$/);
+  if(m && !QUOTE_OPEN.test(m[1])){ kind = m[1]; body = m[2]; }
+  else if((m = p.match(/^([^?'‘"“]{2,60}:)\s+(.+)$/))){ kind = m[1]; body = m[2]; }
+  // A hint in brackets at the end: "(read)", "(it's irregular!)".
+  const h = body.match(/^(.*\S)\s+(\([^()]*\))$/);
+  if(h){ body = h[1]; hint = h[2]; }
+  const unq = body.match(/^['‘"“](.*)['’"”]$/);
+  if(kind && unq) body = unq[1];
+  kind = kind.replace(/:$/, '');
+  let html;
+  if(/^put the words in order/i.test(kind)){
+    html = body.split(' / ').map(c => `<span class="q-chip">${escapeHtml(c.trim())}</span>`).join(' ');
+  } else {
+    html = escapeHtml(body);
+    // Mark the two options of "a / b".
+    const pair = /^which is correct\?/i.test(kind) ? slashChoices(p, q.answer) : null;
+    const at = body.indexOf(' / ');
+    if(pair && at > 0 && body.indexOf(' / ', at + 1) === -1){
+      const before = body.slice(0, at), after = body.slice(at + 3);
+      const a = pair.find(o => before.endsWith(o)), b = pair.find(o => o !== a && after.startsWith(o));
+      if(a && b){
+        html = escapeHtml(before.slice(0, before.length - a.length)) +
+          `<span class="q-opt">${escapeHtml(a)}</span><span class="q-slash">/</span><span class="q-opt">${escapeHtml(b)}</span>` +
+          escapeHtml(after.slice(b.length));
+      }
+    }
+    html = html.replace(/_{2,}/g, '<span class="q-gap"></span>');
+  }
+  return { kind, html, hint };
 }
 
 // The speaking task under the answer. It used to be "Now make a sentence
@@ -170,25 +291,33 @@ export function buildChoices(q, bank){
 // - anything else (Yes, whole sentences): a speaking question from the
 //   lesson's own `followUps` (js/lessons.js), taken in turn so a game
 //   doesn't repeat one until it has used them all.
+// Since 2026-12-02 it is its own step, after the answer ("show the
+// answer, THEN bring up 'make a sentence with ___', then continue to the
+// game"): { title, html } where html is the big line (already escaped),
+// or null for no follow-up.
 const isShort = (t) => words(t).length <= 3 && !/[.?!,;:—–]/.test(t);
 let followupTurn = Math.floor(Math.random() * 6);
+const fuWord = (t) => `<span class="fu-word">${escapeHtml(t)}</span>`;
 export function followupFor(q){
   const answer = stripNote(String(q.answer || '')).trim();
-  if(!answer || /^e\.g\./i.test(answer)) return '';
+  if(!answer || /^e\.g\./i.test(answer)) return null;
   const p = String(q.prompt || '');
-  if(/^is this correct\?/i.test(p) && /^no\b/i.test(answer)) return 'Now everyone say the correct sentence together.';
-  if(/\?$/.test(answer)) return 'Now ask your partner the question. Can they answer it?';
+  if(/^is this correct\?/i.test(p) && /^no\b/i.test(answer)){
+    const fixed = answer.match(/['‘"“](.+)['’"”]/);
+    return { title: 'Now everyone say the correct sentence together', html: escapeHtml(fixed ? fixed[1] : answer.replace(/^no\W*/i, '')) };
+  }
+  if(/\?$/.test(answer)) return { title: 'Now ask your partner. Can they answer it?', html: escapeHtml(answer) };
   // "'ll / will" is one word written two ways: practise the full one.
   const parts = answer.split(' / ').filter(t => !/^['’]/.test(t));
   if(parts.length === 2 && parts.every(isShort)) {
-    return `Now make two sentences: one with <strong>${escapeHtml(parts[0])}</strong> and one with <strong>${escapeHtml(parts[1])}</strong>.`;
+    return { title: 'Now make two sentences, one with each', html: `${fuWord(parts[0])} <span class="fu-and">and</span> ${fuWord(parts[1])}` };
   }
   if(parts.length === 1 && isShort(parts[0]) && !/^(yes|no)\b/i.test(answer)) {
-    return `Now make a sentence using <strong>${escapeHtml(parts[0])}</strong>.`;
+    return { title: 'Now make a sentence with', html: fuWord(parts[0]) };
   }
   const pool = getCurrentLesson().followUps || [];
-  if(!pool.length) return '';
-  return escapeHtml(pool[followupTurn++ % pool.length]);
+  if(!pool.length) return null;
+  return { title: 'Now talk about it', html: escapeHtml(pool[followupTurn++ % pool.length]) };
 }
 
 // Every team game asks its turn question through this. Every other turn
@@ -202,5 +331,5 @@ export function followupFor(q){
 export function askTeamQuestion(q, bank, turnIndex, { label = '' } = {}){
   markAsked(q);
   const choices = turnIndex % 2 === 1 ? buildChoices(q, homeBank(q) || bank) : null;
-  return showQuestionModal(q.prompt, q.answer, { followup: followupFor(q), choices, label });
+  return showQuestionModal(promptParts(q), q.answer, { followup: followupFor(q), choices, label });
 }

@@ -141,7 +141,7 @@ async function openRound(page, { stepIndex, prefix }) {
   await page.click(`#${prefix}BeginTurnBtn`);
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
   await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn');
+  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
   await page.waitForTimeout(250);
 }
 

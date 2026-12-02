@@ -34,6 +34,16 @@
     content:''; position:absolute; left:-15px; top:21px;
     width:30px; height:6px; border-radius:0 0 4px 4px; background:#2E9E5B;
   }
+  /* A banana (a crescent) and a kiwi slice (2026-12-02). */
+  .fruit-legend-swatch.banana{
+    width:34px; height:16px; margin-top:6px;
+    border-radius:0 0 50% 50% / 0 0 100% 100%;
+    background:#FFE14D; box-shadow:inset 0 -4px 0 #E8C21E, 0 3px 8px rgba(0,0,0,0.25);
+  }
+  .fruit-legend-swatch.kiwi{
+    width:30px; height:30px; border-radius:50%;
+    background: radial-gradient(circle, #F1F8D0 0 24%, #8BC34A 26% 80%, #7A5A30 82%);
+  }
   .fruit-legend-swatch.golden{
     width:30px; height:30px;
     background:#FFD23F;
