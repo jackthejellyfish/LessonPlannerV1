@@ -19,7 +19,7 @@ import { DICE_QUESTIONS } from '../content/dice.js';
    The physics: each throw is simulated in full up front (fixed 1/120 s
    steps: gravity and bounces in the air, friction on the felt, the rim,
    spin), then played back frame by frame as transforms only. Working
-   it out first means the throw always settles within ~2.4 s, the
+   it out first means the throw always settles within ~1.8 s, the
    landing face is chosen fairly before it starts (the tumbles are
    arranged to finish on it) and a cancelled roll just stops the
    playback. Nothing runs between rolls.
@@ -29,7 +29,9 @@ import { DICE_QUESTIONS } from '../content/dice.js';
    land over the next stage.
 ========================================================= */
 const DT = 1 / 120;
-const MAX_ROLL_S = 2.4;
+// Cut from 2.4 s on 2026-12-02 ("feels laggy"): a throw now takes about
+// a second, so the question comes up while the class is still watching.
+const MAX_ROLL_S = 1.8;
 const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
 // Faces next to a face (a dice tips onto one of these): not itself and
 // not its opposite (opposite faces add up to 7).
@@ -101,10 +103,14 @@ function clack(strength = 1, knock = false){
 function pipsHtml(n){
   return Array.from({ length: 9 }, (_, i) => `<span class="pip${PIPS[n].includes(i + 1) ? ' on' : ''}"></span>`).join('');
 }
+// The rolling dice's nine pips are built once; a face only switches
+// which of them show (CSS, by data-pips), so a tumble costs a style
+// change, not new elements.
+pips.innerHTML = '<span class="pip"></span>'.repeat(9);
 function setFace(n){
   if(n === shownFace) return;
   shownFace = n;
-  pips.innerHTML = pipsHtml(n);
+  pips.dataset.pips = n;
   top.dataset.face = n;
 }
 
@@ -113,7 +119,7 @@ function traySize(){ return { w: felt.clientWidth, h: felt.clientHeight }; }
 function layout(){
   const { w, h } = traySize();
   if(!w || !h) return false;
-  D = Math.round(Math.min(w, h) * 0.24);
+  D = Math.round(Math.min(w, h) * 0.26);
   for(const el of [body, shadow]){ el.style.width = `${D}px`; el.style.height = `${D}px`; }
   body.style.fontSize = `${D}px`;    // the dice's edges and pips are sized in em
   const R = D * 0.6;
@@ -143,7 +149,7 @@ function simulate(w, h, n){
   const base = Math.min(w, h);
   let x = clamp(pos.nx * w, minX, maxX), y = clamp(pos.ny * h, minY, maxY), z = 0, a = pos.a;
   const dir = rand() * Math.PI * 2;
-  const v0 = base * (2.2 + rand());
+  const v0 = base * (2.4 + rand());
   let vx = Math.cos(dir) * v0, vy = Math.sin(dir) * v0;
   let vz = D * (5.5 + rand() * 1.5);
   const g = D * 30;
@@ -168,12 +174,12 @@ function simulate(w, h, n){
       // Rolling on the felt: friction (a share of the speed and a bit more).
       const sp = Math.hypot(vx, vy);
       if(sp > 0){
-        const ns = Math.max(0, sp * Math.exp(-3 * DT) - base * 0.9 * DT);
+        const ns = Math.max(0, sp * Math.exp(-4 * DT) - base * 1.3 * DT);
         vx *= ns / sp; vy *= ns / sp;
       }
       va *= Math.exp(-5 * DT);
     }
-    if(t > 1.6){ vx *= 0.9; vy *= 0.9; va *= 0.9; }   // never a long crawl
+    if(t > 1.1){ vx *= 0.88; vy *= 0.88; va *= 0.88; }   // never a long crawl
     x += vx * DT; y += vy * DT; a += va * DT;
 
     // The wooden rim.
@@ -213,7 +219,7 @@ function simulate(w, h, n){
   const last = frames[frames.length - 1];
   const K = Math.max(1, frames.reduce((m, f) => Math.max(m, f.fi), 0));
   const target = Math.round(last.a / 90) * 90;
-  const SNAP = Math.round(0.2 / DT);
+  const SNAP = Math.round(0.16 / DT);
   for(let i = 1; i <= SNAP; i++){
     const k = 1 - Math.pow(1 - i / SNAP, 3);
     frames.push({ x: last.x, y: last.y, z: 0, a: last.a + (target - last.a) * k, p: -1, ax: 'X', fi: K });

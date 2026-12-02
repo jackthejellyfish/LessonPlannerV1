@@ -1,0 +1,50 @@
+  /* ---- Jelly Dance (Stage 22, added 2026-12-02) ----
+     Reuses .inv-play-area/.inv-canvas like every canvas game. Only the
+     legend swatches, the hint colour, the Begin-turn placement and the
+     song picker's difficulty colours are stage-specific. */
+  .dance-legend-swatch{ display:block; position:relative; }
+  /* A note bubble with its arrow. */
+  .dance-legend-swatch.perfect, .dance-legend-swatch.good{
+    width:28px; height:28px; border-radius:50%;
+    box-shadow:inset 0 0 0 2px #fff;
+  }
+  .dance-legend-swatch.perfect{ background:#FF6FB5; }
+  .dance-legend-swatch.good{ background:#4DE1FF; opacity:0.8; }
+  .dance-legend-swatch.perfect::after, .dance-legend-swatch.good::after{
+    content:''; position:absolute; inset:7px;
+    background:#fff; clip-path:polygon(100% 50%, 52% 6%, 52% 32%, 0 32%, 0 68%, 52% 68%, 52% 94%);
+  }
+  .dance-legend-swatch.good::after{ transform:rotate(-90deg); }
+  /* A row of bubbles: a combo. */
+  .dance-legend-swatch.combo{
+    width:12px; height:12px; border-radius:50%; margin:0 16px;
+    background:#FFD84D;
+    box-shadow:-15px 0 0 #FF6FB5, 15px 0 0 #7CFF8A;
+  }
+  /* Fever: a disco ball. */
+  .dance-legend-swatch.fever{
+    width:26px; height:26px; border-radius:50%;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.75) 0 3px, transparent 3px 6px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.75) 0 3px, transparent 3px 6px),
+      #B04CFF;
+    box-shadow:0 0 10px rgba(255,124,240,0.8);
+  }
+
+  #dancePlayArea #danceBeginTurnBtn{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    z-index:23; font-size:clamp(15px,2vh,18px); padding:clamp(10px,1.6vh,16px) clamp(20px,3vw,32px);
+  }
+  .inv-play-area:not(.idle) #danceBeginTurnBtn{ display:none; }
+  .dance-hint{ color:#FFE6FA; }
+  /* Taps on the pads must not scroll or zoom the page mid-song. */
+  #dancePlayArea:not(.idle){ touch-action:none; }
+  #danceCanvas{ touch-action:none; }
+
+  /* The song picker (shared .game-picker in base.css), coloured by difficulty. */
+  .dance-song-picker button.lvl-easy{ border-color:rgba(124,255,178,0.7); }
+  .dance-song-picker button.lvl-medium{ border-color:rgba(255,200,61,0.75); }
+  .dance-song-picker button.lvl-hard{ border-color:rgba(255,107,107,0.8); }
+  .dance-song-picker button.lvl-easy.active{ background:#7CFFB2; border-color:#7CFFB2; color:#0B3F2A; }
+  .dance-song-picker button.lvl-medium.active{ background:#FFC83D; border-color:#FFC83D; color:#4A3300; }
+  .dance-song-picker button.lvl-hard.active{ background:#FF6B6B; border-color:#FF6B6B; color:#4A0A0A; }

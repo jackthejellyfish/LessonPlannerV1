@@ -21,7 +21,16 @@ export const LESSONS = [
     printRulesSubtitle: 'Spelling rules for forming comparative adjectives',
     printWorksheetTitle: 'Comparative Adjectives — Practice Worksheet',
     printFooter: 'Comparative Adjectives — Teacher Jack\u2019s Lesson Planner',
-    mcQuestionTemplate: (word) => `What is the comparative of '${word}'?`
+    mcQuestionTemplate: (word) => `What is the comparative of '${word}'?`,
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now compare two people in your class.",
+      "Now compare two animals you like.",
+      "Now compare your town and a big city.",
+      "Now compare two foods. Which one is better?",
+      "Now compare two sports. Which one is more exciting?",
+      "Now compare today and yesterday."
+    ]
   },
   {
     id: 'health',
@@ -33,7 +42,16 @@ export const LESSONS = [
     printRulesSubtitle: 'Giving health advice with should / shouldn’t',
     printWorksheetTitle: 'Health: Should & Shouldn’t — Practice Worksheet',
     printFooter: 'Health: Should & Shouldn’t — Teacher Jack\u2019s Lesson Planner',
-    mcQuestionTemplate: (word) => `You've got ${word}. What should you do?`
+    mcQuestionTemplate: (word) => `You've got ${word}. What should you do?`,
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now tell your partner a problem. Your partner gives you advice.",
+      "Your friend has got a cold. Now give them some advice.",
+      "Now say one thing you shouldn’t do when you’re ill.",
+      "Now say one thing you should do every day to stay healthy.",
+      "Your friend is very tired. Now tell them what they should do.",
+      "Now say what you should do when you’ve got a sore throat."
+    ]
   },
   {
     id: 'comparatives-superlatives',
@@ -45,7 +63,16 @@ export const LESSONS = [
     printRulesSubtitle: 'Spelling rules for comparative and superlative adjectives',
     printWorksheetTitle: 'Comparatives & Superlatives \u2014 Practice Worksheet',
     printFooter: 'Comparatives & Superlatives \u2014 Teacher Jack\u2019s Lesson Planner',
-    mcQuestionTemplate: (word) => `What are the comparative and superlative of '${word}'?`
+    mcQuestionTemplate: (word) => `What are the comparative and superlative of '${word}'?`,
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say who is the tallest person in your family.",
+      "Now say the best food in the world. Why?",
+      "Now compare two animals. Then say which animal is the biggest of all.",
+      "Now say the most beautiful place you know.",
+      "Now say the easiest subject at school. Is it easier than English?",
+      "Now say the funniest film you’ve seen."
+    ]
   },
   {
     id: 'will-wont',
@@ -57,7 +84,16 @@ export const LESSONS = [
     printRulesSubtitle: 'Talking about the future with will and won\u2019t',
     printWorksheetTitle: 'Will & Won\u2019t \u2014 Practice Worksheet',
     printFooter: 'Will & Won\u2019t \u2014 Teacher Jack\u2019s Lesson Planner',
-    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:')
+    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:'),
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say one thing you will do this weekend.",
+      "Now say one thing you won’t do tomorrow.",
+      "Now make a prediction: what will the weather be like tomorrow?",
+      "Now make a promise to your partner. Start with “I will…”.",
+      "Now say what life will be like in 2050.",
+      "Now ask your partner a question with “Will you…?”."
+    ]
   },
   {
     id: 'present-perfect',
@@ -69,7 +105,16 @@ export const LESSONS = [
     printRulesSubtitle: 'Talking about experience with have/has + past participle',
     printWorksheetTitle: 'Present Perfect \u2014 Practice Worksheet',
     printFooter: 'Present Perfect \u2014 Teacher Jack\u2019s Lesson Planner',
-    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:')
+    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:'),
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say something you have done this year.",
+      "Now say something you have never done.",
+      "Now ask your partner: “Have you ever…?”",
+      "Now say a country you have been to, or have never been to.",
+      "Now say a food you have never eaten.",
+      "Now say a film you have seen twice."
+    ]
   },
   {
     id: 'amusement-park',
@@ -81,7 +126,16 @@ export const LESSONS = [
     printRulesSubtitle: 'Past simple (regular and irregular) and -ing / -ed adjectives',
     printWorksheetTitle: 'At the Amusement Park — Practice Worksheet',
     printFooter: 'At the Amusement Park — Teacher Jack\u2019s Lesson Planner',
-    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:')
+    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:'),
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say what you did last weekend.",
+      "Now say a ride you went on. Was it exciting or scary?",
+      "Now say when you were bored. Why were you bored?",
+      "Now ask your partner: “What did you do yesterday?”",
+      "Now tell us about a great day out. Where did you go?",
+      "Now say something amazing you saw. Were you amazed?"
+    ]
   },
   {
     id: 'party-fun',
@@ -93,7 +147,16 @@ export const LESSONS = [
     printRulesSubtitle: 'Future plans with will: positive, negative, Wh- and Yes/No questions',
     printWorksheetTitle: 'Party Fun: Who Will…? — Practice Worksheet',
     printFooter: 'Party Fun: Who Will…? — Teacher Jack\u2019s Lesson Planner',
-    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:')
+    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:'),
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say what you will do to help at a party.",
+      "Now ask your partner: “Will you dance at the party?”",
+      "Now say who will bring the cake to our class party.",
+      "Now say one thing you won’t do at a party.",
+      "Now ask: “Who will play the music?” Your partner answers.",
+      "Now plan a party: say what you will bring."
+    ]
   },
   {
     // From the Unit 2 "At School" pages: In the Classroom (have got /
@@ -107,7 +170,16 @@ export const LESSONS = [
     printRulesSubtitle: 'have got / has got and want / wants: statements and questions',
     printWorksheetTitle: 'At School — Practice Worksheet',
     printFooter: 'At School: I’ve Got… / I Want… — Teacher Jack\u2019s Lesson Planner',
-    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:')
+    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:'),
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say what you’ve got in your pencil case.",
+      "Now say what you want for lunch today.",
+      "Now ask your partner: “What have you got?”",
+      "Now say what your friend has got on their desk.",
+      "Now ask your partner: “What do you want for dinner?”",
+      "Now say one thing you haven’t got today."
+    ]
   },
   {
     id: 'months-weather',
@@ -119,7 +191,16 @@ export const LESSONS = [
     printRulesSubtitle: 'Months and dates (in / on), weather words and the four seasons',
     printWorksheetTitle: 'Months, Weather and Seasons — Practice Worksheet',
     printFooter: 'Months, Weather and Seasons — Teacher Jack\u2019s Lesson Planner',
-    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:')
+    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:'),
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say when your birthday is.",
+      "Now say what the weather is like today.",
+      "Now say your favourite season. Why do you like it?",
+      "Now say what the weather is like in summer where you live.",
+      "Now ask your partner: “When’s your birthday?”",
+      "Now say what month it is, and what the weather is like."
+    ]
   },
   {
     // Food and drink (2026-11-23): countable / uncountable nouns with
@@ -133,7 +214,16 @@ export const LESSONS = [
     printRulesSubtitle: 'Countable and uncountable nouns, a / an, some / any, and restaurant phrases',
     printWorksheetTitle: 'Food and Drink — Practice Worksheet',
     printFooter: 'Food and Drink: Some and Any — Teacher Jack’s Lesson Planner',
-    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:')
+    mcQuestionTemplate: (word) => word  // the question speaks for itself (no 'Choose the correct answer:'),
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say what there is in your fridge at home.",
+      "Now order your favourite meal: “Can I have…, please?”",
+      "Now ask your partner: “Is there any juice in your lunch box?”",
+      "Now say two things there aren’t in your kitchen.",
+      "Now say what there is on your plate at lunch. Use some.",
+      "Now ask your partner: “Are there any apples at home?”"
+    ]
   },
   {
     // Unit 3 "At the Buffet" textbook pages (2026-11-27).
@@ -146,7 +236,16 @@ export const LESSONS = [
     printRulesSubtitle: 'have → had, What did you have…?, How did it taste?, and taste words',
     printWorksheetTitle: 'At the Buffet — Practice Worksheet',
     printFooter: 'At the Buffet: How Did It Taste? — Teacher Jack’s Lesson Planner',
-    mcQuestionTemplate: (word) => word
+    mcQuestionTemplate: (word) => word,
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say what you had for breakfast today. How did it taste?",
+      "Now ask your partner: “What did you have for lunch?”",
+      "Now say a food that tasted sweet.",
+      "Now say a food that tasted spicy, or sour!",
+      "Now say what you had for dinner yesterday.",
+      "Now ask your partner: “How did your lunch taste?”"
+    ]
   },
   {
     // Unit 3 "At the Market" textbook pages (2026-11-27).
@@ -159,7 +258,16 @@ export const LESSONS = [
     printRulesSubtitle: 'have got / has got, some and any, and short answers',
     printWorksheetTitle: 'At the Market — Practice Worksheet',
     printFooter: 'At the Market: Have You Got Any…? — Teacher Jack’s Lesson Planner',
-    mcQuestionTemplate: (word) => word
+    mcQuestionTemplate: (word) => word,
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say what you’ve got in your fridge at home.",
+      "Now ask your partner: “Have you got any fruit in your bag?”",
+      "Now say two things you haven’t got at home.",
+      "Now be the farmer: say what you’ve got at your market stall.",
+      "Now say what your friend has got for lunch.",
+      "Now ask your partner: “Have you got any cheese at home?”"
+    ]
   }
 ];
 

@@ -16,8 +16,9 @@
    multiple choice. buildChoices() returns null whenever it can't make
    a fair set of options, and the question is then asked the usual way.
 ========================================================= */
-import { shuffle, showQuestionModal } from './utils.js';
+import { shuffle, showQuestionModal, escapeHtml } from './utils.js';
 import { markAsked, homeBank } from './questionDeck.js';
+import { getCurrentLesson } from './lessons.js';
 
 const norm = (t) => String(t).toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;:"]/g, '').replace(/\s+/g, ' ').trim();
 // The answer without a teacher's note in brackets: "Pizza is better
@@ -158,6 +159,38 @@ export function buildChoices(q, bank){
   return { correct: set[0], options: shuffle(set) };
 }
 
+// The speaking task under the answer. It used to be "Now make a sentence
+// using <answer>" every time, which read badly after "Yes - that's
+// correct!" or a whole sentence (feedback 2026-12-02). Now it suits the
+// question:
+// - a word or short phrase: make a sentence using it (as before);
+// - two forms ("prettier / the prettiest"): a sentence with each;
+// - "Is this correct?" answered No: say the corrected sentence;
+// - an answer that is a question: ask a partner for real;
+// - anything else (Yes, whole sentences): a speaking question from the
+//   lesson's own `followUps` (js/lessons.js), taken in turn so a game
+//   doesn't repeat one until it has used them all.
+const isShort = (t) => words(t).length <= 3 && !/[.?!,;:—–]/.test(t);
+let followupTurn = Math.floor(Math.random() * 6);
+export function followupFor(q){
+  const answer = stripNote(String(q.answer || '')).trim();
+  if(!answer || /^e\.g\./i.test(answer)) return '';
+  const p = String(q.prompt || '');
+  if(/^is this correct\?/i.test(p) && /^no\b/i.test(answer)) return 'Now everyone say the correct sentence together.';
+  if(/\?$/.test(answer)) return 'Now ask your partner the question. Can they answer it?';
+  // "'ll / will" is one word written two ways: practise the full one.
+  const parts = answer.split(' / ').filter(t => !/^['’]/.test(t));
+  if(parts.length === 2 && parts.every(isShort)) {
+    return `Now make two sentences: one with <strong>${escapeHtml(parts[0])}</strong> and one with <strong>${escapeHtml(parts[1])}</strong>.`;
+  }
+  if(parts.length === 1 && isShort(parts[0]) && !/^(yes|no)\b/i.test(answer)) {
+    return `Now make a sentence using <strong>${escapeHtml(parts[0])}</strong>.`;
+  }
+  const pool = getCurrentLesson().followUps || [];
+  if(!pool.length) return '';
+  return escapeHtml(pool[followupTurn++ % pool.length]);
+}
+
 // Every team game asks its turn question through this. Every other turn
 // (the 2nd, 4th, ...) is multiple choice when the question allows it, so
 // a game always mixes the two, and a game's first question is always
@@ -169,5 +202,5 @@ export function buildChoices(q, bank){
 export function askTeamQuestion(q, bank, turnIndex, { label = '' } = {}){
   markAsked(q);
   const choices = turnIndex % 2 === 1 ? buildChoices(q, homeBank(q) || bank) : null;
-  return showQuestionModal(q.prompt, q.answer, { showFollowup: true, choices, label });
+  return showQuestionModal(q.prompt, q.answer, { followup: followupFor(q), choices, label });
 }

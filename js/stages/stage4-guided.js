@@ -124,7 +124,9 @@ document.getElementById('semiCheck').addEventListener('click', () => {
   if(state.semiChecked) return;
   const item = SEMI_ITEMS[state.semiIndex];
   const built = state.semiAnswer.map(c => c.text).join(' ');
-  const target = item.chips.join(' ');
+  // Another order can be just as right ("juice and soup" for "soup and
+  // juice"); the content lists those as `alts`.
+  const accepted = [item.chips.join(' '), ...(item.alts || [])];
   const feedback = document.getElementById('semiFeedback');
   const strip = document.getElementById('answerStrip');
 
@@ -133,7 +135,7 @@ document.getElementById('semiCheck').addEventListener('click', () => {
   strip.classList.remove('correct', 'incorrect');
   void strip.offsetWidth;
 
-  if(built === target){
+  if(accepted.includes(built)){
     cancelSemiTimer();
     state.semiScore += 10;
     sfxCorrect();

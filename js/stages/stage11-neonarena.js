@@ -14,105 +14,113 @@ import { createShakeState, triggerShake, applyShake, spawnShockwave, updateShock
 import { createTimerHud, setTimerFill, replayClass } from '../hud.js';
 import { particleCount, noteFrame } from '../quality.js';
 
-// Rising "+N" text on every kill — same shared canvas float-text helper
-// every other canvas game uses.
+/* =========================================================
+   STAGE 15 — JELLY BLASTER (was Neon Arena)
+   Reworked 2026-12-02 ("rework Neon Arena into a jellyfish game,
+   similar concept: underwater theme, different levels, fun
+   animations"). The game is the same: a team answers a question, then
+   for 10 seconds Jack the jellyfish swims around (WASD / arrows, or a
+   held finger) and holds the mouse (or SPACE) to blow bubbles at the
+   grumpy sea creatures swimming in from every edge. Touching one costs
+   a heart (a warning only; the round always runs its full time).
+   Bubble power-ups float in the water: swim through them.
+
+   Six levels, easiest first; each lap of turns moves on a level and
+   the teacher can pick one between turns. Each level has its own look
+   and one thing of its own:
+     Coral Reef     (easy)   the plain game
+     Kelp Forest    (easy)   a current sways back and forth and pushes everyone
+     Sunken Ship    (medium) treasure chests on the sea bed: pop one open for +5
+     Frozen Sea     (medium) slippery: Jack slides and takes a moment to stop
+     Volcano Vents  (hard)   vents erupt: anything caught in the column pops (points!)
+     The Deep       (hard)   dark water, glowing creatures, and the anglerfish always comes
+
+   The ids, the `neon` prefix and state fields keep the old name (like
+   Football's `hoop`), so the shared helpers and the tests still fit.
+
+   WORLD UNITS (2026-11-22): the arena is 100 units tall and worldW wide
+   (~190 on a classroom board), so one unit is the same distance both
+   ways, as in Balloon Pop and Whack-a-Jelly.
+
+   Performance: each level's water, light and scenery are drawn once per
+   canvas size (createBackdrop). Per frame: the creatures (a few fills
+   each), the bubbles in two batched paths, ~30 drifting specks, and the
+   level's one animated thing (kelp ribbons in one fill, a vent column).
+   No shadowBlur; glows go through drawGlow (skipped in lite mode).
+   Measured 2026-12-02 at 2560x1440, CPU 6x: 58-60fps live; main thread
+   busy ~16% unthrottled (Neon was ~8%): the creatures have more detail
+   (eyes, fins, claws). Each part costs a few percent (creatures ~4,
+   rising bubbles ~3, Jack ~2), so there is no single thing to cut.
+========================================================= */
+// Rising "+N" text, screen shake and pop rings (shared canvas helpers).
 let neonFloatTexts = [];
-// Shake + shockwave on an enemy kill — a Warden (boss) kill originally
-// had this and nothing else did (2026-08 consistency pass), mirroring
-// Star Defender's own boss-kill treatment; every kill now gets a
-// scaled-down version so all hits feel like they land, not just bosses
-// — same "scale with severity" convention Star Defender's own
-// triggerShake(invShake, ...) call already uses. Only a Warden kill
-// still gets the big shockwave ring — that's still this game's single
-// biggest moment.
 let neonShake = createShakeState();
 let neonShockwaves = [];
 
-/* =========================================================
-   STAGE 11 — NEON ARENA
-   Team-turn structure identical to the other canvas games:
-   answer a question, then survive a 20-second round. The new
-   ingredient here (this app's first) is free keyboard movement —
-   WASD/arrow keys move the player around the arena in any
-   direction, fully decoupled from aiming, while a click (or tap)
-   fires toward that point. Enemies home in loosely from the
-   edges; touching one costs a life exactly like Star Defender's
-   `invLives` — a cosmetic warning, not a fail-state, so the round
-   always runs the full clock regardless of lives remaining (same
-   behavior, just carried over deliberately for consistency).
-   Pickups sit in the arena and are collected by walking over them
-   (shooting isn't needed since the player already moves freely).
-   All audio is synthesized (Web Audio oscillators/noise) — no
-   audio files, matching this app's sound system everywhere else.
-========================================================= */
-/* =========================================================
-   WORLD UNITS (reworked 2026-11-22: "feels very squashed")
-   Everything used to live in percentages of the arena's width AND
-   height separately, so on a wide board one "unit" sideways was twice
-   one unit up and down: the ship crossed the screen twice as fast
-   sideways, bullets flew off the angle you clicked, and hit circles
-   were really ellipses. Now the arena is 100 units tall and as wide as
-   the screen's shape makes it (worldW, ~190 on a classroom board), the
-   same scheme Balloon Pop and Whack-a-Jelly use. One unit is the same
-   distance in every direction.
-========================================================= */
 const NEON_ROUND_SECONDS = 10;   // was 20 (cut 2026-11-23)
 const NEON_MAX_LIVES = 3;
-const NEON_PLAYER_R = 3.2;
+const NEON_PLAYER_R = 3.6;        // hit radius
+const JACK_DRAW = 1.3;            // Jack is drawn a bit bigger than his hit circle (his tentacles don't count)
 const NEON_PLAYER_SPEED = 62;     // units/second
 
-/* ---- Shooting (reworked 2026-11-22) ----
-   Hold the mouse (or a finger, or SPACE) to keep firing toward the
-   pointer, instead of one shot per click with clicks inside the cooldown
-   silently swallowed. Shots are small bright bolts with a short trail,
-   a little aim assist pulls a near miss onto the enemy it was meant for
-   (these are young players on a big screen), and a hit knocks the enemy
-   back so every shot visibly lands. */
+/* ---- Bubbles (shooting, reworked 2026-11-22) ----
+   Hold the mouse (or a finger, or SPACE) to keep blowing bubbles toward
+   the pointer. A little aim assist pulls a near miss onto the creature
+   it was meant for, and a hit knocks the creature back. */
 const NEON_FIRE_MS = 150;            // held fire cadence
 const NEON_FIRE_MS_OVERDRIVE = 90;
 const NEON_TAP_MIN_MS = 70;          // a fresh press always fires if this long since the last shot
-const NEON_BULLET_SPEED = 190;       // units/second
-const NEON_BULLET_SPEED_OVERDRIVE = 270;
-const NEON_BULLET_R = 1.1;           // hit radius (a touch forgiving)
-const NEON_BULLET_R_POWER = 1.7;
-const NEON_POWER_PIERCE = 2;         // a Power Core shot carries on through this many more enemies
+const NEON_BULLET_SPEED = 170;       // units/second
+const NEON_BULLET_SPEED_OVERDRIVE = 250;
+const NEON_BULLET_R = 1.2;           // hit radius (a touch forgiving)
+const NEON_BULLET_R_POWER = 1.8;
+const NEON_POWER_PIERCE = 2;         // a pearl carries on through this many more creatures
 const NEON_AIM_ASSIST = 0.17;        // radians (~10 degrees) either side of the aim
 const NEON_SPREAD_PELLETS = 5;
 const NEON_SPREAD_ARC = 0.5;
 
 /* ---- Power-ups (feedback 2026-11-22: "make power ups more common") ----
-   Up to three on the floor at once, the first within two seconds, then
-   every 2.5-4s, and a destroyed enemy sometimes drops one. They last
-   POWERUP_MS each (collecting the same again tops it back up) rather
-   than the whole round, so the extra ones still mean something. */
+   Up to three in the water at once, the first within two seconds, then
+   every 2.5-4s, and a popped creature sometimes drops one. They last
+   POWERUP_MS each (collecting the same again tops it back up). */
 const NEON_POWERUP_MS = 10000;
 const NEON_PICKUP_LIFE_MS = 8000;
 const NEON_PICKUP_MAX = 3;
 const NEON_PICKUP_FIRST_MS = [1200, 2200];
 const NEON_PICKUP_GAP_MS = [2600, 4200];
 const NEON_DROP_CHANCE = 0.1;
-const NEON_PICKUP_R = 2.6;
+const NEON_PICKUP_R = 2.8;
 
-const NEON_PLAYER_COLOR = '#B6FF3C';
-const NEON_DRIFTER_COLOR = '#FF3EA5';
-const NEON_ZAPPER_COLOR = '#00E5FF';
-const NEON_JUGGERNAUT_COLOR = '#7B5CFF';
-const NEON_WARDEN_COLOR = '#FF7A18';
-const NEON_POWER_COLOR = '#FFE94A';
-const NEON_OVERDRIVE_COLOR = '#3EC1FF';
-const NEON_SPREAD_COLOR = '#FF5CF4';
-const NEON_BOMB_COLOR = '#FF3B3B';
-// Nova Bomb shrapnel — see triggerNeonNovaBomb.
+// Jack (the app's jellyfish, img/jellyfish.svg) and the creatures.
+const JACK_BELL = '#B7A4E6';
+const JACK_LIGHT = '#D6CAF6';
+const JACK_TENTACLE = '#A996D8';
+const FISH_COLOR = '#FF8A3D';
+const FISH_FIN = '#FFC15E';
+const SQUID_COLOR = '#FF5FA8';
+const CRAB_COLOR = '#E8453C';
+const CRAB_DARK = '#A82A22';
+const ANGLER_COLOR = '#2F6378';
+const ANGLER_LURE = '#FFF27A';
+const CHEST_COLOR = '#8B5A2B';
+const GOLD = '#FFC83D';
+// Power-up colours.
+const NEON_POWER_COLOR = '#FFE9A8';      // Pearl Power: pearls pop through creatures
+const NEON_OVERDRIVE_COLOR = '#3EC1FF';  // Turbo Bubbles: faster
+const NEON_SPREAD_COLOR = '#FF7CF0';     // Bubble Fan: five at once
+const NEON_BOMB_COLOR = '#FF8A3D';       // Bubble Bomb: a ring of bubbles
+// Bubble Bomb's ring — see triggerNeonNovaBomb.
 const NEON_SHRAPNEL_COUNT = 18;
-const NEON_SHRAPNEL_SPEED = 190;
+const NEON_SHRAPNEL_SPEED = 170;
 const NEON_SHRAPNEL_MAX_DIST = 62;
 const NEON_SHRAPNEL_HIT_R = 4.6;
 
 function neonEnemyColor(type){
-  return type === 'drifter' ? NEON_DRIFTER_COLOR
-       : type === 'zapper' ? NEON_ZAPPER_COLOR
-       : type === 'juggernaut' ? NEON_JUGGERNAUT_COLOR
-       : NEON_WARDEN_COLOR;
+  return type === 'drifter' ? FISH_COLOR
+       : type === 'zapper' ? SQUID_COLOR
+       : type === 'juggernaut' ? CRAB_COLOR
+       : type === 'chest' ? GOLD
+       : ANGLER_LURE;
 }
 function neonPickupColor(type){
   return type === 'power' ? NEON_POWER_COLOR
@@ -122,69 +130,75 @@ function neonPickupColor(type){
 }
 
 /* =========================================================
+   LEVELS
+   `mix` is the share of fish / squid / crabs, `spawn` the gap between
+   creatures (ms), `boss` the chance the anglerfish turns up, `speed` a
+   multiplier on every creature's speed. The flags switch on the level's
+   own feature (see the header).
+========================================================= */
+const LEVELS = [
+  { name: 'Coral Reef', diff: 'easy', theme: 'reef', spawn: [640, 1150], mix: [0.72, 0.1, 0.18], boss: 0.3, speed: 0.9,
+    tip: 'Blow bubbles at the grumpy fish!' },
+  { name: 'Kelp Forest', diff: 'easy', theme: 'kelp', spawn: [600, 1100], mix: [0.6, 0.2, 0.2], boss: 0.35, speed: 0.95, current: true,
+    tip: 'The current pushes everyone. Swim against it!' },
+  { name: 'Sunken Ship', diff: 'medium', theme: 'ship', spawn: [560, 1050], mix: [0.55, 0.15, 0.3], boss: 0.4, speed: 1, treasure: true,
+    tip: 'Pop the treasure chests open for +5!' },
+  { name: 'Frozen Sea', diff: 'medium', theme: 'ice', spawn: [540, 1000], mix: [0.5, 0.3, 0.2], boss: 0.4, speed: 1, ice: true,
+    tip: 'Brrr, slippery! Jack slides on the ice.' },
+  { name: 'Volcano Vents', diff: 'hard', theme: 'volcano', spawn: [480, 950], mix: [0.5, 0.25, 0.25], boss: 0.5, speed: 1.1, vents: true,
+    tip: 'Lure creatures over a vent: when it erupts, they pop!' },
+  { name: 'The Deep', diff: 'hard', theme: 'deep', spawn: [460, 900], mix: [0.45, 0.3, 0.25], boss: 1, speed: 1.12, glow: true,
+    tip: 'It’s dark down here... and the anglerfish is coming!' }
+];
+function currentLevel(){ return LEVELS[state.neonLevel] || LEVELS[0]; }
+
+/* =========================================================
    AUDIO — synthesized only, same technique as every other stage
 ========================================================= */
-// A synth zap: a saw body sweeping down for grit, a sine sweeping down
-// over it for the pitch, and a resonant filter that gives it the rubbery
-// "pew" character the arena's whole look is going for. The old version
-// was a single square-wave drop, which sounded like a 1980s menu blip
-// rather than a weapon.
+// A bubble "bloop": a sine sweeping UP (a bubble rising), a little
+// filtered noise for the wet pop.
 function sfxNeonShot(){
   if(state.muted) return;
   const ctx = ensureAudio();
   const t0 = ctx.currentTime;
   const osc = ctx.createOscillator();
-  const sub = ctx.createOscillator();
-  const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
-  osc.type = 'sawtooth';
-  sub.type = 'sine';
-  osc.frequency.setValueAtTime(820, t0);
-  osc.frequency.exponentialRampToValueAtTime(170, t0 + 0.1);
-  sub.frequency.setValueAtTime(1640, t0);
-  sub.frequency.exponentialRampToValueAtTime(320, t0 + 0.09);
-  filter.type = 'lowpass';
-  filter.Q.value = 7;
-  filter.frequency.setValueAtTime(2600, t0);
-  filter.frequency.exponentialRampToValueAtTime(420, t0 + 0.11);
-  gain.gain.setValueAtTime(0.075, t0);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
-  osc.connect(filter); sub.connect(filter);
-  filter.connect(gain).connect(audioOut());
-  osc.start(t0); sub.start(t0);
-  osc.stop(t0 + 0.14); sub.stop(t0 + 0.14);
+  osc.type = 'sine';
+  const f = 340 + Math.random() * 120;
+  osc.frequency.setValueAtTime(f, t0);
+  osc.frequency.exponentialRampToValueAtTime(f * 2.6, t0 + 0.07);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(0.09, t0 + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
+  osc.connect(gain).connect(audioOut());
+  osc.start(t0); osc.stop(t0 + 0.12);
 }
-
-// A non-fatal hit: short, bright and clearly separate from a kill, so a
-// stream of fire doesn't turn into mush.
+// A creature hit but not popped: a short squeak.
 function sfxNeonHitEnemy(){
-  beep(1180, 0.045, 'square', 0.07);
-  beep(1760, 0.03, 'triangle', 0.045, 0.012);
+  beep(980, 0.04, 'triangle', 0.07);
+  beep(1460, 0.03, 'sine', 0.045, 0.012);
 }
-// Kills use the shared impact, which carries a pitched thump under the
-// noise — the old noise-only burst had no weight to it.
+// Popped: a thump and a bright pop on top.
 function sfxNeonDestroy(intensity){
-  sfxImpact(0.5 + intensity * 0.8);
+  sfxImpact(0.35 + intensity * 0.6);
+  beep(1300 + Math.random() * 300, 0.05, 'sine', 0.1);
+  beep(700, 0.08, 'sine', 0.08, 0.03);
 }
-
-// Pickups climb and then sparkle, so collecting one is unmistakable
-// even in the middle of a firefight.
 function sfxNeonPickup(){
   sfxRisingChime([740, 932, 1109, 1480], { duration: 0.11, volume: 0.13, stagger: 0.045 });
   beep(2220, 0.09, 'sine', 0.05, 0.18);
 }
-
-// Losing a life: a falling alarm over a dull thud. Deliberately brief —
-// it should register, not punish.
+// Losing a heart: a wobbly fall. It should register, not punish.
 function sfxNeonHit(){
-  beep(400, 0.15, 'sawtooth', 0.13);
-  beep(260, 0.25, 'sawtooth', 0.13, 0.11);
-  sfxImpact(0.4);
+  beep(520, 0.12, 'triangle', 0.13);
+  beep(330, 0.22, 'triangle', 0.13, 0.1);
+  sfxImpact(0.35);
 }
+// The Bubble Bomb: a whoosh of noise and a run of rising bloops.
 function sfxNeonBomb(){
   if(state.muted) return;
   const ctx = ensureAudio();
-  const duration = 0.55;
+  const duration = 0.5;
   const bufferSize = Math.floor(ctx.sampleRate * duration);
   const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -193,42 +207,44 @@ function sfxNeonBomb(){
   noise.buffer = buffer;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(2400, ctx.currentTime);
-  filter.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + duration);
+  filter.frequency.setValueAtTime(1800, ctx.currentTime);
+  filter.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + duration);
   const gain = ctx.createGain();
-  gain.gain.value = 0.34;
+  gain.gain.value = 0.28;
   noise.connect(filter).connect(gain).connect(audioOut());
   noise.start();
-  beep(90, 0.3, 'sine', 0.2);
+  for(let i = 0; i < 5; i++) beep(400 + i * 180, 0.06, 'sine', 0.08, i * 0.05);
 }
+function sfxChest(){ sfxRisingChime([988, 1319, 1568, 1976], { duration: 0.09, volume: 0.12, stagger: 0.05 }); }
+function sfxVentRumble(){ beep(70, 0.5, 'sawtooth', 0.07); beep(110, 0.4, 'triangle', 0.06, 0.05); }
+function sfxVentBlast(){ sfxImpact(0.7); for(let i = 0; i < 4; i++) beep(300 + i * 220, 0.07, 'sine', 0.07, i * 0.04); }
 
 /* =========================================================
    SETUP / TEAMS (same pattern as every other game)
 ========================================================= */
 let neonRowColors = [];
 
-// Builds this stage's two-column setup screen (rules left, teams
-// right). MUST run before anything below queries the buttons it
-// creates - see js/gameIntro.js for why each stage calls this itself.
+// Builds this stage's setup screen. MUST run before anything below
+// queries the buttons it creates - see js/gameIntro.js.
 renderGameIntro('neonSetup', {
   prefix: 'neon',
-  title: 'Neon Arena',
+  title: 'Jelly Blaster',
   steps: [
     'One team answers a question.',
-    'Move with WASD or the arrow keys. Hold the mouse (or SPACE) to shoot.',
-    'Survive and score for 10 seconds.'
+    'Move Jack the jellyfish with WASD or the arrow keys. Hold the mouse (or SPACE) to blow bubbles.',
+    'Pop as many sea creatures as you can in 10 seconds. Each lap of turns is a new level.'
   ],
   scoring: [
-    { swatch: '<span class="neon-legend-swatch drifter"></span>', label: 'Drifter', points: '+1' },
-    { swatch: '<span class="neon-legend-swatch zapper"></span>', label: 'Zapper', points: '+2' },
-    { swatch: '<span class="neon-legend-swatch juggernaut"></span>', label: 'Juggernaut', points: '+3' },
-    { swatch: '<span class="neon-legend-swatch warden"></span>', label: 'Warden', points: '+15', tone: 'bonus' },
-    { swatch: '<span class="neon-legend-swatch power"></span>', label: 'Power Core', points: 'shots pierce', tone: 'bonus' },
-    { swatch: '<span class="neon-legend-swatch overdrive"></span>', label: 'Overdrive', points: 'faster shots', tone: 'bonus' },
-    { swatch: '<span class="neon-legend-swatch spread"></span>', label: 'Spread Core', points: '5-way shot', tone: 'bonus' },
-    { swatch: '<span class="neon-legend-swatch bomb"></span>', label: 'Nova Bomb', points: 'clears the screen', tone: 'bonus' }
+    { swatch: '<span class="neon-legend-swatch fish"></span>', label: 'Grumpy fish', points: '+1' },
+    { swatch: '<span class="neon-legend-swatch squid"></span>', label: 'Speedy squid', points: '+2' },
+    { swatch: '<span class="neon-legend-swatch crab"></span>', label: 'Crabby crab (3 bubbles)', points: '+3' },
+    { swatch: '<span class="neon-legend-swatch angler"></span>', label: 'Anglerfish boss', points: '+15', tone: 'bonus' },
+    { swatch: '<span class="neon-legend-swatch pearl"></span>', label: 'Pearl Power', points: 'pops through', tone: 'bonus' },
+    { swatch: '<span class="neon-legend-swatch turbo"></span>', label: 'Turbo Bubbles', points: 'faster bubbles', tone: 'bonus' },
+    { swatch: '<span class="neon-legend-swatch fan"></span>', label: 'Bubble Fan', points: '5 at once', tone: 'bonus' },
+    { swatch: '<span class="neon-legend-swatch bubblebomb"></span>', label: 'Bubble Bomb', points: 'pops everything near', tone: 'bonus' }
   ],
-  tip: 'Touching an enemy costs a life. Fly over the glowing power-ups to collect them &mdash; each one lasts 10 seconds, and enemies sometimes drop them.'
+  tip: 'Touching a creature costs a heart. Six levels: a kelp current, treasure chests (+5), slippery ice, erupting volcano vents and the dark deep. The teacher can pick the level between turns.'
 });
 
 export function renderNeonTeamInputs(count){
@@ -243,11 +259,15 @@ document.getElementById('neonStartBtn').addEventListener('click', () => {
   state.neonTurnsPlayed = 0;
   state.neonQuestionOrder = pickQuestions(NEON_QUESTIONS);
   state.neonLives = NEON_MAX_LIVES;
+  state.neonLevel = 0;
 
   showGameScreen('neon');
   renderNeonScoreboard();
   renderNeonTurnBanner();
   renderNeonLives();
+  syncNeonLevelPicker();
+  resizeNeonCanvas();
+  renderNeonIdle();
 });
 
 function renderNeonScoreboard(){
@@ -261,6 +281,25 @@ function renderNeonLives(){
     `<span class="${i < state.neonLives ? '' : 'lost'}">♥</span>`
   ).join('');
 }
+
+/* ---- The teacher's level picker (shown between turns) ---- */
+const neonLevelPicker = document.getElementById('neonLevels');
+neonLevelPicker.insertAdjacentHTML('beforeend', LEVELS.map((lv, i) =>
+  `<button type="button" class="lvl-${lv.diff}" data-level="${i}" title="${lv.name} (${lv.diff})">${i + 1}</button>`).join(''));
+function syncNeonLevelPicker(){
+  neonLevelPicker.querySelectorAll('[data-level]').forEach(btn => {
+    const on = Number(btn.dataset.level) === state.neonLevel;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+neonLevelPicker.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-level]');
+  if(!btn || state.neonRoundActive) return;
+  state.neonLevel = Number(btn.dataset.level);
+  syncNeonLevelPicker();
+  renderNeonIdle();
+});
 
 /* =========================================================
    QUESTION + TURN FLOW
@@ -283,16 +322,10 @@ async function beginNeonTurn(){
 
 /* =========================================================
    CANVAS SIZING
+   A sharper buffer than the shared 820px cap: measured at 2560x1440,
+   CPU slowed 6x, 820px 57fps, 1024px 55fps, 1280px 40fps. 1024 it is.
+   Opaque canvas: the water covers it every frame.
 ========================================================= */
-// A sharper buffer than the shared 820px cap (2026-11-22: the arena was
-// an 820x389 picture stretched over a whole board, which read as blurry
-// and "squashed"). Measured at 2560x1440 with the CPU slowed 6x: 820px
-// 57fps, 1024px 55fps, 1280px 40fps. 1024 it is. Lite mode still drops
-// it to 70%.
-//
-// Opaque canvas (the arena backdrop covers it every frame). Between
-// rounds it shows the arena rather than a cleared canvas, which on an
-// opaque canvas would be black.
 let neonLastW = 0;
 const neonCanvasResizer = createCanvasResizer('neonCanvas', 'neonPlayArea', (canvas) => {
   // The arena's width in world units follows the screen's shape, so a
@@ -310,11 +343,11 @@ const neonCanvasResizer = createCanvasResizer('neonCanvas', 'neonPlayArea', (can
     if(neonTouchTarget) neonTouchTarget.x *= k;
   }
   neonLastW = W;
-  if(!state.neonRoundActive) renderNeonBackground(neonCanvasResizer.getContext(), canvas);
+  if(!state.neonRoundActive) renderNeonIdle();
 }, { contextAttributes: { alpha: false }, maxBufferWidth: 1024 });
 function resizeNeonCanvas(){ neonCanvasResizer.resize(); }
 export function ensureNeonLayout(){
-  if(state.neonTeams.length > 0) resizeNeonCanvas();
+  if(state.neonTeams.length > 0){ resizeNeonCanvas(); renderNeonIdle(); }
 }
 function worldW(canvas){ return canvas && canvas.height > 0 ? 100 * canvas.width / canvas.height : 190; }
 function unitPx(canvas){ return canvas.height / 100; }
@@ -330,24 +363,86 @@ function spawnNeonParticles(x, y, color, count = 18, scale = 1){
   const s = scale * neonScale(neonCanvasResizer.getCanvas());
   for(let i = 0; i < count; i++){
     const angle = Math.random() * Math.PI * 2;
-    const speed = (Math.random() * 7 + 2) * s;
+    const speed = (Math.random() * 6 + 2) * s;
     state.neonParticles.push({
-      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-      alpha: 1, decay: Math.random() * 0.02 + 0.015, size: (Math.random() * 5 + 2) * s, color
+      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1.2 * s,
+      alpha: 1, decay: Math.random() * 0.02 + 0.016, size: (Math.random() * 4 + 2) * s, color
     });
   }
 }
 function updateNeonParticles(k){
-  stepParticles(state.neonParticles, k, { dragX: 0.97, dragY: 0.97 });
+  stepParticles(state.neonParticles, k, { dragX: 0.95, dragY: 0.95 });
 }
 // World point to canvas pixels, for the pixel-space effects.
 function toPx(canvas, x, y){ const u = unitPx(canvas); return { x: x * u, y: y * u }; }
 
 /* =========================================================
-   ENEMIES
+   LEVEL FEATURES (current, treasure, vents)
 ========================================================= */
-function edgeSpawnPoint(W, margin){
-  const edge = Math.floor(Math.random() * 4);
+let neonFlow = 0;          // the Kelp Forest current, units/second (+ = rightward)
+let neonVents = [];        // { x, warnAt, eruptAt, endAt, rumbled, blasted }
+let neonNextVentAt = 0;
+let neonNextChestAt = 0;
+let neonBannerUntil = 0;   // the level title shown as a round starts
+const VENT_X = [0.2, 0.5, 0.8];
+const VENT_HALF_W = 7;
+const VENT_WARN_MS = 800;
+const VENT_ERUPT_MS = 1300;
+
+function ventXs(W){ return VENT_X.map(f => f * W); }
+
+function updateNeonLevelFeatures(dtSec, elapsedMs, W, canvas){
+  const lv = currentLevel();
+  neonFlow = lv.current ? Math.sin(elapsedMs / 1000 * Math.PI * 2 / 6.5) * 18 : 0;
+
+  if(lv.treasure && elapsedMs >= neonNextChestAt){
+    neonNextChestAt = elapsedMs + 2600 + Math.random() * 1400;
+    if(state.neonEnemies.filter(e => e.type === 'chest').length < 2){
+      state.neonEnemies.push({
+        x: W * (0.12 + Math.random() * 0.76), y: 88 + Math.random() * 4, type: 'chest', hp: 2, maxHp: 2, speed: 0,
+        r: 4.6, baseR: 4.6, points: 5, hitFlash: 0, dead: false, wobble: 0, kx: 0, ky: 0, bornAt: performance.now()
+      });
+    }
+  }
+
+  if(lv.vents){
+    const now = performance.now();
+    if(elapsedMs >= neonNextVentAt){
+      neonNextVentAt = elapsedMs + 2200 + Math.random() * 1200;
+      const free = ventXs(W).filter(x => !neonVents.some(v => Math.abs(v.x - x) < 1));
+      if(free.length){
+        const x = free[Math.floor(Math.random() * free.length)];
+        neonVents.push({ x, warnAt: now, eruptAt: now + VENT_WARN_MS, endAt: now + VENT_WARN_MS + VENT_ERUPT_MS, rumbled: false, blasted: false });
+      }
+    }
+    for(const v of neonVents){
+      if(!v.rumbled){ v.rumbled = true; sfxVentRumble(); }
+      if(now < v.eruptAt) continue;
+      if(!v.blasted){ v.blasted = true; sfxVentBlast(); triggerShake(neonShake, 4); }
+      // Anything in the column pops (the anglerfish just takes a hit
+      // every so often); Jack is only pushed up.
+      for(const e of state.neonEnemies){
+        if(e.dead || e.type === 'chest' || Math.abs(e.x - v.x) > VENT_HALF_W + e.r * 0.4) continue;
+        if(e.type === 'warden'){
+          if(!e.ventHitAt || now - e.ventHitAt > 300){ e.ventHitAt = now; damageNeonEnemy(e, 1, canvas, 0, -1); }
+        } else {
+          killNeonEnemy(e, canvas, 'VENT!');
+        }
+      }
+      if(Math.abs(state.neonPlayer.x - v.x) < VENT_HALF_W) state.neonPlayer.y -= 38 * dtSec;
+    }
+    neonVents = neonVents.filter(v => now < v.endAt);
+    state.neonEnemies = state.neonEnemies.filter(e => !e.dead);
+  }
+}
+
+/* =========================================================
+   CREATURES
+   Internal types keep the old names: drifter = fish, zapper = squid,
+   juggernaut = crab, warden = anglerfish; plus 'chest' (Sunken Ship).
+========================================================= */
+function edgeSpawnPoint(W, margin, edges = [0, 1, 2, 3]){
+  const edge = edges[Math.floor(Math.random() * edges.length)];
   if(edge === 0) return { x: Math.random() * W, y: -margin };
   if(edge === 1) return { x: W + margin, y: Math.random() * 100 };
   if(edge === 2) return { x: Math.random() * W, y: 100 + margin };
@@ -355,15 +450,16 @@ function edgeSpawnPoint(W, margin){
 }
 
 function spawnNeonEnemy(W){
+  const lv = currentLevel();
   const roll = Math.random();
-  let type, r, hp, speed, points;
-  if(roll < 0.14){ type = 'zapper'; r = 3.0; hp = 1; speed = 52 + Math.random() * 14; points = 2; }
-  else if(roll < 0.36){ type = 'juggernaut'; r = 6.8; hp = 3; speed = 15 + Math.random() * 5; points = 3; }
-  else { type = 'drifter'; r = 4.4; hp = 1; speed = 26 + Math.random() * 10; points = 1; }
-  const p = edgeSpawnPoint(W, 8);
+  let type, r, hp, speed, points, edges;
+  if(roll < lv.mix[0]){ type = 'drifter'; r = 4.4; hp = 1; speed = 26 + Math.random() * 10; points = 1; edges = [1, 3, 1, 3, 0, 2]; }
+  else if(roll < lv.mix[0] + lv.mix[1]){ type = 'zapper'; r = 3.2; hp = 1; speed = 50 + Math.random() * 14; points = 2; edges = [0, 1, 2, 3]; }
+  else { type = 'juggernaut'; r = 6.6; hp = 3; speed = 15 + Math.random() * 5; points = 3; edges = [1, 2, 3, 2]; }
+  const p = edgeSpawnPoint(W, 8, edges);
   state.neonEnemies.push({
-    x: p.x, y: p.y, type, hp, maxHp: hp, speed, r, baseR: r,
-    points, hitFlash: 0, dead: false, wobble: Math.random() * Math.PI * 2, kx: 0, ky: 0
+    x: p.x, y: p.y, type, hp, maxHp: hp, speed: speed * lv.speed, r, baseR: r,
+    points, hitFlash: 0, dead: false, wobble: Math.random() * Math.PI * 2, kx: 0, ky: 0, face: p.x < W / 2 ? 1 : -1, heading: 0
   });
 }
 
@@ -371,17 +467,18 @@ function spawnNeonWarden(){
   if(!state.neonRoundActive || state.neonBossSpawnedThisRound) return;
   state.neonBossSpawnedThisRound = true;
   const hp = 12, r = 11;
-  const p = edgeSpawnPoint(worldW(neonCanvasResizer.getCanvas()), 14);
+  const W = worldW(neonCanvasResizer.getCanvas());
+  const p = edgeSpawnPoint(W, 14, [1, 3]);
   state.neonEnemies.push({
-    x: p.x, y: p.y, type: 'warden', hp, maxHp: hp, speed: 13 + Math.random() * 3,
-    r, baseR: r, points: 15, hitFlash: 0, dead: false, wobble: 0, angle: 0, kx: 0, ky: 0
+    x: p.x, y: 25 + Math.random() * 50, type: 'warden', hp, maxHp: hp, speed: 13 + Math.random() * 3,
+    r, baseR: r, points: 15, hitFlash: 0, dead: false, wobble: 0, kx: 0, ky: 0, face: p.x < W / 2 ? 1 : -1
   });
+  spawnFloatText(neonFloatTexts, (W / 2) * unitPx(neonCanvasResizer.getCanvas()), 18 * unitPx(neonCanvasResizer.getCanvas()), 'ANGLERFISH!', ANGLER_LURE);
 }
 function scheduleNeonWarden(){
-  // ~40% chance a Warden appears, at a random point in the middle of the
-  // round — same probability/timing shape as Star Defender's boss.
-  if(Math.random() > 0.40) return;
-  const delay = 4000 + Math.random() * (NEON_ROUND_SECONDS * 1000 - 9000);
+  // A chance (by level) the anglerfish appears, in the middle of the round.
+  if(Math.random() > currentLevel().boss) return;
+  const delay = 3500 + Math.random() * (NEON_ROUND_SECONDS * 1000 - 8500);
   state.neonBossTimeout = setTimeout(spawnNeonWarden, delay);
 }
 function clearNeonBossTimeout(){
@@ -390,14 +487,21 @@ function clearNeonBossTimeout(){
 }
 
 function updateNeonEnemyMovement(e, dtSec){
+  if(e.type === 'chest'){ e.hitFlash = Math.max(0, e.hitFlash); return; }
   e.wobble += dtSec * 3;
   const dx = state.neonPlayer.x - e.x, dy = state.neonPlayer.y - e.y;
   const dist = Math.hypot(dx, dy) || 1;
   const nx = dx / dist, ny = dy / dist;
   const px = -ny, py = nx; // perpendicular, for an organic wandering wobble
-  const wobbleAmt = Math.sin(e.wobble) * 0.4;
-  e.x += (nx + px * wobbleAmt) * e.speed * dtSec + e.kx * dtSec;
-  e.y += (ny + py * wobbleAmt) * e.speed * dtSec + e.ky * dtSec;
+  let wobbleAmt = Math.sin(e.wobble) * 0.4;
+  let speed = e.speed;
+  // A squid swims in squirts; a crab scuttles sideways as it comes.
+  if(e.type === 'zapper') speed *= 0.35 + 1.3 * Math.max(0, Math.sin(e.wobble * 2.2));
+  if(e.type === 'juggernaut') wobbleAmt = Math.sin(e.wobble * 1.6) * 0.9;
+  e.x += (nx + px * wobbleAmt) * speed * dtSec + e.kx * dtSec + neonFlow * dtSec;
+  e.y += (ny + py * wobbleAmt) * speed * dtSec + e.ky * dtSec;
+  if(Math.abs(dx) > 1) e.face = dx > 0 ? 1 : -1;
+  e.heading = Math.atan2(ny, nx);
   // Knockback from a hit fades out over about a fifth of a second.
   const fade = Math.pow(0.0005, dtSec);
   e.kx *= fade; e.ky *= fade;
@@ -410,7 +514,7 @@ function spawnNeonPickup(W, at){
   if(state.neonPickups.length >= NEON_PICKUP_MAX) return;
   const r = Math.random();
   const type = r < 0.27 ? 'power' : r < 0.54 ? 'overdrive' : r < 0.81 ? 'spread' : 'bomb';
-  const pos = at || { x: W * 0.08 + Math.random() * W * 0.84, y: 10 + Math.random() * 80 };
+  const pos = at || { x: W * 0.08 + Math.random() * W * 0.84, y: 10 + Math.random() * 74 };
   state.neonPickups.push({ x: pos.x, y: pos.y, collected: false, type, spawnedAt: performance.now() });
 }
 
@@ -419,8 +523,8 @@ function hasPower(now){ return now < state.neonPowerUntil; }
 function hasOverdrive(now){ return now < state.neonOverdriveUntil; }
 function hasSpread(now){ return now < state.neonSpreadUntil; }
 
-// A ring of shrapnel flies outward from the bomb and has to reach an
-// enemy to destroy it, piercing through several on the way.
+// A ring of bubbles flies out from the Bubble Bomb and pops whatever it
+// reaches, carrying on through several.
 function triggerNeonNovaBomb(x, y, canvas){
   for(let i = 0; i < NEON_SHRAPNEL_COUNT; i++){
     const angle = (Math.PI * 2 * i) / NEON_SHRAPNEL_COUNT + (Math.random() * 0.3 - 0.15);
@@ -431,27 +535,42 @@ function triggerNeonNovaBomb(x, y, canvas){
     });
   }
   const p = toPx(canvas, x, y);
-  spawnNeonParticles(p.x, p.y, NEON_BOMB_COLOR, 60, 2.2);
-  triggerShake(neonShake, 7);
+  spawnNeonParticles(p.x, p.y, NEON_BOMB_COLOR, 40, 2);
+  spawnShockwave(neonShockwaves, p.x, p.y, '#BFF4FF', { big: true });
+  triggerShake(neonShake, 6);
   sfxNeonBomb();
 }
 
-function killNeonEnemy(e, canvas){
+function killNeonEnemy(e, canvas, label = null){
   e.dead = true;
   state.neonScore += e.points;
   document.getElementById('neonScoreDisplay').textContent = String(state.neonScore);
   const p = toPx(canvas, e.x, e.y);
-  const count = e.type === 'warden' ? 50 : e.type === 'juggernaut' ? 34 : 20;
-  spawnNeonParticles(p.x, p.y, neonEnemyColor(e.type), count, e.type === 'warden' ? 1.8 : 1);
-  spawnFloatText(neonFloatTexts, p.x, p.y, `+${e.points}`, neonEnemyColor(e.type));
-  sfxNeonDestroy(e.type === 'warden' ? 1.4 : e.type === 'juggernaut' ? 1 : 0.5);
-  triggerShake(neonShake, e.type === 'warden' ? 10 : e.type === 'juggernaut' ? 5 : 2);
-  if(e.type === 'warden') spawnShockwave(neonShockwaves, p.x, p.y, neonEnemyColor(e.type), { big: true });
-  // Sometimes a power-up drops where it died (a Warden always drops one).
-  if(e.type === 'warden' || Math.random() < NEON_DROP_CHANCE){
+  const big = e.type === 'warden';
+  const count = big ? 46 : e.type === 'juggernaut' ? 30 : e.type === 'chest' ? 26 : 18;
+  spawnNeonParticles(p.x, p.y, neonEnemyColor(e.type), count, big ? 1.8 : 1);
+  // Popped creatures turn into a little burst of bubbles.
+  spawnShockwave(neonShockwaves, p.x, p.y, '#D8F6FF', { big, maxRadius: big ? 46 : 18 + e.r * 1.5 });
+  spawnFloatText(neonFloatTexts, p.x, p.y, label ? `${label} +${e.points}` : `+${e.points}`, e.type === 'chest' ? GOLD : '#FFFFFF');
+  if(e.type === 'chest') sfxChest();
+  else sfxNeonDestroy(big ? 1.4 : e.type === 'juggernaut' ? 1 : 0.5);
+  triggerShake(neonShake, big ? 10 : e.type === 'juggernaut' ? 4 : 1.5);
+  // Sometimes a power-up drops where it popped (the anglerfish always drops one).
+  if(big || (e.type !== 'chest' && Math.random() < NEON_DROP_CHANCE)){
     const W = worldW(canvas);
-    spawnNeonPickup(W, { x: Math.max(4, Math.min(W - 4, e.x)), y: Math.max(6, Math.min(94, e.y)) });
+    spawnNeonPickup(W, { x: Math.max(4, Math.min(W - 4, e.x)), y: Math.max(6, Math.min(90, e.y)) });
   }
+}
+
+// A hit that may or may not pop it. (dirX, dirY) is the knock-back direction.
+const KNOCKBACK = { drifter: 70, zapper: 60, juggernaut: 34, warden: 12, chest: 0 };
+function damageNeonEnemy(e, dmg, canvas, dirX, dirY){
+  e.hp -= dmg;
+  e.hitFlash = 1;
+  e.kx += dirX * KNOCKBACK[e.type];
+  e.ky += dirY * KNOCKBACK[e.type];
+  if(e.hp <= 0) killNeonEnemy(e, canvas);
+  else { if(e.type !== 'chest') e.r = e.baseR * (0.65 + 0.35 * (e.hp / e.maxHp)); sfxNeonHitEnemy(); }
 }
 
 function updateNeonShrapnel(dtSec, canvas){
@@ -468,20 +587,20 @@ function updateNeonShrapnel(dtSec, canvas){
 
 function collectNeonPickup(pu, canvas){
   const p = toPx(canvas, pu.x, pu.y);
-  spawnNeonParticles(p.x, p.y, neonPickupColor(pu.type), 22, 1);
+  spawnNeonParticles(p.x, p.y, neonPickupColor(pu.type), 20, 1);
+  spawnShockwave(neonShockwaves, p.x, p.y, neonPickupColor(pu.type), {});
   sfxNeonPickup();
   const until = performance.now() + NEON_POWERUP_MS;
   if(pu.type === 'power') state.neonPowerUntil = until;
   else if(pu.type === 'overdrive') state.neonOverdriveUntil = until;
   else if(pu.type === 'spread') state.neonSpreadUntil = until;
   else if(pu.type === 'bomb') triggerNeonNovaBomb(pu.x, pu.y, canvas);
-  const label = pu.type === 'power' ? 'POWER!' : pu.type === 'overdrive' ? 'OVERDRIVE!' : pu.type === 'spread' ? 'SPREAD!' : 'BOOM!';
+  const label = pu.type === 'power' ? 'PEARLS!' : pu.type === 'overdrive' ? 'TURBO!' : pu.type === 'spread' ? 'BUBBLE FAN!' : 'BUBBLE BOMB!';
   spawnFloatText(neonFloatTexts, p.x, p.y - 20 * neonScale(canvas), label, neonPickupColor(pu.type));
 }
 
 /* =========================================================
-   LIFE-LOST FEEDBACK — identical technique to Star Defender's
-   triggerLifeLostFeedback, plus a canvas shake bigger than any kill.
+   LIFE-LOST FEEDBACK — same technique as Star Defender's, plus a shake.
 ========================================================= */
 function triggerNeonLifeLostFeedback(){
   replayClass(document.getElementById('neonPlayArea'), 'life-lost', 620);
@@ -491,19 +610,18 @@ function triggerNeonLifeLostFeedback(){
 
 /* =========================================================
    INPUT
-   Keyboard: WASD / arrows move, SPACE fires where the ship faces.
-   Mouse: the ship always faces the pointer; hold the button to keep
-   firing. Touch: the finger is both where the ship heads and what it
-   fires at, for as long as it's held down.
+   Keyboard: WASD / arrows move, SPACE blows bubbles where Jack faces.
+   Mouse: Jack aims at the pointer; hold the button to keep blowing.
+   Touch: the finger is both where Jack heads and what he aims at.
 ========================================================= */
 const neonKeysDown = {};
 let neonTouchTarget = null;
 let neonAimAngle = -Math.PI / 2;
-// The pointer in world units (x null until it's been over the arena),
-// and whether a mouse button / finger / SPACE is holding the trigger.
 const neonPointer = { x: null, y: null, down: false };
 let neonSpaceDown = false;
 let neonMuzzleUntil = 0;
+// Jack's swim direction, for which way his tentacles trail.
+let neonSwimX = 0, neonSwimY = 0;
 
 window.addEventListener('keydown', (e) => {
   if(!state.neonRoundActive) return;
@@ -554,8 +672,8 @@ window.addEventListener('blur', () => { releaseNeonTrigger(); neonSpaceDown = fa
 // Touch-scrolling the page mid-round would steal the drag.
 neonPlayAreaEl.addEventListener('touchstart', (e) => { if(state.neonRoundActive) e.preventDefault(); }, { passive: false });
 
-// Where the ship aims: at the pointer if there is one, otherwise the way
-// it last faced (so SPACE fires straight ahead for keyboard players).
+// Where Jack aims: at the pointer if there is one, otherwise the way he
+// last swam (so SPACE fires straight ahead for keyboard players).
 function updateNeonAim(){
   if(neonPointer.x != null){
     const dx = neonPointer.x - state.neonPlayer.x, dy = neonPointer.y - state.neonPlayer.y;
@@ -563,7 +681,7 @@ function updateNeonAim(){
   }
 }
 
-// Nudges an aim onto the nearest enemy within NEON_AIM_ASSIST of it.
+// Nudges an aim onto the nearest creature within NEON_AIM_ASSIST of it.
 function assistedAngle(angle){
   let best = null, bestDiff = NEON_AIM_ASSIST;
   for(const e of state.neonEnemies){
@@ -594,54 +712,73 @@ function tryNeonShot(fresh){
     const a = pellets === 1 ? base : base - NEON_SPREAD_ARC / 2 + (NEON_SPREAD_ARC * i / (pellets - 1));
     state.neonBullets.push({
       x: state.neonPlayer.x + Math.cos(a) * nose, y: state.neonPlayer.y + Math.sin(a) * nose,
-      vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+      vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, wob: Math.random() * 6,
       power, pierce: power ? NEON_POWER_PIERCE : 0, hitIds: null, dead: false
     });
   }
-  neonMuzzleUntil = now + 60;
+  neonMuzzleUntil = now + 90;
   sfxNeonShot();
 }
 
 function updateNeonPlayerMovement(dtSec, W){
+  const p = state.neonPlayer;
   let dx = 0, dy = 0;
   if(neonKeysDown['w'] || neonKeysDown['arrowup']) dy -= 1;
   if(neonKeysDown['s'] || neonKeysDown['arrowdown']) dy += 1;
   if(neonKeysDown['a'] || neonKeysDown['arrowleft']) dx -= 1;
   if(neonKeysDown['d'] || neonKeysDown['arrowright']) dx += 1;
   if(neonTouchTarget){
-    const tdx = neonTouchTarget.x - state.neonPlayer.x, tdy = neonTouchTarget.y - state.neonPlayer.y;
+    const tdx = neonTouchTarget.x - p.x, tdy = neonTouchTarget.y - p.y;
     const tdist = Math.hypot(tdx, tdy);
     if(tdist > 3){ dx += tdx / tdist; dy += tdy / tdist; }
   }
   const mag = Math.hypot(dx, dy);
-  if(mag > 0){
-    state.neonPlayer.x += (dx / mag) * NEON_PLAYER_SPEED * dtSec;
-    state.neonPlayer.y += (dy / mag) * NEON_PLAYER_SPEED * dtSec;
-    // No pointer to face (keyboard only): face the way it's moving.
-    if(neonPointer.x == null) neonAimAngle = Math.atan2(dy, dx);
+  const ix = mag > 0 ? dx / mag : 0, iy = mag > 0 ? dy / mag : 0;
+  if(currentLevel().ice){
+    // Frozen Sea: Jack speeds up and slows down gradually, so he slides.
+    const accel = 150;
+    p.vx = (p.vx || 0) + ix * accel * dtSec;
+    p.vy = (p.vy || 0) + iy * accel * dtSec;
+    const sp = Math.hypot(p.vx, p.vy);
+    if(sp > NEON_PLAYER_SPEED * 1.1){ p.vx *= NEON_PLAYER_SPEED * 1.1 / sp; p.vy *= NEON_PLAYER_SPEED * 1.1 / sp; }
+    const drag = Math.pow(mag > 0 ? 0.6 : 0.35, dtSec);
+    p.vx *= drag; p.vy *= drag;
+  } else {
+    p.vx = ix * NEON_PLAYER_SPEED;
+    p.vy = iy * NEON_PLAYER_SPEED;
   }
-  state.neonPlayer.x = Math.max(NEON_PLAYER_R, Math.min(W - NEON_PLAYER_R, state.neonPlayer.x));
-  state.neonPlayer.y = Math.max(NEON_PLAYER_R, Math.min(100 - NEON_PLAYER_R, state.neonPlayer.y));
+  p.x += p.vx * dtSec + neonFlow * 0.7 * dtSec;
+  p.y += p.vy * dtSec;
+  // The tentacles trail behind his swim, easing round.
+  const k = 1 - Math.pow(0.002, dtSec);
+  neonSwimX += ((p.vx || 0) / NEON_PLAYER_SPEED - neonSwimX) * k;
+  neonSwimY += ((p.vy || 0) / NEON_PLAYER_SPEED - neonSwimY) * k;
+  // No pointer to face (keyboard only): face the way he's swimming.
+  if(mag > 0 && neonPointer.x == null) neonAimAngle = Math.atan2(iy, ix);
+  if(p.x < NEON_PLAYER_R || p.x > W - NEON_PLAYER_R) p.vx = 0;
+  if(p.y < NEON_PLAYER_R || p.y > 100 - NEON_PLAYER_R) p.vy = 0;
+  p.x = Math.max(NEON_PLAYER_R, Math.min(W - NEON_PLAYER_R, p.x));
+  p.y = Math.max(NEON_PLAYER_R, Math.min(100 - NEON_PLAYER_R, p.y));
 }
 
 /* =========================================================
    PHYSICS / GAME TICK
 ========================================================= */
-// Contact ALWAYS destroys the touching enemy, even during the post-hit
-// invulnerability window — only whether it also costs a life depends on
-// `wasInvuln`, so enemies never sit overlapping the ship.
+// Contact ALWAYS removes the touching creature (it swims off in a puff),
+// even during the post-hit invulnerability window — only whether it also
+// costs a heart depends on `wasInvuln`. Chests are scenery: no contact.
 function checkNeonPlayerCollisions(canvas){
   const now = performance.now();
   const wasInvuln = now < state.neonInvulnUntil;
   let tookHit = false;
   for(const e of state.neonEnemies){
-    if(e.dead) continue;
+    if(e.dead || e.type === 'chest') continue;
     const dx = state.neonPlayer.x - e.x, dy = state.neonPlayer.y - e.y;
     if(Math.hypot(dx, dy) < NEON_PLAYER_R + e.r * 0.85){
-      e.dead = true; // no points for a collision, only for a shot
+      e.dead = true; // no points for a bump, only for a bubble
       const safe = wasInvuln || tookHit;
       const p = toPx(canvas, e.x, e.y);
-      spawnNeonParticles(p.x, p.y, safe ? '#FFFFFF' : '#FF3B3B', safe ? 14 : 24, safe ? 0.8 : 1.2);
+      spawnNeonParticles(p.x, p.y, safe ? '#FFFFFF' : '#FF6B6B', safe ? 12 : 22, safe ? 0.8 : 1.2);
       if(!safe){
         tookHit = true;
         state.neonLives = Math.max(0, state.neonLives - 1);
@@ -655,24 +792,18 @@ function checkNeonPlayerCollisions(canvas){
   state.neonEnemies = state.neonEnemies.filter(e => !e.dead);
 }
 
-const KNOCKBACK = { drifter: 70, zapper: 60, juggernaut: 34, warden: 12 };
 function updateNeonBullets(dtSec, canvas, W){
   for(const b of state.neonBullets){
-    b.x += b.vx * dtSec; b.y += b.vy * dtSec;
+    b.x += b.vx * dtSec; b.y += b.vy * dtSec - 6 * dtSec; // bubbles drift up a touch
     if(b.x < -8 || b.x > W + 8 || b.y < -8 || b.y > 108){ b.dead = true; continue; }
     const hitR = b.power ? NEON_BULLET_R_POWER : NEON_BULLET_R;
     for(const e of state.neonEnemies){
       if(e.dead || (b.hitIds && b.hitIds.includes(e))) continue;
       if(Math.hypot(b.x - e.x, b.y - e.y) >= hitR + e.r) continue;
-      e.hp -= b.power ? 2 : 1;
-      e.hitFlash = 1;
       const sp = Math.hypot(b.vx, b.vy) || 1;
-      e.kx += (b.vx / sp) * KNOCKBACK[e.type];
-      e.ky += (b.vy / sp) * KNOCKBACK[e.type];
       const p = toPx(canvas, b.x, b.y);
-      spawnNeonParticles(p.x, p.y, neonEnemyColor(e.type), 8, 0.7);
-      if(e.hp <= 0) killNeonEnemy(e, canvas);
-      else { e.r = e.baseR * (0.6 + 0.4 * (e.hp / e.maxHp)); sfxNeonHitEnemy(); }
+      spawnNeonParticles(p.x, p.y, '#D8F6FF', 6, 0.6);
+      damageNeonEnemy(e, b.power ? 2 : 1, canvas, b.vx / sp, b.vy / sp);
       if(b.pierce > 0){ b.pierce--; (b.hitIds = b.hitIds || []).push(e); }
       else { b.dead = true; break; }
     }
@@ -681,28 +812,31 @@ function updateNeonBullets(dtSec, canvas, W){
   state.neonEnemies = state.neonEnemies.filter(e => !e.dead);
 }
 
-function updateNeonGame(dt){
+function updateNeonGame(dt, elapsedMs){
   const dtSec = Math.min(0.05, dt / 1000);
   const canvas = neonCanvasResizer.getCanvas();
   const W = worldW(canvas);
 
+  updateNeonLevelFeatures(dtSec, elapsedMs, W, canvas);
   updateNeonPlayerMovement(dtSec, W);
   updateNeonAim();
   if(neonPointer.down || neonSpaceDown) tryNeonShot(false);
 
+  const now = performance.now();
   state.neonEnemies.forEach(e => {
     updateNeonEnemyMovement(e, dtSec);
     if(e.hitFlash > 0) e.hitFlash -= dtSec * 4;
-    if(e.type === 'warden') e.angle += dtSec * 0.6;
   });
+  // Unopened chests sink back into the sand after a while.
+  state.neonEnemies = state.neonEnemies.filter(e => e.type !== 'chest' || now - e.bornAt < 6500);
 
   updateNeonBullets(dtSec, canvas, W);
   updateNeonShrapnel(dtSec, canvas);
   checkNeonPlayerCollisions(canvas);
 
-  const now = performance.now();
   for(const pu of state.neonPickups){
     if(pu.collected) continue;
+    pu.x += neonFlow * 0.5 * dtSec;
     if(Math.hypot(state.neonPlayer.x - pu.x, state.neonPlayer.y - pu.y) < NEON_PLAYER_R + NEON_PICKUP_R + 1){
       pu.collected = true;
       collectNeonPickup(pu, canvas);
@@ -717,252 +851,652 @@ function updateNeonGame(dt){
 }
 
 /* =========================================================
-   RENDERING
+   RENDERING — THE WATER (one cached backdrop per level)
 ========================================================= */
-/* The arena floor, horizon glow and star layer never change between
-   resizes, so they're rasterised once and blitted (js/canvasGlow.js).
-   The blit is opaque and full-canvas, so it also replaces clearRect. */
-const renderNeonBackground = createBackdrop((ctx, w, h) => {
+// A tiny seeded random, so each level's scenery is the same every time.
+function seeded(seed){ return () => (seed = (seed * 9301 + 49297) % 233280) / 233280; }
+
+function paintWater(ctx, w, h, stops){
   const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#0B0620');
-  bg.addColorStop(0.55, '#140A30');
-  bg.addColorStop(1, '#03020A');
+  stops.forEach(([at, c]) => bg.addColorStop(at, c));
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
-
-  const horizonY = h * 0.5;
-  const band = h * 0.1;
-  const glow = ctx.createLinearGradient(0, horizonY - band, 0, horizonY + band);
-  glow.addColorStop(0, 'rgba(255,46,154,0)');
-  glow.addColorStop(0.5, 'rgba(255,46,154,0.35)');
-  glow.addColorStop(1, 'rgba(255,46,154,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, horizonY - band, w, band * 2);
-
-  // Perspective floor grid, brightening toward the viewer. Line widths
-  // follow the buffer size so a sharper buffer doesn't thin them out.
-  const lw = Math.max(1, h / 400);
-  const vanishX = w / 2;
-  ctx.lineWidth = lw;
-  for(let i = 1; i <= 10; i++){
-    const t = i / 10;
-    const y = horizonY + t * t * (h - horizonY);
-    ctx.strokeStyle = `rgba(182,255,60,${0.08 + t * 0.22})`;
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+}
+function paintRays(ctx, w, h, alpha){
+  ctx.fillStyle = `rgba(200,240,255,${alpha})`;
+  for(const [x0, spread] of [[0.12, 0.07], [0.33, 0.05], [0.55, 0.08], [0.78, 0.06], [0.93, 0.04]]){
+    ctx.beginPath();
+    ctx.moveTo(w * (x0 - 0.025), 0);
+    ctx.lineTo(w * (x0 + 0.025), 0);
+    ctx.lineTo(w * (x0 + 0.03 + spread + 0.08), h * 0.9);
+    ctx.lineTo(w * (x0 - 0.02 + 0.08), h * 0.9);
+    ctx.closePath();
+    ctx.fill();
   }
-  ctx.strokeStyle = 'rgba(182,255,60,0.16)';
+}
+// A wavy sea bed along the bottom.
+function paintFloor(ctx, w, h, color, top = 0.9, rnd = Math.random){
+  ctx.fillStyle = color;
   ctx.beginPath();
-  for(let i = -8; i <= 8; i++){
-    ctx.moveTo(vanishX, horizonY);
-    ctx.lineTo(vanishX + i * h * 0.19, h);
+  ctx.moveTo(0, h);
+  const steps = 12;
+  for(let i = 0; i <= steps; i++){
+    const x = (i / steps) * w;
+    ctx.lineTo(x, h * (top + Math.sin(i * 1.7) * 0.015 + rnd() * 0.012));
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+}
+
+const PAINTERS = {
+  reef(ctx, w, h){
+    const rnd = seeded(11);
+    paintWater(ctx, w, h, [[0, '#2BB3D6'], [0.5, '#0F6A97'], [1, '#08385E']]);
+    paintRays(ctx, w, h, 0.07);
+    paintFloor(ctx, w, h, '#E9D49A', 0.9, rnd);
+    // Coral: branching fans and round brain coral along the bottom.
+    const corals = ['#FF6F91', '#FF9A3D', '#C86BFA', '#FF5F6D'];
+    for(let i = 0; i < 9; i++){
+      const x = w * (0.04 + i * 0.115 + rnd() * 0.04), base = h * 0.92;
+      ctx.fillStyle = corals[i % corals.length];
+      if(i % 3 === 1){
+        ctx.beginPath(); ctx.ellipse(x, base, h * 0.05, h * 0.035, 0, Math.PI, 0); ctx.fill();
+      } else {
+        ctx.strokeStyle = ctx.fillStyle; ctx.lineCap = 'round'; ctx.lineWidth = h * 0.014;
+        ctx.beginPath();
+        for(const a of [-0.6, -0.2, 0.25, 0.6]){
+          const len = h * (0.08 + rnd() * 0.06);
+          ctx.moveTo(x, base); ctx.lineTo(x + Math.sin(a) * len, base - Math.cos(a) * len);
+          ctx.moveTo(x + Math.sin(a) * len * 0.6, base - Math.cos(a) * len * 0.6);
+          ctx.lineTo(x + Math.sin(a + 0.5) * len * 0.95, base - Math.cos(a + 0.5) * len * 0.95);
+        }
+        ctx.stroke();
+      }
+    }
+  },
+  kelp(ctx, w, h){
+    const rnd = seeded(23);
+    paintWater(ctx, w, h, [[0, '#3FA58A'], [0.5, '#17614F'], [1, '#08302A']]);
+    paintRays(ctx, w, h, 0.06);
+    // Far kelp, dark and still (the near kelp sways, drawn each frame).
+    ctx.strokeStyle = 'rgba(12,60,40,0.7)'; ctx.lineWidth = h * 0.02; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for(let i = 0; i < 14; i++){
+      const x = w * (i / 13), top = h * (0.25 + rnd() * 0.3);
+      ctx.moveTo(x, h);
+      ctx.bezierCurveTo(x + h * 0.04, h * 0.75, x - h * 0.04, h * 0.5, x + h * 0.02, top);
+    }
+    ctx.stroke();
+    paintFloor(ctx, w, h, '#5B6B4A', 0.92, rnd);
+    ctx.fillStyle = '#46523A';
+    for(let i = 0; i < 6; i++){ ctx.beginPath(); ctx.ellipse(w * rnd(), h * 0.95, h * (0.04 + rnd() * 0.04), h * 0.03, 0, Math.PI, 0); ctx.fill(); }
+  },
+  ship(ctx, w, h){
+    const rnd = seeded(37);
+    paintWater(ctx, w, h, [[0, '#3E7EA0'], [0.5, '#1C4A66'], [1, '#0B2335']]);
+    paintRays(ctx, w, h, 0.05);
+    // The wreck: a tilted hull with portholes and a broken mast.
+    const sx = w * 0.62, sy = h * 0.86;
+    ctx.save();
+    ctx.translate(sx, sy); ctx.rotate(-0.12);
+    ctx.fillStyle = '#3B2A1E';
+    ctx.beginPath();
+    ctx.moveTo(-h * 0.5, -h * 0.12); ctx.lineTo(h * 0.55, -h * 0.16);
+    ctx.lineTo(h * 0.42, h * 0.1); ctx.lineTo(-h * 0.4, h * 0.1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2A1D14';
+    ctx.fillRect(-h * 0.05, -h * 0.55, h * 0.03, h * 0.42);
+    ctx.fillRect(-h * 0.2, -h * 0.4, h * 0.3, h * 0.02);
+    ctx.fillStyle = '#1A2F3D';
+    for(let i = 0; i < 5; i++){ ctx.beginPath(); ctx.arc(-h * 0.3 + i * h * 0.15, -h * 0.03, h * 0.022, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    paintFloor(ctx, w, h, '#B9A57A', 0.92, rnd);
+    // An anchor on its side.
+    ctx.strokeStyle = '#4A5560'; ctx.lineWidth = h * 0.01;
+    ctx.beginPath(); ctx.arc(w * 0.18, h * 0.9, h * 0.035, 0.2, Math.PI - 0.2); ctx.moveTo(w * 0.18, h * 0.9 + h * 0.035); ctx.lineTo(w * 0.18, h * 0.84); ctx.stroke();
+  },
+  ice(ctx, w, h){
+    const rnd = seeded(53);
+    paintWater(ctx, w, h, [[0, '#A8E6FF'], [0.35, '#4E9CCB'], [1, '#14446E']]);
+    paintRays(ctx, w, h, 0.09);
+    // Icebergs hanging down from the frozen surface.
+    ctx.fillStyle = '#E8F8FF';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    let x = 0;
+    while(x < w){
+      const bw = h * (0.12 + rnd() * 0.2);
+      ctx.lineTo(x + bw * 0.5, h * (0.05 + rnd() * 0.16));
+      ctx.lineTo(x + bw, h * 0.02);
+      x += bw;
+    }
+    ctx.lineTo(w, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(160,215,245,0.6)';
+    ctx.fillRect(0, 0, w, h * 0.02);
+    paintFloor(ctx, w, h, '#D7EEF8', 0.93, rnd);
+  },
+  volcano(ctx, w, h){
+    const rnd = seeded(71);
+    paintWater(ctx, w, h, [[0, '#5B3550'], [0.5, '#2E1528'], [1, '#140712']]);
+    // A warm glow over the vents.
+    const glow = ctx.createLinearGradient(0, h * 0.6, 0, h);
+    glow.addColorStop(0, 'rgba(255,90,40,0)');
+    glow.addColorStop(1, 'rgba(255,90,40,0.28)');
+    ctx.fillStyle = glow; ctx.fillRect(0, h * 0.6, w, h * 0.4);
+    paintFloor(ctx, w, h, '#2A1B1F', 0.9, rnd);
+    // The three vents: dark cones with a glowing mouth.
+    for(const f of VENT_X){
+      const vx = w * f, base = h;
+      ctx.fillStyle = '#3A2428';
+      ctx.beginPath(); ctx.moveTo(vx - h * 0.1, base); ctx.lineTo(vx - h * 0.035, h * 0.86); ctx.lineTo(vx + h * 0.035, h * 0.86); ctx.lineTo(vx + h * 0.1, base); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FF7A2E';
+      ctx.beginPath(); ctx.ellipse(vx, h * 0.862, h * 0.035, h * 0.009, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+  deep(ctx, w, h){
+    const rnd = seeded(97);
+    paintWater(ctx, w, h, [[0, '#0B2140'], [0.5, '#06122A'], [1, '#02060F']]);
+    // Far-off glowing specks.
+    for(let i = 0; i < 70; i++){
+      ctx.globalAlpha = 0.2 + rnd() * 0.5;
+      ctx.fillStyle = rnd() < 0.5 ? '#6FF7FF' : '#C59BFF';
+      ctx.beginPath(); ctx.arc(rnd() * w, rnd() * h, h * (0.0015 + rnd() * 0.003), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    paintFloor(ctx, w, h, '#0A0F18', 0.94, rnd);
+  }
+};
+const BACKDROPS = {};
+function drawLevelBackdrop(ctx, canvas){
+  const theme = currentLevel().theme;
+  if(!BACKDROPS[theme]) BACKDROPS[theme] = createBackdrop(PAINTERS[theme]);
+  BACKDROPS[theme](ctx, canvas);
+}
+
+// Drifting specks: rising bubbles on most levels, falling snow on the
+// Frozen Sea, glowing plankton in The Deep. Positions come from the
+// clock, so there's no state to keep.
+const SPECKS = Array.from({ length: 20 }, (_, i) => ({ fx: (i * 0.6180339) % 1, off: (i * 37) % 100, v: 4 + (i % 7) * 1.6, s: 0.25 + (i % 4) * 0.12 }));
+function drawAmbient(ctx, u, W, now){
+  const lv = currentLevel();
+  const t = now / 1000;
+  if(lv.theme === 'ice'){
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for(const s of SPECKS){
+      const y = (s.off + t * s.v * 0.8) % 104 - 2;
+      const x = (s.fx * W + Math.sin(t + s.off) * 2) % W;
+      ctx.fillRect(x * u, y * u, s.s * 1.4 * u, s.s * 1.4 * u);
+    }
+    return;
+  }
+  if(lv.theme === 'deep'){
+    for(const s of SPECKS){
+      ctx.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(t * 1.3 + s.off));
+      ctx.fillStyle = s.off % 2 ? '#6FF7FF' : '#C59BFF';
+      const y = (s.off + t * s.v * 0.3) % 100;
+      ctx.fillRect(((s.fx * W + neonFlowShift(t)) % W) * u, (100 - y) * u, s.s * u, s.s * u);
+    }
+    ctx.globalAlpha = 1;
+    return;
+  }
+  // Rising bubbles: rings, all in one stroke.
+  ctx.strokeStyle = 'rgba(220,248,255,0.55)';
+  ctx.lineWidth = Math.max(1, u * 0.18);
+  ctx.beginPath();
+  for(const s of SPECKS){
+    const y = 104 - ((s.off + t * s.v * 1.4) % 108);
+    const x = ((s.fx * W + Math.sin(t * 1.5 + s.off) * 1.5 + neonFlowShift(t)) % W + W) % W;
+    const r = s.s * 1.6 * u;
+    ctx.moveTo(x * u + r, y * u);
+    ctx.arc(x * u, y * u, r, 0, Math.PI * 2);
   }
   ctx.stroke();
+}
+// How far the Kelp current has carried the drifting specks.
+function neonFlowShift(t){ return currentLevel().current ? Math.cos(t * Math.PI * 2 / 6.5) * -18 : 0; }
 
-  // Skyline silhouette along the horizon.
-  ctx.fillStyle = 'rgba(8,4,24,0.9)';
-  let bx = 0;
-  let seed = 1;
-  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  while(bx < w){
-    const bw = h * (0.06 + rnd() * 0.1);
-    const bh = h * (0.04 + rnd() * 0.11);
-    ctx.fillRect(bx, horizonY - bh, bw, bh);
-    bx += bw + h * 0.024;
+// Kelp Forest's near kelp: ribbons swaying with the current, one fill.
+const KELP = Array.from({ length: 7 }, (_, i) => ({ fx: 0.05 + i * 0.15 + (i % 2) * 0.03, top: 30 + (i * 13) % 28, ph: i * 1.3 }));
+function drawKelp(ctx, u, W, now){
+  const t = now / 1000;
+  ctx.fillStyle = 'rgba(46,140,80,0.85)';
+  ctx.beginPath();
+  for(const k of KELP){
+    const x0 = k.fx * W, segs = 6, half = 1.1;
+    const pts = [];
+    for(let s = 0; s <= segs; s++){
+      const f = s / segs;
+      const y = 100 - f * (100 - k.top);
+      const sway = (Math.sin(t * 1.6 + k.ph + f * 2) * 2.5 + neonFlow * 0.25) * f * f * 1.6;
+      pts.push([x0 + sway, y]);
+    }
+    ctx.moveTo((pts[0][0] - half) * u, pts[0][1] * u);
+    for(const [x, y] of pts) ctx.lineTo((x - half) * u, y * u);
+    for(let s = pts.length - 1; s >= 0; s--) ctx.lineTo((pts[s][0] + half) * u, pts[s][1] * u);
+    ctx.closePath();
   }
+  ctx.fill();
+}
 
-  // Stars, above the horizon only.
-  ctx.fillStyle = '#fff';
-  const starR = h / 400;
-  for(let i = 0; i < 90; i++){
-    const sx = rnd() * w, sy = rnd() * horizonY * 0.92;
-    ctx.globalAlpha = 0.2 + rnd() * 0.5;
-    ctx.beginPath(); ctx.arc(sx, sy, (rnd() * 1.3 + 0.3) * starR, 0, Math.PI * 2); ctx.fill();
+// Volcano vents: a pulsing glow while it's about to blow, then a
+// column of rushing bubbles.
+function drawVents(ctx, u, now){
+  for(const v of neonVents){
+    const x = v.x * u;
+    if(now < v.eruptAt){
+      const k = (now - v.warnAt) / VENT_WARN_MS;
+      drawGlow(ctx, x, 86 * u, (6 + 6 * k) * u, '#FF7A2E', 0.4 + 0.5 * Math.abs(Math.sin(now / 70)), 1.6);
+      continue;
+    }
+    const life = (now - v.eruptAt) / VENT_ERUPT_MS;
+    const fade = life < 0.15 ? life / 0.15 : life > 0.8 ? (1 - life) / 0.2 : 1;
+    ctx.globalAlpha = 0.22 * fade;
+    ctx.fillStyle = '#FFB27A';
+    ctx.fillRect(x - VENT_HALF_W * u, 0, VENT_HALF_W * 2 * u, 87 * u);
+    ctx.globalAlpha = 0.8 * fade;
+    ctx.strokeStyle = '#FFE6C8';
+    ctx.lineWidth = Math.max(1, u * 0.3);
+    ctx.beginPath();
+    for(let i = 0; i < 14; i++){
+      const y = 87 - ((now - v.eruptAt) / 1000 * 70 + i * 7) % 88;
+      const bx = v.x + Math.sin(i * 2.1 + now / 120) * (VENT_HALF_W * 0.6);
+      const r = (0.6 + (i % 3) * 0.4) * u;
+      ctx.moveTo(bx * u + r, y * u);
+      ctx.arc(bx * u, y * u, r, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
-  ctx.globalAlpha = 1;
-});
+}
 
+/* =========================================================
+   RENDERING — CREATURES, JACK, BUBBLES
+========================================================= */
 function drawNeonPickup(ctx, u, pu, now){
   const x = pu.x * u, y = pu.y * u;
   const left = NEON_PICKUP_LIFE_MS - (now - pu.spawnedAt);
   // Blinks in its last two seconds so the class knows to grab it.
   if(left < 2000 && Math.floor(now / 120) % 2 === 0) return;
-  const pulse = 0.75 + 0.25 * Math.sin(now / 160);
-  const bob = Math.sin(now / 300 + pu.spawnedAt) * 0.4 * u;
+  const bob = Math.sin(now / 300 + pu.spawnedAt) * 0.6 * u;
   const color = neonPickupColor(pu.type);
   const r = NEON_PICKUP_R * u;
-  drawGlow(ctx, x, y + bob, r * 2.6, color, pulse * 0.55, 1.6);
+  drawGlow(ctx, x, y + bob, r * 2.2, color, 0.45, 1.6);
   ctx.save();
   ctx.translate(x, y + bob);
-  ctx.globalAlpha = pulse;
-  ctx.fillStyle = color; ctx.strokeStyle = color;
+  // The bubble it floats in.
+  ctx.fillStyle = 'rgba(200,240,255,0.18)';
+  ctx.strokeStyle = 'rgba(235,252,255,0.9)';
+  ctx.lineWidth = Math.max(1.2, u * 0.3);
+  ctx.beginPath(); ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color;
   if(pu.type === 'power'){
-    ctx.beginPath();
-    ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0);
-    ctx.closePath(); ctx.fill();
+    // A pearl with a shine.
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(-r * 0.2, -r * 0.2, r * 0.18, 0, Math.PI * 2); ctx.fill();
   } else if(pu.type === 'overdrive'){
+    // Two chevrons: fast!
     ctx.beginPath();
-    ctx.moveTo(-r * 0.3, -r); ctx.lineTo(r * 0.5, -r * 0.15); ctx.lineTo(0, -r * 0.15);
-    ctx.lineTo(r * 0.3, r); ctx.lineTo(-r * 0.5, r * 0.15); ctx.lineTo(0, r * 0.15);
-    ctx.closePath(); ctx.fill();
+    for(const ox of [-0.32, 0.18]){
+      ctx.moveTo(r * (ox - 0.15), -r * 0.5); ctx.lineTo(r * (ox + 0.3), 0); ctx.lineTo(r * (ox - 0.15), r * 0.5);
+      ctx.lineTo(r * (ox - 0.02), 0); ctx.closePath();
+    }
+    ctx.fill();
   } else if(pu.type === 'spread'){
     ctx.beginPath();
-    for(const i of [-1, 0, 1]){
-      ctx.moveTo(i * r * 0.65 + r * 0.32, -Math.abs(i) * r * 0.3);
-      ctx.arc(i * r * 0.65, -Math.abs(i) * r * 0.3, r * 0.32, 0, Math.PI * 2);
+    for(const [bx, by, br] of [[-0.38, 0.15, 0.24], [0, -0.25, 0.28], [0.38, 0.15, 0.24]]){
+      ctx.moveTo(r * (bx + br), r * by); ctx.arc(r * bx, r * by, r * br, 0, Math.PI * 2);
     }
     ctx.fill();
   } else {
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = Math.max(1.5, u * 0.4); ctx.globalAlpha = pulse * 0.8;
-    ctx.beginPath(); ctx.arc(0, 0, r * 1.4, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#1a0505';
-    ctx.fillRect(-r * 0.35, -r * 0.08, r * 0.7, r * 0.16);
-    ctx.fillRect(-r * 0.08, -r * 0.35, r * 0.16, r * 0.7);
+    // A starburst.
+    ctx.beginPath();
+    for(let i = 0; i < 16; i++){
+      const a = (Math.PI * i) / 8 + now / 600;
+      const rad = i % 2 === 0 ? r * 0.75 : r * 0.35;
+      if(i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath(); ctx.fill();
   }
+  ctx.restore();
+}
+
+// An eye: white, a pupil looking toward Jack, and (when grumpy) a brow.
+function drawEye(ctx, x, y, r, lookX, lookY, brow){
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1D2230';
+  ctx.beginPath(); ctx.arc(x + lookX * r * 0.35, y + lookY * r * 0.35, r * 0.5, 0, Math.PI * 2); ctx.fill();
+  if(brow){
+    ctx.strokeStyle = '#1D2230';
+    ctx.lineWidth = Math.max(1, r * 0.35);
+    ctx.beginPath(); ctx.moveTo(x - r * 1.1, y - r * 1.4); ctx.lineTo(x + r * 1.0, y - r * 0.85); ctx.stroke();
+  }
+}
+
+function drawFish(ctx, e, x, y, r, now, flash){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(e.face, 1);
+  ctx.rotate(Math.max(-0.45, Math.min(0.45, Math.sin(e.heading || 0) * 0.6)));
+  const wag = Math.sin(now / 80 + e.wobble) * r * 0.32;
+  ctx.fillStyle = flash ? '#FFFFFF' : FISH_COLOR;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r, r * 0.68, 0, 0, Math.PI * 2);
+  ctx.moveTo(-r * 0.75, 0);
+  ctx.lineTo(-r * 1.55, -r * 0.62 + wag);
+  ctx.lineTo(-r * 1.35, wag * 0.5);
+  ctx.lineTo(-r * 1.55, r * 0.62 + wag);
+  ctx.closePath();
+  ctx.fill();
+  if(!flash){
+    ctx.fillStyle = FISH_FIN;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.3, -r * 0.6); ctx.lineTo(r * 0.2, -r * 1.0); ctx.lineTo(r * 0.35, -r * 0.55); ctx.closePath();
+    ctx.moveTo(-r * 0.1, r * 0.15); ctx.lineTo(-r * 0.55, r * 0.45 + wag * 0.3); ctx.lineTo(-r * 0.05, r * 0.42); ctx.closePath();
+    ctx.fill();
+    drawEye(ctx, r * 0.45, -r * 0.15, r * 0.24, 1, 0, true);
+  }
+  ctx.restore();
+}
+
+function drawSquid(ctx, e, x, y, r, now, flash){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate((e.heading || 0));
+  const squirt = Math.max(0, Math.sin(e.wobble * 2.2));
+  ctx.fillStyle = flash ? '#FFFFFF' : SQUID_COLOR;
+  // Mantle pointing the way it swims, fins at the tip.
+  ctx.beginPath();
+  ctx.ellipse(r * 0.25, 0, r * (1.05 - squirt * 0.12), r * (0.58 + squirt * 0.08), 0, 0, Math.PI * 2);
+  ctx.moveTo(r * 1.45, 0); ctx.lineTo(r * 0.85, -r * 0.75); ctx.lineTo(r * 0.75, 0); ctx.lineTo(r * 0.85, r * 0.75); ctx.closePath();
+  ctx.fill();
+  // Tentacles trailing behind, bunching on a squirt.
+  ctx.strokeStyle = flash ? '#FFFFFF' : SQUID_COLOR;
+  ctx.lineWidth = Math.max(1, r * 0.16);
+  ctx.beginPath();
+  for(let i = 0; i < 4; i++){
+    const off = (i - 1.5) * r * 0.22;
+    const len = r * (1.2 + (1 - squirt) * 0.5);
+    const wave = Math.sin(now / 90 + i) * r * 0.15;
+    ctx.moveTo(-r * 0.6, off);
+    ctx.quadraticCurveTo(-r * 0.6 - len * 0.5, off * (1.6 - squirt) + wave, -r * 0.6 - len, off * (2 - squirt * 1.4) - wave);
+  }
+  ctx.stroke();
+  if(!flash){
+    drawEye(ctx, -r * 0.2, -r * 0.3, r * 0.2, 0, 0, false);
+    drawEye(ctx, -r * 0.2, r * 0.3, r * 0.2, 0, 0, false);
+  }
+  ctx.restore();
+}
+
+function drawCrab(ctx, e, x, y, r, now, flash){
+  ctx.save();
+  ctx.translate(x, y);
+  const body = flash ? '#FFFFFF' : CRAB_COLOR;
+  const snap = Math.abs(Math.sin(now / 160 + e.wobble)) * 0.5;
+  const step = Math.sin(now / 70 + e.wobble) * r * 0.12;
+  // Legs, one stroke.
+  ctx.strokeStyle = flash ? '#FFFFFF' : CRAB_DARK;
+  ctx.lineWidth = Math.max(1.2, r * 0.1);
+  ctx.beginPath();
+  for(const side of [-1, 1]){
+    for(let i = 0; i < 3; i++){
+      const lx = side * r * (0.55 + i * 0.12), ly = r * (0.05 + i * 0.16);
+      const kick = (i % 2 ? step : -step) * side;
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(side * r * (1.05 + i * 0.1), ly + r * 0.15 + kick);
+      ctx.lineTo(side * r * (1.15 + i * 0.12), ly + r * 0.55 + kick);
+    }
+  }
+  // Arms up to the claws, and the eye stalks.
+  ctx.moveTo(-r * 0.6, -r * 0.2); ctx.lineTo(-r * 1.0, -r * 0.75);
+  ctx.moveTo(r * 0.6, -r * 0.2); ctx.lineTo(r * 1.0, -r * 0.75);
+  ctx.moveTo(-r * 0.25, -r * 0.55); ctx.lineTo(-r * 0.3, -r * 0.9);
+  ctx.moveTo(r * 0.25, -r * 0.55); ctx.lineTo(r * 0.3, -r * 0.9);
+  ctx.stroke();
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r * 0.95, r * 0.65, 0, 0, Math.PI * 2);
+  // Claws: two jaws each, opening and snapping shut.
+  for(const side of [-1, 1]){
+    const cx = side * r * 1.02, cy = -r * 0.85;
+    // The palm, then two long jaws in a V that open and snap.
+    ctx.moveTo(cx + r * 0.22, cy + r * 0.1);
+    ctx.arc(cx, cy + r * 0.1, r * 0.22, 0, Math.PI * 2);
+    for(const jaw of [-1, 1]){
+      const a = -Math.PI / 2 + jaw * (0.3 + snap * 0.5);
+      const ex = cx + Math.cos(a) * r * 0.36, ey = cy + r * 0.1 + Math.sin(a) * r * 0.36;
+      ctx.moveTo(ex + Math.cos(a) * r * 0.3, ey + Math.sin(a) * r * 0.3);
+      ctx.ellipse(ex, ey, r * 0.3, r * 0.1, a, 0, Math.PI * 2);
+    }
+  }
+  ctx.fill();
+  if(!flash){
+    drawEye(ctx, -r * 0.3, -r * 0.98, r * 0.17, 0, 0.5, false);
+    drawEye(ctx, r * 0.3, -r * 0.98, r * 0.17, 0, 0.5, false);
+    ctx.strokeStyle = '#5A1410'; ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.beginPath(); ctx.arc(0, r * 0.15, r * 0.25, Math.PI + 0.4, -0.4); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawAngler(ctx, e, x, y, r, now, flash){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(e.face, 1);
+  const chomp = 0.25 + 0.2 * Math.abs(Math.sin(now / 240));
+  // The lure on its stalk, bobbing, with a glow.
+  const lx = r * 1.15, ly = -r * 1.35 + Math.sin(now / 260) * r * 0.12;
+  ctx.strokeStyle = flash ? '#FFFFFF' : '#5D8FA3';
+  ctx.lineWidth = Math.max(1.5, r * 0.07);
+  ctx.beginPath(); ctx.moveTo(r * 0.1, -r * 0.85); ctx.quadraticCurveTo(r * 0.6, -r * 1.8, lx, ly); ctx.stroke();
+  drawGlow(ctx, lx, ly, r * 0.9, ANGLER_LURE, 0.65 + 0.3 * Math.sin(now / 150), 1.7);
+  ctx.fillStyle = ANGLER_LURE;
+  ctx.beginPath(); ctx.arc(lx, ly, r * 0.17, 0, Math.PI * 2); ctx.fill();
+  // Body and tail.
+  ctx.fillStyle = flash ? '#FFFFFF' : ANGLER_COLOR;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, chomp, Math.PI * 2 - chomp);
+  ctx.lineTo(r * 0.15, 0);
+  ctx.closePath();
+  ctx.moveTo(-r * 0.85, 0); ctx.lineTo(-r * 1.45, -r * 0.6); ctx.lineTo(-r * 1.45, r * 0.6); ctx.closePath();
+  ctx.fill();
+  if(!flash){
+    // Teeth along both jaws.
+    ctx.fillStyle = '#F4F6F2';
+    ctx.beginPath();
+    for(let i = 0; i < 4; i++){
+      const t = 0.3 + i * 0.17;
+      const ax = r * (0.15 + t * 0.85) * Math.cos(chomp), ay = r * (0.15 + t * 0.85) * Math.sin(chomp);
+      ctx.moveTo(ax - r * 0.06, -ay); ctx.lineTo(ax + r * 0.06, -ay); ctx.lineTo(ax, -ay + r * 0.17);
+      ctx.moveTo(ax - r * 0.06, ay); ctx.lineTo(ax + r * 0.06, ay); ctx.lineTo(ax, ay - r * 0.17);
+    }
+    ctx.fill();
+    drawEye(ctx, r * 0.3, -r * 0.48, r * 0.16, 1, 0, true);
+  }
+  ctx.restore();
+}
+
+function drawChest(ctx, e, x, y, r, now, flash){
+  const age = now - e.bornAt;
+  if(age > 5000 && Math.floor(now / 120) % 2 === 0) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = flash ? '#FFFFFF' : CHEST_COLOR;
+  ctx.fillRect(-r, -r * 0.35, r * 2, r * 1.0);
+  ctx.beginPath(); ctx.ellipse(0, -r * 0.35, r, r * 0.55, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(-r, -r * 0.4, r * 2, r * 0.14);
+  ctx.fillRect(-r * 0.12, -r * 0.5, r * 0.24, r * 0.45);
+  // A glint.
+  if(Math.floor(now / 400) % 3 === 0){ ctx.fillStyle = '#FFFFFF'; ctx.fillRect(r * 0.5, -r * 0.75, r * 0.14, r * 0.14); }
   ctx.restore();
 }
 
 function drawNeonEnemy(ctx, u, e, now){
   const x = e.x * u, y = e.y * u;
   const r = e.r * u;
-  const baseColor = neonEnemyColor(e.type);
-  drawGlow(ctx, x, y, r * (e.type === 'warden' ? 2.6 : 2.0), baseColor, 0.45 + e.hitFlash * 0.4, 1.7);
-  ctx.save();
-  ctx.fillStyle = e.hitFlash > 0.05 ? '#ffffff' : baseColor;
-  ctx.beginPath();
-  if(e.type === 'warden'){
-    const spikes = 8;
-    for(let i = 0; i < spikes * 2; i++){
-      const ang = (Math.PI / spikes) * i + e.angle;
-      const rad = i % 2 === 0 ? r : r * 0.5;
-      const px = x + Math.cos(ang) * rad, py = y + Math.sin(ang) * rad;
-      if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-  } else if(e.type === 'juggernaut'){
-    for(let i = 0; i < 6; i++){
-      const ang = (Math.PI / 3) * i - Math.PI / 2;
-      const px = x + Math.cos(ang) * r, py = y + Math.sin(ang) * r;
-      if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-  } else if(e.type === 'zapper'){
-    ctx.moveTo(x - r * 0.15, y - r * 1.5);
-    ctx.lineTo(x + r * 0.85, y - r * 0.25);
-    ctx.lineTo(x + r * 0.2, y - r * 0.1);
-    ctx.lineTo(x + r * 0.5, y + r * 1.5);
-    ctx.lineTo(x - r * 0.85, y + r * 0.1);
-    ctx.lineTo(x - r * 0.2, y - r * 0.05);
-  } else {
-    ctx.moveTo(x, y - r);
-    ctx.quadraticCurveTo(x + r * 0.62, y - r * 0.62, x + r, y);
-    ctx.quadraticCurveTo(x + r * 0.62, y + r * 0.62, x, y + r);
-    ctx.quadraticCurveTo(x - r * 0.62, y + r * 0.62, x - r, y);
-    ctx.quadraticCurveTo(x - r * 0.62, y - r * 0.62, x, y - r);
-  }
-  ctx.closePath();
-  ctx.fill();
-
-  if(e.hitFlash <= 0.05 && (e.type === 'drifter' || e.type === 'zapper')){
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.beginPath();
-    ctx.arc(x, y, r * (e.type === 'zapper' ? 0.18 : 0.3), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-
-  if(e.type === 'warden' && e.hitFlash < 0.05){
-    const pulse = 0.6 + 0.4 * Math.sin(now / 220);
-    drawGlow(ctx, x, y, r * 0.95, '#ffffff', pulse * 0.55, 1.9);
-    ctx.save();
-    ctx.globalAlpha = pulse; ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(x, y, r * 0.32, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
+  const flash = e.hitFlash > 0.05;
+  if(currentLevel().glow && e.type !== 'chest') drawGlow(ctx, x, y, r * 2, neonEnemyColor(e.type), 0.4, 1.7);
+  if(e.type === 'drifter') drawFish(ctx, e, x, y, r, now, flash);
+  else if(e.type === 'zapper') drawSquid(ctx, e, x, y, r, now, flash);
+  else if(e.type === 'juggernaut') drawCrab(ctx, e, x, y, r, now, flash);
+  else if(e.type === 'chest') drawChest(ctx, e, x, y, r, now, flash);
+  else drawAngler(ctx, e, x, y, r, now, flash);
 
   if(e.maxHp > 1){
     if(e.type === 'warden'){
-      const bw = r * 2.2, bh = Math.max(4, u * 1.1), bx = x - bw / 2, by = y - r - u * 4;
-      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(bx, by, bw, bh);
-      ctx.fillStyle = e.hitFlash > 0.05 ? '#fff' : baseColor;
+      const bw = r * 2.2, bh = Math.max(4, u * 1.1), bx = x - bw / 2, by = y - r * 1.9 - u * 2;
+      ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = flash ? '#fff' : ANGLER_LURE;
       ctx.fillRect(bx, by, bw * (e.hp / e.maxHp), bh);
     } else {
       const gap = u * 1.4, dot = Math.max(1.5, u * 0.45), startX = x - ((e.maxHp - 1) * gap) / 2;
+      const top = e.type === 'juggernaut' ? y - r * 1.55 : y - r * 1.15;
       for(let i = 0; i < e.maxHp; i++){
         ctx.beginPath();
         ctx.fillStyle = i < e.hp ? '#ffffff' : 'rgba(255,255,255,0.28)';
-        ctx.arc(startX + i * gap, y - r - u * 1.8, dot, 0, Math.PI * 2); ctx.fill();
+        ctx.arc(startX + i * gap, top, dot, 0, Math.PI * 2); ctx.fill();
       }
     }
   }
 }
 
-// Swept-wing jet with a flickering thruster; it always faces its aim.
-// A shot kicks it back a touch and flashes the nose.
-function drawNeonPlayer(ctx, u, now){
-  const r = NEON_PLAYER_R * u;
-  const recoil = now < neonMuzzleUntil ? (neonMuzzleUntil - now) / 60 * r * 0.25 : 0;
-  const x = state.neonPlayer.x * u - Math.cos(neonAimAngle) * recoil;
-  const y = state.neonPlayer.y * u - Math.sin(neonAimAngle) * recoil;
-  const invuln = now < state.neonInvulnUntil;
+// Jack the jellyfish: his bell pulses as he swims and squeezes when he
+// blows a bubble, his tentacles trail behind his swim, and three dots
+// show where he's aiming. Dizzy crosses for a moment after a bump.
+function drawJack(ctx, u, now, x, y, aim = neonAimAngle, invulnUntil = state.neonInvulnUntil){
+  const r = NEON_PLAYER_R * JACK_DRAW * u;
+  const invuln = now < invulnUntil;
+  const shot = now < neonMuzzleUntil ? (neonMuzzleUntil - now) / 90 : 0;
+  const beat = 0.5 + 0.5 * Math.sin(now / 170);
+  const sx = 1 + 0.05 * beat + 0.12 * shot, sy = 1 - 0.05 * beat - 0.1 * shot;
   ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(neonAimAngle);
-  if(invuln && Math.floor(now / 100) % 2 === 0) ctx.globalAlpha = 0.35;
+  if(invuln && Math.floor(now / 100) % 2 === 0) ctx.globalAlpha = 0.4;
+  drawGlow(ctx, x, y, r * 2.3, '#C9B8F0', 0.35, 1.7);
 
-  const flick = 0.75 + 0.25 * Math.sin(now / 38);
-  const flick2 = 0.7 + 0.3 * Math.sin(now / 64 + 1.1);
-  ctx.fillStyle = '#FF8A3D';
-  ctx.beginPath();
-  ctx.moveTo(-r * 0.4, -r * 0.34);
-  ctx.lineTo(-r * (0.95 + 0.8 * flick), 0);
-  ctx.lineTo(-r * 0.4, r * 0.34);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#FFE066';
-  ctx.beginPath();
-  ctx.moveTo(-r * 0.4, -r * 0.17);
-  ctx.lineTo(-r * (0.8 + 0.5 * flick2), 0);
-  ctx.lineTo(-r * 0.4, r * 0.17);
-  ctx.closePath();
-  ctx.fill();
-
-  drawGlow(ctx, 0, 0, r * 2.4, NEON_PLAYER_COLOR, 0.42, 1.7);
-  ctx.fillStyle = NEON_PLAYER_COLOR;
-  ctx.beginPath();
-  ctx.moveTo(r * 1.15, 0);
-  ctx.lineTo(r * 0.15, r * 0.5);
-  ctx.lineTo(-r * 0.85, r * 0.95);
-  ctx.lineTo(-r * 0.4, r * 0.2);
-  ctx.lineTo(-r * 0.4, -r * 0.2);
-  ctx.lineTo(-r * 0.85, -r * 0.95);
-  ctx.lineTo(r * 0.15, -r * 0.5);
-  ctx.closePath();
-  ctx.fill();
-  if(now < neonMuzzleUntil){
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath(); ctx.arc(r * 1.3, 0, r * 0.38, 0, Math.PI * 2); ctx.fill();
+  // Aim dots.
+  ctx.fillStyle = '#FFFFFF';
+  for(let i = 0; i < 3; i++){
+    const d = r * (1.65 + i * 0.5);
+    ctx.globalAlpha = (invuln ? 0.3 : 0.8) - i * 0.2;
+    ctx.beginPath(); ctx.arc(x + Math.cos(aim) * d, y + Math.sin(aim) * d, r * (0.13 - i * 0.025), 0, Math.PI * 2); ctx.fill();
   }
+  ctx.globalAlpha = invuln && Math.floor(now / 100) % 2 === 0 ? 0.4 : 1;   // blinks after a bump
+
+  ctx.translate(x, y);
+  // Tentacles: trailing away from the swim (straight down when still).
+  const tx = -neonSwimX * 0.9, ty = 1 - Math.abs(neonSwimY) * 0.2 - neonSwimY * 0.6;
+  ctx.strokeStyle = JACK_TENTACLE;
+  ctx.lineWidth = Math.max(1.5, r * 0.18);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for(let i = 0; i < 4; i++){
+    const sx0 = (-0.55 + i * 0.37) * r, sy0 = r * 0.2;
+    const len = r * (1.35 + 0.15 * beat);
+    const wave = Math.sin(now / 140 + i * 1.4) * r * 0.25;
+    ctx.moveTo(sx0, sy0);
+    ctx.quadraticCurveTo(sx0 + tx * len * 0.5 + wave, sy0 + ty * len * 0.5, sx0 + tx * len - wave * 0.6, sy0 + ty * len);
+  }
+  ctx.stroke();
+
+  ctx.scale(sx, sy);
+  // Bell with a scalloped rim.
+  ctx.fillStyle = JACK_BELL;
+  ctx.beginPath();
+  ctx.moveTo(-r, r * 0.2);
+  ctx.bezierCurveTo(-r, -r * 1.3, r, -r * 1.3, r, r * 0.2);
+  for(let i = 5; i > 0; i--){
+    const x1 = -r + (i - 1) * r * 0.4;
+    ctx.quadraticCurveTo(x1 + r * 0.2, r * 0.42, x1, r * 0.2);
+  }
+  ctx.fill();
+  ctx.fillStyle = JACK_LIGHT;
+  ctx.beginPath(); ctx.ellipse(-r * 0.4, -r * 0.55, r * 0.28, r * 0.14, -0.55, 0, Math.PI * 2); ctx.fill();
+  // Face.
+  ctx.fillStyle = 'rgba(242,155,168,0.85)';
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.55, -r * 0.02, r * 0.14, r * 0.09, 0, 0, Math.PI * 2);
+  ctx.ellipse(r * 0.55, -r * 0.02, r * 0.14, r * 0.09, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#333B3C';
+  ctx.fillStyle = '#333B3C';
+  ctx.lineWidth = Math.max(1, r * 0.09);
+  const dizzy = invuln && now > invulnUntil - 1000 && now < invulnUntil - 450;
+  if(dizzy){
+    ctx.beginPath();
+    for(const ex of [-0.28, 0.28]){
+      ctx.moveTo(r * (ex - 0.1), -r * 0.33); ctx.lineTo(r * (ex + 0.1), -r * 0.13);
+      ctx.moveTo(r * (ex + 0.1), -r * 0.33); ctx.lineTo(r * (ex - 0.1), -r * 0.13);
+    }
+    ctx.stroke();
+  } else {
+    // Eyes glance the way he's aiming.
+    const lx = Math.cos(aim) * r * 0.05, ly = Math.sin(aim) * r * 0.05;
+    ctx.beginPath();
+    ctx.arc(-r * 0.28 + lx, -r * 0.24 + ly, r * 0.12, 0, Math.PI * 2);
+    ctx.arc(r * 0.28 + lx, -r * 0.24 + ly, r * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(-r * 0.25 + lx, -r * 0.28 + ly, r * 0.04, 0, Math.PI * 2);
+    ctx.arc(r * 0.31 + lx, -r * 0.28 + ly, r * 0.04, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Mouth: a smile, or an "o" while blowing a bubble.
+  ctx.beginPath();
+  if(shot > 0){ ctx.arc(0, -r * 0.02, r * 0.09, 0, Math.PI * 2); ctx.stroke(); }
+  else ctx.arc(0, -r * 0.08, r * 0.15, 0.3, Math.PI - 0.3);
+  ctx.stroke();
   ctx.restore();
 }
 
-// Every bullet of one kind in a single path: one wide faint stroke for
-// the glow and one thin bright stroke for the core, plus a dot for the
-// head. A trail is the distance the bolt covers in 35ms.
-function drawNeonBullets(ctx, u, list, color, core, width){
+// Every bubble of one kind in a single path: a faint fill and a bright
+// rim, each one stroke, plus one shared highlight fill.
+function drawBubbles(ctx, u, list, fill, rim, size, now){
   if(!list.length) return;
   ctx.beginPath();
   for(const b of list){
-    ctx.moveTo((b.x - b.vx * 0.035) * u, (b.y - b.vy * 0.035) * u);
-    ctx.lineTo(b.x * u, b.y * u);
+    const r = size * u * (1 + 0.08 * Math.sin(now / 60 + (b.wob || 0)));
+    ctx.moveTo(b.x * u + r, b.y * u);
+    ctx.arc(b.x * u, b.y * u, r, 0, Math.PI * 2);
   }
-  ctx.lineCap = 'round';
-  ctx.globalAlpha = 0.35;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width * 2.2 * u;
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = Math.max(1, u * 0.22);
   ctx.stroke();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = core;
-  ctx.lineWidth = width * u;
-  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath();
+  for(const b of list){
+    const r = size * u * 0.3;
+    ctx.moveTo(b.x * u - size * u * 0.35 + r, b.y * u - size * u * 0.35);
+    ctx.arc(b.x * u - size * u * 0.35, b.y * u - size * u * 0.35, r, 0, Math.PI * 2);
+  }
+  ctx.fill();
+}
+
+function drawLevelBanner(ctx, canvas, scale, now){
+  if(now > neonBannerUntil) return;
+  const left = neonBannerUntil - now;
+  const alpha = Math.min(1, left / 400);
+  const lv = currentLevel();
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const y = canvas.height * 0.2 - (1 - alpha) * 10 * scale;
+  ctx.fillStyle = 'rgba(4,20,40,0.6)';
+  const w = 360 * scale, h = 78 * scale;
+  ctx.fillRect(canvas.width / 2 - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 ${Math.round(26 * scale)}px sans-serif`;
+  ctx.fillText(`Level ${LEVELS.indexOf(lv) + 1}: ${lv.name}`, canvas.width / 2, y - 12 * scale);
+  ctx.fillStyle = '#BFF4FF';
+  ctx.font = `700 ${Math.round(14 * scale)}px sans-serif`;
+  ctx.fillText(lv.tip, canvas.width / 2, y + 18 * scale);
+  ctx.restore();
 }
 
 function renderNeonCanvas(){
@@ -970,21 +1504,23 @@ function renderNeonCanvas(){
   if(!canvas || canvas.height === 0) return;
   const ctx = neonCanvasResizer.getContext();
   const u = unitPx(canvas);
+  const W = worldW(canvas);
   const scale = neonScale(canvas);
   const now = performance.now();
+  const lv = currentLevel();
 
   ctx.save();
   applyShake(ctx, neonShake);
-  renderNeonBackground(ctx, canvas);
+  drawLevelBackdrop(ctx, canvas);
+  drawAmbient(ctx, u, W, now);
+  if(lv.vents) drawVents(ctx, u, now);
 
   for(const pu of state.neonPickups) drawNeonPickup(ctx, u, pu, now);
   for(const e of state.neonEnemies) drawNeonEnemy(ctx, u, e, now);
 
-  ctx.save();
-  drawNeonBullets(ctx, u, state.neonBullets.filter(b => !b.power), NEON_PLAYER_COLOR, '#F4FFE0', 0.45);
-  drawNeonBullets(ctx, u, state.neonBullets.filter(b => b.power), NEON_POWER_COLOR, '#FFFBE0', 0.65);
-  drawNeonBullets(ctx, u, state.neonShrapnel, NEON_BOMB_COLOR, '#FFC48A', 0.7);
-  ctx.restore();
+  drawBubbles(ctx, u, state.neonBullets.filter(b => !b.power), 'rgba(190,240,255,0.3)', 'rgba(240,252,255,0.95)', 1.05, now);
+  drawBubbles(ctx, u, state.neonBullets.filter(b => b.power), 'rgba(255,240,205,0.85)', '#FFFFFF', 1.35, now);
+  drawBubbles(ctx, u, state.neonShrapnel, 'rgba(255,190,140,0.45)', '#FFE6C8', 1.5, now);
 
   // Batched and additive: no per-particle save/restore and no shadow.
   ctx.save();
@@ -997,21 +1533,51 @@ function renderNeonCanvas(){
   ctx.restore();
 
   drawShockwaves(ctx, neonShockwaves, scale);
+  drawJack(ctx, u, now, state.neonPlayer.x * u, state.neonPlayer.y * u);
+  if(lv.current) drawKelp(ctx, u, W, now);   // the near kelp sways in front
   drawFloatTexts(ctx, neonFloatTexts, Math.max(16, 22 * scale));
-
-  drawNeonPlayer(ctx, u, now);
   ctx.restore(); // the shake
 
   drawNeonPowerBar(ctx, canvas, scale, now);
+  drawLevelBanner(ctx, canvas, scale, now);
 }
 
-// The active power-ups along the top, each with a bar draining over its
-// ten seconds. Drawn outside the shake so it stays readable.
+// Between turns: the level's water, Jack waiting in the middle, and the
+// level's name and its one rule. One still frame, no loop.
+function renderNeonIdle(){
+  const canvas = neonCanvasResizer.getCanvas();
+  if(!canvas || canvas.height === 0 || state.neonRoundActive) return;
+  const ctx = neonCanvasResizer.getContext();
+  const u = unitPx(canvas);
+  const W = worldW(canvas);
+  const scale = neonScale(canvas);
+  const now = performance.now();
+  const lv = currentLevel();
+  drawLevelBackdrop(ctx, canvas);
+  drawAmbient(ctx, u, W, now);
+  if(lv.current) drawKelp(ctx, u, W, now);
+  if(!state.neonTeams.length) return;
+  neonSwimX = 0; neonSwimY = 0;
+  drawJack(ctx, u, now, W * 0.5 * u, 66 * u, -Math.PI / 2, 0);
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 ${Math.round(24 * scale)}px sans-serif`;
+  ctx.fillText(`Level ${LEVELS.indexOf(lv) + 1}: ${lv.name}`, canvas.width / 2, canvas.height * 0.16);
+  ctx.fillStyle = '#BFF4FF';
+  ctx.font = `700 ${Math.round(14 * scale)}px sans-serif`;
+  ctx.fillText(lv.tip, canvas.width / 2, canvas.height * 0.16 + 28 * scale);
+  ctx.restore();
+}
+
+// The active power-ups along the bottom, each with a bar draining over
+// its ten seconds. Drawn outside the shake so it stays readable.
 function drawNeonPowerBar(ctx, canvas, scale, now){
   const active = [
-    ['POWER', NEON_POWER_COLOR, powerLeft(state.neonPowerUntil, now)],
-    ['OVERDRIVE', NEON_OVERDRIVE_COLOR, powerLeft(state.neonOverdriveUntil, now)],
-    ['SPREAD', NEON_SPREAD_COLOR, powerLeft(state.neonSpreadUntil, now)]
+    ['PEARLS', NEON_POWER_COLOR, powerLeft(state.neonPowerUntil, now)],
+    ['TURBO', NEON_OVERDRIVE_COLOR, powerLeft(state.neonOverdriveUntil, now)],
+    ['BUBBLE FAN', NEON_SPREAD_COLOR, powerLeft(state.neonSpreadUntil, now)]
   ].filter(a => a[2] > 0);
   if(!active.length) return;
   const w = 120 * scale, h = 26 * scale, gap = 10 * scale;
@@ -1021,7 +1587,7 @@ function drawNeonPowerBar(ctx, canvas, scale, now){
   ctx.font = `bold ${Math.round(12 * scale)}px sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for(const [label, color, left] of active){
-    ctx.fillStyle = 'rgba(8,4,24,0.75)';
+    ctx.fillStyle = 'rgba(4,20,40,0.75)';
     ctx.fillRect(x, y, w, h);
     ctx.fillStyle = color;
     ctx.globalAlpha = 0.85;
@@ -1047,7 +1613,7 @@ function startNeonRound(){
   resizeNeonCanvas();
   const W0 = worldW(neonCanvasResizer.getCanvas());
   neonLastW = W0;
-  state.neonPlayer = { x: W0 / 2, y: 55 };
+  state.neonPlayer = { x: W0 / 2, y: 55, vx: 0, vy: 0 };
   state.neonBullets = [];
   state.neonShrapnel = [];
   state.neonEnemies = [];
@@ -1056,6 +1622,9 @@ function startNeonRound(){
   neonFloatTexts = [];
   neonShockwaves = [];
   neonShake = createShakeState();
+  neonVents = [];
+  neonFlow = 0;
+  neonSwimX = 0; neonSwimY = 0;
   state.neonPowerUntil = 0;
   state.neonOverdriveUntil = 0;
   state.neonSpreadUntil = 0;
@@ -1072,16 +1641,16 @@ function startNeonRound(){
   document.getElementById('neonTimeDisplay').textContent = NEON_ROUND_SECONDS;
   setTimerFill(document.getElementById('neonTimerFill'), 1);
   renderNeonLives();
-
-  const playArea = document.getElementById('neonPlayArea');
-  playArea.classList.remove('idle');
-  document.getElementById('neonHint').classList.remove('hidden');
   scheduleNeonWarden();
 
+  const lv = currentLevel();
   const between = (range) => range[0] + Math.random() * (range[1] - range[0]);
   let nextEnemyAt = 600;
   let nextPickupAt = between(NEON_PICKUP_FIRST_MS);
+  neonNextVentAt = 1400;
+  neonNextChestAt = 700;
   const start = performance.now();
+  neonBannerUntil = start + 1900;
   let lastTime = start;
   const updateTimerHud = createTimerHud(document.getElementById('neonTimeDisplay'), document.getElementById('neonTimerFill'), NEON_ROUND_SECONDS);
 
@@ -1094,10 +1663,10 @@ function startNeonRound(){
     updateTimerHud(remaining);
 
     const W = worldW(neonCanvasResizer.getCanvas());
-    if(elapsedMs >= nextEnemyAt){ spawnNeonEnemy(W); nextEnemyAt = elapsedMs + (560 + Math.random() * 520); }
+    if(elapsedMs >= nextEnemyAt){ spawnNeonEnemy(W); nextEnemyAt = elapsedMs + between(lv.spawn); }
     if(elapsedMs >= nextPickupAt){ spawnNeonPickup(W); nextPickupAt = elapsedMs + between(NEON_PICKUP_GAP_MS); }
 
-    updateNeonGame(dt);
+    updateNeonGame(dt, elapsedMs);
     renderNeonCanvas();
 
     if(remaining <= 0){ finishNeonRound(); return; }
@@ -1114,6 +1683,7 @@ export function cancelNeonRound(){
   neonSpaceDown = false;
   neonFloatTexts = [];
   neonShockwaves = [];
+  neonVents = [];
   Object.keys(neonKeysDown).forEach(k => neonKeysDown[k] = false);
   if(state.neonRoundActive){
     state.neonRoundActive = false;
@@ -1121,8 +1691,7 @@ export function cancelNeonRound(){
     if(playArea) playArea.classList.add('idle');
     const hint = document.getElementById('neonHint');
     if(hint) hint.classList.add('hidden');
-    const canvas = neonCanvasResizer.getCanvas();
-    if(canvas) renderNeonBackground(neonCanvasResizer.getContext(), canvas);
+    renderNeonIdle();
     const beginBtn = document.getElementById('neonBeginTurnBtn');
     if(beginBtn) beginBtn.disabled = false;
   }
@@ -1134,6 +1703,7 @@ function finishNeonRound(){
   clearNeonBossTimeout();
   releaseNeonTrigger();
   neonSpaceDown = false;
+  neonVents = [];
 
   const playArea = document.getElementById('neonPlayArea');
   playArea.classList.add('idle');
@@ -1149,6 +1719,12 @@ function finishNeonRound(){
       endNeonGame();
     } else {
       state.neonCurrentTeam = (state.neonCurrentTeam + 1) % state.neonTeams.length;
+      // A new lap of turns moves on a level (wrapping after the last).
+      if(state.neonTurnsPlayed % state.neonTeams.length === 0){
+        state.neonLevel = (state.neonLevel + 1) % LEVELS.length;
+        syncNeonLevelPicker();
+      }
+      renderNeonIdle();
       renderNeonScoreboard();
       renderNeonTurnBanner();
       document.getElementById('neonBeginTurnBtn').disabled = false;
@@ -1168,7 +1744,9 @@ export function debugNeonInternals(){
   const canvas = neonCanvasResizer.getCanvas();
   return {
     W: worldW(canvas), bullets: state.neonBullets.length, pickups: state.neonPickups.length,
-    player: { ...state.neonPlayer }, lastShotAt: state.neonLastShotAt
+    player: { ...state.neonPlayer }, lastShotAt: state.neonLastShotAt,
+    level: state.neonLevel, levels: LEVELS.length, levelName: currentLevel().name,
+    enemies: state.neonEnemies.map(e => e.type), vents: neonVents.length
   };
 }
 

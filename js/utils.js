@@ -73,8 +73,11 @@ export function scramble(items, { textOf = (x) => x, rand = Math.random } = {}){
 // multiple-choice question instead: the class taps an option, the right
 // one lights up green (and a wrong pick red), the full answer shows,
 // and Continue carries on. The app marks it, so there's no tick/cross.
-export function showQuestionModal(prompt, answer, { correctLabel = 'Correct', wrongLabel = 'Incorrect', showFollowup = false, choices = null, label = '' } = {}){
-  if(choices) return showChoiceModal(prompt, answer, choices, showFollowup, label);
+// `followup` is a speaking task shown under the answer (HTML, already
+// escaped; js/questionChoices.js's followupFor() picks it to suit the
+// question).
+export function showQuestionModal(prompt, answer, { correctLabel = 'Correct', wrongLabel = 'Incorrect', followup = '', choices = null, label = '' } = {}){
+  if(choices) return showChoiceModal(prompt, answer, choices, followup, label);
   return new Promise(resolve => {
     const modalBody = document.getElementById('popQuestionBody');
     modalBody.className = 'modal modal-question';
@@ -87,7 +90,7 @@ export function showQuestionModal(prompt, answer, { correctLabel = 'Correct', wr
       </div>
       <div class="modal-answer-block hidden" id="popAnswerBlock">
         <div class="modal-answer-word">${escapeHtml(answer)}</div>
-        ${showFollowup ? `<p class="modal-followup-text">Now make a sentence using <strong>${escapeHtml(answer)}</strong>.</p>` : ''}
+        ${followup ? `<p class="modal-followup-text">${followup}</p>` : ''}
         <div class="modal-judge-row">
           <button class="judge-btn judge-correct" id="popCorrectBtn" type="button">
             ${tickIconSVG()}<span>${escapeHtml(correctLabel)}</span>
@@ -115,10 +118,7 @@ export function showQuestionModal(prompt, answer, { correctLabel = 'Correct', wr
 }
 
 const CHOICE_LETTERS = ['A', 'B', 'C', 'D'];
-// "Now make a sentence using ..." only makes sense after a word or a
-// short phrase, not after a whole sentence or "Yes, it's correct".
-const isWordOrPhrase = (t) => t.trim().split(/\s+/).length <= 3 && !/[.?!,]/.test(t);
-function showChoiceModal(prompt, answer, { correct, options }, showFollowup, label = ''){
+function showChoiceModal(prompt, answer, { correct, options }, followup, label = ''){
   return new Promise(resolve => {
     const modalBody = document.getElementById('popQuestionBody');
     modalBody.className = 'modal modal-question';
@@ -139,7 +139,7 @@ function showChoiceModal(prompt, answer, { correct, options }, showFollowup, lab
       <div class="modal-answer-block hidden" id="popAnswerBlock">
         <div class="mc-verdict" id="popMcVerdict"></div>
         ${extra ? `<div class="modal-answer-word">${escapeHtml(answer)}</div>` : ''}
-        ${showFollowup && isWordOrPhrase(correct) ? `<p class="modal-followup-text">Now make a sentence using <strong>${escapeHtml(correct)}</strong>.</p>` : ''}
+        ${followup ? `<p class="modal-followup-text">${followup}</p>` : ''}
         <div class="modal-check-row">
           <button class="btn btn-primary btn-check-answer" id="popMcContinueBtn" type="button">Continue</button>
         </div>

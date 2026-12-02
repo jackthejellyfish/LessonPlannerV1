@@ -35,6 +35,43 @@ export const TEAM_COLOR_PALETTE = [
 export const MAX_TEAMS = 6;
 const DEFAULT_TEAM_COLORS = ["#1C64D6", "#E01B24", "#2F9E44", "#F59F00", "#8B5CF6", "#22C3DD"];
 
+/* Text in a team's colour has to stay readable (feedback 2026-12-02:
+   "when the user selects the white team you cannot see their points").
+   A white score on a white result card, or a black score on the dark
+   game footer, vanished. So every place that shows a team exposes
+   extra custom properties next to --tc (which stays the real colour,
+   for fills and tints):
+   --tc-ink  the colour for text and borders on a LIGHT surface
+             (white and pale colours darken, the rest are unchanged);
+   --tc-lit  the colour for text on a DARK surface (black and the
+             darkest blues lighten);
+   --tc-on   text drawn ON a solid fill of the team colour. */
+function luminance(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  if(!m) return 0.3;
+  const n = parseInt(m[1], 16);
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+}
+export function teamInk(color){
+  const L = luminance(color);
+  if(L > 0.8) return '#5B6670';                                      // white: slate grey
+  if(L > 0.4) return `color-mix(in srgb, ${color} 55%, #1d2327)`;     // yellow, lime, pink...
+  return color;
+}
+export function teamLit(color){
+  const L = luminance(color);
+  if(L < 0.02) return '#E9ECEF';                                      // black: near-white
+  if(L < 0.09) return `color-mix(in srgb, ${color} 45%, #ffffff)`;    // navy, brown, charcoal
+  return color;
+}
+export function teamOn(color){
+  return luminance(color) > 0.4 ? '#1d2327' : '#ffffff';
+}
+export function teamColorVars(color){
+  return `--tc:${color};--tc-ink:${teamInk(color)};--tc-lit:${teamLit(color)};--tc-on:${teamOn(color)}`;
+}
+
 let openPopover = null;
 let openAnchor = null;
 
@@ -148,7 +185,8 @@ function setSwatchColor(btn, color){
 // — from one source instead of duplicating the color in JS per effect.
 function applyRowColorStyle(row, color){
   row.style.setProperty('--tc', color);
-  row.style.borderColor = color;
+  row.style.setProperty('--tc-ink', teamInk(color));
+  row.style.borderColor = teamInk(color);
   row.style.background = `color-mix(in srgb, ${color} 8%, var(--surface))`;
 }
 
@@ -228,7 +266,7 @@ export function wireAddTeamButton(containerId, addBtnId, renderFn, max = MAX_TEA
 // Neon Arena/Fruit Ninja), previously copy-pasted once per stage.
 export function renderTeamScoreboard(containerId, teams, currentIndex){
   document.getElementById(containerId).innerHTML = teams.map((t, i) => `
-    <li class="${i === currentIndex ? 'active' : ''}" style="--tc:${t.color}">
+    <li class="${i === currentIndex ? 'active' : ''}" style="${teamColorVars(t.color)}">
       ${i === currentIndex ? '<span class="turn-badge">▶ Current turn</span>' : ''}
       <span class="name"><span class="dot" style="background:${t.color}"></span>${escapeHtml(t.name)}</span>
       <span class="pop-score">${t.total}</span>
@@ -263,7 +301,7 @@ export function renderResultStandings(teams, currentIndex, turnPoints = null){
         // so the scores and names in a row line up.
         const lead = `<span class="result-pill-lead${showLead && t.total === top ? '' : ' is-empty'}" aria-hidden="${!(showLead && t.total === top)}">&#9733; In the lead</span>`;
         return `
-        <div class="result-pill${active ? ' active' : ''}" style="--tc:${t.color}">
+        <div class="result-pill${active ? ' active' : ''}" style="${teamColorVars(t.color)}">
           ${tag}
           <span class="result-pill-score">${t.total}</span>
           <span class="result-pill-name"><span class="result-pill-dot" style="background:${t.color}"></span>${escapeHtml(t.name)}</span>

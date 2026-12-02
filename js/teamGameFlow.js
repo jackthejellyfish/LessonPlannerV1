@@ -1,7 +1,7 @@
 import { escapeHtml } from './utils.js';
 import { sfxFanfare } from './audio.js';
 import { confirmDialog } from './confirmDialog.js';
-import { renderResultStandings } from './teamColorPicker.js';
+import { renderResultStandings, teamColorVars } from './teamColorPicker.js';
 import { showGameIntroMenu } from './gameIntro.js';
 import { burstFromElement } from './particles.js';
 import { setTimerFill } from './hud.js';
@@ -83,7 +83,7 @@ export function showTurnResultModal(nextBtnId, { teams, currentTeamIndex } = {})
       turnPoints = before == null || before > currentTeam.total ? currentTeam.total : currentTeam.total - before;
     }
     if(teams) teams.forEach(t => lastShownTotal.set(t, t.total));
-    modalBody.style.setProperty('--tc', currentTeam ? currentTeam.color : '');
+    modalBody.style.cssText = currentTeam ? teamColorVars(currentTeam.color) : '';
     modalBody.innerHTML = `
       ${teams ? `<p class="result-title">Scores</p>${renderResultStandings(teams, currentTeamIndex, turnPoints)}` : ''}
       <div class="modal-actions">

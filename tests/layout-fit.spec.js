@@ -26,6 +26,7 @@ const GAMES = [
   { step: 18, prefix: 'maze' },
   { step: 19, prefix: 'jump' },
   { step: 20, prefix: 'zombie' },
+  { step: 21, prefix: 'dance' },
 ];
 
 const VIEWPORTS = [
@@ -92,3 +93,27 @@ test('compact mode: every game fits above its footer at 1366x768', async ({ page
   }
   expect(problems).toEqual([]);
 });
+
+// 22 steps since 2026-12-02: on a normal (non-game) page the last step
+// must clear the corner buttons at laptop widths too.
+for (const vp of VIEWPORTS) {
+  test(`every step is visible beside the corner buttons at ${vp.width}x${vp.height}`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await page.goto('/index.html');
+    await page.locator('.lesson-card').nth(0).click();
+    for (const stage of [0, 8, 21]) {
+      await page.locator('.step').nth(stage).evaluate((el) => el.click());
+      await page.waitForTimeout(150);
+      const r = await page.evaluate(() => {
+        const last = document.querySelector('.step:last-child .circle').getBoundingClientRect();
+        const btns = ['#muteBtn', '#changeLessonBtn', '#liteModeBtn', '#compactModeBtn', '#hideNavBtn']
+          .map((s) => document.querySelector(s)).filter((b) => b && b.offsetParent)
+          .map((b) => b.getBoundingClientRect()).filter((b) => b.top < last.bottom && b.bottom > last.top);
+        const stepper = document.getElementById('stepper');
+        return { right: last.right, minLeft: Math.min(...btns.map((b) => b.left), 1e9), scroll: stepper.scrollWidth - stepper.clientWidth };
+      });
+      expect(r.right, `stage ${stage + 1}: the last step runs under a corner button`).toBeLessThanOrEqual(r.minLeft);
+      expect(r.scroll, `stage ${stage + 1}: the step bar scrolls`).toBeLessThanOrEqual(1);
+    }
+  });
+}

@@ -252,9 +252,10 @@ document.getElementById('changeLessonBtn').addEventListener('click', async () =>
   showLessonSelect();
 });
 
-// The last stage's "Finish" — the end of the lesson, so no warning about
-// discarding scores; the game is over by the time anyone presses it.
-document.getElementById('zombieFinishBtn').addEventListener('click', showLessonSelect);
+// The last stage's "Finish" (Jelly Dance since 2026-12-02) — the end of
+// the lesson, so no warning about discarding scores; the game is over by
+// the time anyone presses it.
+document.getElementById('danceFinishBtn').addEventListener('click', showLessonSelect);
 
 /* =========================================================
    INIT

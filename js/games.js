@@ -31,6 +31,7 @@ import { cancelWhackRound, renderWhackTeamInputs, ensureWhackLayout } from './st
 import { cancelMazeRound, renderMazeTeamInputs, ensureMazeLayout } from './stages/stage15-maze.js';
 import { cancelJumpRound, renderJumpTeamInputs, ensureJumpLayout } from './stages/stage16-ninjajump.js';
 import { cancelZombieRound, renderZombieTeamInputs, ensureZombieLayout } from './stages/stage17-zombies.js';
+import { cancelDanceRound, renderDanceTeamInputs, ensureDanceLayout } from './stages/jellydance.js';
 
 export const GAMES = [
   { stage: 10,  prefix: 'pop',       ensureLayout: resizePopCanvas,       cancelRound: cancelPopRound,       renderTeamInputs: renderPopTeamInputs },
@@ -43,7 +44,8 @@ export const GAMES = [
   { stage: 18, prefix: 'whack',     ensureLayout: ensureWhackLayout,     cancelRound: cancelWhackRound,     renderTeamInputs: renderWhackTeamInputs },
   { stage: 19, prefix: 'maze',      ensureLayout: ensureMazeLayout,      cancelRound: cancelMazeRound,      renderTeamInputs: renderMazeTeamInputs },
   { stage: 20, prefix: 'jump',      ensureLayout: ensureJumpLayout,      cancelRound: cancelJumpRound,      renderTeamInputs: renderJumpTeamInputs },
-  { stage: 21, prefix: 'zombie',    ensureLayout: ensureZombieLayout,    cancelRound: cancelZombieRound,    renderTeamInputs: renderZombieTeamInputs }
+  { stage: 21, prefix: 'zombie',    ensureLayout: ensureZombieLayout,    cancelRound: cancelZombieRound,    renderTeamInputs: renderZombieTeamInputs },
+  { stage: 22, prefix: 'dance',     ensureLayout: ensureDanceLayout,     cancelRound: cancelDanceRound,     renderTeamInputs: renderDanceTeamInputs }
 ];
 
 export function gameForStage(num){

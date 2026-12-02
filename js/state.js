@@ -104,6 +104,7 @@ function createState(lessonId, muted){
     neonInvulnUntil: 0,        // brief invulnerability window after a life is lost
     neonBossSpawnedThisRound: false,
     neonBossTimeout: null,
+    neonLevel: 0,              // Jelly Blaster level up next (0-based); laps move it on, the teacher can pick
     fruitTeams: [],
     fruitCurrentTeam: 0,
     fruitQuestionOrder: [],
@@ -159,6 +160,14 @@ function createState(lessonId, muted){
     zombieRoundActive: false,
     zombieRoundRAF: null,
     zombieLevel: 0,       // which level is up next (0-based); laps move it on, the teacher can pick
+    danceTeams: [],
+    danceCurrentTeam: 0,
+    danceQuestionOrder: [],
+    danceTurnsPlayed: 0,
+    danceScore: 0,
+    danceRoundActive: false,
+    danceRoundRAF: null,
+    danceSong: 0,         // Jelly Dance song up next (0-based); laps move it on, the teacher can pick
     muted
   };
 }

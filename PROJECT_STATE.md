@@ -1,7 +1,7 @@
 # Teacher Jack’s Lesson Planner — Project State
 
 > Handover summary: what the app is, how it's built, the rules that keep it
-> fast and stable, and how to change it. Current as of **v3.7 (2026-11-27)**.
+> fast and stable, and how to change it. Current as of **v3.8 (2026-12-02)**.
 > The full design history (why things are the way they are, per-game deep
 > dives, superseded decisions) is in
 > [archive/PROJECT_STATE-history.md](archive/PROJECT_STATE-history.md). It is
@@ -13,7 +13,7 @@
 
 An interactive ESL lesson, run by a teacher on a classroom screen (projector
 or large board). Students don't use their own devices. The teacher picks a
-lesson, then steps through 21 stages: teaching first, then team games that
+lesson, then steps through 22 stages: teaching first, then team games that
 quiz the same language.
 
 - **Branding:** "Teacher Jack’s Lesson Planner", with Jack the jellyfish
@@ -46,31 +46,32 @@ quiz the same language.
 | `at-the-buffet` | At the Buffet: How Did It Taste? (What did you have for…? I had…, How did it taste? It / They tasted…, taste words; Unit 3 textbook pages) |
 | `at-the-market` | At the Market: Have You Got Any…? (have got / has got with some / any, Have you got any…? / Has he got any…? and short answers; Unit 3 textbook pages) |
 
-### Stages (21), from `js/stepper.js`
+### Stages (22), from `js/stepper.js`
 
 | # | Stage | Kind |
 |---|---|---|
 | 1 | Aim | Lesson objective and 3 example sentences with icons |
-| 2 | Learn | Rule cards and visual demos (one at a time; the ← dots → slide nav sits in the footer) |
+| 2 | Learn | Picture examples first, then the rule cards (one at a time; the ← dots → slide nav sits in the footer). Pictures first since 2026-12-02 |
 | 3 | Controlled | Multiple choice; a thin progress line, then a big timer and score centred above the question |
-| 4 | Guided | Word-order sentence building, 20s a sentence (same practice bar) |
+| 4 | Guided | Word-order sentence building, 20s a sentence (same practice bar). One word per chip; `alts` lists other right orders ("juice and soup"), since 2026-12-02 |
 | 5 | Free practice | Two slides: **1** the task (steps + example), **2** your turn: the task in one line, a big timer and three big sentence starters, with the word bank a tab away |
 | 6 | Running dictation | How-to slide; **Print sentences** gives six big sentences on one A4 page to cut out; the teacher reveals them one by one so pairs can check (`js/stages/dictation.js`, content `js/content/dictation.js`) |
 | 7 | Class survey | How-to slide with a filled-in example row; **Print survey** gives the handout (same questions, empty rows, no example) (`js/stages/survey.js`, content `js/content/survey.js`) |
 | 8 | Reading | ~100-word reading and six graded questions; tap a card once for the question, again for the answer. Prints: reading + answer sheet (2 pages, double-sided) and the six questions as cut-out strips (`js/stages/reading.js`, content `js/content/reading.js`) |
-| 9 | Speaking dice | Six questions; click the felt tray to throw a colour-per-face dice (simulated bounces, spin and tip-overs); the question it lands on opens in the big card with phrases and a word bank; the same number twice in a row crosses that question out. Tiles can be opened by hand too (`js/stages/dice.js`, content `js/content/dice.js`) |
+| 9 | Speaking dice | Six questions; click the small felt tray (left column) to throw a colour-per-face dice (simulated bounces, spin and tip-overs, ~1s); the question it lands on opens in the big card that fills most of the page, with phrases and a word bank; the six questions are a strip under it; the same number twice in a row crosses that question out. Tiles can be opened by hand too (`js/stages/dice.js`, content `js/content/dice.js`). Reworked 2026-12-02: question bigger, dice smaller, less repainting |
 | 10 | Balloon Pop | Team game, canvas: balloons float up with buoyancy, sway and springy strings; tap to pop |
 | 11 | Star Defender | Team game, canvas shooter: the ship follows the pointer, hold to fire, frequent power-ups (Rapid Fire, Spread Shot, Shield, Bomb) caught by shooting or flying into them |
 | 12 | Spin the Wheel | Team game, answer first: a right answer earns a spin and the slice's points (a wrong one: no spin); pegs and a flapping pointer, two ★ bonus slices a game (Double / Triple / Steal) |
 | 13 | Practice questions | The worksheet on the board: gap fill, unscramble and sentences side by side on one screen; tap a question (or a section's Show) to reveal its answer. Free writing is on the printed sheet only |
 | 14 | Billiards | Team game, canvas physics |
-| 15 | Neon Arena | Team game, canvas, 10s rounds (cut from 20s 2026-11-23): hold to fire, timed power-ups that turn up often |
-| 16 | Fruit Ninja | Team game, canvas (each volley comes from a random edge: bottom, top, left, right or a corner; bombs cost 5; a mega bomb halves the score; the blade never freezes) |
+| 15 | Jelly Blaster (was Neon Arena) | Team game, canvas, 10s rounds: Jack the jellyfish swims (WASD / arrows / held finger) and holds to blow bubbles at grumpy fish (+1), squid (+2), crabs (3 hits, +3) and the anglerfish boss (+15); bubble power-ups (Pearl Power, Turbo, Bubble Fan, Bubble Bomb). Six underwater levels (teacher picks, each lap moves on): Coral Reef, Kelp Forest (a current), Sunken Ship (treasure chests +5), Frozen Sea (slippery), Volcano Vents (eruptions pop creatures), The Deep (dark, the anglerfish always comes). Reworked 2026-12-02; ids keep the `neon` prefix |
+| 16 | Fruit Ninja | Team game, canvas: throws come in patterns (a single, a scatter from different edges a beat apart, a fan, a crossfire, rain from the top), and each shape's start is picked to keep its path clear of the others (2026-12-02: "more random, more space"); bombs cost 5; a mega bomb halves the score; the blade never freezes |
 | 17 | Football | Team game, canvas penalty shoot-out (rebuilt from Hoop Shot; ids keep the `hoop` prefix): tap the goal to aim, KICK, 3 kicks a turn; a swaying keeper who dives late, sometimes a hopping wall |
-| 18 | Whack! (Whack-a-Jelly) | Team game, canvas: jellyfish pop out of a grid of reef holes, 1-5 lanes x 3 rows (teacher picks lanes between turns); every lane gets the same deal. One question per lane before each turn ("Lane 2 of 4"), then the team plays together |
+| 18 | Whack! (Whack-a-Jelly) | Team game, canvas: jellyfish pop out of a grid of reef holes, 1-5 lanes x 3 rows (teacher picks lanes between turns); every lane gets the same deal. One question per lane before each turn ("Lane 2 of 4"), then the team plays together. Creatures: jelly +1, golden +3, Zippy (pops up twice) +2, Shell (first tap knocks the shell off) +3, pufferfish −2 |
 | 19 | Jelly Maze | Team game, canvas, 20s: Jack escapes a coral maze (escaping ends the turn, +1 per second left), sharks chase by BFS |
 | 20 | Ninja Jump | Team game, canvas platformer, 8 levels (3 easy, 3 medium, 2 hard). The teacher picks the level and the time (10/15/20/30s) between turns; each lap of turns moves on a level; clearing it ends the turn. Moving platforms, fans (updrafts and side winds), springs; triple jump, speed boost and a golden shuriken (+3) at random spots each round. 12 levels since 2026-11-22, with environment themes (jungle, desert, snow, volcano) |
-| 21 | Zombie Dash | Team game, canvas, top-down, for young classes: Pip collects sweets while goofy zombies shuffle after them; beach balls to kick (a fast one bonks a zombie, +2), Cure Potion / Super Sneakers / Bubble Blast, 10 levels incl. jungle, desert, snowy mountain and volcano (teacher picks; each lap moves on). Questions are a review mix from the other games. Ends with **Finish: choose a lesson** |
+| 21 | Zombie Dash | Team game, canvas, top-down, for young classes: Pip collects sweets while goofy zombies shuffle after them; beach balls to kick (a fast one bonks a zombie, +2), Cure Potion / Super Sneakers / Bubble Blast, 10 levels incl. jungle, desert, snowy mountain and volcano (teacher picks; each lap moves on). Questions are a review mix from the other games |
+| 22 | Jelly Dance | Team game, canvas rhythm game (added 2026-12-02): bubbles fall down four lanes onto ← ↓ ↑ → pads in time with a synthesised song; arrow keys / D F J K / tap the pad. Perfect +2, Good +1, every 10 in a row +3, FEVER at 20 in a row (double). Jack dances a move per arrow, backup jellies bop, disco ball. Five songs easy to hard (teacher picks, each lap moves on). Same review-mix questions as Zombie Dash. Ends with **Finish: choose a lesson** (`js/stages/jellydance.js`, `css/jellydance.css`, prefix `dance`) |
 
 Every team game follows the same loop: a setup screen (rules plus teams and
 colours) → a team answers a question → the team plays a short timed turn →
@@ -142,7 +143,7 @@ archive/              original single-file app, and the full history doc
   otherwise the array can capture `undefined`.
 - **Id prefix convention.** Each game uses one prefix (`pop`, `inv`, `wheel`,
   `billiards`, `neon`, `fruit`, `hoop`, `whack`, `maze`, `jump`) for all its ids:
-  `popSetup`, `popGame`, `popTurnBanner`, `popTeamInputs`, and so on (`zombie` for Stage 17). The
+  `popSetup`, `popGame`, `popTurnBanner`, `popTeamInputs`, and so on (`zombie` for Zombie Dash, `dance` for Jelly Dance). The
   shared helpers (`readTeamsFromSetup`, `showGameScreen`, `renderTurnBanner`)
   depend on this.
 - **Content vs logic.** Each content file in `js/content/` holds a
@@ -267,7 +268,7 @@ The teacher can switch it by hand with the speedometer button in a game's
 top-right corner (`#liteModeBtn`, `setLiteMode()`), filled while lite mode is
 on. A choice made by hand never expires, and switching it OFF by hand stops
 the PC from switching it back on by itself. Below 1500px wide the four
-corner buttons shrink to 36px so all 21 steps fit beside them.
+corner buttons shrink to 36px so all 22 steps fit beside them.
 The Spin Wheel reports its spin frames too (it has the biggest buffer).
 
 **To check a real classroom PC:** open the site with `?fps` to show fps, the
@@ -352,6 +353,33 @@ worst frame, and whether lite mode is on.
   a question borrowed from another game's bank takes its wrong options
   from that bank (`homeBank(q)`). An "X or Y?" option takes the answer's
   case, so "It or they?" offers "It" / "They", not "It" / "they".
+- **Follow-up speaking tasks** (2026-12-02: "making a sentence with
+  'Yes, that's correct' is not ideal"). The line under a game answer
+  comes from `followupFor(q)` in `js/questionChoices.js`: a word or short
+  phrase gets "Now make a sentence using X"; two forms get a sentence
+  each; "Is this correct?" answered No gets "say the correct sentence";
+  an answer that is a question gets "ask your partner"; everything else
+  (Yes, whole sentences) takes the next of the lesson's six `followUps`
+  in `js/lessons.js`. A new lesson needs its own `followUps`.
+- **Guided practice alternatives** (2026-12-02). Chips are single words;
+  a sentence with "and"/"or", or two nouns that can swap, lists the
+  other right orders in `alts` (`tests/lessons.spec.js` fails a sentence
+  with "and" and no `alts`).
+- **Team colours on text** (2026-12-02: "the white team's points can't be
+  seen"). Text and borders never use `--tc` directly: `teamColorVars()`
+  in `js/teamColorPicker.js` also sets `--tc-ink` (on a light surface;
+  white and pale colours darken), `--tc-lit` (on the dark footer; black
+  and navy lighten) and `--tc-on` (text on a solid team-colour fill).
+- **Jelly Dance timing and sound.** The song is scheduled on the audio
+  clock a moment ahead from inside the round's rAF loop
+  (`scheduleMusic`), through its own `songBus` gain node, which is
+  unplugged by `cancelDanceRound()` so leaving the stage silences it at
+  once. Visuals and judging run on `performance.now()` mapped to the
+  song start, less the output latency, so a muted or suspended audio
+  context never stalls the game. The chart is the tune: each melody
+  note is a bubble, lane by pitch; easy songs keep only on-beat notes,
+  hard ones add doubles. `debugDanceAutoplay(true)` (tests only) hits
+  every bubble on time.
 - **The question deck** (`js/questionDeck.js`, 2026-11-27). A game never
   indexes its bank by turn: at the start it calls `pickQuestions(BANK)`
   and stores the questions themselves in `state.xQuestionOrder`. "Asked"
@@ -405,7 +433,7 @@ worst frame, and whether lite mode is on.
   before it plays (`simulate()` in `js/stages/dice.js`: 1/120 s steps,
   bounces, rim, friction, tip-overs every dice-width) and played back as
   transforms; the face sequence is built afterwards to end on the number
-  rolled. It always settles (hard cap 2.4 s, ~1.2 s typical) and is safe
+  rolled. It always settles (hard cap 1.8 s since 2026-12-02, ~1 s typical) and is safe
   with a constant `Math.random`, which the regression test relies on.
 - **Scrambles must be scrambled.** Use `scramble()` from `js/utils.js`,
   never `shuffle()`, for unscramble tasks: it guarantees the words don't
@@ -466,9 +494,9 @@ npm test                                         # serial (workers: 1); serves o
 |---|---|
 | `full-regression` | every stage with zero console errors; modulepreload list matches `js/`; Stage 5 fit |
 | `layout-fit` | every game's play area clears the step bar and footer at 1280x720, 1366x768, 1536x730, and in compact mode |
-| `lessons` | every lesson through every stage |
+| `lessons` | every lesson through every stage; guided practice is one word per chip and accepts its `alts` |
 | `question-banks` | 15+ questions per game per lesson, no repeats in a bank; the deck asks no repeats until a lesson's questions run out |
-| `team-games`, `new-games` | real played turns through the result modal |
+| `team-games`, `new-games` | real played turns through the result modal (incl. Jelly Blaster's levels, Jelly Dance hits by key and by autoplay, Whack's new creatures, the follow-up lines) |
 | `quality` | lite mode off by default, forced on, auto-triggers, remembered / forgotten, level 2; `?fps` meter; Billiards survives compact mode; Spin Wheel repaints after a resize |
 | `perf`, `perf-games` | fps floors and the per-game main-thread survey at 1440p, CPU 6× slower (load `?lite=0`) |
 | `soak` (opt-in: `SOAK=1`) | plays every game for many turns with 6 teams, leaves rounds half-way, restarts; checks memory, DOM nodes and listeners stay flat |

@@ -1,5 +1,5 @@
 /* =========================================================
-   LESSON CONTENT — Stage 14 (Neon Arena)
+   LESSON CONTENT — Stage 15 (Jelly Blaster, was Neon Arena)
 ========================================================= */
 const LESSON_CONTENT = {
   comparatives: {

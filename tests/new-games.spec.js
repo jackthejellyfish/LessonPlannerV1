@@ -590,3 +590,154 @@ test('Fruit Ninja: fruit comes from the bottom, the top and the sides', async ({
   expect([...seen].sort()).toEqual(['bottom', 'left', 'right', 'top']);
   expect(errors).toEqual([]);
 });
+
+/* ---- Whack-a-Jelly: two new creatures (2026-12-02) ---- */
+test('Whack-a-Jelly: the Zippy and Shell jellyfish are in every lane\'s deal', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(17).evaluate((el) => el.click());
+  await page.click('#whackNewGameBtn');
+  await page.click('#whackStartBtn');
+  await page.waitForTimeout(250);
+  await page.click('#whackLanes [data-lanes="1"]');
+  await page.click('#whackBeginTurnBtn');
+  await answerAll(page);
+  await page.click('#whackGoBtn');
+  await page.waitForTimeout(400);
+  const { deck } = await page.evaluate(async () => (await import('/js/stages/stage14-whack.js')).debugWhackLanes());
+  const count = (k) => deck.filter((d) => d === k).length;
+  expect(count('zippy'), 'Zippy jellies').toBe(2);
+  expect(count('shell'), 'Shell jellies').toBe(2);
+  expect(count('puffer')).toBe(2);
+  expect(count('golden')).toBe(2);
+  expect(errors).toEqual([]);
+});
+
+/* ---- Jelly Blaster (Neon Arena reworked, 2026-12-02) ---- */
+test('Jelly Blaster: six levels, the teacher can pick one, a lap moves it on, and level features run', async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.click('#neonNewGameBtn');
+  await page.click('#neonStartBtn');
+  await page.waitForTimeout(250);
+  const internals = () => page.evaluate(async () => (await import('/js/stages/stage11-neonarena.js')).debugNeonInternals());
+  await expect(page.locator('#neonLevels [data-level]')).toHaveCount(6);
+  await expect(page.locator('#neonLevels [data-level="0"]')).toHaveClass(/active/);
+
+  // Volcano Vents: a vent erupts during the round.
+  await page.click('#neonLevels [data-level="4"]');
+  expect((await internals()).levelName).toBe('Volcano Vents');
+  await page.click('#neonBeginTurnBtn');
+  await answerAll(page);
+  await expect(page.locator('#neonLevels')).toBeHidden();
+  let sawVent = false;
+  for (let i = 0; i < 20 && !sawVent; i++) { await page.waitForTimeout(200); sawVent = (await internals()).vents > 0; }
+  expect(sawVent, 'a vent erupted').toBe(true);
+  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 15000 });
+  await page.click('#neonNextTeamBtn');
+
+  // Team 2 plays in the same lap; after it the level moves on.
+  expect((await internals()).level).toBe(4);
+  // Sunken Ship has treasure chests on the sea bed.
+  await page.click('#neonLevels [data-level="2"]');
+  await page.click('#neonBeginTurnBtn');
+  await answerAll(page);
+  let sawChest = false;
+  for (let i = 0; i < 15 && !sawChest; i++) { await page.waitForTimeout(200); sawChest = (await internals()).enemies.includes('chest'); }
+  expect(sawChest, 'a treasure chest appeared').toBe(true);
+  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 15000 });
+  await page.click('#neonNextTeamBtn');
+  expect((await internals()).level, 'a new lap moves on a level').toBe(3);
+  await expect(page.locator('#neonLevels [data-level="3"]')).toHaveClass(/active/);
+  expect(errors).toEqual([]);
+});
+
+/* ---- Jelly Dance (added 2026-12-02) ---- */
+async function openDance(page) {
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(21).evaluate((el) => el.click());
+  await page.click('#danceNewGameBtn');
+  await page.click('#danceStartBtn');
+  await page.waitForTimeout(250);
+}
+const danceInternals = (page) => page.evaluate(async () => (await import('/js/stages/jellydance.js')).debugDanceInternals());
+
+test('Jelly Dance: a song plays, hitting the bubbles scores and builds a combo, and leaving stops the band', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = watchErrors(page);
+  await openDance(page);
+  await expect(page.locator('#danceSongs [data-song]')).toHaveCount(5);
+  await page.evaluate(async () => (await import('/js/stages/jellydance.js')).debugDanceAutoplay(true));
+  await page.click('#danceBeginTurnBtn');
+  await answerAll(page);
+  await expect(page.locator('#dancePlayArea')).not.toHaveClass(/idle/);
+  await page.waitForTimeout(6000);
+  const mid = await danceInternals(page);
+  expect(mid.active).toBe(true);
+  expect(mid.bus, 'the band is playing').toBe(true);
+  expect(mid.perfect, 'bubbles hit on time are perfect').toBeGreaterThan(3);
+  expect(mid.missed).toBe(0);
+  expect(mid.score).toBeGreaterThan(0);
+  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 40000 });
+  const done = await danceInternals(page);
+  expect(done.perfect + done.good, 'every bubble was hit').toBe(done.notes);
+  expect(Number(await page.locator('#danceScoreDisplay').textContent())).toBe(done.score);
+  await page.click('#danceNextTeamBtn');
+
+  // Team 2 plays by hand: wait for a bubble and press its arrow key.
+  await page.evaluate(async () => (await import('/js/stages/jellydance.js')).debugDanceAutoplay(false));
+  await page.click('#danceBeginTurnBtn');
+  await answerAll(page);
+  const KEYS = ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'];
+  let hits = 0;
+  for (let i = 0; i < 6; i++) {
+    const s = await danceInternals(page);
+    if (!s.next) break;
+    const wait = (s.next.t - s.songTime) * 1000 - 15;
+    if (wait > 0) await page.waitForTimeout(wait);
+    await page.keyboard.press(KEYS[s.next.lane]);
+    const after = await danceInternals(page);
+    hits = after.perfect + after.good;
+  }
+  expect(hits, 'a key pressed in time hits the bubble').toBeGreaterThan(2);
+  // A press with no bubble near breaks the combo.
+  const before = await danceInternals(page);
+  if (before.next && before.next.t - before.songTime > 0.4) {
+    await page.keyboard.press(KEYS[(before.next.lane + 1) % 4]);
+    expect((await danceInternals(page)).combo).toBe(0);
+  }
+  // Leaving mid-song stops the band at once.
+  await page.locator('.step').nth(20).evaluate((el) => el.click());
+  const left = await danceInternals(page);
+  expect(left.active).toBe(false);
+  expect(left.bus).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+/* ---- Follow-up speaking tasks (2026-12-02) ---- */
+test('the follow-up under an answer suits the question', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.locator('.lesson-card', { hasText: 'At the Buffet' }).click();
+  const out = await page.evaluate(async () => {
+    const { followupFor } = await import('/js/questionChoices.js');
+    return {
+      yes: followupFor({ prompt: "Is this correct? 'The lemonade tasted sour.'", answer: "Yes — that's correct!" }),
+      no: followupFor({ prompt: "Is this correct? 'They tasted spicy yesterday.'", answer: "No — 'They tasted spicy.'" }),
+      word: followupFor({ prompt: "It or they? '___ tasted greasy.'", answer: 'It' }),
+      question: followupFor({ prompt: "Make it a question: 'He had cereal.'", answer: 'Did he have cereal?' }),
+      open: followupFor({ prompt: 'What did you have for breakfast?', answer: 'e.g. I had toast.' })
+    };
+  });
+  expect(out.yes).not.toMatch(/make a sentence using/i);
+  expect(out.yes).not.toMatch(/correct!/);
+  expect(out.yes.length).toBeGreaterThan(10);
+  expect(out.no).toMatch(/correct sentence/);
+  expect(out.word).toMatch(/make a sentence using <strong>It<\/strong>/);
+  expect(out.question).toMatch(/ask your partner/i);
+  expect(out.open).toBe('');
+});

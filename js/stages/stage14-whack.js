@@ -29,6 +29,11 @@ import { particleCount, noteFrame } from '../quality.js';
    per lane, so a class could tap the same spot over and over and catch
    everything - classroom feedback 2026-11-19.) Tap one to bop it (+1). A
    golden jelly is +3 but ducks back sooner; a spiky pufferfish is -2.
+   Two more since 2026-12-02 ("add another type to mix things up"): the
+   Zippy jellyfish (small, electric blue) shoots up, ducks back into its
+   hole and pops up once more before it's gone (+2), and the Shell
+   jellyfish wears a seashell helmet: the first tap knocks the shell
+   off, the second bops it (+3), and it stays out a little longer.
 
    The physics, in world units (the play area is 100 tall):
    - a jellyfish SWIMS out of its hole: its bell contracts in pulses,
@@ -53,11 +58,21 @@ const WHACK_DEFAULT_LANES = 4;
 // drops back faster, and the next one comes sooner.
 const HOVER_MS = 1000;
 const HOVER_MS_GOLDEN = 650;
+const HOVER_MS_ZIPPY = 480;     // each of its two peeks
+const ZIPPY_DUCK_MS = 300;      // hidden between the peeks
+const HOVER_MS_SHELL = 1500;    // two taps take longer than one
+const SHELL_KNOCK_EXTRA_MS = 650;
 const SPAWN_GAP_MIN_MS = 180;
 const SPAWN_GAP_MAX_MS = 380;
 const JELLY_COLORS = ['#FF8FD8', '#7FE8FF', '#B9A5E8', '#9CFFB8'];
 const GOLD = '#FFD45E';
 const PUFFER = '#FFB03B';
+const ZIPPY = '#4DE1FF';
+const ZIPPY_BOLT = '#FFF36B';
+const SHELL_JELLY = '#C59BFF';
+const SHELL = '#F6E3C5';
+const SHELL_RIDGE = '#C9A26B';
+const POINTS = { jelly: 1, golden: 3, zippy: 2, shell: 3, puffer: -2 };
 
 /* =========================================================
    AUDIO
@@ -71,6 +86,9 @@ function sfxBop(){
 function sfxRise(){ beep(500 + Math.random() * 160, 0.05, 'sine', 0.035); }
 function sfxGolden(){ sfxRisingChime([880, 1108, 1318, 1760], { duration: 0.1, volume: 0.14, stagger: 0.045 }); }
 function sfxPuffer(){ sfxImpact(1.0); beep(140, 0.25, 'sawtooth', 0.06); }
+function sfxZippy(){ beep(1400, 0.05, 'square', 0.05); beep(2100, 0.06, 'square', 0.04, 0.04); sfxBop(); }
+// The shell coming off: a hollow wooden "clonk".
+function sfxClonk(){ beep(260, 0.07, 'triangle', 0.2); beep(520, 0.05, 'triangle', 0.08, 0.02); }
 
 /* =========================================================
    SETUP / TEAMS
@@ -88,9 +106,11 @@ renderGameIntro('whackSetup', {
   scoring: [
     { swatch: '<span class="whack-legend-swatch jelly"></span>', label: 'Jellyfish', points: '+1' },
     { swatch: '<span class="whack-legend-swatch golden"></span>', label: 'Golden jellyfish', points: '+3', tone: 'bonus' },
+    { swatch: '<span class="whack-legend-swatch zippy"></span>', label: 'Zippy jellyfish &mdash; pops up twice!', points: '+2', tone: 'bonus' },
+    { swatch: '<span class="whack-legend-swatch shell"></span>', label: 'Shell jellyfish &mdash; tap it twice', points: '+3', tone: 'bonus' },
     { swatch: '<span class="whack-legend-swatch puffer"></span>', label: 'Pufferfish &mdash; don&rsquo;t tap!', points: '&minus;2', tone: 'bad' }
   ],
-  tip: 'The golden jellyfish is worth three, but it sinks sooner than the others &mdash; go for it the moment you see it.'
+  tip: 'The golden jellyfish is worth three, but it sinks sooner than the others &mdash; go for it the moment you see it. A Zippy ducks and pops up again: watch its hole!'
 });
 
 export function renderWhackTeamInputs(count){
@@ -309,6 +329,7 @@ function drawHoleFronts(ctx, row, u, W){
 ========================================================= */
 let creatures = [];
 let bubbles = [];
+let shells = [];       // seashell helmets knocked off Shell jellies, tumbling away
 let whackFloatTexts = [];
 let whackShake = createShakeState();
 // Drifting specks of "marine snow" - positions in world units, wrapped.
@@ -326,8 +347,9 @@ const specks = Array.from({ length: 28 }, () => ({ x: Math.random(), y: Math.ran
      each student meets the same number of goldens and bombs. */
 let laneSpawns = [];   // jellies (of any kind) dealt to each lane this round
 let kindDeck = [];     // the shared kind sequence: lane's nth creature = kindDeck[n]
-const KIND_DECK = ['puffer', 'puffer', 'golden', 'golden', 'jelly', 'jelly', 'jelly', 'jelly',
-  'jelly', 'jelly', 'jelly', 'jelly', 'jelly', 'jelly', 'jelly', 'jelly']; // 12.5% each
+// 10% each of the four specials, 60% plain jellies.
+const KIND_DECK = ['puffer', 'puffer', 'golden', 'golden', 'zippy', 'zippy', 'shell', 'shell',
+  ...Array(12).fill('jelly')];
 function resetLaneDealer(){
   laneSpawns = Array.from({ length: 5 }, () => 0);
   // No bomb as anyone's very first creature: a jelly opens every lane.
@@ -358,17 +380,27 @@ function spawnCreature(now, W){
   const row = pick.rows[Math.floor(Math.random() * pick.rows.length)];
   const kind = kindFor(laneSpawns[lane]);
   laneSpawns[lane]++;
-  const r = creatureSize(W) * (kind === 'puffer' ? 0.85 : 1);
+  const r = creatureSize(W) * (kind === 'puffer' ? 0.85 : kind === 'zippy' ? 0.8 : 1);
   const mouth = ROW_MOUTH_Y[row];
   creatures.push({
     kind, lane, row, mouth, state: 'rise',
     x: laneCenter(lane, W), y: mouth + r * 1.2, vy: 0,
     target: mouth - r * 0.85, r,
-    color: kind === 'golden' ? GOLD : kind === 'puffer' ? PUFFER : JELLY_COLORS[Math.floor(Math.random() * JELLY_COLORS.length)],
+    color: kindColor(kind),
     nextPulse: now, pulseAt: -1e9, hoverUntil: 0,
-    phase: Math.random() * 6, rot: 0, alpha: 1, born: now
+    phase: Math.random() * 6, rot: 0, alpha: 1, born: now,
+    peeks: kind === 'zippy' ? 1 : 0,       // pops up once more after ducking
+    helmet: kind === 'shell'                // the first tap knocks this off
   });
   sfxRise();
+}
+
+function kindColor(kind){
+  return kind === 'golden' ? GOLD : kind === 'puffer' ? PUFFER : kind === 'zippy' ? ZIPPY
+    : kind === 'shell' ? SHELL_JELLY : JELLY_COLORS[Math.floor(Math.random() * JELLY_COLORS.length)];
+}
+function hoverMs(kind){
+  return kind === 'golden' ? HOVER_MS_GOLDEN : kind === 'zippy' ? HOVER_MS_ZIPPY : kind === 'shell' ? HOVER_MS_SHELL : HOVER_MS;
 }
 
 function pulse(c, now, strength){
@@ -388,10 +420,12 @@ function stepCreatures(dt, now, W){
     // tiny side-to-side drift.
     c.x = laneCenter(c.lane, W) + Math.sin(now / 700 + c.phase) * c.r * 0.08;
     if(c.state === 'rise' || c.state === 'hover'){
-      const period = c.state === 'rise' ? 220 : 700;
+      // The Zippy jelly beats faster and harder: it shoots up.
+      const zip = c.kind === 'zippy';
+      const period = c.state === 'rise' ? (zip ? 120 : 220) : (zip ? 380 : 700);
       if(now >= c.nextPulse){
         const dist = Math.max(0, c.y - c.target);
-        pulse(c, now, c.state === 'rise' ? dist * 4.4 + 12 : dist * 2.4 + 5);
+        pulse(c, now, c.state === 'rise' ? dist * (zip ? 7 : 4.4) + (zip ? 18 : 12) : dist * 2.4 + 5);
         c.nextPulse = now + period;
       }
       c.vy += 9 * dt;                       // a jelly sinks a little between beats
@@ -401,10 +435,18 @@ function stepCreatures(dt, now, W){
       if(c.state === 'rise' && c.y <= c.target + 1.5){
         c.state = 'hover';
         c.vy *= 0.3; // arriving: the surge settles into a bob
-        c.hoverUntil = now + (c.kind === 'golden' ? HOVER_MS_GOLDEN : HOVER_MS);
+        c.hoverUntil = now + hoverMs(c.kind);
       } else if(c.state === 'hover' && now >= c.hoverUntil){
-        c.state = 'sink';
+        if(c.peeks > 0){ c.peeks--; c.state = 'duck'; c.duckUntil = now + ZIPPY_DUCK_MS; c.vy = 0; }
+        else c.state = 'sink';
       }
+    } else if(c.state === 'duck'){
+      // Down into the hole (just the top of its bell showing), a beat,
+      // then straight back up.
+      const floor = c.mouth + c.r * 0.55;
+      if(c.y < floor){ c.vy += 160 * dt; c.y = Math.min(floor, c.y + c.vy * dt); }
+      else c.vy = 0;
+      if(now >= c.duckUntil){ c.state = 'rise'; c.nextPulse = now; c.vy = 0; }
     } else if(c.state === 'sink'){
       c.vy += 80 * dt;
       c.y += c.vy * dt;
@@ -416,6 +458,15 @@ function stepCreatures(dt, now, W){
   }
   creatures = creatures.filter(c => !((c.state === 'sink' || c.state === 'bopped') && hidden(c)));
 
+  // Knocked-off shells tumble away.
+  for(const sh of shells){
+    sh.vy += 70 * dt;
+    sh.x += sh.vx * dt;
+    sh.y += sh.vy * dt;
+    sh.rot += sh.vr * dt;
+  }
+  shells = shells.filter(sh => sh.y < 115);
+
   for(const b of bubbles){
     b.vy -= 6 * dt;
     b.y += b.vy * dt;
@@ -426,27 +477,43 @@ function stepCreatures(dt, now, W){
 }
 
 /* ---- Bopping ---- */
+// A Shell jelly's first tap: the helmet flies off (no points), the
+// jelly flinches and stays out a little longer for the second tap.
+function knockShell(c, u){
+  const now = performance.now();
+  c.helmet = false;
+  c.pulseAt = now;
+  c.vy = Math.min(c.vy, 0) - 6;
+  c.hoverUntil = Math.max(c.hoverUntil, now + SHELL_KNOCK_EXTRA_MS);
+  if(c.state === 'rise'){ c.state = 'hover'; }
+  const dir = Math.random() < 0.5 ? -1 : 1;
+  shells.push({ x: c.x, y: c.y - c.r * 0.75, r: c.r, vx: dir * (10 + Math.random() * 8), vy: -22 - Math.random() * 8, rot: 0, vr: dir * (5 + Math.random() * 4) });
+  sfxClonk();
+  triggerShake(whackShake, 2);
+  spawnFloatText(whackFloatTexts, c.x * u, (c.y - c.r * 1.4) * u, 'Crack!', SHELL, -1.1);
+}
+
 function bop(c){
   const canvas = whackCanvasResizer.getCanvas();
   const u = unitOf(canvas);
+  if(c.helmet){ knockShell(c, u); return; }
   c.state = 'bopped';
   c.vy = -10; // a little bounce, then down the hole
   c.pulseAt = performance.now(); // the squash
 
-  let delta;
+  const delta = POINTS[c.kind] ?? 1;
   if(c.kind === 'puffer'){
-    delta = -2;
     sfxPuffer();
     triggerShake(whackShake, 8);
     flashBad();
-  } else if(c.kind === 'golden'){
-    delta = 3;
+  } else if(c.kind === 'golden' || c.kind === 'shell'){
     sfxGolden();
+  } else if(c.kind === 'zippy'){
+    sfxZippy();
   } else {
-    delta = 1;
     sfxBop();
   }
-  const n = particleCount(c.kind === 'golden' ? 12 : 8);
+  const n = particleCount(delta > 1 ? 12 : 8);
   for(let i = 0; i < n; i++){
     const a = Math.random() * Math.PI * 2;
     bubbles.push({ x: c.x + Math.cos(a) * c.r * 0.6, y: Math.min(c.mouth, c.y) - c.r * 0.3 + Math.sin(a) * c.r * 0.6, r: 0.5 + Math.random() * 1.1,
@@ -523,7 +590,7 @@ function drawJelly(ctx, c, u, now){
   // squeeze. One stroke for all of them.
   const len = r * (c.state === 'sink' ? 1.5 : 1.25 + 0.35 * squeeze);
   const dir = c.state === 'sink' ? 0.6 : 1; // sinking: drawn up shorter, not folded away
-  ctx.strokeStyle = c.color;
+  ctx.strokeStyle = c.kind === 'zippy' ? ZIPPY_BOLT : c.color;
   ctx.globalAlpha = c.alpha * 0.75;
   // Short straight segments with plain ends, not round-capped curves:
   // stroking is the costly part of drawing a jelly (measured ~3fps on a
@@ -585,6 +652,24 @@ function drawJelly(ctx, c, u, now){
   ctx.arc(-r * 0.56, -r * 0.02, r * 0.1, 0, Math.PI * 2);
   ctx.arc(r * 0.56, -r * 0.02, r * 0.1, 0, Math.PI * 2);
   ctx.fill();
+  if(c.kind === 'zippy'){
+    // A lightning bolt on its bell, and a spark that flickers by it.
+    ctx.fillStyle = ZIPPY_BOLT;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.1, -r * 1.0);
+    ctx.lineTo(-r * 0.2, -r * 0.55);
+    ctx.lineTo(-r * 0.02, -r * 0.55);
+    ctx.lineTo(-r * 0.14, -r * 0.3);
+    ctx.lineTo(r * 0.22, -r * 0.68);
+    ctx.lineTo(r * 0.03, -r * 0.68);
+    ctx.closePath();
+    ctx.fill();
+    if(Math.floor(now / 90 + c.phase * 3) % 3 === 0){
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(r * (0.75 + Math.sin(now / 50) * 0.1), -r * 0.7, r * 0.12, r * 0.12);
+    }
+  }
+  if(c.helmet) drawShell(ctx, 0, -r * 0.62, r, 0);
   if(c.kind === 'golden'){
     // A little crown of sparkles.
     ctx.fillStyle = '#FFFFFF';
@@ -593,6 +678,39 @@ function drawJelly(ctx, c, u, now){
       ctx.fillRect(Math.cos(a) * r * 0.9 - r * 0.05, -r * 0.95 + Math.sin(a) * r * 0.2 - r * 0.05, r * 0.1, r * 0.1);
     }
   }
+  ctx.restore();
+}
+
+// A scallop-shell helmet: a fan with ridges, base at (x, y). Also drawn
+// for a shell knocked flying (rotated).
+function drawShell(ctx, x, y, r, rot){
+  ctx.save();
+  ctx.translate(x, y);
+  if(rot) ctx.rotate(rot);
+  const R = r * 0.92;
+  ctx.fillStyle = SHELL;
+  ctx.beginPath();
+  ctx.moveTo(-R * 0.25, R * 0.1);
+  ctx.lineTo(-R, -R * 0.15);
+  for(let i = 0; i <= 5; i++){
+    const a = Math.PI + 0.2 + (Math.PI - 0.4) * i / 5;
+    const a2 = a + (Math.PI - 0.4) / 10;
+    ctx.quadraticCurveTo(Math.cos(a) * R * 1.12, Math.sin(a) * R * 1.0 - R * 0.15, Math.cos(a2) * R, Math.sin(a2) * R * 0.9 - R * 0.15);
+  }
+  ctx.lineTo(R * 0.25, R * 0.1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = SHELL_RIDGE;
+  ctx.lineWidth = Math.max(1, r * 0.07);
+  ctx.beginPath();
+  for(let i = 1; i < 5; i++){
+    const a = Math.PI + 0.2 + (Math.PI - 0.4) * i / 5;
+    ctx.moveTo(0, R * 0.05);
+    ctx.lineTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.8 - R * 0.15);
+  }
+  ctx.moveTo(-R * 0.3, R * 0.1);
+  ctx.lineTo(R * 0.3, R * 0.1);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -675,14 +793,17 @@ function renderWhackCanvas(){
   // lane, so the lane picker shows exactly what it changed.
   const list = (state.whackRoundActive || creatures.length) ? creatures
     : Array.from({ length: lanes() }, (_, i) => {
-      const r = creatureSize(W), row = i % ROWS;
+      const kind = ['jelly', 'shell', 'zippy', 'jelly', 'shell'][i];
+      const r = creatureSize(W) * (kind === 'zippy' ? 0.8 : 1), row = i % ROWS;
       return { x: laneCenter(i, W), y: ROW_MOUTH_Y[row] - r * 0.85, r, row, mouth: ROW_MOUTH_Y[row],
-        color: JELLY_COLORS[i % JELLY_COLORS.length], state: 'hover', kind: 'jelly', alpha: 1, pulseAt: -1e9, phase: i, rot: 0 };
+        color: kind === 'jelly' ? JELLY_COLORS[i % JELLY_COLORS.length] : kindColor(kind), helmet: kind === 'shell',
+        state: 'hover', kind, alpha: 1, pulseAt: -1e9, phase: i, rot: 0 };
     });
   for(let row = 0; row < ROWS; row++){
     for(const c of list) if(c.row === row) (c.kind === 'puffer' ? drawPuffer : drawJelly)(ctx, c, u, now);
     drawHoleFronts(ctx, row, u, W);
   }
+  for(const sh of shells) drawShell(ctx, sh.x * u, sh.y * u, sh.r * u, sh.rot);
 
   // Bubbles: rings, all in one stroke (tinted ones from a bop drawn on top).
   ctx.strokeStyle = 'rgba(190,240,255,0.7)';
@@ -715,7 +836,7 @@ function startWhackRound(){
   cancelWhackRound();
   state.whackRoundActive = true;
   state.whackScore = 0;
-  creatures = []; bubbles = []; whackFloatTexts = [];
+  creatures = []; bubbles = []; shells = []; whackFloatTexts = [];
   whackShake = createShakeState();
   resetLaneDealer();
 
@@ -756,7 +877,7 @@ function startWhackRound(){
 }
 
 function endRoundVisuals(){
-  creatures = []; bubbles = []; whackFloatTexts = [];
+  creatures = []; bubbles = []; shells = []; whackFloatTexts = [];
   const playArea = document.getElementById('whackPlayArea');
   if(playArea){ playArea.classList.add('idle'); playArea.classList.remove('flash-bad'); }
   const hint = document.getElementById('whackHint');

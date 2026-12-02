@@ -70,6 +70,7 @@
     <link rel="modulepreload" href="js/stages/stage15-maze.js" />
     <link rel="modulepreload" href="js/stages/stage16-ninjajump.js" />
     <link rel="modulepreload" href="js/stages/stage17-zombies.js" />
+    <link rel="modulepreload" href="js/stages/jellydance.js" />
     <link rel="modulepreload" href="js/stages/stage2-rules.js" />
     <link rel="modulepreload" href="js/stages/stage3-controlled.js" />
     <link rel="modulepreload" href="js/stages/stage4-guided.js" />
@@ -112,6 +113,7 @@
     <link rel="stylesheet" href="css/stage15-maze.css" />
     <link rel="stylesheet" href="css/stage16-ninjajump.css" />
     <link rel="stylesheet" href="css/stage17-zombies.css" />
+    <link rel="stylesheet" href="css/jellydance.css" />
     <link rel="stylesheet" href="css/fullscreen-game.css" />
     <link rel="stylesheet" href="css/print.css" />
   </head>
@@ -513,7 +515,6 @@
             <div class="dice-roller">
               <div class="dice-tray" id="diceScene" tabindex="0" role="button" aria-label="Roll the dice">
                 <div class="dice-felt" id="diceFelt">
-                  <p class="dice-hint" aria-hidden="true">Click to roll!</p>
                   <div class="dice-shadow" id="diceShadow" aria-hidden="true"></div>
                   <div class="dice-body" id="diceBody" aria-hidden="true">
                     <div class="dice-top" id="diceTop" data-face="5">
@@ -524,13 +525,13 @@
                   <div class="dice-burst" id="diceBurst" aria-hidden="true"></div>
                 </div>
               </div>
+              <p class="dice-message" id="diceMessage" aria-live="polite">Click the tray to roll!</p>
               <div class="dice-controls">
                 <button class="btn btn-primary dice-roll-btn" id="diceRollBtn" type="button">Roll the dice!</button>
                 <button class="gi-back-link" id="diceResetBtn" type="button">↺ Start again</button>
               </div>
             </div>
             <div class="dice-side">
-              <p class="dice-message" id="diceMessage" aria-live="polite">Click the tray to roll!</p>
               <div class="dice-spot" id="diceSpot"></div>
               <ol class="dice-list" id="diceList"></ol>
             </div>
@@ -916,7 +917,7 @@
               id="billiardsNextStageBtn"
               type="button"
             >
-              Next: Neon Arena →
+              Next: Jelly Blaster →
             </button>
           </div>
         </div>
@@ -924,7 +925,7 @@
 
       <!-- STAGE 15: NEON ARENA -->
       <section class="stage hidden" id="stage15">
-        <h2>Neon Arena</h2>
+        <h2>Jelly Blaster</h2>
         <div class="stage-body">
           <div id="neonSetup"></div>
 
@@ -973,7 +974,7 @@
               <div id="neonPlayArea" class="inv-play-area idle">
                 <canvas id="neonCanvas" class="inv-canvas"></canvas>
                 <p class="game-hint neon-hint hidden" id="neonHint">
-                  Move: WASD or arrow keys · Hold the mouse (or SPACE) to shoot
+                  Swim: WASD or arrow keys · Hold the mouse (or SPACE) to blow bubbles
                 </p>
                 <button
                   class="btn btn-primary"
@@ -982,6 +983,11 @@
                 >
                   Begin turn
                 </button>
+                <!-- The teacher's level picker (buttons added by the stage
+                     module, one per level), shown between turns only. -->
+                <div class="game-picker neon-level-picker" id="neonLevels" role="group" aria-label="Level">
+                  <span class="game-picker-label">Level</span>
+                </div>
                 <div class="game-over-banner hidden" id="neonGameOverBanner">
                   <div class="game-over-title">Game over</div>
                   <div class="game-over-winner" id="neonGameOverWinner"></div>
@@ -1452,7 +1458,68 @@
           <button class="btn btn-ghost" id="zombieBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="zombieFinishBtn" type="button">Finish: choose a lesson ✓</button>
+            <button class="btn btn-primary" id="zombieNextStageBtn" type="button">Next: Jelly Dance →</button>
+          </div>
+        </div>
+      </section>
+      <section class="stage hidden" id="stage22">
+        <h2>Jelly Dance</h2>
+        <div class="stage-body">
+          <div id="danceSetup"></div>
+
+          <div id="danceGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="danceTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="danceTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="danceResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="danceChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="danceTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Score</span
+                    ><span class="pop-hud-num" id="danceScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="danceTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="dancePlayArea" class="inv-play-area idle">
+                <canvas id="danceCanvas" class="inv-canvas"></canvas>
+                <p class="game-hint dance-hint hidden" id="danceHint">Arrow keys or D F J K &middot; or tap the arrows when the bubbles land on them</p>
+                <button class="btn btn-primary" id="danceBeginTurnBtn" type="button">Begin turn</button>
+                <!-- The teacher's song picker (buttons added by the stage
+                     module, one per song), shown between turns only. -->
+                <div class="game-picker dance-song-picker" id="danceSongs" role="group" aria-label="Song">
+                  <span class="game-picker-label">Song</span>
+                </div>
+                <div class="game-over-banner hidden" id="danceGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="danceGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="dancePlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="danceBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="danceFinishBtn" type="button">Finish: choose a lesson ✓</button>
           </div>
         </div>
       </section>

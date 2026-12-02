@@ -8,12 +8,12 @@ const { test, expect } = require('@playwright/test');
 // clicked via locator.evaluate(el => el.click()) to bypass Playwright's
 // visibility gate rather than treating that as a bug.
 //
-// .wrap (stepper + all 21 stages) stays hidden behind the lesson-select
+// .wrap (stepper + all 22 stages) stays hidden behind the lesson-select
 // screen (js/lessons.js) until a lesson card is picked — every test clicks
 // the first card right after goto() purely to get past that gate; which
 // lesson is picked doesn't matter for these structural assertions.
 
-test('all 21 stages are reachable with zero console/page errors', async ({ page }) => {
+test('all 22 stages are reachable with zero console/page errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`CONSOLE: ${msg.text()}`); });
@@ -22,9 +22,9 @@ test('all 21 stages are reachable with zero console/page errors', async ({ page 
   await page.click('.lesson-card >> nth=0');
 
   const steps = page.locator('.step');
-  await expect(steps).toHaveCount(21);
+  await expect(steps).toHaveCount(22);
 
-  for (let i = 0; i < 21; i++) {
+  for (let i = 0; i < 22; i++) {
     await steps.nth(i).evaluate((el) => el.click());
     await page.waitForTimeout(150);
   }
@@ -48,8 +48,11 @@ test('stage 2 advances one rule at a time', async ({ page }) => {
   await page.locator('.step').nth(1).evaluate((el) => el.click());
 
   // Exactly one card on screen, and Previous is a dead end on slide 1.
+  // The picture examples come first, then the rules.
   await expect(page.locator('.learn-card')).toHaveCount(1);
+  await expect(page.locator('.learn-card-demo')).toHaveCount(1);
   await expect(page.locator('#learnPrevSlideBtn')).toBeDisabled();
+  while (await page.locator('.learn-card-demo').count()) await page.click('#learnNextSlideBtn');
 
   const firstRule = await page.locator('.learn-rule-name').textContent();
   await page.click('#learnNextSlideBtn');
@@ -64,7 +67,7 @@ test('stage 2 advances one rule at a time', async ({ page }) => {
   // On the last slide the arrow stops and the footer's Next takes over
   // (it nudges), so there is one way forward, not two.
   const slides = await page.locator('.learn-dots .demo-dot').count();
-  for (let i = 0; i < slides - 1; i++) await page.click('#learnNextSlideBtn');
+  for (let i = 0; i < slides && await page.locator('#learnNextSlideBtn').isEnabled(); i++) await page.click('#learnNextSlideBtn');
   await expect(page.locator('#learnNextSlideBtn')).toBeDisabled();
   await expect(page.locator('#learnNextBtn')).toHaveClass(/nudge/);
   await page.click('#learnNextBtn');
@@ -114,8 +117,11 @@ test('the last stage has a Finish button that returns to the lesson picker', asy
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
   const steps = page.locator('.step');
+  // Zombie Dash leads on to Jelly Dance (2026-12-02), which has the Finish.
   await steps.nth(20).evaluate((el) => el.click());
-  await page.locator('#zombieFinishBtn').evaluate((el) => el.click());
+  await page.locator('#zombieNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage22')).not.toHaveClass(/hidden/);
+  await page.locator('#danceFinishBtn').evaluate((el) => el.click());
   await expect(page.locator('#lessonSelect')).not.toHaveClass(/hidden/);
   await expect(page.locator('#wrap')).toHaveClass(/hidden/);
 });

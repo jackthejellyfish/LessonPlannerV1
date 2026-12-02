@@ -15,7 +15,7 @@ const { test, expect } = require('@playwright/test');
    {prompt, answer} banks and are covered by the error check alone.
 ========================================================= */
 
-const STAGE_COUNT = 21;
+const STAGE_COUNT = 22;
 
 test('every lesson renders every stage with no console errors', async ({ page }) => {
   // About 2.5s a lesson: past the 30s default once there were 12 lessons.
@@ -63,9 +63,12 @@ test('every lesson renders every stage with no console errors', async ({ page })
     // Step to the end so every rule AND every example renders at least
     // once — a bad icon name or malformed rule only shows on its own
     // slide, so a first-slide-only check would miss it.
-    for (let d = 1; d < deck; d++) await page.click('#learnNextSlideBtn');
+    // The picture examples come first (2026-12-02), then the rules.
     expect(await page.locator('.learn-card-demo .compare-icon-frame svg').count(),
-      `${title}: stage 2 example icons`).toBe(2);
+      `${title}: stage 2 opens on a picture example`).toBe(2);
+    for (let d = 1; d < deck; d++) await page.click('#learnNextSlideBtn');
+    expect(await page.locator('.learn-card-rule').count(),
+      `${title}: stage 2 ends on a rule`).toBe(1);
 
     await steps.nth(4).evaluate((el) => el.click());
     expect(await page.locator('#wordBank li, #wordBank .word-pair, #wordBank > *').count(),
@@ -77,4 +80,54 @@ test('every lesson renders every stage with no console errors', async ({ page })
   }
 
   expect(errors).toEqual([]);
+});
+
+// Guided practice (feedback 2026-12-02): one word per chip, and a
+// sentence that is just as right in another order ("soup and juice" /
+// "juice and soup") lists that order in `alts`, or a class that builds
+// it the other way round is told it's wrong.
+test('guided practice uses one word per chip and accepts other right orders', async ({ page }) => {
+  await page.goto('/index.html');
+  const problems = await page.evaluate(async () => {
+    const { LESSONS } = await import('/js/lessons.js');
+    const mod = await import('/js/content/stage4-guided.js');
+    const out = [];
+    for (const lesson of LESSONS) {
+      mod.applyLesson(lesson.id);
+      for (const item of mod.SEMI_ITEMS) {
+        const s = item.chips.join(' ');
+        if (item.chips.some(c => /\s/.test(c))) out.push(`${lesson.id}: grouped chip in "${s}"`);
+        if (/\b(and|or)\b/.test(s) && !(item.alts && item.alts.length)) out.push(`${lesson.id}: "${s}" needs alts`);
+        for (const alt of item.alts || []) {
+          const sorted = (t) => t.split(' ').sort().join(' ');
+          if (sorted(alt) !== sorted(s)) out.push(`${lesson.id}: alt "${alt}" uses different words from "${s}"`);
+        }
+      }
+    }
+    return out;
+  });
+  expect(problems).toEqual([]);
+
+  // The other order really is marked right: build "She wants juice and
+  // soup" in At School's Guided practice.
+  await page.goto('/index.html');
+  await page.locator('.lesson-card', { hasText: 'At School' }).click();
+  await page.locator('.step').nth(3).evaluate((el) => el.click());
+  const idx = await page.evaluate(async () => {
+    const { SEMI_ITEMS } = await import('/js/content/stage4-guided.js');
+    return SEMI_ITEMS.findIndex(it => it.alts && it.alts.includes('She wants juice and soup'));
+  });
+  expect(idx).toBeGreaterThanOrEqual(0);
+  await page.evaluate(async (idx) => {
+    const { state } = await import('/js/state.js');
+    const { loadSemiItem } = await import('/js/stages/stage4-guided.js');
+    state.semiIndex = idx;
+    loadSemiItem();
+  }, idx);
+  for (const w of ['She', 'wants', 'juice', 'and', 'soup']) {
+    await page.locator('#chipBank .chip', { hasText: new RegExp(`^${w}$`) }).first().click();
+  }
+  await page.click('#semiCheck');
+  await expect(page.locator('#semiFeedback')).toHaveClass(/correct/);
+  await expect(page.locator('#semiFeedback')).not.toHaveClass(/incorrect/);
 });

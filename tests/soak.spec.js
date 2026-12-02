@@ -21,7 +21,7 @@ const GAMES = [
   { step: 9, prefix: 'pop' }, { step: 10, prefix: 'inv' }, { step: 11, prefix: 'wheel' },
   { step: 13, prefix: 'billiards' }, { step: 14, prefix: 'neon' }, { step: 15, prefix: 'fruit' },
   { step: 16, prefix: 'hoop' }, { step: 17, prefix: 'whack' }, { step: 18, prefix: 'maze' },
-  { step: 19, prefix: 'jump' }, { step: 20, prefix: 'zombie' }
+  { step: 19, prefix: 'jump' }, { step: 20, prefix: 'zombie' }, { step: 21, prefix: 'dance' }
 ];
 const TURNS = Number(process.env.SOAK_TURNS || 3);
 

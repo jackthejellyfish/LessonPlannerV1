@@ -94,7 +94,7 @@
 }
 .pop-team-row:focus-within{
   transform:scale(1.02);
-  border-color:var(--tc, var(--primary));
+  border-color:var(--tc-ink, var(--tc, var(--primary)));
   box-shadow:0 0 0 3px color-mix(in srgb, var(--tc, var(--primary)) 20%, transparent);
 }
 

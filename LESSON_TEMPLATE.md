@@ -78,7 +78,10 @@ switch — game-stage question banks (`{prompt,answer}`, one file per game,
 **15 questions each**, so 150 per lesson; a game asks 10 and the class
 meets new ones on a replay) get generated with varied phrasing/subjects
 from the vocab list; Stage 4/9/5 get
-hand-written sentences/frames; Stage 2 gets rule cards (reusing the existing
+hand-written sentences/frames (Stage 4: one word per chip, plus `alts` for
+any other order that is also right, e.g. "juice and soup"); `js/lessons.js`
+gets six `followUps` (short speaking tasks on the lesson's theme, shown
+under a game answer); Stage 2 gets rule cards (reusing the existing
 `[base, suffix]` shape if it fits the grammar type above) and, if the
 Word-transformation vs Modal shape doesn't apply, may need a couple of new
 small SVG icon cases added to `buildCompareIcon()`. No game/rendering logic

@@ -104,13 +104,14 @@ const GAMES = [
   { name: 'Balloon Pop',   step: 9,  prefix: 'pop' },
   { name: 'Star Defender', step: 10,  prefix: 'inv' },
   { name: 'Billiards',     step: 13,  prefix: 'billiards' },
-  { name: 'Neon Arena',    step: 14, prefix: 'neon' },
+  { name: 'Jelly Blaster', step: 14, prefix: 'neon' },
   { name: 'Fruit Ninja',   step: 15, prefix: 'fruit' },
   { name: 'Hoop Shot',     step: 16, prefix: 'hoop' },
   { name: 'Whack-a-Jelly', step: 17, prefix: 'whack' },
   { name: 'Jelly Maze',    step: 18, prefix: 'maze' },
   { name: 'Ninja Jump',    step: 19, prefix: 'jump' },
   { name: 'Zombie Dash',   step: 20, prefix: 'zombie' },
+  { name: 'Jelly Dance',   step: 21, prefix: 'dance' },
 ];
 
 test.describe('at a 4K classroom-panel resolution', () => {

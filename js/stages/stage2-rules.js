@@ -477,13 +477,15 @@ export function buildCompareIcon(type, valuePct, color){
 
    The worked examples are slides in the SAME sequence rather than a
    separate widget below, which is what lets any one slide have the
-   whole stage to fill. So the deck is: every rule, then every
-   example, and the last Next leads into controlled practice.
+   whole stage to fill. So the deck is: every picture example, then
+   every rule, and the last Next leads into controlled practice.
+   Pictures come first (feedback 2026-12-02): students meet the
+   language in context, then the rule that explains it.
 ========================================================= */
 function learnSlides(){
   return [
-    ...RULES.map(rule => ({ kind: 'rule', data: rule })),
-    ...COMPARE_DEMOS.map(demo => ({ kind: 'demo', data: demo }))
+    ...COMPARE_DEMOS.map(demo => ({ kind: 'demo', data: demo })),
+    ...RULES.map(rule => ({ kind: 'rule', data: rule }))
   ];
 }
 

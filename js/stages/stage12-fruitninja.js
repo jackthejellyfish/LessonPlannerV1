@@ -127,6 +127,8 @@ let fruitFlashUntil = 0;
 let fruitFlashColor = '#FF4444';
 // Round-relative times (ms) at which this round's mega bombs launch.
 let fruitMegaTimes = [];
+// Shapes of the current throw pattern still to come: { at: ms into the round, opts }.
+let fruitPending = [];
 const FRUIT_FLASH_DURATION_MS = 220;
 function triggerFruitFlash(color, durationMs = FRUIT_FLASH_DURATION_MS){
   fruitFlashUntil = performance.now() + durationMs;
@@ -236,12 +238,20 @@ function updateFruitParticles(k){
 ========================================================= */
 /* ---- Where a volley comes from (classroom feedback 2026-11-20) ----
    Everything used to come up from the bottom, so a class learned to
-   wait at the bottom of the screen. Now each volley picks an edge:
+   wait at the bottom of the screen. Now shapes come from every edge:
    up from the bottom (still the most common), dropped from the top,
-   thrown in from the left or right, or lobbed from a corner. A volley
-   keeps to one edge so it reads as "here they come from the left!".
+   thrown in from the left or right, or lobbed from a corner.
    Shapes that drop from the top fall on a lighter gravity (`g`), so
-   they hang about as long as one thrown up from the bottom. */
+   they hang about as long as one thrown up from the bottom.
+
+   2026-12-02 ("more random, all over the place; more space between
+   them"): a volley used to be 1-3 shapes from ONE edge at the same
+   moment, so they flew in a clump. Now each throw is one of several
+   patterns (see FRUIT_PATTERNS): a single shape, a scatter from
+   different edges a beat apart, a fan across the bottom, a crossfire
+   from both sides, or rain from the top. And every shape's start is
+   the best of a few random tries: the one whose path stays furthest
+   from the shapes already in the air (fruitSpacedLaunch). */
 const FRUIT_LAUNCH_WEIGHTS = [
   ['bottom', 0.4], ['top', 0.2], ['left', 0.12], ['right', 0.12],
   ['cornerBottom', 0.08], ['cornerTop', 0.08]
@@ -253,29 +263,111 @@ function pickFruitLaunch(){
   return 'bottom';
 }
 // Start position and velocity for one shape from the given edge, in the
-// same %-of-play-area units as everything else here.
-function fruitLaunchFrom(edge){
-  const side = Math.random() < 0.5 ? -1 : 1;   // for the corners: left or right
+// same %-of-play-area units as everything else here. `t` (0-1) is where
+// along that edge it starts.
+function fruitLaunchFrom(edge, t = Math.random()){
+  const side = t < 0.5 ? -1 : 1;   // for the corners: left or right
   switch(edge){
     case 'top':
-      return { x: 10 + Math.random() * 80, y: -8, vx: (Math.random() - 0.5) * 16, vy: 4 + Math.random() * 10, g: FRUIT_DROP_GRAVITY };
+      return { x: 8 + t * 84, y: -8, vx: (Math.random() - 0.5) * 22, vy: 4 + Math.random() * 12, g: FRUIT_DROP_GRAVITY };
     case 'left':
     case 'right': {
       const dir = edge === 'left' ? 1 : -1;
-      return { x: edge === 'left' ? -7 : 107, y: 55 + Math.random() * 30,
-        vx: dir * (30 + Math.random() * 16), vy: -(52 + Math.random() * 20), g: 1 };
+      return { x: edge === 'left' ? -7 : 107, y: 48 + t * 40,
+        vx: dir * (26 + Math.random() * 24), vy: -(46 + Math.random() * 30), g: 1 };
     }
     case 'cornerBottom':
-      return { x: side < 0 ? -5 : 105, y: 106, vx: -side * (26 + Math.random() * 12), vy: -(84 + Math.random() * 16), g: 1 };
+      return { x: side < 0 ? -5 : 105, y: 106, vx: -side * (22 + Math.random() * 18), vy: -(80 + Math.random() * 20), g: 1 };
     case 'cornerTop':
-      return { x: side < 0 ? -6 : 106, y: -6, vx: -side * (24 + Math.random() * 12), vy: 2 + Math.random() * 6, g: FRUIT_DROP_GRAVITY };
-    default:
-      return { x: 12 + Math.random() * 76, y: 108, vx: (Math.random() - 0.5) * 34,
-        // Paired with the halved FRUIT_GRAVITY above: at the old -(110+r*40)
-        // these would now sail off the top. Lower launch speed + lower
-        // gravity = same peak height, much longer time spent near it.
-        vy: -(82 + Math.random() * 26), g: 1 };
+      return { x: side < 0 ? -6 : 106, y: -6, vx: -side * (20 + Math.random() * 18), vy: 2 + Math.random() * 8, g: FRUIT_DROP_GRAVITY };
+    default: {
+      const x = 8 + t * 84;
+      // Paired with the halved FRUIT_GRAVITY above: at the old -(110+r*40)
+      // these would now sail off the top. Lower launch speed + lower
+      // gravity = same peak height, much longer time spent near it.
+      const vy = -(76 + Math.random() * 32);
+      // Drift either way, so a shape thrown up at the left can cross the
+      // screen, but still be on screen at the top of its arc.
+      const apexT = -vy / FRUIT_GRAVITY;
+      const vx = Math.max((6 - x) / apexT, Math.min((94 - x) / apexT, (50 - x) * 0.25 + (Math.random() - 0.5) * 44));
+      return { x, y: 108, vx, vy, g: 1 };
+    }
   }
+}
+
+// Where a shape will be `T` seconds from now (no slicing, no edges).
+function fruitPathAt(sh, T){
+  return { x: sh.x + sh.vx * T, y: sh.y + sh.vy * T + 0.5 * FRUIT_GRAVITY * (sh.g || 1) * T * T };
+}
+// The best of a few random launches from `edge`: the one whose path
+// keeps furthest from every whole shape already in the air (compared
+// at three moments of the flight, when they are on screen together).
+const FRUIT_SPACING_TRIES = 7;
+function fruitSpacedLaunch(edge){
+  const others = state.fruitShapes.filter(sh => !sh.half);
+  let best = null, bestGap = -1;
+  for(let i = 0; i < FRUIT_SPACING_TRIES; i++){
+    const c = fruitLaunchFrom(edge);
+    if(!others.length) return c;
+    let gap = Infinity;
+    for(const T of [0.45, 0.9, 1.35]){
+      const a = fruitPathAt(c, T);
+      for(const o of others){
+        const b = fruitPathAt(o, T);
+        gap = Math.min(gap, Math.hypot(a.x - b.x, a.y - b.y));
+      }
+    }
+    if(gap > bestGap){ bestGap = gap; best = c; }
+  }
+  return best;
+}
+
+// The throws. Each returns a list of [delay ms, spawn options]; a
+// delay > 0 is queued (fruitPending) so a scatter arrives as
+// "one... two... three" from different places, not a clump.
+const FRUIT_PATTERNS = [
+  // One shape from anywhere.
+  [0.28, () => [[0, { edge: pickFruitLaunch() }]]],
+  // Two or three, each from a different edge, a beat apart.
+  [0.30, () => {
+    const n = 2 + (Math.random() < 0.45 ? 1 : 0);
+    const edges = [];
+    while(edges.length < n){
+      const e = pickFruitLaunch();
+      if(!edges.includes(e)) edges.push(e);
+    }
+    let at = 0;
+    return edges.map(edge => { const out = [at, { edge }]; at += 140 + Math.random() * 220; return out; });
+  }],
+  // A fan: three up from the bottom, spread across the screen and
+  // flying apart.
+  [0.14, () => {
+    const centre = 0.3 + Math.random() * 0.4;
+    return [-1, 0, 1].map((k, i) => {
+      const t = Math.min(0.97, Math.max(0.03, centre + k * 0.3));
+      const l = fruitLaunchFrom('bottom', t);
+      return [i * 70, { edge: 'bottom', x: l.x, vx: k * (14 + Math.random() * 10) + (Math.random() - 0.5) * 6, vy: l.vy }];
+    });
+  }],
+  // Crossfire: one in from each side at different heights.
+  [0.14, () => {
+    const lowLeft = Math.random() < 0.5;
+    return [[0, { edge: 'left', side: lowLeft ? 'low' : 'high' }], [90 + Math.random() * 160, { edge: 'right', side: lowLeft ? 'high' : 'low' }]];
+  }],
+  // Rain: two or three dropping from the top, well apart.
+  [0.14, () => {
+    const n = 2 + (Math.random() < 0.5 ? 1 : 0);
+    const slots = [0.12, 0.5, 0.88].sort(() => Math.random() - 0.5).slice(0, n);
+    return slots.map((t, i) => {
+      const l = fruitLaunchFrom('top', Math.min(0.98, Math.max(0.02, t + (Math.random() - 0.5) * 0.14)));
+      return [i * (120 + Math.random() * 160), { edge: 'top', x: l.x, vx: l.vx, vy: l.vy }];
+    });
+  }]
+];
+function pickFruitPattern(){
+  let r = Math.random();
+  for(const [w, make] of FRUIT_PATTERNS){ if((r -= w) < 0) return make(); }
+  return FRUIT_PATTERNS[0][1]();
 }
 
 function spawnFruitShape(opts = {}){
@@ -283,7 +375,10 @@ function spawnFruitShape(opts = {}){
   const type = opts.type || (roll < FRUIT_BOMB_CHANCE ? 'bomb'
     : roll < FRUIT_BOMB_CHANCE + FRUIT_GOLDEN_CHANCE ? 'golden'
     : FRUIT_SHAPE_TYPES[Math.floor(Math.random() * FRUIT_SHAPE_TYPES.length)]);
-  const launch = fruitLaunchFrom(opts.edge || 'bottom');
+  const edge = opts.edge || 'bottom';
+  // Crossfire asks for a low or a high entry on its side.
+  const launch = opts.side ? fruitLaunchFrom(edge, opts.side === 'low' ? 0.65 + Math.random() * 0.35 : Math.random() * 0.3)
+    : opts.x != null ? fruitLaunchFrom(edge) : fruitSpacedLaunch(edge);
   state.fruitShapes.push({
     half: false,
     x: opts.x ?? launch.x, y: launch.y,
@@ -788,6 +883,7 @@ function startFruitRound(){
   resizeFruitCanvas();
 
   let nextSpawnAt = 250;
+  fruitPending = [];
   const start = performance.now();
   let lastTime = start;
   const timeDisplay = document.getElementById('fruitTimeDisplay');
@@ -804,13 +900,18 @@ function startFruitRound(){
     updateTimerHud(remaining);
 
     if(elapsedMs >= nextSpawnAt){
-      // Volleys rather than one-at-a-time. "More fruit being thrown up"
-      // reads as a handful launching together, which single shapes on a
-      // shorter interval never achieves no matter how short it gets.
-      const volley = 1 + Math.floor(Math.random() * 3);
-      const edge = pickFruitLaunch();
-      for(let i = 0; i < volley; i++) spawnFruitShape({ edge });
-      nextSpawnAt = elapsedMs + (420 + Math.random() * 320);
+      // A throw pattern (FRUIT_PATTERNS): some shapes now, the rest
+      // queued a beat apart. About 2.8 shapes a second on average (it
+      // was 3.4, in clumps), so there is room between them.
+      for(const [delay, opts] of pickFruitPattern()) fruitPending.push({ at: elapsedMs + delay, opts });
+      nextSpawnAt = elapsedMs + (560 + Math.random() * 360);
+    }
+    if(fruitPending.length){
+      const due = fruitPending.filter(p => p.at <= elapsedMs);
+      if(due.length){
+        fruitPending = fruitPending.filter(p => p.at > elapsedMs);
+        for(const p of due) spawnFruitShape(p.opts);
+      }
     }
     if(fruitMegaTimes.length && elapsedMs >= fruitMegaTimes[0]){
       fruitMegaTimes.shift();

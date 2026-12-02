@@ -116,7 +116,7 @@ test('Billiards: several turns run one loop at a time and the table never goes b
   expect(errors).toEqual([]);
 });
 
-test('Neon Arena: a full turn answers a question, plays a round, and reaches the result modal', async ({ page }) => {
+test('Jelly Blaster (was Neon Arena): a full turn answers a question, plays a round, and reaches the result modal', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
@@ -153,7 +153,7 @@ test('Neon Arena: a full turn answers a question, plays a round, and reaches the
 
 // Reworked 2026-11-22: one world unit is the same distance both ways,
 // holding the mouse keeps firing, and power-ups turn up early.
-test('Neon Arena: holding the mouse keeps firing, power-ups arrive early, and the arena is not stretched', async ({ page }) => {
+test('Jelly Blaster: holding the mouse keeps firing, power-ups arrive early, and the arena is not stretched', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
