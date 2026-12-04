@@ -1,7 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { beep, sfxImpact, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -101,7 +103,7 @@ document.getElementById('mazeStartBtn').addEventListener('click', () => {
   state.mazeTeams = readTeamsFromSetup('maze', mazeRowColors);
   state.mazeCurrentTeam = 0;
   state.mazeTurnsPlayed = 0;
-  state.mazeQuestionOrder = pickQuestions(MAZE_QUESTIONS);
+  state.mazeQuestionOrder = pickQuestions(MAZE_QUESTIONS, beginRounds('maze', state.mazeTeams.length));
 
   showGameScreen('maze');
   renderMazeScoreboard();
@@ -115,7 +117,7 @@ function renderMazeScoreboard(){
   renderTeamScoreboard('mazeTeamList', state.mazeTeams, state.mazeCurrentTeam);
 }
 function renderMazeTurnBanner(){
-  renderTurnBanner('maze', state.mazeTeams[state.mazeCurrentTeam], state.mazeTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('maze', state.mazeTeams[state.mazeCurrentTeam], state.mazeTurnsPlayed + 1);
 }
 
 /* =========================================================
@@ -826,6 +828,7 @@ function renderMazeCanvas(){
 ========================================================= */
 function startMazeRound(){
   cancelMazeRound();
+  startGameMusic('maze');
   state.mazeRoundActive = true;
   state.mazeScore = 0;
   mazeParticles = [];
@@ -908,7 +911,7 @@ function finishMazeRound(){
   renderMazeScoreboard();
 
   showTurnResultModal('mazeNextTeamBtn', { teams: state.mazeTeams, currentTeamIndex: state.mazeCurrentTeam }).then(() => {
-    if(state.mazeTurnsPlayed >= GAME_TURNS){
+    if(state.mazeTurnsPlayed >= gameTurns('maze')){
       endMazeGame();
     } else {
       state.mazeCurrentTeam = (state.mazeCurrentTeam + 1) % state.mazeTeams.length;
@@ -931,11 +934,12 @@ function endMazeGame(){
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'maze',
+  endGame: endMazeGame,
   getTeams: () => state.mazeTeams,
   renderScoreboard: renderMazeScoreboard,
   cancelRound: cancelMazeRound
 });
 
-document.getElementById('mazeBackBtn').addEventListener('click', () => goToStage(18));
+document.getElementById('mazeBackBtn').addEventListener('click', () => goToStage(19));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('whackNextStageBtn').addEventListener('click', () => goToStage(19));
+document.getElementById('whackNextStageBtn').addEventListener('click', () => goToStage(20));

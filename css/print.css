@@ -81,4 +81,44 @@
     #printableActivity .pa-table th:first-child{ width:22%; }
     #printableActivity .pa-table td{ height:24mm; }
     #printableActivity .pa-footer{ text-align:center; font-size:9pt; color:#888; margin-top:6mm; }
+
+    /* Gallery walk: each picture fills an A4 page (its own narrow
+       margins via a named page), and the answer sheets come two to a
+       page with a dashed line to cut along. */
+    #printableActivity.pa-tight{ padding:0; }
+    @page gallery{ size:A4 portrait; margin:9mm; }
+    #printableActivity .pa-gallery, #printableActivity .pa-gw-sheets{ font-family:Arial, Helvetica, sans-serif; }
+    #printableActivity .pa-gw-page{
+      page:gallery; height:277mm; box-sizing:border-box;
+      display:flex; flex-direction:column; gap:6mm;
+      break-after:page; page-break-after:always; break-inside:avoid;
+    }
+    #printableActivity .pa-gw-page:last-child{ break-after:auto; page-break-after:auto; }
+    #printableActivity .pa-gw-head{ display:flex; align-items:center; gap:6mm; }
+    #printableActivity .pa-gw-num{
+      flex-shrink:0; width:30mm; height:30mm; border-radius:50%; border:2.5mm solid #2D2A32;
+      display:flex; align-items:center; justify-content:center;
+      font-size:58pt; font-weight:900; line-height:1; color:#2D2A32;
+    }
+    #printableActivity .pa-gw-label{ font-size:20pt; font-weight:700; color:#555; line-height:1.2; }
+    #printableActivity .pa-gw-label small{ font-size:13pt; font-weight:400; }
+    #printableActivity .pa-gw-pic{ width:100%; }
+    #printableActivity .pa-gw-pic svg{ display:block; width:100%; height:auto; }
+    #printableActivity .pa-gw-q{
+      flex:1; display:flex; align-items:center; margin:0;
+      font-size:40pt; font-weight:700; line-height:1.2; color:#1a1a1a;
+    }
+    #printableActivity .pa-gw-foot{ margin:0; font-size:13pt; color:#777; text-align:center; }
+    #printableActivity .pa-gw-sheets{ page:gallery; }
+    #printableActivity .pa-gw-sheet{ height:131mm; box-sizing:border-box; padding:2mm 4mm 0; break-inside:avoid; }
+    #printableActivity .pa-gw-cut{ height:0; border-top:2px dashed #888; margin:6mm 0 7mm; position:relative; }
+    #printableActivity .pa-gw-cut::before{ content:'\2702'; position:absolute; left:0; top:-4.5mm; font-size:13pt; color:#888; background:#fff; }
+    #printableActivity .pa-gw-sheet-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:6mm; border-bottom:1.5px solid #333; padding-bottom:2mm; }
+    #printableActivity .pa-gw-sheet-head h2{ margin:0; font-size:20pt; }
+    #printableActivity .pa-gw-sheet-head p{ margin:0; font-size:11pt; color:#555; }
+    #printableActivity .pa-gw-sheet-head .pa-gw-name{ font-size:13pt; color:#1a1a1a; font-weight:700; }
+    #printableActivity .pa-gw-how{ margin:2.5mm 0 1mm; font-size:11.5pt; font-weight:700; }
+    #printableActivity .pa-gw-answers{ margin:0; padding-left:9mm; font-size:17pt; font-weight:700; }
+    #printableActivity .pa-gw-answers li{ padding-top:1mm; }
+    #printableActivity .pa-gw-line{ display:block; border-bottom:1.2px solid #555; height:7.6mm; }
   }

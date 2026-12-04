@@ -5,8 +5,10 @@
    bank WAS the game: a replay, or a second round, asked the same ten
    questions again.
 
-   Now a game is GAME_TURNS turns long whatever the bank's size, and
-   picks its questions from the lesson's questions in this order:
+   Now a game's length is set by the teacher (rounds x teams turns,
+   js/gameRounds.js; GAME_TURNS is only the default count), whatever
+   the bank's size, and it picks its questions from the lesson's
+   questions in this order:
    1. its own bank's questions not asked yet this lesson (any game);
    2. the lesson's other games' questions not asked yet;
    3. only then repeats, the least recently asked first.
@@ -75,6 +77,10 @@ export function pickQuestions(bank, count = GAME_TURNS){
   const byAge = (list) => shuffle(list).sort((a, b) => (seen.get(key(a)) || 0) - (seen.get(key(b)) || 0));
   take(byAge(bank));
   take(byAge(BANKS.flat()));
+  // A long game (ten rounds of six teams) can want more turns than the
+  // lesson has questions: go round them again, so every turn has one.
+  const firstPass = out.length;
+  for(let i = 0; firstPass && out.length < count; i++) out.push(out[i % firstPass]);
   return out;
 }
 

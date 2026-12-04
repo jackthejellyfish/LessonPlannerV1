@@ -1,7 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { ensureAudio, beep, audioOut, sfxImpact, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -143,7 +145,7 @@ document.getElementById('invStartBtn').addEventListener('click', () => {
   state.invTeams = readTeamsFromSetup('inv', invRowColors).map(team => ({ ...team, bankedSeconds: 0 }));
   state.invCurrentTeam = 0;
   state.invTurnsPlayed = 0;
-  state.invQuestionOrder = pickQuestions(INV_QUESTIONS);
+  state.invQuestionOrder = pickQuestions(INV_QUESTIONS, beginRounds('inv', state.invTeams.length));
   state.invLives = INV_MAX_LIVES;
 
   showGameScreen('inv');
@@ -156,7 +158,7 @@ function renderInvScoreboard(){
   renderTeamScoreboard('invTeamList', state.invTeams, state.invCurrentTeam);
 }
 function renderInvTurnBanner(){
-  renderTurnBanner('inv', state.invTeams[state.invCurrentTeam], state.invTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('inv', state.invTeams[state.invCurrentTeam], state.invTurnsPlayed + 1);
 }
 function renderInvLives(){
   document.getElementById('invLivesDisplay').innerHTML = Array.from({ length: INV_MAX_LIVES }, (_, i) =>
@@ -838,6 +840,7 @@ function renderInvCanvas(){
 /* ---- Round lifecycle ---- */
 function startInvRound(durationSeconds = INV_ROUND_SECONDS){
   cancelInvRound();
+  startGameMusic('inv');
   state.invRoundActive = true;
   state.invScore = 0;
   state.invLives = INV_MAX_LIVES;
@@ -929,7 +932,7 @@ function finishInvRound(){
   renderInvScoreboard();
 
   showInvResult().then(() => {
-    if(state.invTurnsPlayed >= GAME_TURNS){
+    if(state.invTurnsPlayed >= gameTurns('inv')){
       endInvGame();
     } else {
       state.invCurrentTeam = (state.invCurrentTeam + 1) % state.invTeams.length;
@@ -956,10 +959,11 @@ export function debugInvInternals(){
 
 wireTeamManagementButtons({
   prefix: 'inv',
+  endGame: endInvGame,
   getTeams: () => state.invTeams,
   renderScoreboard: renderInvScoreboard,
   cancelRound: cancelInvRound
 });
 
-document.getElementById('invBackBtn').addEventListener('click', () => goToStage(10));
-document.getElementById('invNextBtn').addEventListener('click', () => goToStage(12));
+document.getElementById('invBackBtn').addEventListener('click', () => goToStage(11));
+document.getElementById('invNextBtn').addEventListener('click', () => goToStage(13));

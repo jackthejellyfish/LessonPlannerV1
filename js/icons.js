@@ -17,6 +17,16 @@ export function speakerIconSVG(muted){
   </svg>`;
 }
 
+// Game music button (js/music.js): two quavers, struck through when off.
+export function musicIconSVG(on){
+  return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9 17V6l10-2v11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+    <ellipse cx="6.6" cy="17.4" rx="2.6" ry="2.1" fill="currentColor"/>
+    <ellipse cx="16.6" cy="15.4" rx="2.6" ry="2.1" fill="currentColor"/>
+    ${on ? '' : '<path d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}
+  </svg>`;
+}
+
 // Lite mode button: a speedometer, needle low when lite mode is on.
 export function gaugeIconSVG(lite){
   const needle = lite ? 'M12 15L7.2 11.2' : 'M12 15L16.8 11.2';

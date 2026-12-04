@@ -1,7 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { beep } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -142,11 +144,11 @@ document.getElementById('billiardsStartBtn').addEventListener('click', () => {
   state.billiardsTeams = readTeamsFromSetup('billiards', billiardsRowColors);
   state.billiardsCurrentTeam = 0;
   state.billiardsTurnsPlayed = 0;
-  state.billiardsQuestionOrder = pickQuestions(BILLIARDS_QUESTIONS);
+  state.billiardsQuestionOrder = pickQuestions(BILLIARDS_QUESTIONS, beginRounds('billiards', state.billiardsTeams.length));
 
   showGameScreen('billiards');
   resizeBilliardsCanvas();
-  document.getElementById('billiardsQDisplay').textContent = `1/${GAME_TURNS}`;
+  document.getElementById('billiardsQDisplay').textContent = `1/${gameTurns('billiards')}`;
   renderBilliardsScoreboard();
   renderBilliardsTurnBanner();
   loadBilliardsRack();
@@ -157,7 +159,7 @@ function renderBilliardsScoreboard(){
   renderTeamScoreboard('billiardsTeamList', state.billiardsTeams, state.billiardsCurrentTeam);
 }
 function renderBilliardsTurnBanner(){
-  renderTurnBanner('billiards', state.billiardsTeams[state.billiardsCurrentTeam], state.billiardsTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('billiards', state.billiardsTeams[state.billiardsCurrentTeam], state.billiardsTurnsPlayed + 1);
 }
 
 /* =========================================================
@@ -303,13 +305,13 @@ function finishBilliardsTurn(){
   document.getElementById('billiardsHint').classList.add('hidden');
 
   showBilliardsResult().then(() => {
-    if(state.billiardsTurnsPlayed >= GAME_TURNS){
+    if(state.billiardsTurnsPlayed >= gameTurns('billiards')){
       endBilliardsGame();
     } else {
       state.billiardsCurrentTeam = (state.billiardsCurrentTeam + 1) % state.billiardsTeams.length;
       renderBilliardsScoreboard();
       renderBilliardsTurnBanner();
-      document.getElementById('billiardsQDisplay').textContent = `${state.billiardsTurnsPlayed + 1}/${GAME_TURNS}`;
+      document.getElementById('billiardsQDisplay').textContent = `${state.billiardsTurnsPlayed + 1}/${gameTurns('billiards')}`;
       document.getElementById('billiardsBeginTurnBtn').disabled = false;
     }
   });
@@ -720,6 +722,7 @@ function updateBilliardsPhysics(dt){
 // each ran the physics every frame and the balls flew five times too fast.
 function startBilliardsRound(){
   stopBilliardsLoop();
+  startGameMusic('billiards');
   state.billiardsRoundActive = true;
   let lastTime = performance.now();
   function tick(now){
@@ -1022,13 +1025,14 @@ function renderBilliardsCanvas(){
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'billiards',
+  endGame: endBilliardsGame,
   getTeams: () => state.billiardsTeams,
   renderScoreboard: renderBilliardsScoreboard,
   cancelRound: cancelBilliardsRound
 });
 
-document.getElementById('billiardsBackBtn').addEventListener('click', () => goToStage(13));
+document.getElementById('billiardsBackBtn').addEventListener('click', () => goToStage(14));
 // Wired here (the target stage's own file), not in stage9 — same
 // existing convention throughout: a "Next" button's click handler lives
 // in the file for the stage it goes TO.
-document.getElementById('qsNextStageBtn').addEventListener('click', () => goToStage(14));
+document.getElementById('qsNextStageBtn').addEventListener('click', () => goToStage(15));

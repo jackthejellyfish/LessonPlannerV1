@@ -1,7 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { beep, sfxIncorrect, sfxTimeUp, sfxImpact, sfxRisingChime, sfxBalloonPop } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -12,7 +14,7 @@ import { createShakeState, triggerShake, applyShake, frameFactor } from '../canv
 import { spawnFloatText, updateFloatTexts, drawFloatTexts } from '../canvasFloatText.js';
 import { showTurnResultModal, finishTeamGame, wireTeamManagementButtons, readTeamsFromSetup, showGameScreen, renderTurnBanner } from '../teamGameFlow.js';
 import { createTimerHud, setTimerFill } from '../hud.js';
-import { particleCount, noteFrame } from '../quality.js';
+import { particleCount, noteFrame, isLowQuality } from '../quality.js';
 
 /* =========================================================
    STAGE 6 — BALLOON POP
@@ -34,6 +36,13 @@ import { particleCount, noteFrame } from '../quality.js';
      balloon bursts into rubber shreds that tumble under gravity, and
      its string drops.
 
+   More balloons (2026-12-04): the sky is already full when a turn
+   starts, up to 16 fly at once (12 in lite mode) and they sometimes
+   come up in bunches. Three new kinds: the Clock balloon adds two
+   seconds, the Ice balloon slows everything down for a few seconds,
+   and the Giant balloon takes three taps (it shrinks each time) and is
+   worth five.
+
    Performance: the sky is drawn once per canvas size and blitted. Each
    balloon is a handful of flat fills (no gradients, no blur, no glow
    except the rare bonus balloons) and every string is in ONE stroke.
@@ -46,6 +55,9 @@ const GOLD = '#FFC21A';
 const RAINBOW = ['#FF5A5F', '#FFC93C', '#2EC27E', '#3D7BFF', '#8B5CF6'];
 const MULTI_COLOR = '#8B5CF6';
 const BOMB_COLOR = '#2B2B3A';
+const CLOCK_COLOR = '#14B8A6';
+const ICE_COLOR = '#7DD3FC';
+const GIANT_COLOR = '#E11D74';
 
 const LIFT = 22;              // upward acceleration, world units / s^2
 const DRAG = 1.35;            // so top rise speed is about LIFT / DRAG = 16 / s
@@ -53,11 +65,19 @@ const SWAY_ACCEL = 9;
 const SIDE_DRAG = 1.6;
 const STRING_LEN = 13;
 const PUSH_RADIUS = 26;       // how far a pop's shove reaches
-const MAX_ON_SCREEN = 9;
+// More balloons since 2026-12-04 (was 9). Measured at 6x CPU throttle:
+// 13 on screen costs nothing over 9 (~44fps); 16 cost ~7fps more.
+const MAX_ON_SCREEN = 13;
+const MAX_ON_SCREEN_LITE = 10;
+const START_SKY = 9;          // balloons already up when a turn starts
+const START_SKY_LITE = 7;
 
 const GEM_COUNT = 3, GEM_POINTS = 3;
 const MULTIPLIER_MS = 4000;
 const BOMB_PENALTY = 1;
+const CLOCK_BONUS_S = 2;
+const ICE_MS = 3500, ICE_SLOW = 0.35;   // everything moves at 35% speed
+const GIANT_HITS = 3, GIANT_POINTS = 5;
 
 // Colors chosen per team row in the setup screen (index-aligned with the
 // input rows) — persists across "+ Add team" re-renders and survives
@@ -80,6 +100,9 @@ renderGameIntro('popSetup', {
     { swatch: '<span class="pop-legend-swatch gold"></span>', label: 'Gold star balloon', points: '+3', tone: 'bonus' },
     { swatch: '<span class="pop-legend-swatch rainbow"></span>', label: 'Rainbow balloon', points: 'bursts into 4', tone: 'bonus' },
     { swatch: '<span class="pop-legend-swatch multi">&times;2</span>', label: 'Purple &times;2 balloon', points: 'double for 4s', tone: 'bonus' },
+    { swatch: '<span class="pop-legend-swatch giant"></span>', label: 'Giant balloon &mdash; tap it 3 times', points: '+5', tone: 'bonus' },
+    { swatch: '<span class="pop-legend-swatch clock"></span>', label: 'Clock balloon', points: '+2 seconds', tone: 'bonus' },
+    { swatch: '<span class="pop-legend-swatch ice"></span>', label: 'Ice balloon &mdash; everything slows down', points: 'slow for 3s', tone: 'bonus' },
     { swatch: '<span class="pop-legend-swatch bomb"></span>', label: 'Black bomb balloon &mdash; don&rsquo;t pop it!', points: '&minus;1', tone: 'bad' }
   ],
   tip: 'The gold balloons are small and fast &mdash; grab them before they float away!'
@@ -95,7 +118,7 @@ document.getElementById('popStartBtn').addEventListener('click', () => {
   state.popTeams = readTeamsFromSetup('pop', popRowColors);
   state.popCurrentTeam = 0;
   state.popTurnsPlayed = 0;
-  state.popQuestionOrder = pickQuestions(POP_QUESTIONS);
+  state.popQuestionOrder = pickQuestions(POP_QUESTIONS, beginRounds('pop', state.popTeams.length));
 
   showGameScreen('pop');
   renderPopScoreboard();
@@ -108,7 +131,7 @@ function renderPopScoreboard(){
   renderTeamScoreboard('popTeamList', state.popTeams, state.popCurrentTeam);
 }
 function renderPopTurnBanner(){
-  renderTurnBanner('pop', state.popTeams[state.popCurrentTeam], state.popTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('pop', state.popTeams[state.popCurrentTeam], state.popTurnsPlayed + 1);
 }
 
 function askPopQuestion(){
@@ -197,16 +220,31 @@ let popShake = createShakeState();
 let schedule = [];    // { at (ms into round), type } for the special balloons
 let nextNormalAt = 0;
 
+// Size, how fast it rises (x LIFT) and colour, per kind; anything left
+// out is an ordinary balloon's, a little different each time. Gold
+// rises fast (catch it!), bombs dawdle in the crowd, the giant is slow
+// and big enough to hit three times.
+const LOOKS = {
+  gold:    { r: 4.4, lift: 1.7, color: GOLD },
+  mini:    { r: 4.2 },
+  rainbow: { r: 7.6, color: '#FFFFFF' },
+  bomb:    { r: 6.4, lift: 0.75, color: BOMB_COLOR },
+  multi:   { color: MULTI_COLOR },
+  clock:   { r: 6.3, lift: 1.05, color: CLOCK_COLOR },
+  ice:     { r: 6.3, lift: 0.95, color: ICE_COLOR },
+  giant:   { r: 10.5, lift: 0.5, color: GIANT_COLOR }
+};
+
 function makeBalloon(type, x, y, opts = {}){
+  const look = LOOKS[type] || {};
   const b = {
     type, x, y,
     vx: opts.vx ?? (Math.random() - 0.5) * 4,
     vy: opts.vy ?? -(6 + Math.random() * 6),
-    r: opts.r ?? (type === 'gold' ? 4.4 : type === 'mini' ? 4.2 : type === 'rainbow' ? 7.6 : type === 'bomb' ? 6.4 : 6 + Math.random() * 1.3),
-    // Gold rises fast (catch it!), bombs dawdle in the crowd.
-    lift: LIFT * (type === 'gold' ? 1.7 : type === 'bomb' ? 0.75 : 0.82 + Math.random() * 0.36),
-    color: type === 'gold' ? GOLD : type === 'multi' ? MULTI_COLOR : type === 'bomb' ? BOMB_COLOR
-      : type === 'rainbow' ? '#FFFFFF' : BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)],
+    r: opts.r ?? look.r ?? 6 + Math.random() * 1.3,
+    lift: LIFT * (look.lift ?? 0.82 + Math.random() * 0.36),
+    color: look.color ?? BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)],
+    hp: type === 'giant' ? GIANT_HITS : 1,
     phase: Math.random() * Math.PI * 2,
     swayRate: 0.9 + Math.random() * 0.8,
     tilt: 0,
@@ -223,10 +261,17 @@ function makeBalloon(type, x, y, opts = {}){
   return b;
 }
 
-function spawnFromBottom(type, W){
-  const r = 7;
-  return makeBalloon(type, r + 2 + Math.random() * (W - 2 * r - 4), 100 + r + 4);
+function spawnFromBottom(type, W, x){
+  const r = type === 'giant' ? 11 : 7;
+  const at = x ?? r + 2 + Math.random() * (W - 2 * r - 4);
+  return makeBalloon(type, Math.max(r + 2, Math.min(W - r - 2, at)), 100 + r + 4);
 }
+function maxOnScreen(){ return isLowQuality() ? MAX_ON_SCREEN_LITE : MAX_ON_SCREEN; }
+
+// Clock balloons add time; an ice balloon slows everything down.
+let bonusMs = 0;
+let iceUntil = 0;
+function iceActive(){ return performance.now() < iceUntil; }
 
 // A few balloons drifting in the sky when the game is waiting, so the
 // play area shows what the game is before the first turn.
@@ -306,7 +351,7 @@ function shove(x, y, strength){
 
 /* ---- Popping ---- */
 function spawnShreds(b){
-  const n = particleCount(b.type === 'bomb' ? 14 : 9);
+  const n = particleCount(b.type === 'bomb' || b.type === 'giant' ? 14 : 9);
   const colors = b.type === 'rainbow' ? RAINBOW : [b.color];
   for(let i = 0; i < n; i++){
     const a = Math.random() * Math.PI * 2;
@@ -336,10 +381,21 @@ function addPopScore(n){
 function multiplier(){ return performance.now() < state.popMultiplierUntil ? 2 : 1; }
 
 function popBalloon(b){
-  balloons = balloons.filter(x => x !== b);
   const canvas = popCanvasResizer.getCanvas();
   const u = unit(canvas);
   const px = b.x * u, py = b.y * u;
+  // The giant shrinks a little with each of its first taps.
+  if(b.type === 'giant' && b.hp > 1){
+    b.hp--;
+    b.r *= 0.86;
+    b.vy += 6;
+    beep(250 + (GIANT_HITS - b.hp) * 110, 0.1, 'triangle', 0.16);
+    spawnFloatText(popFloatTexts, px, py, `${b.hp} more!`, GIANT_COLOR, -1.0);
+    shove(b.x, b.y, 14);
+    triggerShake(popShake, 2);
+    return;
+  }
+  balloons = balloons.filter(x => x !== b);
   spawnShreds(b);
   bursts.push({ x: b.x, y: b.y, r: b.r, t0: performance.now(), color: b.type === 'bomb' ? '#FFB347' : '#FFFFFF' });
 
@@ -366,6 +422,27 @@ function popBalloon(b){
     spawnFloatText(popFloatTexts, px, py, 'DOUBLE POINTS!', MULTI_COLOR, -1.0);
     sfxMultiplier();
     flashPlayArea('multi-flash', 400);
+  } else if(b.type === 'giant'){
+    addPopScore(GIANT_POINTS * m);
+    spawnFloatText(popFloatTexts, px, py, `BIG POP! +${GIANT_POINTS * m}`, GIANT_COLOR, -1.1);
+    sfxBalloonPop(1.7);
+    sfxImpact(0.6);
+    shove(b.x, b.y, 50);
+    triggerShake(popShake, 6);
+    flashPlayArea('mega-flash', 380);
+  } else if(b.type === 'clock'){
+    addPopScore(1 * m);
+    bonusMs += CLOCK_BONUS_S * 1000;
+    spawnFloatText(popFloatTexts, px, py, `+${CLOCK_BONUS_S} SECONDS!`, '#0F766E', -1.0);
+    sfxRisingChime([784, 988, 1175]);
+    document.getElementById('popTimeDisplay').animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.45)', offset: 0.35 }, { transform: 'scale(1)' }],
+      { duration: 420, easing: 'ease-out' });
+  } else if(b.type === 'ice'){
+    addPopScore(1 * m);
+    iceUntil = performance.now() + ICE_MS;
+    spawnFloatText(popFloatTexts, px, py, 'FREEZE!', '#0284C7', -1.0);
+    [1568, 1318, 1175, 988].forEach((f, i) => beep(f, 0.12, 'sine', 0.1, i * 0.06));
   } else if(b.type === 'rainbow'){
     addPopScore(1 * m);
     spawnFloatText(popFloatTexts, px, py, 'SURPRISE!', '#FF6FB5', -1.0);
@@ -455,20 +532,11 @@ function drawStarPath(ctx, r, points = 5, inner = 0.45){
   ctx.closePath();
 }
 
-function drawBalloon(ctx, b, u, now){
-  const r = b.r * u, x = b.x * u, y = b.y * u;
-  // A gentle grow-in for the first moments of a balloon's life.
-  const grow = Math.min(1, (now - b.born) / 220);
-  if(b.type === 'gold' || b.type === 'multi' || b.type === 'rainbow'){
-    drawGlow(ctx, x, y, r * 2, b.type === 'gold' ? GOLD : b.type === 'multi' ? MULTI_COLOR : '#FFFFFF', 0.5, 1.6);
-  }
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(b.tilt);
-  if(grow < 1) ctx.scale(grow, grow);
+// A balloon's body and markings, centred on (0,0). (Drawing each look
+// once to a sprite and stamping it was tried 2026-12-04: rotated image
+// draws measured 8fps against 35fps for these fills, at 6x CPU throttle.)
+function paintBalloon(ctx, b, r){
   if(b.type === 'rainbow'){
-    // The one balloon that needs a clip (its stripes); there's only ever
-    // one of it, and only briefly.
     balloonPath(ctx, r);
     ctx.save();
     ctx.clip();
@@ -479,11 +547,9 @@ function drawBalloon(ctx, b, u, now){
     });
     ctx.restore();
   } else {
-    // Shading with no clip and no gradient (a clip per balloon measured
-    // ~7fps at 1440p with the CPU slowed 6x): the whole outline in a
-    // darker shade, then the balloon's colour over a slightly smaller
-    // copy nudged up and left. What's left showing is a shaded rim on
-    // the lower right, as if lit from the top left.
+    // A shaded rim on the lower right, as if lit from the top left: the
+    // outline in a darker shade, then the colour over a slightly smaller
+    // copy nudged up and left.
     ctx.fillStyle = shadeOf(b.color);
     balloonPath(ctx, r);
     ctx.fill();
@@ -513,7 +579,6 @@ function drawBalloon(ctx, b, u, now){
   ctx.closePath();
   ctx.fill();
 
-  // Markings, kept upright-ish with the balloon's lean.
   if(b.type === 'gold'){
     ctx.fillStyle = '#FFFFFF';
     drawStarPath(ctx, r * 0.5);
@@ -524,13 +589,81 @@ function drawBalloon(ctx, b, u, now){
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('×2', 0, r * 0.05);
+  } else if(b.type === 'clock'){
+    // A clock face with hour marks and a short hand at twelve (the marks
+    // keep it a clock, not a "no entry" sign, when the hands line up).
+    // The long hand goes round (drawBalloon).
+    const cy = -r * 0.05, R = r * 0.54;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(0, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F5E57';
+    for(let i = 0; i < 4; i++){
+      const m = i * Math.PI / 2;
+      ctx.fillRect(Math.sin(m) * R * 0.78 - r * 0.045, cy - Math.cos(m) * R * 0.78 - r * 0.045, r * 0.09, r * 0.09);
+    }
+    ctx.strokeStyle = '#0F5E57';
+    ctx.lineWidth = Math.max(1.5, r * 0.1);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(0, cy - R * 0.42);
+    ctx.stroke();
+  } else if(b.type === 'ice'){
+    // A snowflake: three crossed strokes with a tick at each end.
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = Math.max(1.5, r * 0.11);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for(let i = 0; i < 6; i++){
+      const a = i * Math.PI / 3, c = Math.cos(a), sn = Math.sin(a);
+      const L = r * 0.56;
+      ctx.moveTo(0, -r * 0.05);
+      ctx.lineTo(c * L, -r * 0.05 + sn * L);
+      ctx.moveTo(c * L * 0.62 + sn * r * 0.15, -r * 0.05 + sn * L * 0.62 - c * r * 0.15);
+      ctx.lineTo(c * L * 0.82, -r * 0.05 + sn * L * 0.82);
+    }
+    ctx.stroke();
+  } else if(b.type === 'giant'){
+    // One white dot for each tap it still needs.
+    ctx.fillStyle = '#FFFFFF';
+    for(let i = 0; i < b.hp; i++){
+      ctx.beginPath();
+      ctx.arc((i - (b.hp - 1) / 2) * r * 0.42, r * 0.08, r * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else if(b.type === 'bomb'){
-    // A red warning "!" and a fizzing fuse instead of a string.
+    // A red warning "!" (its fizzing fuse is drawn with the strings).
     ctx.fillStyle = '#FF5A4E';
     ctx.fillRect(-r * 0.11, -r * 0.55, r * 0.22, r * 0.62);
     ctx.beginPath();
     ctx.arc(0, r * 0.32, r * 0.12, 0, Math.PI * 2);
     ctx.fill();
+  }
+}
+
+function drawBalloon(ctx, b, u, now){
+  const r = b.r * u, x = b.x * u, y = b.y * u;
+  // A gentle grow-in for the first moments of a balloon's life.
+  const grow = Math.min(1, (now - b.born) / 220);
+  if(b.type === 'gold' || b.type === 'multi' || b.type === 'rainbow' || b.type === 'clock' || b.type === 'ice'){
+    drawGlow(ctx, x, y, r * 2, b.type === 'rainbow' ? '#FFFFFF' : b.color, 0.5, 1.6);
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(b.tilt);
+  if(grow < 1) ctx.scale(grow, grow);
+  paintBalloon(ctx, b, r);
+  if(b.type === 'clock'){
+    const cy = -r * 0.05, R = r * 0.54, a = now / 260;
+    ctx.strokeStyle = '#0F5E57';
+    ctx.lineWidth = Math.max(1.5, r * 0.1);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(Math.sin(a) * R * 0.66, cy - Math.cos(a) * R * 0.66);
+    ctx.stroke();
   }
   ctx.restore();
 }
@@ -647,14 +780,23 @@ function buildSchedule(){
   for(let i = 0; i < bombs; i++) list.push({ at: at(600, roundMs - 1500), type: 'bomb' });
   list.push({ at: at(1500, roundMs - 3500), type: 'multi' });
   list.push({ at: at(1200, roundMs - 4500), type: 'rainbow' });
+  // The new kinds (2026-12-04). Clocks come early enough to be worth it.
+  const clocks = 1 + Math.floor(Math.random() * 2);
+  for(let i = 0; i < clocks; i++) list.push({ at: at(700, roundMs - 3000), type: 'clock' });
+  list.push({ at: at(1000, roundMs - 4000), type: 'ice' });
+  const giants = 1 + Math.floor(Math.random() * 2);
+  for(let i = 0; i < giants; i++) list.push({ at: at(300, roundMs - 5000), type: 'giant' });
   return list.sort((a, b) => a.at - b.at);
 }
 
 function startPopRound(){
   cancelPopRound();
+  startGameMusic('pop');
   state.popRoundActive = true;
   state.popScore = 0;
   state.popMultiplierUntil = 0;
+  bonusMs = 0;
+  iceUntil = 0;
   balloons = []; shreds = []; bursts = []; popFloatTexts = [];
   popShake = createShakeState();
   schedule = buildSchedule();
@@ -667,40 +809,51 @@ function startPopRound(){
   document.getElementById('popHint').classList.remove('hidden');
   resizePopCanvas();
 
-  // A handful already on their way up, so there's something to pop at once.
+  // The sky is already full when the turn starts: balloons spread
+  // across the width at every height, some still near the bottom.
   const canvas = popCanvasResizer.getCanvas();
   const W = worldWidth(canvas);
-  for(let i = 0; i < 5; i++){
-    makeBalloon('normal', W * (0.12 + 0.19 * i) + (Math.random() - 0.5) * 6, 70 + Math.random() * 30);
+  const startSky = isLowQuality() ? START_SKY_LITE : START_SKY;
+  for(let i = 0; i < startSky; i++){
+    makeBalloon('normal', W * ((i + 0.5) / startSky) + (Math.random() - 0.5) * 5,
+      22 + ((i * 37) % startSky) / startSky * 72 + Math.random() * 6, { vy: -(1 + Math.random() * 4) });
   }
 
   const start = performance.now();
   let last = start;
   const updateTimerHud = createTimerHud(document.getElementById('popTimeDisplay'), document.getElementById('popTimerFill'), POP_ROUND_SECONDS);
   const popsEl = document.getElementById('popPopsDisplay');
+  const playArea = document.getElementById('popPlayArea');
 
   function tick(now){
     const dtMs = Math.min(50, now - last);
     noteFrame();
     last = now;
     const elapsed = now - start;
-    const remaining = Math.max(0, POP_ROUND_SECONDS - elapsed / 1000);
+    const remaining = Math.max(0, POP_ROUND_SECONDS + (bonusMs - elapsed) / 1000);
     updateTimerHud(remaining);
     popsEl.classList.toggle('multi-active', multiplier() > 1);
 
     const W = worldWidth(popCanvasResizer.getCanvas());
-    // A steady release of ordinary balloons, a little faster than one
-    // every half second, topped up whenever the sky gets sparse.
-    if(elapsed >= nextNormalAt && balloons.length < MAX_ON_SCREEN){
-      spawnFromBottom('normal', W);
-      nextNormalAt = elapsed + 330 + Math.random() * 260;
+    // A steady release of ordinary balloons, about three a second,
+    // sometimes a bunch of two or three side by side.
+    if(elapsed >= nextNormalAt && balloons.length < maxOnScreen()){
+      const bunch = Math.random() < 0.3 ? 2 + Math.floor(Math.random() * 2) : 1;
+      const x = 9 + Math.random() * (W - 18);
+      for(let i = 0; i < bunch && balloons.length < maxOnScreen(); i++){
+        spawnFromBottom('normal', W, x + (i - (bunch - 1) / 2) * 13);
+      }
+      nextNormalAt = elapsed + (bunch > 1 ? 420 : 210) + Math.random() * 200;
     }
     while(schedule.length && elapsed >= schedule[0].at){
       spawnFromBottom(schedule.shift().type, W);
     }
 
     const dt = dtMs / 1000;
-    stepBalloons(dt, now, W);
+    // Ice: the balloons move slowly for a few seconds (not the clock).
+    const frozen = iceActive();
+    playArea.classList.toggle('ice-active', frozen);
+    stepBalloons(frozen ? dt * ICE_SLOW : dt, now, W);
     stepEffects(dt, frameFactor(dtMs));
     renderPopCanvas();
 
@@ -719,6 +872,8 @@ export function cancelPopRound(){
     state.popRoundActive = false;
     document.getElementById('popPopsDisplay').classList.remove('multi-active');
     document.getElementById('popPlayArea').classList.add('idle');
+    document.getElementById('popPlayArea').classList.remove('ice-active');
+    iceUntil = 0;
     document.getElementById('popHint').classList.add('hidden');
     shreds = []; bursts = []; popFloatTexts = [];
     renderPopCanvas();
@@ -733,6 +888,8 @@ function finishPopRound(){
   sfxTimeUp();
   document.getElementById('popPopsDisplay').classList.remove('multi-active');
   document.getElementById('popPlayArea').classList.add('idle');
+  document.getElementById('popPlayArea').classList.remove('ice-active');
+  iceUntil = 0;
   document.getElementById('popHint').classList.add('hidden');
   shreds = []; bursts = []; popFloatTexts = [];
   renderPopCanvas();
@@ -743,7 +900,7 @@ function finishPopRound(){
   renderPopScoreboard();
 
   showTurnResultModal('popNextTeamBtn', { teams: state.popTeams, currentTeamIndex: state.popCurrentTeam }).then(() => {
-    if(state.popTurnsPlayed >= GAME_TURNS){
+    if(state.popTurnsPlayed >= gameTurns('pop')){
       endPopGame();
     } else {
       state.popCurrentTeam = (state.popCurrentTeam + 1) % state.popTeams.length;
@@ -758,15 +915,16 @@ function finishPopRound(){
 
 function endPopGame(){
   const winnerText = finishTeamGame({ prefix: 'pop', teams: state.popTeams, hasTimerHud: true, setPlayAreaIdle: true });
-  document.getElementById('popTurnBanner').innerHTML = `All 10 questions done — ${winnerText}`;
+  document.getElementById('popTurnBanner').innerHTML = `All done — ${winnerText}`;
 }
 
 wireTeamManagementButtons({
   prefix: 'pop',
+  endGame: endPopGame,
   getTeams: () => state.popTeams,
   renderScoreboard: renderPopScoreboard,
   cancelRound: cancelPopRound
 });
 
-document.getElementById('popBackBtn').addEventListener('click', () => goToStage(9));
-document.getElementById('popNextBtn').addEventListener('click', () => goToStage(11));
+document.getElementById('popBackBtn').addEventListener('click', () => goToStage(10));
+document.getElementById('popNextBtn').addEventListener('click', () => goToStage(12));

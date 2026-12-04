@@ -48,3 +48,5 @@
   .dance-song-picker button.lvl-easy.active{ background:#7CFFB2; border-color:#7CFFB2; color:#0B3F2A; }
   .dance-song-picker button.lvl-medium.active{ background:#FFC83D; border-color:#FFC83D; color:#4A3300; }
   .dance-song-picker button.lvl-hard.active{ background:#FF6B6B; border-color:#FF6B6B; color:#4A0A0A; }
+  .dance-song-picker button.lvl-expert{ border-color:rgba(200,120,255,0.9); }
+  .dance-song-picker button.lvl-expert.active{ background:#C878FF; border-color:#C878FF; color:#2A0A4A; }

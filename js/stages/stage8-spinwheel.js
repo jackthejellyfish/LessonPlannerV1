@@ -3,6 +3,8 @@ import { goToStage } from '../navigation.js';
 import { shuffle } from '../utils.js';
 import { askTeamQuestion } from '../questionChoices.js';
 import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { beep, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -73,7 +75,7 @@ document.getElementById('wheelStartBtn').addEventListener('click', () => {
   state.wheelTeams = readTeamsFromSetup('wheel', wheelRowColors);
   state.wheelCurrentTeam = 0;
   state.wheelTurnsPlayed = 0;
-  state.wheelQuestionOrder = pickQuestions(WHEEL_QUESTIONS, SEG_COUNT);
+  state.wheelQuestionOrder = pickQuestions(WHEEL_QUESTIONS, beginRounds('wheel', state.wheelTeams.length));
   state.wheelUsedSegments = new Array(SEG_COUNT).fill(false);
   // Two bonus slices. The first spin never lands on one (see
   // beginWheelTurn), so the class learns the game before the twists.
@@ -83,7 +85,7 @@ document.getElementById('wheelStartBtn').addEventListener('click', () => {
 
   showGameScreen('wheel');
   resizeWheelCanvas();
-  document.getElementById('wheelQDisplay').textContent = `1/${SEG_COUNT}`;
+  document.getElementById('wheelQDisplay').textContent = `1/${gameTurns('wheel')}`;
   document.getElementById('wheelLastSpinDisplay').textContent = '—';
   renderWheelScoreboard();
   renderWheelTurnBanner();
@@ -94,7 +96,7 @@ function renderWheelScoreboard(){
   renderTeamScoreboard('wheelTeamList', state.wheelTeams, state.wheelCurrentTeam);
 }
 function renderWheelTurnBanner(){
-  renderTurnBanner('wheel', state.wheelTeams[state.wheelCurrentTeam], state.wheelTurnsPlayed + 1, SEG_COUNT, 'spin');
+  renderTurnBanner('wheel', state.wheelTeams[state.wheelCurrentTeam], state.wheelTurnsPlayed + 1);
 }
 
 /* =========================================================
@@ -344,10 +346,14 @@ async function beginWheelTurn(){
   if(!correct){ finishWheelTurn(null, 0); return; }
 
   // 2. Right answer: spin for a slice nobody has won yet.
+  // A long game (more turns than slices) starts a fresh wheel once
+  // every slice has been won.
+  if(state.wheelUsedSegments.every(Boolean)) state.wheelUsedSegments.fill(false);
   let free = WHEEL_POINTS.map((_, i) => i).filter(i => !state.wheelUsedSegments[i]);
   const plain = free.filter(i => !bonusSlices.has(i));
   if(state.wheelTurnsPlayed === 0 && plain.length) free = plain;
   const slice = free.length ? free[Math.floor(Math.random() * free.length)] : Math.floor(Math.random() * SEG_COUNT);
+  startGameMusic('wheel');
   // Confetti/sfx/shake + a beat to see where it landed all happen inside
   // spinWheelTo's own landOnSegment() settle loop.
   await spinWheelTo(slice);
@@ -383,13 +389,13 @@ function finishWheelTurn(slice, points, twist = null){
   document.getElementById('wheelPlayArea').classList.add('idle');
 
   showWheelResult().then(() => {
-    if(state.wheelTurnsPlayed >= SEG_COUNT){
+    if(state.wheelTurnsPlayed >= gameTurns('wheel')){
       endWheelGame();
     } else {
       state.wheelCurrentTeam = (state.wheelCurrentTeam + 1) % state.wheelTeams.length;
       renderWheelScoreboard();
       renderWheelTurnBanner();
-      document.getElementById('wheelQDisplay').textContent = `${state.wheelTurnsPlayed + 1}/${SEG_COUNT}`;
+      document.getElementById('wheelQDisplay').textContent = `${state.wheelTurnsPlayed + 1}/${gameTurns('wheel')}`;
       document.getElementById('wheelBeginTurnBtn').disabled = false;
     }
   });
@@ -629,10 +635,11 @@ export function debugSetWheelBonus(indices){ bonusSlices = new Set(indices); whe
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'wheel',
+  endGame: endWheelGame,
   getTeams: () => state.wheelTeams,
   renderScoreboard: renderWheelScoreboard,
   cancelRound: cancelWheelRound
 });
 
-document.getElementById('wheelBackBtn').addEventListener('click', () => goToStage(11));
-document.getElementById('wheelNextBtn').addEventListener('click', () => goToStage(13));
+document.getElementById('wheelBackBtn').addEventListener('click', () => goToStage(12));
+document.getElementById('wheelNextBtn').addEventListener('click', () => goToStage(14));

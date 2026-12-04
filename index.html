@@ -51,9 +51,13 @@
     <link rel="modulepreload" href="js/content/survey.js" />
     <link rel="modulepreload" href="js/content/reading.js" />
     <link rel="modulepreload" href="js/content/dice.js" />
+    <link rel="modulepreload" href="js/content/gallery.js" />
     <link rel="modulepreload" href="js/fpsMeter.js" />
     <link rel="modulepreload" href="js/fullscreenLayout.js" />
     <link rel="modulepreload" href="js/gameIntro.js" />
+    <link rel="modulepreload" href="js/gameRounds.js" />
+    <link rel="modulepreload" href="js/music.js" />
+    <link rel="modulepreload" href="js/synth.js" />
     <link rel="modulepreload" href="js/games.js" />
     <link rel="modulepreload" href="js/hud.js" />
     <link rel="modulepreload" href="js/icons.js" />
@@ -71,6 +75,10 @@
     <link rel="modulepreload" href="js/stages/stage16-ninjajump.js" />
     <link rel="modulepreload" href="js/stages/stage17-zombies.js" />
     <link rel="modulepreload" href="js/stages/jellydance.js" />
+    <link rel="modulepreload" href="js/motoSim.js" />
+    <link rel="modulepreload" href="js/stages/moto.js" />
+    <link rel="modulepreload" href="js/sledgeSim.js" />
+    <link rel="modulepreload" href="js/stages/sledge.js" />
     <link rel="modulepreload" href="js/stages/stage2-rules.js" />
     <link rel="modulepreload" href="js/stages/stage3-controlled.js" />
     <link rel="modulepreload" href="js/stages/stage4-guided.js" />
@@ -83,6 +91,8 @@
     <link rel="modulepreload" href="js/stages/survey.js" />
     <link rel="modulepreload" href="js/stages/reading.js" />
     <link rel="modulepreload" href="js/stages/dice.js" />
+    <link rel="modulepreload" href="js/stages/gallery.js" />
+    <link rel="modulepreload" href="js/galleryArt.js" />
     <link rel="modulepreload" href="js/stages/activityPrint.js" />
     <link rel="modulepreload" href="js/state.js" />
     <link rel="modulepreload" href="js/stepper.js" />
@@ -101,6 +111,7 @@
     <link rel="stylesheet" href="css/stage5-free.css" />
     <link rel="stylesheet" href="css/activities.css" />
     <link rel="stylesheet" href="css/reading-dice.css" />
+    <link rel="stylesheet" href="css/gallery.css" />
     <link rel="stylesheet" href="css/stage6-ballpop.css" />
     <link rel="stylesheet" href="css/stage7-stardefender.css" />
     <link rel="stylesheet" href="css/stage8-spinwheel.css" />
@@ -114,6 +125,8 @@
     <link rel="stylesheet" href="css/stage16-ninjajump.css" />
     <link rel="stylesheet" href="css/stage17-zombies.css" />
     <link rel="stylesheet" href="css/jellydance.css" />
+    <link rel="stylesheet" href="css/moto.css" />
+    <link rel="stylesheet" href="css/sledge.css" />
     <link rel="stylesheet" href="css/fullscreen-game.css" />
     <link rel="stylesheet" href="css/print.css" />
   </head>
@@ -123,6 +136,13 @@
       id="muteBtn"
       type="button"
       aria-label="Toggle sound"
+    ></button>
+    <button
+      class="mute-toggle music-toggle"
+      id="musicBtn"
+      type="button"
+      aria-label="Game music on or off"
+      aria-pressed="true"
     ></button>
     <button
       class="mute-toggle compact-toggle"
@@ -541,13 +561,65 @@
           <button class="btn btn-ghost" id="diceBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="diceNextBtn" type="button">Next: Balloon Pop →</button>
+            <button class="btn btn-primary" id="diceNextBtn" type="button">Next: Gallery walk →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 10: BALLOON POP -->
+      <!-- STAGE 10: GALLERY WALK (js/stages/gallery.js) -->
       <section class="stage hidden" id="stage10">
+        <h2>Gallery walk</h2>
+        <div class="stage-body">
+          <div class="gw-layout" id="galleryOverview">
+            <div class="act-how">
+              <p class="act-eyebrow">How it works</p>
+              <ol class="act-steps">
+                <li><strong>Six pictures</strong> are on the walls. Each one has a question.</li>
+                <li><strong>Walk around</strong> with your answer sheet and a pencil.</li>
+                <li>Find each picture and <strong>write your answer</strong> next to its number.</li>
+                <li>Back at your desk, we <strong>check the answers</strong> together!</li>
+              </ol>
+              <p class="act-tip">Look carefully: the answer is in the picture!</p>
+            </div>
+            <div class="act-panel">
+              <div class="act-panel-head">
+                <h3>The six pictures</h3>
+                <button class="btn btn-primary" id="galleryCheckBtn" type="button">Check the answers →</button>
+              </div>
+              <ol class="gw-grid" id="galleryGrid"></ol>
+            </div>
+          </div>
+          <div class="gw-check hidden" id="galleryCheck">
+            <div class="gw-check-pic" id="galleryPic"></div>
+            <div class="gw-check-side">
+              <p class="gw-check-num" id="galleryNum"></p>
+              <p class="gw-check-q" id="galleryQ"></p>
+              <button class="gw-answer" id="galleryAnswer" type="button" aria-pressed="false">
+                <span class="gw-answer-hidden">Tap to show the answer</span>
+                <span class="gw-answer-text" id="galleryAnswerText"></span>
+              </button>
+              <nav class="gw-check-nav">
+                <button class="btn btn-ghost" id="galleryPrevBtn" type="button">← Previous</button>
+                <div class="gw-dots" id="galleryDots"></div>
+                <button class="btn btn-primary" id="galleryNextStationBtn" type="button">Next →</button>
+              </nav>
+              <button class="gi-back-link" id="galleryAllBtn" type="button">← All six pictures</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="galleryBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="galleryPrintBtn" type="button">Print pictures</button>
+            <button class="btn btn-ghost" id="galleryAnswersPrintBtn" type="button">Print answer sheets</button>
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="galleryNextBtn" type="button">Next: Balloon Pop →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 11: BALLOON POP -->
+      <section class="stage hidden" id="stage11">
         <h2>Balloon Pop</h2>
         <div class="stage-body">
           <div id="popSetup"></div>
@@ -632,8 +704,8 @@
         </div>
       </section>
 
-      <!-- STAGE 11: STAR DEFENDER -->
-      <section class="stage hidden" id="stage11">
+      <!-- STAGE 12: STAR DEFENDER -->
+      <section class="stage hidden" id="stage12">
         <h2>Star Defender</h2>
         <div class="stage-body">
           <div id="invSetup"></div>
@@ -716,8 +788,8 @@
         </div>
       </section>
 
-      <!-- STAGE 12: SPIN THE WHEEL -->
-      <section class="stage hidden" id="stage12">
+      <!-- STAGE 13: SPIN THE WHEEL -->
+      <section class="stage hidden" id="stage13">
         <h2>Spin the Wheel</h2>
         <div class="stage-body">
           <div id="wheelSetup"></div>
@@ -798,8 +870,8 @@
         </div>
       </section>
 
-      <!-- STAGE 13: PRACTICE QUESTIONS (the worksheet, on the board) -->
-      <section class="stage hidden" id="stage13">
+      <!-- STAGE 14: PRACTICE QUESTIONS (the worksheet, on the board) -->
+      <section class="stage hidden" id="stage14">
         <h2>Practice questions</h2>
         <div class="stage-body">
           <!-- The printed worksheet's sections side by side on one screen.
@@ -826,8 +898,8 @@
         </div>
       </section>
 
-      <!-- STAGE 14: BILLIARDS -->
-      <section class="stage hidden" id="stage14">
+      <!-- STAGE 15: BILLIARDS -->
+      <section class="stage hidden" id="stage15">
         <h2>Billiards</h2>
         <div class="stage-body">
           <div id="billiardsSetup"></div>
@@ -923,8 +995,8 @@
         </div>
       </section>
 
-      <!-- STAGE 15: NEON ARENA -->
-      <section class="stage hidden" id="stage15">
+      <!-- STAGE 16: NEON ARENA -->
+      <section class="stage hidden" id="stage16">
         <h2>Jelly Blaster</h2>
         <div class="stage-body">
           <div id="neonSetup"></div>
@@ -1019,8 +1091,8 @@
         </div>
       </section>
 
-      <!-- STAGE 16: FRUIT NINJA -->
-      <section class="stage hidden" id="stage16">
+      <!-- STAGE 17: FRUIT NINJA -->
+      <section class="stage hidden" id="stage17">
         <h2>Fruit Ninja</h2>
         <div class="stage-body">
           <div id="fruitSetup"></div>
@@ -1103,8 +1175,8 @@
         </div>
       </section>
 
-      <!-- STAGE 17: FOOTBALL (rebuilt from Hoop Shot; ids keep the hoop prefix) -->
-      <section class="stage hidden" id="stage17">
+      <!-- STAGE 18: FOOTBALL (rebuilt from Hoop Shot; ids keep the hoop prefix) -->
+      <section class="stage hidden" id="stage18">
         <h2>Football</h2>
         <div class="stage-body">
           <div id="hoopSetup"></div>
@@ -1183,8 +1255,8 @@
         </div>
       </section>
 
-      <!-- STAGE 18: WHACK-A-MONSTER -->
-      <section class="stage hidden" id="stage18">
+      <!-- STAGE 19: WHACK-A-MONSTER -->
+      <section class="stage hidden" id="stage19">
         <h2>Whack-a-Jelly</h2>
         <div class="stage-body">
           <div id="whackSetup"></div>
@@ -1264,8 +1336,8 @@
         </div>
       </section>
 
-      <!-- STAGE 19: JELLY MAZE -->
-      <section class="stage hidden" id="stage19">
+      <!-- STAGE 20: JELLY MAZE -->
+      <section class="stage hidden" id="stage20">
         <h2>Jelly Maze</h2>
         <div class="stage-body">
           <div id="mazeSetup"></div>
@@ -1322,8 +1394,8 @@
         </div>
       </section>
 
-      <!-- STAGE 20: NINJA JUMP -->
-      <section class="stage hidden" id="stage20">
+      <!-- STAGE 21: NINJA JUMP -->
+      <section class="stage hidden" id="stage21">
         <h2>Ninja Jump</h2>
         <div class="stage-body">
           <div id="jumpSetup"></div>
@@ -1400,8 +1472,8 @@
         </div>
       </section>
 
-      <!-- STAGE 21: ZOMBIE DASH -->
-      <section class="stage hidden" id="stage21">
+      <!-- STAGE 22: ZOMBIE DASH -->
+      <section class="stage hidden" id="stage22">
         <h2>Zombie Dash</h2>
         <div class="stage-body">
           <div id="zombieSetup"></div>
@@ -1462,7 +1534,7 @@
           </div>
         </div>
       </section>
-      <section class="stage hidden" id="stage22">
+      <section class="stage hidden" id="stage23">
         <h2>Jelly Dance</h2>
         <div class="stage-body">
           <div id="danceSetup"></div>
@@ -1519,7 +1591,148 @@
           <button class="btn btn-ghost" id="danceBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="danceFinishBtn" type="button">Finish: choose a lesson ✓</button>
+            <button class="btn btn-primary" id="danceNextStageBtn" type="button">Next: Jelly Moto →</button>
+          </div>
+        </div>
+      </section>
+      <section class="stage hidden" id="stage24">
+        <h2>Jelly Moto</h2>
+        <div class="stage-body">
+          <div id="motoSetup"></div>
+
+          <div id="motoGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="motoTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="motoTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="motoResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="motoChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="motoTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Score</span
+                    ><span class="pop-hud-num" id="motoScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="motoTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="motoPlayArea" class="inv-play-area moto-play-area idle">
+                <canvas id="motoCanvas" class="inv-canvas"></canvas>
+                <p class="game-hint moto-hint hidden" id="motoHint">Gas &rarr; (D) &middot; brake &larr; (A) &middot; lean &uarr; &darr; (W S) &middot; or hold the buttons</p>
+                <button class="btn btn-primary" id="motoBeginTurnBtn" type="button">Begin turn</button>
+                <!-- Held down, not clicked (several at once is fine). Shown
+                     only while a team is riding. -->
+                <div class="moto-controls" id="motoControls">
+                  <div class="moto-pad">
+                    <button type="button" data-ctl="back" aria-label="Lean back"><span class="moto-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5 A6 6 0 1 1 13 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M9.5 2.2 L15.2 4.6 L11 8.8 Z" fill="currentColor"/></svg></span><span>Lean back</span></button>
+                    <button type="button" data-ctl="fwd" aria-label="Lean forward"><span class="moto-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 12.5 A6 6 0 1 0 7 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M10.5 2.2 L4.8 4.6 L9 8.8 Z" fill="currentColor"/></svg></span><span>Lean forward</span></button>
+                  </div>
+                  <div class="moto-pad">
+                    <button type="button" data-ctl="brake" aria-label="Brake"><span class="moto-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3 L3 10 L15 17 Z" fill="currentColor"/></svg></span><span>Brake</span></button>
+                    <button type="button" data-ctl="gas" class="moto-gas" aria-label="Gas"><span class="moto-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/></svg></span><span>Gas</span></button>
+                  </div>
+                </div>
+                <div class="game-picker moto-level-picker" id="motoLevels" role="group" aria-label="Level">
+                  <span class="game-picker-label">Level</span>
+                </div>
+                <div class="game-over-banner hidden" id="motoGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="motoGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="motoPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="motoBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="motoNextStageBtn" type="button">Next: Jelly Sledge &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage hidden" id="stage25">
+        <h2>Jelly Sledge</h2>
+        <div class="stage-body">
+          <div id="sledSetup"></div>
+
+          <div id="sledGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="sledTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="sledTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="sledResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="sledChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="sledTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Score</span
+                    ><span class="pop-hud-num" id="sledScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="sledTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="sledPlayArea" class="inv-play-area sled-play-area idle">
+                <canvas id="sledCanvas" class="inv-canvas"></canvas>
+                <p class="game-hint sled-hint hidden" id="sledHint">Draw a line for the sledge, then press Go! (Space) &middot; Z undoes</p>
+                <button class="btn btn-primary" id="sledBeginTurnBtn" type="button">Begin turn</button>
+                <!-- The drawing tools, shown only during a turn. -->
+                <div class="sled-tools" id="sledTools">
+                  <div class="sled-ink" aria-label="Ink left">
+                    <span class="sled-ink-label">Ink</span>
+                    <div class="sled-ink-track"><div class="sled-ink-fill" id="sledInkFill"></div></div>
+                  </div>
+                  <button class="sled-tool" id="sledUndoBtn" type="button">Undo</button>
+                  <button class="sled-tool" id="sledClearBtn" type="button">Clear</button>
+                  <button class="sled-tool sled-go" id="sledGoBtn" type="button">Go!</button>
+                </div>
+                <div class="game-picker sled-level-picker" id="sledLevels" role="group" aria-label="Level">
+                  <span class="game-picker-label">Level</span>
+                </div>
+                <div class="game-over-banner hidden" id="sledGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="sledGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="sledPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="sledBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="sledFinishBtn" type="button">Finish: choose a lesson ✓</button>
           </div>
         </div>
       </section>

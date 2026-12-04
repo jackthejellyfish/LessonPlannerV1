@@ -97,21 +97,31 @@ async function beginTurn(page, prefix) {
   if (prefix === 'whack') await page.click('#whackGoBtn');
   // Star Defender asks "play now or bank the time?" before its round.
   if (prefix === 'inv') await page.click('#confirmOkBtn');
+  // Jelly Moto: ride on the autopilot (the world scrolling is the cost).
+  // Jelly Sledge: lay down the level's solution and go (a run, not the
+  // drawing screen).
+  if (prefix === 'moto') await page.evaluate(async () => (await import('/js/stages/moto.js')).debugMotoAutopilot(true));
+  if (prefix === 'sled') {
+    await page.evaluate(async () => (await import('/js/stages/sledge.js')).debugSledSolve());
+    await page.click('#sledGoBtn');
+  }
   await page.waitForTimeout(250);
 }
 
 const GAMES = [
-  { name: 'Balloon Pop',   step: 9,  prefix: 'pop' },
-  { name: 'Star Defender', step: 10,  prefix: 'inv' },
-  { name: 'Billiards',     step: 13,  prefix: 'billiards' },
-  { name: 'Jelly Blaster', step: 14, prefix: 'neon' },
-  { name: 'Fruit Ninja',   step: 15, prefix: 'fruit' },
-  { name: 'Hoop Shot',     step: 16, prefix: 'hoop' },
-  { name: 'Whack-a-Jelly', step: 17, prefix: 'whack' },
-  { name: 'Jelly Maze',    step: 18, prefix: 'maze' },
-  { name: 'Ninja Jump',    step: 19, prefix: 'jump' },
-  { name: 'Zombie Dash',   step: 20, prefix: 'zombie' },
-  { name: 'Jelly Dance',   step: 21, prefix: 'dance' },
+  { name: 'Balloon Pop',   step: 10,  prefix: 'pop' },
+  { name: 'Star Defender', step: 11,  prefix: 'inv' },
+  { name: 'Billiards',     step: 14,  prefix: 'billiards' },
+  { name: 'Jelly Blaster', step: 15, prefix: 'neon' },
+  { name: 'Fruit Ninja',   step: 16, prefix: 'fruit' },
+  { name: 'Hoop Shot',     step: 17, prefix: 'hoop' },
+  { name: 'Whack-a-Jelly', step: 18, prefix: 'whack' },
+  { name: 'Jelly Maze',    step: 19, prefix: 'maze' },
+  { name: 'Ninja Jump',    step: 20, prefix: 'jump' },
+  { name: 'Zombie Dash',   step: 21, prefix: 'zombie' },
+  { name: 'Jelly Dance',   step: 22, prefix: 'dance' },
+  { name: 'Jelly Moto',    step: 23, prefix: 'moto' },
+  { name: 'Jelly Sledge',  step: 24, prefix: 'sled' },
 ];
 
 test.describe('at a 4K classroom-panel resolution', () => {

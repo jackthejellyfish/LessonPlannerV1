@@ -1,7 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { sfxImpact, sfxRisingChime, sfxSlash, sfxCombo } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -173,7 +175,7 @@ document.getElementById('fruitStartBtn').addEventListener('click', () => {
   state.fruitTeams = readTeamsFromSetup('fruit', fruitRowColors);
   state.fruitCurrentTeam = 0;
   state.fruitTurnsPlayed = 0;
-  state.fruitQuestionOrder = pickQuestions(FRUIT_QUESTIONS);
+  state.fruitQuestionOrder = pickQuestions(FRUIT_QUESTIONS, beginRounds('fruit', state.fruitTeams.length));
 
   showGameScreen('fruit');
   renderFruitScoreboard();
@@ -184,7 +186,7 @@ function renderFruitScoreboard(){
   renderTeamScoreboard('fruitTeamList', state.fruitTeams, state.fruitCurrentTeam);
 }
 function renderFruitTurnBanner(){
-  renderTurnBanner('fruit', state.fruitTeams[state.fruitCurrentTeam], state.fruitTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('fruit', state.fruitTeams[state.fruitCurrentTeam], state.fruitTurnsPlayed + 1);
 }
 
 /* =========================================================
@@ -898,6 +900,7 @@ function renderFruitCanvas(){
 ========================================================= */
 function startFruitRound(){
   cancelFruitRound();
+  startGameMusic('fruit');
   state.fruitRoundActive = true;
   state.fruitScore = 0;
   state.fruitShapes = [];
@@ -1007,7 +1010,7 @@ function finishFruitRound(){
   renderFruitScoreboard();
 
   showFruitResult().then(() => {
-    if(state.fruitTurnsPlayed >= GAME_TURNS){
+    if(state.fruitTurnsPlayed >= gameTurns('fruit')){
       endFruitGame();
     } else {
       state.fruitCurrentTeam = (state.fruitCurrentTeam + 1) % state.fruitTeams.length;
@@ -1030,13 +1033,14 @@ function endFruitGame(){
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'fruit',
+  endGame: endFruitGame,
   getTeams: () => state.fruitTeams,
   renderScoreboard: renderFruitScoreboard,
   cancelRound: cancelFruitRound
 });
 
-document.getElementById('fruitBackBtn').addEventListener('click', () => goToStage(15));
+document.getElementById('fruitBackBtn').addEventListener('click', () => goToStage(16));
 // Wired here (the target stage's own file), not in stage11 — same
 // existing convention as billiardsNextStageBtn: a "Next" button's
 // click handler lives in the file for the stage it goes TO.
-document.getElementById('neonNextStageBtn').addEventListener('click', () => goToStage(16));
+document.getElementById('neonNextStageBtn').addEventListener('click', () => goToStage(17));

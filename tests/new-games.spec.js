@@ -54,7 +54,7 @@ test('Spin the Wheel: answer first; a right answer spins, a bonus slice pays out
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(11).evaluate((el) => el.click());
+  await page.locator('.step').nth(12).evaluate((el) => el.click());
   await page.click('#wheelNewGameBtn');
   await page.click('#wheelStartBtn');
   await page.waitForTimeout(250);
@@ -109,7 +109,7 @@ test('Zombie Dash: zombies climb out, sweets and ball bonks score, and laps move
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(20).evaluate((el) => el.click());
+  await page.locator('.step').nth(21).evaluate((el) => el.click());
   await page.click('#zombieNewGameBtn');
   await page.click('#zombieStartBtn');
   await page.waitForTimeout(250);
@@ -159,7 +159,7 @@ test('Zombie Dash: zombies climb out, sweets and ball bonks score, and laps move
 test('Football: tap the goal to aim, KICK scores past a parked keeper, three kicks end the turn', async ({ page }) => {
   test.setTimeout(60000);
   const errors = watchErrors(page);
-  await openGame(page, 16, 'hoop');
+  await openGame(page, 17, 'hoop');
   const fb = () => page.evaluate(async () => (await import('/js/stages/stage13-hoopshot.js')).debugFootball());
   const shotsLeft = page.locator('#hoopShotsDisplay');
   const kick = page.locator('#hoopShootBtn');
@@ -202,7 +202,7 @@ test('Whack-a-Jelly: jellyfish swim up and tapping them scores; the teacher can 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(17).evaluate((el) => el.click());
+  await page.locator('.step').nth(18).evaluate((el) => el.click());
   await page.click('#whackNewGameBtn');
   await page.click('#whackStartBtn');
   await page.waitForTimeout(250);
@@ -240,7 +240,7 @@ test('Whack-a-Jelly: every lane gets the same number of jellies, even when one l
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(17).evaluate((el) => el.click());
+  await page.locator('.step').nth(18).evaluate((el) => el.click());
   await page.click('#whackNewGameBtn');
   await page.click('#whackStartBtn');
   await page.waitForTimeout(250);
@@ -284,7 +284,7 @@ test('Whack-a-Jelly: every lane gets the same number of jellies, even when one l
 
 test('Balloon Pop: tapping balloons pops them and scores, and the round reaches the result modal', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 9, 'pop');
+  await openGame(page, 10, 'pop');
   await page.waitForTimeout(600);
   const box = await page.locator('#popCanvas').boundingBox();
   for (let i = 0; i < 4; i++) {
@@ -304,7 +304,7 @@ test('Balloon Pop: tapping balloons pops them and scores, and the round reaches 
 test('Jelly Maze: the keyboard steers Jack, a full turn reaches the result modal', async ({ page }) => {
   test.setTimeout(60000);
   const errors = watchErrors(page);
-  await openGame(page, 18, 'maze');
+  await openGame(page, 19, 'maze');
   await expect(page.locator('#mazeHint')).toBeVisible();
 
   // Swim around for a while: right along the bottom, then up, then hold
@@ -330,7 +330,7 @@ test('Jelly Maze: the keyboard steers Jack, a full turn reaches the result modal
 
 test('Jelly Maze: escaping ends the turn at once, with +10 and a time bonus', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 18, 'maze');
+  await openGame(page, 19, 'maze');
   await page.waitForTimeout(300);
   await page.evaluate(async () => (await import('/js/stages/stage15-maze.js')).debugMoveJackToExit());
   // Escaped with ~19s of a 20s round left: the result screen comes well
@@ -344,7 +344,7 @@ test('Jelly Maze: escaping ends the turn at once, with +10 and a time bonus', as
 test('Ninja Jump: running along the floor collects stars, a full turn reaches the result modal', async ({ page }) => {
   test.setTimeout(60000);
   const errors = watchErrors(page);
-  await openGame(page, 19, 'jump');
+  await openGame(page, 20, 'jump');
   await expect(page.locator('#jumpLeftBtn')).toBeVisible(); // touch buttons show during a turn
 
   // Level 1 has ninja stars sitting on the floor to the right of the
@@ -372,7 +372,7 @@ test('Ninja Jump: running along the floor collects stars, a full turn reaches th
 
 test('Ninja Jump: clearing the level ends the turn at once, with +5 and a time bonus', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 19, 'jump');
+  await openGame(page, 20, 'jump');
   await page.waitForTimeout(300);
   await page.evaluate(async () => (await import('/js/stages/stage16-ninjajump.js')).debugCollectAllStars());
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 4000 });
@@ -386,7 +386,7 @@ test('Ninja Jump: the teacher picks the round length between turns', async ({ pa
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(19).evaluate((el) => el.click());
+  await page.locator('.step').nth(20).evaluate((el) => el.click());
   await page.click('#jumpNewGameBtn');
   await page.click('#jumpStartBtn');
   await page.waitForTimeout(250);
@@ -404,7 +404,7 @@ test('Ninja Jump: the teacher picks the round length between turns', async ({ pa
 
 test('Jelly Maze and Ninja Jump stop their game loop when you leave mid-turn', async ({ page }) => {
   const errors = watchErrors(page);
-  for (const [step, prefix] of [[18, 'maze'], [19, 'jump']]) {
+  for (const [step, prefix] of [[19, 'maze'], [20, 'jump']]) {
     await openGame(page, step, prefix);
     await page.waitForTimeout(500);
     await page.locator('.step').nth(0).evaluate((el) => el.click());
@@ -431,7 +431,7 @@ test('Ninja Jump: the teacher can pick any level, easy ones first, and laps move
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(19).evaluate((el) => el.click());
+  await page.locator('.step').nth(20).evaluate((el) => el.click());
   await page.click('#jumpNewGameBtn');
   await page.click('#jumpStartBtn');
   await page.waitForTimeout(250);
@@ -461,7 +461,7 @@ test('Ninja Jump: every updraft carries the ninja up onto the plank above it', a
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(19).evaluate((el) => el.click());
+  await page.locator('.step').nth(20).evaluate((el) => el.click());
   await page.click('#jumpNewGameBtn');
   await page.click('#jumpStartBtn');
   await page.waitForTimeout(250);
@@ -487,7 +487,7 @@ test('Ninja Jump: every updraft carries the ninja up onto the plank above it', a
 
 test('Ninja Jump: pick-ups move between rounds, and the golden shuriken is worth 3', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 19, 'jump');
+  await openGame(page, 20, 'jump');
   // Every level has a golden shuriken; ones with several spots don't
   // always put it in the same place.
   const spread = await jumpInternals(page, `
@@ -510,7 +510,7 @@ test('Ninja Jump: pick-ups move between rounds, and the golden shuriken is worth
 
 test('Ninja Jump: the speed boost makes the ninja run faster, and side winds push', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 19, 'jump');
+  await openGame(page, 20, 'jump');
   const speedLevel = await jumpInternals(page, 'return J.levels.findIndex(l => l.speed);');
   await jumpInternals(page, 'J.loadLevel(a); Object.assign(J.ninja, { x: 3.5, y: 14, vx: 0, vy: 0 }); J.setInput({ right: true });', speedLevel);
   await page.waitForTimeout(500);
@@ -539,7 +539,7 @@ test('every other turn question is multiple choice, marked by the app', async ({
   // Whack-a-Jelly's "Which is correct?" questions always have options.
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(17).evaluate((el) => el.click());
+  await page.locator('.step').nth(18).evaluate((el) => el.click());
   await page.click('#whackNewGameBtn');
   await page.click('#whackStartBtn');
   await page.waitForTimeout(250);
@@ -576,7 +576,7 @@ test('every other turn question is multiple choice, marked by the app', async ({
 test('Fruit Ninja: fruit comes from the bottom, the top and the sides', async ({ page }) => {
   test.setTimeout(40000);
   const errors = watchErrors(page);
-  await openGame(page, 15, 'fruit');
+  await openGame(page, 16, 'fruit');
   const seen = new Set();
   for (let i = 0; i < 50; i++) {
     const shapes = await page.evaluate(async () => (await import('/js/state.js')).state.fruitShapes.map((s) => ({ x: s.x, y: s.y, vy: s.vy, half: s.half })));
@@ -599,7 +599,7 @@ test('Whack-a-Jelly: the Zippy and Shell jellyfish are in every lane\'s deal', a
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(17).evaluate((el) => el.click());
+  await page.locator('.step').nth(18).evaluate((el) => el.click());
   await page.click('#whackNewGameBtn');
   await page.click('#whackStartBtn');
   await page.waitForTimeout(250);
@@ -623,7 +623,7 @@ test('Jelly Blaster: six levels, the teacher can pick one, a lap moves it on, an
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.locator('.step').nth(15).evaluate((el) => el.click());
   await page.click('#neonNewGameBtn');
   await page.click('#neonStartBtn');
   await page.waitForTimeout(250);
@@ -663,7 +663,7 @@ test('Jelly Blaster: six levels, the teacher can pick one, a lap moves it on, an
 async function openDance(page) {
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(21).evaluate((el) => el.click());
+  await page.locator('.step').nth(22).evaluate((el) => el.click());
   await page.click('#danceNewGameBtn');
   await page.click('#danceStartBtn');
   await page.waitForTimeout(250);
@@ -674,7 +674,7 @@ test('Jelly Dance: a song plays, hitting the bubbles scores and builds a combo, 
   test.setTimeout(120000);
   const errors = watchErrors(page);
   await openDance(page);
-  await expect(page.locator('#danceSongs [data-song]')).toHaveCount(5);
+  await expect(page.locator('#danceSongs [data-song]')).toHaveCount(10);
   await page.evaluate(async () => (await import('/js/stages/jellydance.js')).debugDanceAutoplay(true));
   await page.click('#danceBeginTurnBtn');
   await answerAll(page);
@@ -715,10 +715,40 @@ test('Jelly Dance: a song plays, hitting the bubbles scores and builds a combo, 
     expect((await danceInternals(page)).combo).toBe(0);
   }
   // Leaving mid-song stops the band at once.
-  await page.locator('.step').nth(20).evaluate((el) => el.click());
+  await page.locator('.step').nth(21).evaluate((el) => el.click());
   const left = await danceInternals(page);
   expect(left.active).toBe(false);
   expect(left.bus).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+// 2026-12-04: ten songs in ten styles up to Expert, and the moves get
+// fancier as the combo builds; double notes make double moves.
+test('Jelly Dance: an Expert song charts double notes every two beats and Jack works through his moves', async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = watchErrors(page);
+  await openDance(page);
+  const first = await danceInternals(page);
+  expect(new Set(first.styles).size, 'every song its own style').toBe(10);
+  expect(first.diffs.filter(d => d === 'expert').length).toBe(2);
+  await expect(page.locator('#danceSongs .lvl-expert')).toHaveCount(2);
+
+  await page.locator('#danceSongs [data-song="8"]').click();   // Tsunami Techno, Expert
+  await expect(page.locator('#danceSongs [data-song="8"]')).toHaveClass(/active/);
+  await page.evaluate(async () => (await import('/js/stages/jellydance.js')).debugDanceAutoplay(true));
+  await page.click('#danceBeginTurnBtn');
+  await answerAll(page);
+  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 60000 });
+  const done = await danceInternals(page);
+  expect(done.missed).toBe(0);
+  expect(done.perfect + done.good).toBe(done.notes);
+  // 12 bars of eighths, plus a double every two beats: well over 100.
+  expect(done.notes).toBeGreaterThan(100);
+  const seen = new Set(done.movesSeen);
+  expect(seen.has('Jump') || seen.has('Squash') || seen.has('Lean left') || seen.has('Lean right'), 'a starting move').toBe(true);
+  expect(['Slide left', 'Slide right', 'Wiggle', 'Star jump'].some(m => seen.has(m)), 'a combo move').toBe(true);
+  expect(['Shimmy', 'Bounce', 'Float'].some(m => seen.has(m)), 'a FEVER move').toBe(true);
+  expect(['Splits', 'Twist', 'Wave'].some(m => seen.has(m)), 'a double move').toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -811,7 +841,7 @@ test('Jelly Blaster: schools of fish, a shark with a warning, combos and a FRENZ
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.locator('.step').nth(15).evaluate((el) => el.click());
   await page.click('#neonNewGameBtn');
   await page.click('#neonStartBtn');
   await page.waitForTimeout(250);
@@ -845,7 +875,7 @@ test('Jelly Blaster: schools of fish, a shark with a warning, combos and a FRENZ
 test('Fruit Ninja: bananas and kiwis are thrown too', async ({ page }) => {
   test.setTimeout(40000);
   const errors = watchErrors(page);
-  await openGame(page, 15, 'fruit');
+  await openGame(page, 16, 'fruit');
   await page.evaluate(async () => {
     const { state } = await import('/js/state.js');
     window.__kinds = new Set();
@@ -853,5 +883,224 @@ test('Fruit Ninja: bananas and kiwis are thrown too', async ({ page }) => {
   });
   await expect.poll(async () => page.evaluate(() => ['banana', 'kiwi'].every((k) => window.__kinds.has(k))), { timeout: 14000 }).toBe(true);
   await page.evaluate(() => clearInterval(window.__kindTimer));
+  expect(errors).toEqual([]);
+});
+
+/* ---- Jelly Moto (2026-12-04) ----
+   A stunt bike, side-on, across eight levels of jumps, springs and
+   boosts. The physics and levels are in js/motoSim.js (no page), with
+   an autopilot: full gas, leaning to match the ground ahead. */
+const motoInternals = (page) => page.evaluate(async () => (await import('/js/stages/moto.js')).debugMotoInternals());
+
+test('Jelly Moto: every level can be ridden to the finish, with stars, flips possible', async ({ page }) => {
+  await page.goto('/index.html');
+  const runs = await page.evaluate(async () => {
+    const M = await import('/js/motoSim.js');
+    const out = M.LEVELS.map((def) => {
+      const ride = M.createRide(M.build(def));
+      let t = null;
+      for (let i = 0; i < 45 / M.STEP && t === null; i++) for (const e of M.stepRide(ride, M.autopilot(ride))) if (e.type === 'finish') t = e.t;
+      return { id: def.id, t, crashes: ride.crashes, stars: ride.stars.size, of: ride.lv.stars.length, airs: ride.airs };
+    });
+    // Holding lean back in the air off a big jump turns the bike over: a flip.
+    const ride = M.createRide(M.build({ id: 'flip', ops: [['flat', 40], ['jump', 'XL'], ['flat', 60], ['finish'], ['flat', 40]] }));
+    let flips = 0;
+    for (let i = 0; i < 8 / M.STEP; i++) {
+      const b = ride.bike;
+      const inp = b.offGround > 0.05 && b.air < 0.85 ? { gas: true, back: true } : M.autopilot(ride);
+      for (const e of M.stepRide(ride, inp)) if (e.type === 'flip') flips += e.turns;
+    }
+    return { out, flips };
+  });
+  expect(runs.out).toHaveLength(8);
+  for (const r of runs.out) {
+    expect(r.t, `${r.id}: finished`).not.toBeNull();
+    expect(r.t, `${r.id}: inside a 45 s turn with time to spare`).toBeLessThan(35);
+    expect(r.crashes, `${r.id}: no crashes on the autopilot`).toBe(0);
+    expect(r.stars, `${r.id}: most stars on the way`).toBeGreaterThanOrEqual(r.of - 1);
+    expect(r.airs, `${r.id}: big air`).toBeGreaterThan(0);
+  }
+  expect(runs.flips, 'a held lean flips the bike').toBeGreaterThanOrEqual(1);
+});
+
+test('Jelly Moto: ride to the finish for points; keys and buttons drive; leaving stops it', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(23).evaluate((el) => el.click());
+  await page.click('#motoNewGameBtn');
+  await page.click('#motoStartBtn');
+  await page.waitForTimeout(250);
+  await expect(page.locator('#motoLevels [data-level]')).toHaveCount(8);
+  await expect(page.locator('#motoLevels [data-level="0"]')).toHaveClass(/active/);
+
+  // Team 1 on the autopilot: GO after the countdown, then to the finish.
+  await page.evaluate(async () => (await import('/js/stages/moto.js')).debugMotoAutopilot(true));
+  await page.click('#motoBeginTurnBtn');
+  await answerAll(page);
+  await expect(page.locator('#motoPlayArea')).not.toHaveClass(/idle/);
+  await expect(page.locator('#motoControls')).toBeVisible();
+  expect((await motoInternals(page)).riding).toBe(false);
+  await page.waitForTimeout(6000);
+  const mid = await motoInternals(page);
+  expect(mid.riding).toBe(true);
+  expect(mid.engine, 'the engine hums').toBe(true);
+  expect(mid.x, 'the bike rides on').toBeGreaterThan(40);
+  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 45000 });
+  const done = await motoInternals(page);
+  expect(done.finished, 'over the line').toBe(true);
+  expect(done.stars, 'stars on the way').toBeGreaterThan(2);
+  expect(done.checks, 'checkpoints passed').toBeGreaterThan(0);
+  // +10 for the finish, at least +1 for time left, and the rest.
+  expect(done.score).toBeGreaterThanOrEqual(11 + done.stars + done.checks + done.airs);
+  expect(Number(await page.locator('#motoScoreDisplay').textContent())).toBe(done.score);
+  expect(done.engine, 'the engine stops with the turn').toBe(false);
+  await page.click('#motoNextTeamBtn');
+
+  // Team 2 drives: the right arrow is gas, the left arrow brakes, and
+  // the Gas button on the board works the same.
+  await page.evaluate(async () => (await import('/js/stages/moto.js')).debugMotoAutopilot(false));
+  await page.click('#motoBeginTurnBtn');
+  await answerAll(page);
+  await expect.poll(async () => (await motoInternals(page)).riding, { timeout: 8000 }).toBe(true);
+  const x0 = (await motoInternals(page)).x;
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(800);
+  await page.keyboard.up('ArrowRight');
+  const x1 = (await motoInternals(page)).x;
+  expect(x1, 'gas moves the bike').toBeGreaterThan(x0 + 5);
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForTimeout(1200);
+  await page.keyboard.up('ArrowLeft');
+  expect(Math.abs((await motoInternals(page)).speed), 'the brake stops it').toBeLessThan(4);
+  const gas = page.locator('#motoControls [data-ctl="gas"]');
+  const gb = await gas.boundingBox();
+  const x2 = (await motoInternals(page)).x;
+  await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
+  await page.mouse.down();
+  await expect(gas).toHaveClass(/held/);
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+  await expect(gas).not.toHaveClass(/held/);
+  expect((await motoInternals(page)).x, 'the Gas button moves the bike').toBeGreaterThan(x2 + 5);
+
+  // Leaving mid-turn stops the turn and the engine at once.
+  await page.locator('.step').nth(21).evaluate((el) => el.click());
+  const left = await motoInternals(page);
+  expect(left.active).toBe(false);
+  expect(left.engine).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+/* ---- Jelly Sledge (2026-12-04) ----
+   Draw lines (with only so much ink), press Go, and the sledge slides
+   down them; get it to the level's star. js/sledgeSim.js holds the
+   physics, the levels and a solution for each. */
+const sledInternals = (page) => page.evaluate(async () => (await import('/js/stages/sledge.js')).debugSledInternals());
+
+test('Jelly Sledge: every level has a solution within its ink, and none can be done without a line', async ({ page }) => {
+  await page.goto('/index.html');
+  const runs = await page.evaluate(async () => {
+    const S = await import('/js/sledgeSim.js');
+    return S.LEVELS.map((def) => {
+      const lv = S.buildLevel(def);
+      const lines = S.solutionLines(def);
+      return {
+        id: def.id, kind: def.star.kind, ink: def.ink, used: S.inkOf(lines),
+        inNoDraw: lines.some((l) => l.some(([x, y]) => S.inNoDraw(def, x, y))),
+        solved: S.simulate(lv, lines).result, bare: S.simulate(lv, []).result
+      };
+    });
+  });
+  expect(runs).toHaveLength(8);
+  expect(new Set(runs.map((r) => r.kind)).size, 'a different star every level').toBe(8);
+  for (const r of runs) {
+    expect(r.solved, `${r.id}: the solution reaches the star`).toBe('star');
+    expect(r.used, `${r.id}: within the ink`).toBeLessThanOrEqual(r.ink);
+    expect(r.inNoDraw, `${r.id}: the solution stays out of the no-draw boxes`).toBe(false);
+    expect(r.bare, `${r.id}: no line, no star`).not.toBe('star');
+  }
+});
+
+test('Jelly Sledge: draw within the ink, not in the no-draw boxes; undo; go, miss, go again and score', async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(24).evaluate((el) => el.click());
+  await page.click('#sledNewGameBtn');
+  await page.click('#sledStartBtn');
+  await page.waitForTimeout(250);
+  await expect(page.locator('#sledLevels [data-level]')).toHaveCount(8);
+  // Level 2, the Starfish: the sea can't be drawn on.
+  await page.locator('#sledLevels [data-level="1"]').click();
+  await page.click('#sledBeginTurnBtn');
+  await answerAll(page);
+  await expect(page.locator('#sledTools')).toBeVisible();
+  await expect(page.locator('#sledUndoBtn')).toBeDisabled();
+
+  const box = await page.locator('#sledCanvas').boundingBox();
+  const cs = await page.evaluate(() => { const c = document.getElementById('sledCanvas'); return [c.width, c.height]; });
+  const k = Math.min(cs[0] / 160, cs[1] / 90), ox = (cs[0] - 160 * k) / 2, oy = (cs[1] - 90 * k) / 2;
+  const at = (x, y) => [box.x + (ox + x * k) * box.width / cs[0], box.y + (oy + y * k) * box.height / cs[1]];
+  const draw = async (pts) => {
+    await page.mouse.move(...at(...pts[0]));
+    await page.mouse.down();
+    for (const p of pts.slice(1)) await page.mouse.move(...at(...p), { steps: 4 });
+    await page.mouse.up();
+  };
+  // Starting in the sea draws nothing.
+  await draw([[80, 30], [90, 40]]);
+  expect((await sledInternals(page)).lines).toBe(0);
+  // A line on the left: it counts against the ink.
+  await draw([[22, 24], [35, 34], [48, 44]]);
+  let d = await sledInternals(page);
+  expect(d.lines).toBe(1);
+  expect(d.inkUsed).toBeGreaterThan(25);
+  expect(d.inkUsed).toBeLessThan(d.ink);
+  const fill = await page.locator('#sledInkFill').evaluate((el) => parseFloat(el.style.width));
+  expect(fill).toBeLessThan(80);
+  // A line drawn into the sea stops at its edge.
+  await draw([[40, 60], [55, 60], [75, 60]]);
+  d = await sledInternals(page);
+  expect(d.lines).toBe(2);
+  await page.click('#sledUndoBtn');
+  expect((await sledInternals(page)).lines).toBe(1);
+
+  // Go: this line runs out in mid-air and the sledge falls in the sea.
+  await page.click('#sledGoBtn');
+  await expect(page.locator('#sledGoBtn')).toHaveText('Stop');
+  await expect.poll(async () => (await sledInternals(page)).mode, { timeout: 15000 }).toBe('draw');
+  d = await sledInternals(page);
+  expect(d.goes).toBe(1);
+  expect(d.won).toBe(false);
+  expect(d.lines, 'the lines stay for the next go').toBe(1);
+
+  // Clear, lay the level's solution, go with Space: the starfish.
+  await page.click('#sledClearBtn');
+  expect(await page.evaluate(async () => (await import('/js/stages/sledge.js')).debugSledSolve())).toBe(true);
+  await page.keyboard.press('Space');
+  await expect.poll(async () => (await sledInternals(page)).won, { timeout: 15000 }).toBe(true);
+  d = await sledInternals(page);
+  // +8 the star, +1..3 ink left, no first-go bonus (second go), +1 a little star each.
+  expect(d.score).toBeGreaterThanOrEqual(9 + d.minis);
+  expect(d.score).toBeLessThanOrEqual(11 + d.minis);
+  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 8000 });
+  expect(Number(await page.locator('#sledScoreDisplay').textContent())).toBe(d.score);
+  await page.click('#sledNextTeamBtn');
+  // Team 2: a lap isn't done yet, so the same level; first go scores +2.
+  await expect(page.locator('#sledLevels [data-level="1"]')).toHaveClass(/active/);
+  await page.click('#sledBeginTurnBtn');
+  await answerAll(page);
+  await page.evaluate(async () => (await import('/js/stages/sledge.js')).debugSledSolve());
+  await page.click('#sledGoBtn');
+  await expect.poll(async () => (await sledInternals(page)).won, { timeout: 15000 }).toBe(true);
+  d = await sledInternals(page);
+  expect(d.score).toBeGreaterThanOrEqual(11 + d.minis);
+  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 8000 });
+  await page.click('#sledNextTeamBtn');
+  // A lap of turns done: on to the next level.
+  await expect(page.locator('#sledLevels [data-level="2"]')).toHaveClass(/active/);
   expect(errors).toEqual([]);
 });

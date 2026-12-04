@@ -11,7 +11,7 @@
 
      menu   — the game's name, then "New game" / "How to play"
      howto  — the rules, then Next for what each thing is worth
-     teams  — team names and colours, then Start game
+     teams  — team names and colours, how many rounds, then Start game
 
    The point is that a class arriving at a new game sees two large
    choices rather than a wall of rules and inputs at once, and that
@@ -33,6 +33,8 @@
    (`${prefix}TeamInputs` / `${prefix}AddTeamBtn` / `${prefix}StartBtn`),
    so no stage logic and no test selector had to change.
 ========================================================= */
+
+import { roundPickerHtml, wireRoundPicker } from './gameRounds.js';
 
 // `scoring` entries are { swatch, label, points, tone } where `swatch`
 // is the existing per-game legend markup (those CSS classes are already
@@ -119,6 +121,7 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
     <section class="gi-view gi-teams" aria-label="Team setup">
       <h3 class="gi-slide-title">Who is playing?</h3>
       <div class="pop-team-inputs" id="${prefix}TeamInputs"></div>
+      ${roundPickerHtml(prefix)}
       <div class="pop-setup-actions">
         <button class="btn btn-ghost" id="${prefix}AddTeamBtn" type="button">+ Add team</button>
         <button class="btn btn-primary gi-start" id="${prefix}StartBtn" type="button">Start game</button>
@@ -131,6 +134,7 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
   const setView = (view) => { host.dataset.view = view; };
   document.getElementById(`${prefix}NewGameBtn`).addEventListener('click', () => setView('teams'));
   document.getElementById(`${prefix}TeamsBackBtn`).addEventListener('click', () => setView('menu'));
+  wireRoundPicker(prefix);
 
   /* ---- how-to slideshow ---- */
   let slideIndex = 0;

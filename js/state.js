@@ -36,6 +36,8 @@ function createState(lessonId, muted){
     diceLast: null,          // Stage 9: the previous roll (rolling it again crosses it out)
     diceActive: null,        // Stage 9: the question the dice is on
     diceDone: new Set(),     // Stage 9: crossed-out questions
+    galleryRevealed: new Set(), // Stage 10: which Gallery walk answers are showing
+    galleryFocus: null,      // Stage 10: the station shown big (null = all six)
     qsStarted: false,   // Stage 9 worksheet set up for this lesson (keeps revealed answers on revisits)
     popTeams: [],
     popCurrentTeam: 0,
@@ -168,6 +170,22 @@ function createState(lessonId, muted){
     danceRoundActive: false,
     danceRoundRAF: null,
     danceSong: 0,         // Jelly Dance song up next (0-based); laps move it on, the teacher can pick
+    motoTeams: [],
+    motoCurrentTeam: 0,
+    motoQuestionOrder: [],
+    motoTurnsPlayed: 0,
+    motoScore: 0,
+    motoRoundActive: false,
+    motoRoundRAF: null,
+    motoLevel: 0,         // Jelly Moto level up next (0-based); laps move it on, the teacher can pick
+    sledTeams: [],
+    sledCurrentTeam: 0,
+    sledQuestionOrder: [],
+    sledTurnsPlayed: 0,
+    sledScore: 0,
+    sledRoundActive: false,
+    sledRoundRAF: null,
+    sledLevel: 0,         // Jelly Sledge level up next (0-based); laps move it on, the teacher can pick
     muted
   };
 }

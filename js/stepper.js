@@ -1,9 +1,9 @@
 import { state } from './state.js';
 import { goToStage } from './navigation.js';
 
-// Kept SHORT on purpose: with 22 stages the stepper gives each label
-// only ~56-80px before it wraps, so "Whack!" beats "Whack-a-Monster".
-export const STAGE_LABELS = ["Aim", "Learn", "Controlled", "Guided", "Free practice", "Dictation", "Survey", "Reading", "Dice", "Balloon Pop", "Star Defender", "Spin Wheel", "Questions", "Billiards", "Jelly Blaster", "Fruit Ninja", "Football", "Whack!", "Jelly Maze", "Ninja Jump", "Zombie Dash", "Jelly Dance"];
+// Kept SHORT on purpose: with 25 stages the stepper gives each label
+// only ~44-80px before it wraps, so "Whack!" beats "Whack-a-Monster".
+export const STAGE_LABELS = ["Aim", "Learn", "Controlled", "Guided", "Free practice", "Dictation", "Survey", "Reading", "Dice", "Gallery", "Balloon Pop", "Star Defender", "Spin Wheel", "Questions", "Billiards", "Jelly Blaster", "Fruit Ninja", "Football", "Whack!", "Jelly Maze", "Ninja Jump", "Zombie Dash", "Jelly Dance", "Jelly Moto", "Jelly Sledge"];
 
 export function renderStepper(){
   const stepper = document.getElementById('stepper');

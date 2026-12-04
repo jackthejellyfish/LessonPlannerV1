@@ -43,7 +43,8 @@
   /* Little balloons matching what the canvas draws: a rounded body
      narrowing to a knot, with a shine. */
   .pop-legend-swatch.balloon, .pop-legend-swatch.gold, .pop-legend-swatch.rainbow,
-  .pop-legend-swatch.multi, .pop-legend-swatch.bomb{
+  .pop-legend-swatch.multi, .pop-legend-swatch.bomb,
+  .pop-legend-swatch.clock, .pop-legend-swatch.ice, .pop-legend-swatch.giant{
     width:28px; height:33px; position:relative;
     border-radius:50% 50% 48% 48% / 56% 56% 44% 44%;
     box-shadow:inset -5px -5px 0 rgba(0,0,0,0.12), inset 5px 6px 0 -2px rgba(255,255,255,0.35);
@@ -62,8 +63,29 @@
   .pop-legend-swatch.bomb{ background:#2B2B3A; }
   .pop-legend-swatch.bomb::before{ content:'!'; color:#FF5A4E; font-size:16px; }
   /* The knot under every balloon swatch. */
+  /* The three kinds added 2026-12-04: a clock face, a snowflake, and the
+     big balloon with a dot for each of its three taps. */
+  .pop-legend-swatch.clock{ background:#14B8A6; }
+  .pop-legend-swatch.clock::before{
+    content:''; width:14px; height:14px; border-radius:50%;
+    background:
+      linear-gradient(#0F5E57, #0F5E57) 50% 22% / 2px 6px no-repeat,
+      linear-gradient(#0F5E57, #0F5E57) 72% 50% / 5px 2px no-repeat,
+      #fff;
+  }
+  .pop-legend-swatch.ice{ background:#7DD3FC; }
+  .pop-legend-swatch.ice::before{ content:'*'; font-size:24px; line-height:1; margin-top:9px; color:#fff; }
+  .pop-legend-swatch.giant{
+    width:32px; height:37px;
+    background:
+      radial-gradient(circle at 27% 52%, #fff 0 2.6px, transparent 3px),
+      radial-gradient(circle at 50% 52%, #fff 0 2.6px, transparent 3px),
+      radial-gradient(circle at 73% 52%, #fff 0 2.6px, transparent 3px),
+      #E11D74;
+  }
   .pop-legend-swatch.balloon::after, .pop-legend-swatch.gold::after, .pop-legend-swatch.rainbow::after,
-  .pop-legend-swatch.multi::after, .pop-legend-swatch.bomb::after{
+  .pop-legend-swatch.multi::after, .pop-legend-swatch.bomb::after,
+  .pop-legend-swatch.clock::after, .pop-legend-swatch.ice::after, .pop-legend-swatch.giant::after{
     content:''; position:absolute; left:50%; bottom:-4px; margin-left:-4px;
     border-left:4px solid transparent; border-right:4px solid transparent;
     border-bottom:5px solid #6B6F80;
@@ -237,6 +259,8 @@
     box-shadow: inset 0 0 60px 12px rgba(255,210,63,0.55);
   }
   .pop-play-area.multi-flash::after{ box-shadow: inset 0 0 70px 14px rgba(168,85,247,0.6); }
+  /* Ice balloon: a frosty edge for as long as everything is slowed. */
+  .pop-play-area.ice-active::after{ box-shadow: inset 0 0 80px 18px rgba(125,211,252,0.75); opacity:1; transition:opacity .2s ease; }
   .pop-play-area.mega-flash::after{ animation: popFlash 0.38s ease; }
   @keyframes popFlash{
     0%{ opacity:0; }
@@ -261,4 +285,29 @@
   @keyframes popMultiActiveGlow{
     0%{ opacity:0.7; }
     100%{ opacity:1; }
+  }
+
+  /* ---- Round progress and End game (js/gameRounds.js,
+     js/teamGameFlow.js), shared by every team game. In fullscreen they
+     sit in the footer (css/fullscreen-game.css recolours them). ---- */
+  .round-box{
+    display:flex; flex-direction:column; align-items:flex-start; gap:3px;
+  }
+  .pop-turn-box .round-box-label{
+    font-size:10px; font-weight:700; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--muted); text-align:left;
+  }
+  .pop-turn-box .round-box-num{
+    font-family:var(--font-display); font-weight:800; font-size:clamp(14px,2vh,18px);
+    color:var(--ink); line-height:1;
+  }
+  .round-box-num b{ font-size:1.4em; }
+  .round-pips{ display:flex; gap:3px; align-items:center; padding-left:2px; }
+  .round-pips i{ width:7px; height:7px; border-radius:50%; background:var(--line); }
+  .round-pips i.done{ background:var(--primary); }
+  .round-pips i.now{ background:var(--timer); transform:scale(1.35); }
+  .round-box.over .round-pips i{ background:var(--primary); transform:none; }
+  .pop-sidebar-reset.pop-end-game{
+    text-decoration:none; color:var(--error); font-weight:700;
+    border:1.5px solid currentColor; border-radius:999px; padding:3px 10px;
   }

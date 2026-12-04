@@ -7,6 +7,7 @@ import { renderDictation } from './stages/dictation.js';
 import { renderSurvey } from './stages/survey.js';
 import { renderReading } from './stages/reading.js';
 import { renderDice, cancelDiceRoll } from './stages/dice.js';
+import { renderGallery } from './stages/gallery.js';
 import { pauseStopwatch } from './stages/stage5-free.js';
 import { gameForStage, cancelAllRounds } from './games.js';
 import { enterFooterLayout, exitFooterLayout } from './fullscreenLayout.js';
@@ -64,7 +65,8 @@ export function goToStage(num){
   if(num === 7) renderSurvey();
   if(num === 8) renderReading();
   if(num === 9) renderDice();
-  if(num === 13 && !state.qsStarted){ state.qsStarted = true; initQs(); }
+  if(num === 10) renderGallery();
+  if(num === 14 && !state.qsStarted){ state.qsStarted = true; initQs(); }
   const game = gameForStage(num);
   if(game) game.ensureLayout();
 }

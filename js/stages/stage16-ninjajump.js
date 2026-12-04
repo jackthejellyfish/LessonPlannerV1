@@ -1,7 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { beep, sfxImpact, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -467,7 +469,7 @@ document.getElementById('jumpStartBtn').addEventListener('click', () => {
   state.jumpTeams = readTeamsFromSetup('jump', jumpRowColors);
   state.jumpCurrentTeam = 0;
   state.jumpTurnsPlayed = 0;
-  state.jumpQuestionOrder = pickQuestions(JUMP_QUESTIONS);
+  state.jumpQuestionOrder = pickQuestions(JUMP_QUESTIONS, beginRounds('jump', state.jumpTeams.length));
   state.jumpLevel = 0;
 
   showGameScreen('jump');
@@ -523,7 +525,7 @@ function renderJumpScoreboard(){
   renderTeamScoreboard('jumpTeamList', state.jumpTeams, state.jumpCurrentTeam);
 }
 function renderJumpTurnBanner(){
-  renderTurnBanner('jump', state.jumpTeams[state.jumpCurrentTeam], state.jumpTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('jump', state.jumpTeams[state.jumpCurrentTeam], state.jumpTurnsPlayed + 1);
 }
 
 /* =========================================================
@@ -1604,6 +1606,7 @@ function renderJumpCanvas(){
 ========================================================= */
 function startJumpRound(){
   cancelJumpRound();
+  startGameMusic('jump');
   state.jumpRoundActive = true;
   state.jumpScore = 0;
   jumpParticles = [];
@@ -1682,7 +1685,7 @@ function finishJumpRound(){
   renderJumpScoreboard();
 
   showTurnResultModal('jumpNextTeamBtn', { teams: state.jumpTeams, currentTeamIndex: state.jumpCurrentTeam }).then(() => {
-    if(state.jumpTurnsPlayed >= GAME_TURNS){
+    if(state.jumpTurnsPlayed >= gameTurns('jump')){
       endJumpGame();
     } else {
       state.jumpCurrentTeam = (state.jumpCurrentTeam + 1) % state.jumpTeams.length;
@@ -1712,11 +1715,12 @@ function endJumpGame(){
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'jump',
+  endGame: endJumpGame,
   getTeams: () => state.jumpTeams,
   renderScoreboard: renderJumpScoreboard,
   cancelRound: cancelJumpRound
 });
 
-document.getElementById('jumpBackBtn').addEventListener('click', () => goToStage(19));
+document.getElementById('jumpBackBtn').addEventListener('click', () => goToStage(20));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('mazeNextStageBtn').addEventListener('click', () => goToStage(20));
+document.getElementById('mazeNextStageBtn').addEventListener('click', () => goToStage(21));

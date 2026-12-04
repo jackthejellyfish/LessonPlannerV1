@@ -1,0 +1,69 @@
+  /* ---- Jelly Sledge (Stage 25, added 2026-12-04) ----
+     Reuses .inv-play-area/.inv-canvas like every canvas game. Its own:
+     the legend swatches, the Begin-turn placement, the drawing tools
+     (ink meter, Undo, Clear, Go) and the level picker's colours. */
+  .sled-legend-swatch{ display:block; position:relative; }
+  .sled-legend-swatch.star{
+    width:28px; height:28px; background:#FFD21A;
+    clip-path:polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  .sled-legend-swatch.mini{
+    width:18px; height:18px; margin:0 5px; background:#BDF2FF;
+    clip-path:polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  /* Ink left: a short meter. */
+  .sled-legend-swatch.ink{
+    width:30px; height:12px; border-radius:6px; background:linear-gradient(90deg, #4F8FE8 0 70%, #DDE6F3 70%);
+    box-shadow:inset 0 0 0 2px #2A4F8A;
+  }
+  .sled-legend-swatch.first{
+    width:26px; height:26px; border-radius:50%; background:#7CFF8A; box-shadow:inset 0 0 0 3px #2FAE57;
+    color:#0B3F1A; font:900 14px/26px var(--font-display); text-align:center;
+  }
+
+  #sledPlayArea #sledBeginTurnBtn{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    z-index:23; font-size:clamp(15px,2vh,18px); padding:clamp(10px,1.6vh,16px) clamp(20px,3vw,32px);
+  }
+  .inv-play-area:not(.idle) #sledBeginTurnBtn{ display:none; }
+  /* Drawing with a finger must not scroll or zoom the page. */
+  #sledPlayArea:not(.idle), #sledCanvas{ touch-action:none; }
+  #sledCanvas.drawing{ cursor:crosshair; }
+
+  /* The tools, along the bottom: the ink meter, Undo, Clear and Go. */
+  .sled-tools{
+    position:absolute; left:50%; bottom:clamp(8px,1.6vh,16px); transform:translateX(-50%); z-index:22;
+    display:flex; align-items:center; gap:clamp(6px,0.8vw,12px);
+    padding:6px 8px 6px 16px; border-radius:999px;
+    background:rgba(6,22,40,0.82); border:1px solid rgba(127,232,255,0.35);
+  }
+  .inv-play-area.idle .sled-tools{ display:none; }
+  .sled-ink{ display:flex; align-items:center; gap:8px; }
+  .sled-ink-label{
+    color:#BDF2FF; font-family:var(--font-display); font-weight:800;
+    font-size:clamp(13px,1.8vh,16px); letter-spacing:0.06em; text-transform:uppercase;
+  }
+  .sled-ink-track{
+    width:clamp(90px,14vw,180px); height:clamp(12px,1.8vh,18px); border-radius:999px;
+    background:rgba(255,255,255,0.18); overflow:hidden;
+  }
+  .sled-ink-fill{ height:100%; width:100%; background:#7FE8FF; border-radius:999px; transition:width 0.1s linear; }
+  .sled-ink-fill.low{ background:#FFC83D; }
+  .sled-ink-fill.empty{ background:#FF6B6B; }
+  .sled-tool{
+    min-width:clamp(56px,7vh,80px); height:clamp(36px,5vh,48px); border-radius:999px; padding:0 14px;
+    border:2px solid rgba(127,232,255,0.4); background:transparent; color:#E6FAFF;
+    font-family:var(--font-display); font-weight:800; font-size:clamp(14px,2vh,18px); cursor:pointer;
+  }
+  .sled-tool:hover{ border-color:#7FE8FF; }
+  .sled-tool:disabled{ opacity:0.4; cursor:default; }
+  .sled-tool.sled-go{ background:#7CFF8A; border-color:#7CFF8A; color:#0B3F1A; min-width:clamp(80px,10vh,110px); }
+  .sled-tool.sled-go.stop{ background:#FF8A8A; border-color:#FF8A8A; color:#4A0A0A; }
+
+  .game-picker.sled-level-picker{ top:clamp(54px,10%,86px); bottom:auto; }
+  .sled-level-picker button.lvl-easy{ border-color:rgba(124,255,178,0.7); }
+  .sled-level-picker button.lvl-medium{ border-color:rgba(255,200,61,0.75); }
+  .sled-level-picker button.lvl-hard{ border-color:rgba(255,107,107,0.8); }
+  .sled-level-picker button.lvl-easy.active{ background:#7CFFB2; border-color:#7CFFB2; color:#0B3F2A; }
+  .sled-level-picker button.lvl-medium.active{ background:#FFC83D; border-color:#FFC83D; color:#4A3300; }
+  .sled-level-picker button.lvl-hard.active{ background:#FF6B6B; border-color:#FF6B6B; color:#4A0A0A; }

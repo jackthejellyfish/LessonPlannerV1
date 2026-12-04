@@ -5,6 +5,8 @@ import { renderResultStandings, teamColorVars } from './teamColorPicker.js';
 import { showGameIntroMenu } from './gameIntro.js';
 import { burstFromElement } from './particles.js';
 import { setTimerFill } from './hud.js';
+import { roundOf, roundsOf, renderRoundBox, markRoundsOver } from './gameRounds.js';
+import { stopGameMusic, prepareGameMusic } from './music.js';
 
 /* =========================================================
    SHARED TEAM-GAME ORCHESTRATION
@@ -59,12 +61,20 @@ export function showGameScreen(prefix){
   document.getElementById(`${prefix}Setup`).classList.add('hidden');
   document.getElementById(`${prefix}Game`).classList.remove('hidden');
   document.getElementById(`${prefix}GameOverBanner`).classList.add('hidden');
+  const endBtn = document.getElementById(`${prefix}EndGameBtn`);
+  if(endBtn) endBtn.classList.remove('hidden');
+  // Render the game's music loop now, while the class gets ready, so it
+  // starts with the first turn's play (js/music.js).
+  prepareGameMusic(prefix);
 }
 
-// "<Team>'s turn — question 3 of 10" (Spin the Wheel says "spin").
-export function renderTurnBanner(prefix, team, turnNumber, totalTurns, noun = 'question'){
+// "<Team>'s turn — round 2 of 5", and the footer's round box with it.
+// `turnNumber` counts from 1; the game's rounds and team count come
+// from js/gameRounds.js (beginRounds, when the game started).
+export function renderTurnBanner(prefix, team, turnNumber){
   document.getElementById(`${prefix}TurnBanner`).innerHTML =
-    `<strong>${escapeHtml(team.name)}</strong>'s turn — ${noun} ${turnNumber} of ${totalTurns}`;
+    `<strong>${escapeHtml(team.name)}</strong>'s turn — round ${roundOf(prefix, turnNumber)} of ${roundsOf(prefix)}`;
+  renderRoundBox(prefix, turnNumber);
 }
 
 // Each team's total the last time the scoreboard showed, so the card of
@@ -74,6 +84,8 @@ export function renderTurnBanner(prefix, team, turnNumber, totalTurns, noun = 'q
 const lastShownTotal = new WeakMap();
 
 export function showTurnResultModal(nextBtnId, { teams, currentTeamIndex } = {}){
+  // The turn is over: its music stops (js/music.js).
+  stopGameMusic();
   return new Promise(resolve => {
     const modalBody = document.getElementById('popResultBody');
     const currentTeam = teams ? teams[currentTeamIndex] : null;
@@ -125,10 +137,14 @@ export function computeWinnerText(teams){
 export function finishTeamGame({ prefix, teams, hasTimerHud = false, setPlayAreaIdle = false }){
   // The end of a whole game, not just one right answer — it gets the
   // fanfare rather than reusing sfxCorrect's single-question ding.
+  stopGameMusic();
   sfxFanfare();
   const winnerText = computeWinnerText(teams);
 
   document.getElementById(`${prefix}BeginTurnBtn`).classList.add('hidden');
+  const endBtn = document.getElementById(`${prefix}EndGameBtn`);
+  if(endBtn) endBtn.classList.add('hidden');
+  markRoundsOver(prefix);
   if(hasTimerHud){
     document.getElementById(`${prefix}TimeDisplay`).textContent = '--';
     setTimerFill(document.getElementById(`${prefix}TimerFill`), 0);
@@ -143,12 +159,32 @@ export function finishTeamGame({ prefix, teams, hasTimerHud = false, setPlayArea
   return winnerText;
 }
 
-// The reset-scores/change-teams/play-again handlers, identical in every
-// game except one genuine per-game extra (Ball Pop stops its own particle
+// The reset-scores/change-teams/end-game/play-again handlers, identical
+// in every game except one genuine per-game extra (Ball Pop stops its own particle
 // loop before hiding the game) — covered by the optional beforePlayAgain/
 // afterPlayAgain hooks rather than forcing false uniformity onto the
 // games that don't need either.
-export function wireTeamManagementButtons({ prefix, getTeams, renderScoreboard, cancelRound, beforePlayAgain, afterPlayAgain }){
+//
+// End game (2026-12-04): stops the game now, whatever round it's on.
+// The turn being played is dropped (as when the teacher leaves the
+// stage), then the game ends as if the last round had finished: the
+// team ahead wins. Built here, beside Reset scores / Change teams, so
+// every game gets it from its one existing call.
+export function wireTeamManagementButtons({ prefix, getTeams, renderScoreboard, cancelRound, endGame, beforePlayAgain, afterPlayAgain }){
+  if(endGame){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pop-sidebar-reset pop-end-game';
+    btn.id = `${prefix}EndGameBtn`;
+    btn.textContent = 'End game';
+    document.getElementById(`${prefix}ChangeTeamsBtn`).after(btn);
+    btn.addEventListener('click', async () => {
+      if(!await confirmDialog('End the game now? The team with the most points wins.', { confirmLabel: 'End game', danger: true })) return;
+      cancelRound();
+      endGame();
+    });
+  }
+
   document.getElementById(`${prefix}ResetScoresBtn`).addEventListener('click', async () => {
     if(!await confirmDialog('Reset all team scores to 0?', { confirmLabel: 'Reset', danger: true })) return;
     getTeams().forEach(t => { t.total = 0; lastShownTotal.delete(t); });
@@ -162,6 +198,7 @@ export function wireTeamManagementButtons({ prefix, getTeams, renderScoreboard, 
   });
 
   document.getElementById(`${prefix}PlayAgainBtn`).addEventListener('click', () => {
+    stopGameMusic();
     if(beforePlayAgain) beforePlayAgain();
     document.getElementById(`${prefix}Game`).classList.add('hidden');
     document.getElementById(`${prefix}PlayAgainBtn`).classList.add('hidden');

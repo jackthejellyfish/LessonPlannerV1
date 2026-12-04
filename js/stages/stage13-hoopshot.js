@@ -1,7 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { beep, sfxImpact, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -102,7 +104,7 @@ document.getElementById('hoopStartBtn').addEventListener('click', () => {
   state.hoopTeams = readTeamsFromSetup('hoop', hoopRowColors);
   state.hoopCurrentTeam = 0;
   state.hoopTurnsPlayed = 0;
-  state.hoopQuestionOrder = pickQuestions(HOOP_QUESTIONS);
+  state.hoopQuestionOrder = pickQuestions(HOOP_QUESTIONS, beginRounds('hoop', state.hoopTeams.length));
   showGameScreen('hoop');
   renderHoopScoreboard();
   renderHoopTurnBanner();
@@ -114,7 +116,7 @@ function renderHoopScoreboard(){
   renderTeamScoreboard('hoopTeamList', state.hoopTeams, state.hoopCurrentTeam);
 }
 function renderHoopTurnBanner(){
-  renderTurnBanner('hoop', state.hoopTeams[state.hoopCurrentTeam], state.hoopTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('hoop', state.hoopTeams[state.hoopCurrentTeam], state.hoopTurnsPlayed + 1);
 }
 
 /* =========================================================
@@ -285,7 +287,7 @@ wireHoldButton('hoopPowerUp', 0, 0.05);
 document.getElementById('hoopShootBtn').addEventListener('click', kick);
 
 document.addEventListener('keydown', (e) => {
-  if(state.currentStage !== 17 || !canAim()) return;
+  if(state.currentStage !== 18 || !canAim()) return;
   if(document.querySelector('.overlay:not(.hidden)')) return;
   if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const map = { ArrowLeft: [-0.06, 0], ArrowRight: [0.06, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] };
@@ -757,6 +759,7 @@ document.getElementById('hoopBeginTurnBtn').addEventListener('click', async () =
 
 function startHoopRound(){
   cancelHoopRound();
+  startGameMusic('hoop');
   state.hoopRoundActive = true;
   state.hoopScore = 0;
   state.hoopShotsLeft = SHOTS_PER_TURN;
@@ -817,7 +820,7 @@ function finishHoopRound(){
   renderHoopScoreboard();
 
   showTurnResultModal('hoopNextTeamBtn', { teams: state.hoopTeams, currentTeamIndex: state.hoopCurrentTeam }).then(() => {
-    if(state.hoopTurnsPlayed >= GAME_TURNS){ endHoopGame(); return; }
+    if(state.hoopTurnsPlayed >= gameTurns('hoop')){ endHoopGame(); return; }
     state.hoopCurrentTeam = (state.hoopCurrentTeam + 1) % state.hoopTeams.length;
     renderHoopScoreboard();
     renderHoopTurnBanner();
@@ -847,11 +850,12 @@ export function debugParkKeeper(x){ if(keeper){ keeper.swayAmp = 0; keeper.cente
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'hoop',
+  endGame: endHoopGame,
   getTeams: () => state.hoopTeams,
   renderScoreboard: renderHoopScoreboard,
   cancelRound: cancelHoopRound
 });
 
-document.getElementById('hoopBackBtn').addEventListener('click', () => goToStage(16));
+document.getElementById('hoopBackBtn').addEventListener('click', () => goToStage(17));
 // Wired here (the target stage's own file) — the existing convention.
-document.getElementById('fruitNextStageBtn').addEventListener('click', () => goToStage(17));
+document.getElementById('fruitNextStageBtn').addEventListener('click', () => goToStage(18));

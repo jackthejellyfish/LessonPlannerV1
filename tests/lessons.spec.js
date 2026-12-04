@@ -15,7 +15,7 @@ const { test, expect } = require('@playwright/test');
    {prompt, answer} banks and are covered by the error check alone.
 ========================================================= */
 
-const STAGE_COUNT = 22;
+const STAGE_COUNT = 25;
 
 test('every lesson renders every stage with no console errors', async ({ page }) => {
   // About 2.5s a lesson: past the 30s default once there were 12 lessons.
@@ -74,9 +74,15 @@ test('every lesson renders every stage with no console errors', async ({ page })
     expect(await page.locator('#wordBank li, #wordBank .word-pair, #wordBank > *').count(),
       `${title}: stage 5 word bank`).toBeGreaterThan(5);
 
-    await steps.nth(12).evaluate((el) => el.click());
+    await steps.nth(13).evaluate((el) => el.click());
     expect(await page.locator('.ws-col').count(), `${title}: stage 9 sections`).toBe(3);
     expect(await page.locator('.ws-item').count(), `${title}: stage 9 questions`).toBe(15);
+
+    // Gallery walk: six stations, each drawn (an unknown picture part
+    // logs a console error, caught by the check at the end).
+    await steps.nth(9).evaluate((el) => el.click());
+    expect(await page.locator('.gw-card').count(), `${title}: gallery stations`).toBe(6);
+    expect(await page.locator('.gw-card .gw-svg').count(), `${title}: gallery pictures`).toBe(6);
   }
 
   expect(errors).toEqual([]);

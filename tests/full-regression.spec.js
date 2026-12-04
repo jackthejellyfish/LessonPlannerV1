@@ -8,12 +8,12 @@ const { test, expect } = require('@playwright/test');
 // clicked via locator.evaluate(el => el.click()) to bypass Playwright's
 // visibility gate rather than treating that as a bug.
 //
-// .wrap (stepper + all 22 stages) stays hidden behind the lesson-select
+// .wrap (stepper + all 25 stages) stays hidden behind the lesson-select
 // screen (js/lessons.js) until a lesson card is picked — every test clicks
 // the first card right after goto() purely to get past that gate; which
 // lesson is picked doesn't matter for these structural assertions.
 
-test('all 22 stages are reachable with zero console/page errors', async ({ page }) => {
+test('all 25 stages are reachable with zero console/page errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`CONSOLE: ${msg.text()}`); });
@@ -22,9 +22,9 @@ test('all 22 stages are reachable with zero console/page errors', async ({ page 
   await page.click('.lesson-card >> nth=0');
 
   const steps = page.locator('.step');
-  await expect(steps).toHaveCount(22);
+  await expect(steps).toHaveCount(25);
 
-  for (let i = 0; i < 22; i++) {
+  for (let i = 0; i < 25; i++) {
     await steps.nth(i).evaluate((el) => el.click());
     await page.waitForTimeout(150);
   }
@@ -81,7 +81,7 @@ test('stage 6 Balloon Pop starts a round without errors', async ({ page }) => {
 
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(9).evaluate((el) => el.click());
+  await page.locator('.step').nth(10).evaluate((el) => el.click());
   // The setup screen opens on a menu now (New game / How to play).
   await page.click('#popNewGameBtn');
   await page.click('#popStartBtn');
@@ -94,7 +94,7 @@ test('stage 9 shows the worksheet on one screen and reveals answers on tap', asy
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(12).evaluate((el) => el.click());
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
   await page.waitForTimeout(200);
   // Gap fill, unscramble and sentences; free writing is on paper only.
   await expect(page.locator('.ws-col')).toHaveCount(3);
@@ -117,11 +117,23 @@ test('the last stage has a Finish button that returns to the lesson picker', asy
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
   const steps = page.locator('.step');
-  // Zombie Dash leads on to Jelly Dance (2026-12-02), which has the Finish.
-  await steps.nth(20).evaluate((el) => el.click());
+  // Zombie Dash leads on to Jelly Dance (2026-12-02), Jelly Dance to
+  // Jelly Moto and Jelly Moto to Jelly Sledge (2026-12-04), which has
+  // the Finish.
+  await steps.nth(21).evaluate((el) => el.click());
   await page.locator('#zombieNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage22')).not.toHaveClass(/hidden/);
-  await page.locator('#danceFinishBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage23')).not.toHaveClass(/hidden/);
+  await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
+  await page.locator('#motoBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage23')).not.toHaveClass(/hidden/);
+  await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#motoNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
+  await page.locator('#sledBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
+  await page.locator('#motoNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#sledFinishBtn').evaluate((el) => el.click());
   await expect(page.locator('#lessonSelect')).not.toHaveClass(/hidden/);
   await expect(page.locator('#wrap')).toHaveClass(/hidden/);
 });
@@ -245,10 +257,10 @@ test('opening the lesson picker stops a running stage 3 countdown', async ({ pag
 test('the stage 9 worksheet keeps revealed answers when you leave and come back', async ({ page }) => {
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(12).evaluate((el) => el.click());
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
   await page.locator('.ws-item').nth(2).click();
-  await page.locator('.step').nth(11).evaluate((el) => el.click());
   await page.locator('.step').nth(12).evaluate((el) => el.click());
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
   await expect(page.locator('.ws-item').nth(2)).toHaveClass(/revealed/);
 });
 
@@ -341,7 +353,7 @@ test('speaking dice: a roll opens its question with help; the same number twice 
   await expect(page.locator('.dq.done')).toHaveAttribute('data-n', '4');
   // Leaving mid-roll stops it (no landing over the next stage).
   await page.click('#diceRollBtn');
-  await page.locator('.step').nth(9).evaluate((el) => el.click());
+  await page.locator('.step').nth(10).evaluate((el) => el.click());
   const rolling = await page.evaluate(async () => (await import('/js/stages/dice.js')).debugDice().rolling);
   expect(rolling).toBe(false);
 });

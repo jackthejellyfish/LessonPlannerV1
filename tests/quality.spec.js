@@ -28,7 +28,7 @@ test('lite mode: off by default, forced on with ?lite=1, and games still run', a
 
   await page.goto('/index.html?lite=1');
   await expect(page.locator('body')).toHaveClass(/low-quality/);
-  await startTurn(page, 15, 'fruit');
+  await startTurn(page, 16, 'fruit');
   await page.waitForTimeout(1500);
   // Smaller canvas buffer in lite mode (70% of the usual 820px cap).
   const w = await page.locator('#fruitCanvas').evaluate((c) => c.width);
@@ -38,7 +38,7 @@ test('lite mode: off by default, forced on with ?lite=1, and games still run', a
 
 test('lite mode switches itself on when a PC cannot keep up', async ({ page }) => {
   await page.goto('/index.html');
-  await startTurn(page, 15, 'fruit');
+  await startTurn(page, 16, 'fruit');
   await expect(page.locator('body')).not.toHaveClass(/low-quality/);
   // A heavy throttle stands in for a weak machine (~30-45fps here).
   const cdp = await page.context().newCDPSession(page);
@@ -60,7 +60,7 @@ test('?fps shows the frame meter; without it there is none', async ({ page }) =>
 test('spin wheel: still drawn after the window is resized between turns', async ({ page }) => {
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(11).evaluate((el) => el.click());
+  await page.locator('.step').nth(12).evaluate((el) => el.click());
   await page.click('#wheelNewGameBtn');
   await page.click('#wheelStartBtn');
   await page.waitForTimeout(400);
@@ -79,7 +79,7 @@ test('spin wheel: still drawn after the window is resized between turns', async 
 test('lite mode: remembered across visits, forgotten with ?lite=0, level 2 shrinks further', async ({ page }) => {
   await page.goto('/index.html?lite=2');
   await expect(page.locator('body')).toHaveClass(/low-quality/);
-  await startTurn(page, 15, 'fruit');
+  await startTurn(page, 16, 'fruit');
   await page.waitForTimeout(800);
   const w = await page.locator('#fruitCanvas').evaluate((c) => c.width);
   expect(w).toBeLessThanOrEqual(Math.round(820 * 0.5) + 1);
@@ -106,7 +106,7 @@ test('lite mode button: only in games, switches lite mode both ways, remembered'
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
   await expect(page.locator('#liteModeBtn')).toBeHidden();
-  await page.locator('.step').nth(15).evaluate((el) => el.click());
+  await page.locator('.step').nth(16).evaluate((el) => el.click());
   const btn = page.locator('#liteModeBtn');
   await expect(btn).toBeVisible();
   await expect(btn).toHaveAttribute('aria-pressed', 'false');
@@ -123,7 +123,7 @@ test('lite mode button: only in games, switches lite mode both ways, remembered'
   await expect(page.locator('body')).toHaveClass(/low-quality/);
 
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(15).evaluate((el) => el.click());
+  await page.locator('.step').nth(16).evaluate((el) => el.click());
   await page.click('#liteModeBtn');
   await expect(page.locator('body')).not.toHaveClass(/low-quality/);
   await page.reload();
@@ -132,7 +132,7 @@ test('lite mode button: only in games, switches lite mode both ways, remembered'
 
 test('billiards: the rack stays on the table when the board is resized mid-turn', async ({ page }) => {
   await page.goto('/index.html');
-  await startTurn(page, 13, 'billiards');
+  await startTurn(page, 14, 'billiards');
 
   const snapshot = () => page.evaluate(async () => {
     const { state } = await import('/js/state.js');

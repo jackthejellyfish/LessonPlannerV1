@@ -15,18 +15,20 @@ const { test, expect } = require('@playwright/test');
 ========================================================= */
 
 const GAMES = [
-  { step: 9, prefix: 'pop' },
-  { step: 10, prefix: 'inv' },
-  { step: 11, prefix: 'wheel' },
-  { step: 13, prefix: 'billiards' },
-  { step: 14, prefix: 'neon' },
-  { step: 15, prefix: 'fruit' },
-  { step: 16, prefix: 'hoop' },
-  { step: 17, prefix: 'whack' },
-  { step: 18, prefix: 'maze' },
-  { step: 19, prefix: 'jump' },
-  { step: 20, prefix: 'zombie' },
-  { step: 21, prefix: 'dance' },
+  { step: 10, prefix: 'pop' },
+  { step: 11, prefix: 'inv' },
+  { step: 12, prefix: 'wheel' },
+  { step: 14, prefix: 'billiards' },
+  { step: 15, prefix: 'neon' },
+  { step: 16, prefix: 'fruit' },
+  { step: 17, prefix: 'hoop' },
+  { step: 18, prefix: 'whack' },
+  { step: 19, prefix: 'maze' },
+  { step: 20, prefix: 'jump' },
+  { step: 21, prefix: 'zombie' },
+  { step: 22, prefix: 'dance' },
+  { step: 23, prefix: 'moto' },
+  { step: 24, prefix: 'sled' },
 ];
 
 const VIEWPORTS = [
@@ -94,14 +96,14 @@ test('compact mode: every game fits above its footer at 1366x768', async ({ page
   expect(problems).toEqual([]);
 });
 
-// 22 steps since 2026-12-02: on a normal (non-game) page the last step
+// 22 steps since 2026-12-02 (25 since 2026-12-04): on a normal (non-game) page the last step
 // must clear the corner buttons at laptop widths too.
 for (const vp of VIEWPORTS) {
   test(`every step is visible beside the corner buttons at ${vp.width}x${vp.height}`, async ({ page }) => {
     await page.setViewportSize(vp);
     await page.goto('/index.html');
     await page.locator('.lesson-card').nth(0).click();
-    for (const stage of [0, 8, 21]) {
+    for (const stage of [0, 8, 21, 24]) {
       await page.locator('.step').nth(stage).evaluate((el) => el.click());
       await page.waitForTimeout(150);
       const r = await page.evaluate(() => {

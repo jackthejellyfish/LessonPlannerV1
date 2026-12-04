@@ -1,7 +1,8 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
 import { ensureAudio, audioOut, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -12,6 +13,7 @@ import { stepParticles, frameFactor } from '../canvasEffects.js';
 import { showTurnResultModal, finishTeamGame, wireTeamManagementButtons, readTeamsFromSetup, showGameScreen, renderTurnBanner } from '../teamGameFlow.js';
 import { createTimerHud, setTimerFill } from '../hud.js';
 import { particleCount, noteFrame } from '../quality.js';
+import * as S from '../synth.js';
 
 /* =========================================================
    STAGE 22 — JELLY DANCE (added 2026-12-02)
@@ -26,9 +28,18 @@ import { particleCount, noteFrame } from '../quality.js';
    players, one per arrow. Every hit makes Jack the jellyfish dance the
    move for that arrow (lean left, squash, jump, lean right); a run of
    hits (a combo) earns bonuses, and at 20 in a row the party goes
-   FEVER (double points, the backup dancers go wild). Five songs, easy
-   to hard; each lap of turns moves on a song and the teacher can pick
-   one between turns.
+   FEVER (double points, the backup dancers go wild). Ten songs in ten
+   styles, easy to expert; each lap of turns moves on a song and the
+   teacher can pick one between turns.
+
+   MORE MOVES, HARDER SONGS (2026-12-04). Each arrow has three moves
+   that get fancier as the combo builds (under 10, 10 to 19, FEVER),
+   two arrows hit together make a move of their own (Splits, Twist,
+   Wave), and every 10 in a row is a spin or, every 20, a backflip.
+   The move's name shows under Jack, and once the combo is going the
+   backup dancers copy him, one after another. Five new songs: reggae,
+   salsa, rock, techno and drum & bass, the last two at a new Expert
+   level (faster, quicker bubbles, a double note every two beats).
 
    THE MUSIC is synthesised (Web Audio), like every sound in this app:
    drums, bass, a chord stab and the lead tune, scheduled a moment ahead
@@ -109,8 +120,45 @@ const SONGS = [
     A: ['1 3 5 3 8 5 3 5', '2 5 7 5 9 7 5 7', '3 6 8 6 3 6 8 .', '4 6 8 6 4 . 5 .'],
     B: ['8 . 8 7 8 9 8 5', '7 . 7 5 7 9 7 5', '6 . 6 8 6 5 3 .', '4 . 5 . 6 . 7 .'],
     form: 'ABA'
+  },
+  // The five added 2026-12-04, each a new style.
+  {
+    name: 'Reef Reggae', diff: 'medium', bpm: 92, root: 57, scale: MINOR, chords: [1, 4, 6, 5], style: 'reggae', scroll: 1.6,
+    colors: ['#52D681', '#0D3B2E', '#FFCE3A'],
+    A: ['5 . 5 . 3 . 1 .', '4 . 4 . 6 . . .', '5 . 5 . 6 . 8 .', '7 . 5 . 3 . . .'],
+    B: ['8 . . 7 . . 5 .', '6 . . 5 . . 4 .', '3 . 5 . 3 . 2 .', '1 . . . . . . .'],
+    form: 'AB'
+  },
+  {
+    name: 'Salsa Shells', diff: 'hard', bpm: 124, root: 62, scale: MINOR, chords: [1, 4, 5, 1], style: 'salsa', scroll: 1.35,
+    colors: ['#FF9F1C', '#5A1846', '#2EC4B6'],
+    A: ['1 3 5 . 3 . 5 6', '5 . 4 . 3 . 2 .', '4 . 6 . 8 7 6 .', '5 . 7 . 5 . . .'],
+    B: ['8 . 8 7 8 . 5 .', '6 . 6 5 6 . 4 .', '5 . 5 4 5 . 7 .', '8 . 5 . 3 . 1 .'],
+    form: 'ABA'
+  },
+  {
+    name: 'Shark Rock', diff: 'hard', bpm: 140, root: 64, scale: MINOR, chords: [1, 6, 7, 1], style: 'rock', scroll: 1.3,
+    colors: ['#FF3B3B', '#2B0F14', '#FFB347'],
+    A: ['1 . 1 3 4 . 3 1', '6 . 5 . 4 . 3 .', '1 . 1 3 4 . 5 6', '7 . 5 . . . . .'],
+    B: ['8 . 8 . 7 . 5 .', '6 . 6 . 5 . 4 .', '5 . 5 6 7 . 8 .', '7 . 6 . 5 . 3 .'],
+    form: 'ABA'
+  },
+  {
+    name: 'Tsunami Techno', diff: 'expert', bpm: 148, root: 62, scale: MINOR, chords: [1, 1, 6, 7], style: 'techno', scroll: 1.12,
+    colors: ['#00F0FF', '#081A3A', '#FF00C8'],
+    A: ['1 3 5 8 5 3 1 3', '6 5 3 5 6 8 6 5', '1 3 5 8 9 8 5 3', '7 5 4 2 7 5 4 .'],
+    B: ['8 8 7 5 8 8 7 5', '6 6 5 3 6 6 5 3', '4 6 8 6 4 6 8 9', '8 7 5 3 2 . 1 .'],
+    form: 'ABA'
+  },
+  {
+    name: 'Abyss Rave', diff: 'expert', bpm: 160, root: 57, scale: MINOR, chords: [1, 6, 4, 5], style: 'dnb', scroll: 1.0,
+    colors: ['#B6FF3B', '#120A2A', '#7A5CFF'],
+    A: ['1 . 3 5 8 . 5 3', '6 . 8 6 5 3 . 5', '4 . 6 8 9 . 8 6', '5 7 5 3 2 . 3 5'],
+    B: ['8 7 8 . 5 6 5 .', '6 5 6 . 3 4 3 .', '4 3 4 6 8 9 8 6', '7 . 5 . 2 . 1 .'],
+    form: 'ABA'
   }
 ];
+const DIFF_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' };
 function currentSong(){ return SONGS[state.danceSong] || SONGS[0]; }
 
 // Scale degree (1 = the key note) to a MIDI note number, and to Hz.
@@ -118,7 +166,6 @@ function degMidi(song, deg, octave = 0){
   const d = deg - 1;
   return song.root + 12 * (Math.floor(d / 7) + octave) + song.scale[((d % 7) + 7) % 7];
 }
-const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 // Low notes on the left, high on the right.
 const LANE_OF_DEG = [0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3];
 const parseBar = (s) => s.trim().split(/\s+/).map(t => t === '.' ? null : Number(t));
@@ -139,8 +186,11 @@ function buildSong(song){
       const t = (b + 1) * bar + s * beat / 2;
       const lane = LANE_OF_DEG[Math.min(LANE_OF_DEG.length - 1, deg - 1)];
       chart.push({ t, lane, hit: false, judged: false });
-      // Hard: the first note of each bar is a double (two arrows at once).
-      if(song.diff === 'hard' && s === 0) chart.push({ t, lane: (lane + 2) % LANES, hit: false, judged: false });
+      // Hard: the first note of each bar is a double (two arrows at once);
+      // expert: the first note of every half bar.
+      if((song.diff === 'hard' && s === 0) || (song.diff === 'expert' && s % 4 === 0)){
+        chart.push({ t, lane: (lane + 2) % LANES, hit: false, judged: false });
+      }
     });
   });
   return { beat, bar, tune, chart, bars: tune.length + 2, end: (tune.length + 2) * bar };
@@ -152,87 +202,18 @@ function buildSong(song){
    cancelled, so leaving the stage silences the song at once.
 ========================================================= */
 let songBus = null;
-let noiseBuf = null;
-function noiseBuffer(ctx){
-  if(!noiseBuf){
-    noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
-    const d = noiseBuf.getChannelData(0);
-    for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
-  return noiseBuf;
-}
-function env(ctx, t, peak, attack, decay){
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(peak, t + attack);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
-  g.connect(songBus);
-  return g;
-}
-function kick(ctx, t, v = 1){
-  const o = ctx.createOscillator();
-  o.type = 'sine';
-  o.frequency.setValueAtTime(150, t);
-  o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-  o.connect(env(ctx, t, 0.85 * v, 0.004, 0.2));
-  o.start(t); o.stop(t + 0.24);
-}
-function noiseHit(ctx, t, { type = 'highpass', freq = 7000, q = 0.7, peak = 0.1, decay = 0.05 } = {}){
-  const src = ctx.createBufferSource();
-  src.buffer = noiseBuffer(ctx);
-  const f = ctx.createBiquadFilter();
-  f.type = type; f.frequency.value = freq; f.Q.value = q;
-  src.connect(f).connect(env(ctx, t, peak, 0.002, decay));
-  src.start(t, Math.random() * 0.3); src.stop(t + decay + 0.03);
-}
-function snare(ctx, t, v = 1){
-  noiseHit(ctx, t, { type: 'bandpass', freq: 1900, q: 0.8, peak: 0.32 * v, decay: 0.13 });
-  const o = ctx.createOscillator();
-  o.type = 'triangle'; o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.07);
-  o.connect(env(ctx, t, 0.18 * v, 0.002, 0.08));
-  o.start(t); o.stop(t + 0.12);
-}
-function clap(ctx, t){
-  for(const d of [0, 0.012, 0.024]) noiseHit(ctx, t + d, { type: 'bandpass', freq: 1300, q: 1.2, peak: 0.16, decay: 0.07 });
-}
-function hat(ctx, t, v = 1, open = false){
-  noiseHit(ctx, t, { type: 'highpass', freq: 7500, peak: 0.07 * v, decay: open ? 0.16 : 0.035 });
-}
-function bassNote(ctx, t, midi, dur){
-  const o = ctx.createOscillator();
-  o.type = 'sawtooth'; o.frequency.value = hz(midi);
-  const f = ctx.createBiquadFilter();
-  f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(260, t + dur); f.Q.value = 4;
-  o.connect(f).connect(env(ctx, t, 0.2, 0.005, dur));
-  o.start(t); o.stop(t + dur + 0.05);
-}
-function leadNote(ctx, t, midi, dur, wave = 'square'){
-  const out = env(ctx, t, 0.07, 0.01, dur);
-  const f = ctx.createBiquadFilter();
-  f.type = 'lowpass'; f.frequency.value = 2800;
-  f.connect(out);
-  for(const [type, det] of [[wave, -6], ['triangle', 7]]){
-    const o = ctx.createOscillator();
-    o.type = type; o.frequency.value = hz(midi); o.detune.value = det;
-    o.connect(f);
-    o.start(t); o.stop(t + dur + 0.05);
-  }
-}
-function stab(ctx, t, midis, dur, peak = 0.035){
-  const out = env(ctx, t, peak, 0.01, dur);
-  for(const m of midis){
-    const o = ctx.createOscillator();
-    o.type = 'triangle'; o.frequency.value = hz(m);
-    o.connect(out);
-    o.start(t); o.stop(t + dur + 0.05);
-  }
-}
-function blip(ctx, t, freq, peak = 0.12){
-  const o = ctx.createOscillator();
-  o.type = 'sine'; o.frequency.value = freq;
-  o.connect(env(ctx, t, peak, 0.004, 0.12));
-  o.start(t); o.stop(t + 0.16);
-}
+// The instruments live in js/synth.js (shared with the game music);
+// these play them into this round's songBus.
+const kick = (ctx, t, v) => S.kick(ctx, songBus, t, v);
+const noiseHit = (ctx, t, o) => S.noiseHit(ctx, songBus, t, o);
+const snare = (ctx, t, v) => S.snare(ctx, songBus, t, v);
+const clap = (ctx, t) => S.clap(ctx, songBus, t);
+const hat = (ctx, t, v, open) => S.hat(ctx, songBus, t, v, open);
+const tom = (ctx, t, f, v) => S.tom(ctx, songBus, t, f, v);
+const bassNote = (ctx, t, midi, dur) => S.bassNote(ctx, songBus, t, midi, dur);
+const leadNote = (ctx, t, midi, dur, wave) => S.leadNote(ctx, songBus, t, midi, dur, wave, 0.07);
+const stab = (ctx, t, midis, dur, peak = 0.035, wave = 'triangle') => S.stab(ctx, songBus, t, midis, dur, peak, wave);
+const blip = (ctx, t, freq, peak) => S.blip(ctx, songBus, t, freq, peak);
 
 // Drum and bass patterns by style: 16 steps a bar (sixteenths) for the
 // drums, 8 (eighths) for the bass: r root, o octave, f fifth, . rest.
@@ -241,8 +222,19 @@ const STYLES = {
   funk:  { kick: [0, 6, 10], snare: [4, 12], clap: [], hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14], open: [14], bass: 'r . . r . r o .', stabs: [3, 11], wave: 'square' },
   twist: { kick: [0, 8], snare: [], clap: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], open: [6], bass: 'r . f . r . f .', stabs: [2, 6, 10, 14], wave: 'triangle' },
   disco: { kick: [0, 4, 8, 12], snare: [], clap: [4, 12], hat: [0, 4, 8, 12], open: [2, 6, 10, 14], bass: 'r o r o r o r o', stabs: [2, 6, 10, 14], wave: 'square' },
-  jam:   { kick: [0, 4, 8, 12, 14], snare: [4, 12], clap: [12], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], open: [], bass: 'r r o r f . o r', stabs: [0, 6, 12], wave: 'sawtooth' }
+  jam:   { kick: [0, 4, 8, 12, 14], snare: [4, 12], clap: [12], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], open: [], bass: 'r r o r f . o r', stabs: [0, 6, 12], wave: 'sawtooth' },
+  // 2026-12-04. Reggae: the one drop (kick and snare together on beat
+  // three) and chords on the off-beats. Salsa: a clave on the woodblock,
+  // congas on the toms. Rock: power chords. Techno: four on the floor
+  // and an off-beat bass. Drum & bass: a fast broken beat.
+  reggae: { kick: [8], snare: [8], clap: [], hat: [2, 6, 10, 14], open: [], bass: 'r . . r f . r .', stabs: [2, 6, 10, 14], wave: 'triangle' },
+  salsa:  { kick: [0, 8], snare: [], clap: [], hat: [0, 2, 4, 6, 8, 10, 12, 14], open: [], block: [0, 3, 6, 10, 12], tom: [7, 14, 15], bass: 'r . . f . . o .', stabs: [2, 5, 9, 12], wave: 'square' },
+  rock:   { kick: [0, 6, 8], snare: [4, 12], clap: [], hat: [0, 2, 4, 6, 8, 10, 12, 14], open: [14], bass: 'r r r r r r r r', stabs: [0, 8], stabWave: 'sawtooth', wave: 'sawtooth' },
+  techno: { kick: [0, 4, 8, 12], snare: [], clap: [4, 12], hat: [0, 4, 8, 12], open: [2, 6, 10, 14], bass: '. r . r . r . r', stabs: [3, 11], wave: 'square' },
+  dnb:    { kick: [0, 10], snare: [4, 12], clap: [], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], open: [], bass: 'r . . . o . r .', stabs: [], wave: 'sawtooth' }
 };
+
+const STYLE_NAMES = { pop: 'Pop', funk: 'Funk', twist: 'Twist', disco: 'Disco', jam: 'Party', reggae: 'Reggae', salsa: 'Salsa', rock: 'Rock', techno: 'Techno', dnb: 'Drum & bass' };
 
 // Schedules every sixteenth whose time falls before `until` (audio time).
 function scheduleMusic(ctx, until){
@@ -281,7 +273,9 @@ function scheduleMusic(ctx, until){
     if(st.clap.includes(s)) clap(ctx, t);
     if(st.hat.includes(s)) hat(ctx, t, s % 4 === 0 ? 1 : 0.6);
     if(st.open.includes(s)) hat(ctx, t, 0.9, true);
-    if(st.stabs.includes(s)) stab(ctx, t, [degMidi(song, chord), degMidi(song, chord + 2), degMidi(song, chord + 4)], six * 1.6);
+    if(st.block && st.block.includes(s)) blip(ctx, t, 1700, 0.08);
+    if(st.tom && st.tom.includes(s)) tom(ctx, t, s === 15 ? 150 : 110, 0.7);
+    if(st.stabs.includes(s)) stab(ctx, t, [degMidi(song, chord), degMidi(song, chord + 2), degMidi(song, chord + 4)], six * 1.6, st.stabWave ? 0.028 : 0.035, st.stabWave || 'triangle');
     if(s % 2 === 0){
       const e = s / 2;
       const b = st.bass.split(' ')[e];
@@ -360,7 +354,7 @@ document.getElementById('danceStartBtn').addEventListener('click', () => {
   state.danceTeams = readTeamsFromSetup('dance', danceRowColors);
   state.danceCurrentTeam = 0;
   state.danceTurnsPlayed = 0;
-  state.danceQuestionOrder = pickQuestions(ZOMBIE_QUESTIONS);
+  state.danceQuestionOrder = pickQuestions(ZOMBIE_QUESTIONS, beginRounds('dance', state.danceTeams.length));
   state.danceSong = 0;
   showGameScreen('dance');
   renderDanceScoreboard();
@@ -374,13 +368,13 @@ function renderDanceScoreboard(){
   renderTeamScoreboard('danceTeamList', state.danceTeams, state.danceCurrentTeam);
 }
 function renderDanceTurnBanner(){
-  renderTurnBanner('dance', state.danceTeams[state.danceCurrentTeam], state.danceTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('dance', state.danceTeams[state.danceCurrentTeam], state.danceTurnsPlayed + 1);
 }
 
 /* ---- The teacher's song picker (shown between turns) ---- */
 const songPicker = document.getElementById('danceSongs');
 songPicker.insertAdjacentHTML('beforeend', SONGS.map((sg, i) =>
-  `<button type="button" class="lvl-${sg.diff}" data-song="${i}" title="${sg.name} (${sg.diff})">${i + 1}</button>`).join(''));
+  `<button type="button" class="lvl-${sg.diff}" data-song="${i}" title="${sg.name} (${DIFF_NAMES[sg.diff]}, ${sg.style})">${i + 1}</button>`).join(''));
 function syncSongPicker(){
   songPicker.querySelectorAll('[data-song]').forEach(btn => {
     const on = Number(btn.dataset.song) === state.danceSong;
@@ -455,7 +449,8 @@ function startDanceRound(){
     score: 0, combo: 0, best: 0, perfect: 0, good: 0, missed: 0,
     fever: false,
     padFlash: [-9, -9, -9, -9], padPress: [-9, -9, -9, -9], padWhiff: [-9, -9, -9, -9],
-    move: { lane: -1, at: -9 }, missAt: -9, spinAt: -9,
+    move: { lane: -1, at: -9, name: '' }, missAt: -9, spinAt: -9, flip: false,
+    movesSeen: new Set(),
     judge: null,       // { text, color, at }
     bonus: null        // { text, at }
   };
@@ -534,10 +529,13 @@ function hitLane(lane){
     addScore(COMBO_BONUS);
     if(!(round.fever && !wasFever)) round.bonus = { text: `${round.combo} in a row! +${COMBO_BONUS}`, at: t };
     round.spinAt = t;
+    // Every 10 a spin; every 20 a backflip instead.
+    round.flip = round.combo % 20 === 0;
   }
   round.judge = perfect ? { text: 'PERFECT!', color: '#FFF27A', at: t } : { text: 'GOOD', color: '#9CF6FF', at: t };
   round.padFlash[lane] = t;
-  round.move = { lane, at: t };
+  round.move = nextMove(round.move, lane, t, round.combo, round.fever);
+  round.movesSeen.add(round.move.name);
   sfxHit(lane, perfect);
   burst(lane, perfect);
 }
@@ -820,25 +818,81 @@ function drawJelly(ctx, x, y, r, color, light, pose, now, face = 'happy'){
 }
 
 const ease = (k) => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
+
+/* ---- The moves (2026-12-04) ----
+   Three per arrow, by how the combo is going: under 10, 10 to 19, and
+   FEVER. Two arrows hit together (a double note, or two players at
+   once) make a move of their own. */
+const MOVES = [
+  ['Lean left', 'Slide left', 'Shimmy'],
+  ['Squash', 'Wiggle', 'Bounce'],
+  ['Jump', 'Star jump', 'Float'],
+  ['Lean right', 'Slide right', 'Shimmy']
+];
+const MOVE_S = 0.4;          // how long a move lasts
+const TOGETHER_S = 0.07;     // two hits this close are one double move
+
+function nextMove(prev, lane, t, combo, fever){
+  const tier = fever ? 2 : combo >= 10 ? 1 : 0;
+  if(prev && prev.lane !== lane && prev.lane >= 0 && !prev.double && t - prev.at < TOGETHER_S){
+    const pair = [prev.lane, lane].sort().join('');
+    const name = pair === '03' ? 'Splits' : pair === '12' ? 'Twist' : 'Wave';
+    return { lane, at: t, name, double: true, side: lane < prev.lane ? -1 : 1 };
+  }
+  return { lane, at: t, name: MOVES[lane][tier], tier, side: lane === 0 ? -1 : 1 };
+}
+
+// Adds the move `m`, `since` seconds in, to a pose (Jack's or a backup
+// dancer's).
+function applyMove(pose, m, since, r){
+  if(!m || since < 0 || since >= MOVE_S) return;
+  const e = 1 - ease(since / MOVE_S);
+  const k = since / MOVE_S;
+  const side = m.side;
+  switch(m.name){
+    case 'Lean left': case 'Lean right':
+      pose.dx += side * r * 0.45 * e; pose.rot += side * 0.42 * e; pose.arms = 0.6 * e; break;
+    case 'Slide left': case 'Slide right':
+      pose.dx += side * r * 0.85 * e; pose.rot -= side * 0.18 * e; pose.sy *= 1 - 0.1 * e; pose.arms = 0.35 * e; break;
+    case 'Shimmy':
+      pose.dx += Math.sin(since * 42) * r * 0.16 * e; pose.rot += Math.sin(since * 42) * 0.16 * e; pose.arms = 0.55 * e; break;
+    case 'Squash':
+      pose.sy *= 1 - 0.28 * e; pose.sx *= 1 + 0.22 * e; pose.dy += r * 0.25 * e; break;
+    case 'Wiggle':
+      pose.rot += Math.sin(since * 34) * 0.3 * e; pose.sx *= 1 + 0.08 * e; break;
+    case 'Bounce':
+      pose.dy -= Math.abs(Math.sin(since * 22)) * r * 0.45 * e; pose.sy *= 1 + 0.1 * e; pose.arms = 0.4 * e; break;
+    case 'Jump':
+      pose.dy -= r * 0.7 * e; pose.sy *= 1 + 0.16 * e; pose.sx *= 1 - 0.1 * e; pose.arms = 0.9 * e; break;
+    case 'Star jump':
+      pose.dy -= r * 0.8 * e; pose.sx *= 1 + 0.25 * e; pose.sy *= 1 - 0.08 * e; pose.arms = Math.max(pose.arms, e); break;
+    case 'Float':
+      pose.dy -= r * 0.6 * Math.sin(Math.PI * k); pose.rot += Math.sin(since * 9) * 0.2; pose.arms = 0.9 * (1 - k); break;
+    case 'Splits':
+      pose.sx *= 1 + 0.45 * e; pose.sy *= 1 - 0.3 * e; pose.dy += r * 0.3 * e; pose.arms = e; break;
+    case 'Twist':
+      pose.rot += Math.sin(since * 26) * 0.5 * e; pose.arms = 0.7 * e; break;
+    case 'Wave':
+      pose.dy -= Math.sin(since * 20) * r * 0.3 * e; pose.arms = (0.5 + 0.5 * Math.sin(since * 20)) * e; break;
+  }
+}
+
 // Jack's pose: a bob on every beat, the move for the last arrow hit,
-// a wobble on a miss and a spin at every 10 in a row.
+// a wobble on a miss and, every 10 in a row, a spin (every 20 a
+// backflip).
 function jackPose(t, r, beatPhase){
   const pose = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, arms: 0 };
   const bob = beatPhase < 0.18 ? 1 - beatPhase / 0.18 : 0;
   pose.sy *= 1 - 0.07 * bob; pose.sx *= 1 + 0.05 * bob; pose.dy += r * 0.06 * bob;
-  const since = t - round.move.at;
-  if(since < 0.4){
-    const e = 1 - ease(since / 0.4);
-    const lane = round.move.lane;
-    if(lane === 0){ pose.dx -= r * 0.45 * e; pose.rot -= 0.42 * e; pose.arms = 0.6 * e; }
-    else if(lane === 1){ pose.sy *= 1 - 0.28 * e; pose.sx *= 1 + 0.22 * e; pose.dy += r * 0.25 * e; }
-    else if(lane === 2){ pose.dy -= r * 0.7 * e; pose.sy *= 1 + 0.16 * e; pose.sx *= 1 - 0.1 * e; pose.arms = 0.9 * e; }
-    else if(lane === 3){ pose.dx += r * 0.45 * e; pose.rot += 0.42 * e; pose.arms = 0.6 * e; }
-  }
+  applyMove(pose, round.move, t - round.move.at, r);
   const miss = t - round.missAt;
   if(miss < 0.45) pose.rot += Math.sin(miss * 45) * 0.14 * (1 - miss / 0.45);
   const spin = t - round.spinAt;
-  if(spin < 0.6) pose.rot += Math.PI * 2 * ease(spin / 0.6);
+  if(spin < 0.6){
+    const k = ease(spin / 0.6);
+    if(round.flip){ pose.rot -= Math.PI * 2 * k; pose.dy -= r * 1.1 * Math.sin(Math.PI * spin / 0.6); pose.arms = 0.8; }
+    else pose.rot += Math.PI * 2 * k;
+  }
   if(round.fever) pose.arms = Math.max(pose.arms, 0.35 + 0.25 * bob);   // tentacles splayed out, not flipped over the bell
   return pose;
 }
@@ -851,6 +905,8 @@ function drawCrowd(ctx, L, t, now, beatIndex, beatPhase){
     const on = round.fever || ((beatIndex + i) % 3 === 0);
     const hop = on && beatPhase < 0.5 ? Math.sin(beatPhase * Math.PI * 2) : 0;
     const pose = { dx: 0, dy: -hop * L.crowdR * (round.fever ? 0.9 : 0.5), rot: Math.sin(now / 300 + i * 2) * 0.12, sx: 1, sy: 1 + hop * 0.08, arms: round.fever ? 0.35 + 0.2 * hop : hop * 0.5 };
+    // Once the combo is going they copy Jack's move, one after another.
+    if(round.combo >= 10) applyMove(pose, round.move, t - round.move.at - (i + 1) * 0.09, L.crowdR);
     drawJelly(ctx, x, y, L.crowdR, c, light, pose, now, round.fever ? 'joy' : 'happy');
   });
 }
@@ -910,6 +966,14 @@ function drawHud(ctx, L, t, scale){
     ctx.fillStyle = round.judge.color;
     ctx.font = `900 ${Math.round(30 * scale * (1.2 - k * 0.2))}px sans-serif`;
     ctx.fillText(round.judge.text, cx, L.padY - L.noteR * 2.2 - k * 12 * scale);
+  }
+  // The move's name, under Jack.
+  if(round.move && round.move.name && t - round.move.at < 0.6){
+    const k = (t - round.move.at) / 0.6;
+    ctx.globalAlpha = 1 - k * k;
+    ctx.fillStyle = round.move.double ? '#FFF27A' : '#FFFFFF';
+    ctx.font = `900 ${Math.round((round.move.double ? 24 : 19) * scale)}px sans-serif`;
+    ctx.fillText(round.move.name.toUpperCase() + '!', L.jack.x, Math.min(L.h * 0.86, L.jack.y + L.jack.r * 2.5));
   }
   if(round.bonus && t - round.bonus.at < 1.1){
     const k = (t - round.bonus.at) / 1.1;
@@ -1011,7 +1075,7 @@ function renderDanceIdle(){
   ctx.fillText(`Song ${SONGS.indexOf(song) + 1}: ${song.name}`, cx, canvas.height * 0.2);
   ctx.fillStyle = song.colors[0];
   ctx.font = `800 ${Math.round(15 * scale)}px sans-serif`;
-  ctx.fillText(`${song.diff === 'easy' ? 'Easy' : song.diff === 'medium' ? 'Medium' : 'Hard'} · ${song.bpm} beats a minute`, cx, canvas.height * 0.2 + 30 * scale);
+  ctx.fillText(`${DIFF_NAMES[song.diff]} · ${STYLE_NAMES[song.style]} · ${song.bpm} beats a minute`, cx, canvas.height * 0.2 + 30 * scale);
   ctx.restore();
 }
 
@@ -1058,7 +1122,7 @@ function finishDanceRound(){
   renderDanceIdle();
 
   showTurnResultModal('danceNextTeamBtn', { teams: state.danceTeams, currentTeamIndex: state.danceCurrentTeam }).then(() => {
-    if(state.danceTurnsPlayed >= GAME_TURNS){ endDanceGame(); return; }
+    if(state.danceTurnsPlayed >= gameTurns('dance')){ endDanceGame(); return; }
     state.danceCurrentTeam = (state.danceCurrentTeam + 1) % state.danceTeams.length;
     // A new lap of turns moves on a song (wrapping after the last).
     if(state.danceTurnsPlayed % state.danceTeams.length === 0){
@@ -1099,6 +1163,9 @@ export function debugDanceInternals(){
     score: round ? round.score : 0, combo: round ? round.combo : 0, best: round ? round.best : 0,
     perfect: round ? round.perfect : 0, good: round ? round.good : 0, missed: round ? round.missed : 0,
     next: round ? (round.plan.chart.find(n => !n.judged) || null) : null,
+    move: round && round.move ? round.move.name : '',
+    movesSeen: round && round.movesSeen ? [...round.movesSeen] : [],
+    styles: SONGS.map(sg => sg.style), diffs: SONGS.map(sg => sg.diff),
     bus: !!songBus
   };
 }
@@ -1108,11 +1175,12 @@ export function debugDanceInternals(){
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'dance',
+  endGame: endDanceGame,
   getTeams: () => state.danceTeams,
   renderScoreboard: renderDanceScoreboard,
   cancelRound: cancelDanceRound
 });
 
-document.getElementById('danceBackBtn').addEventListener('click', () => goToStage(21));
+document.getElementById('danceBackBtn').addEventListener('click', () => goToStage(22));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('zombieNextStageBtn').addEventListener('click', () => goToStage(22));
+document.getElementById('zombieNextStageBtn').addEventListener('click', () => goToStage(23));

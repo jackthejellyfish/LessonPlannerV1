@@ -9,8 +9,9 @@
 import { state, resetLessonState } from './state.js';
 import { renderStepper } from './stepper.js';
 import { goToStage, stopStageActivity } from './navigation.js';
-import { speakerIconSVG, gaugeIconSVG } from './icons.js';
+import { speakerIconSVG, gaugeIconSVG, musicIconSVG } from './icons.js';
 import { applyMuteState } from './audio.js';
+import { musicEnabled, setMusicEnabled } from './music.js';
 import { confirmDialog } from './confirmDialog.js';
 import { getLesson, renderLessonCards } from './lessons.js';
 import { showGameIntroMenu } from './gameIntro.js';
@@ -46,6 +47,7 @@ import { applyLesson as applyDictationContent } from './content/dictation.js';
 import { applyLesson as applySurveyContent } from './content/survey.js';
 import { applyLesson as applyReadingContent } from './content/reading.js';
 import { applyLesson as applyDiceContent } from './content/dice.js';
+import { applyLesson as applyGalleryContent } from './content/gallery.js';
 import { applyLesson as applyStage10Content } from './content/stage10-billiards.js';
 import { applyLesson as applyStage11Content } from './content/stage11-neonarena.js';
 import { applyLesson as applyStage12Content } from './content/stage12-fruitninja.js';
@@ -59,7 +61,7 @@ import { applyLesson as applyStage17Content } from './content/stage17-zombies.js
 
 const CONTENT_APPLIERS = [
   applyStage1Content, applyStage2Content, applyStage3Content, applyStage4Content, applyStage5Content,
-  applyDictationContent, applySurveyContent, applyReadingContent, applyDiceContent,
+  applyDictationContent, applySurveyContent, applyReadingContent, applyDiceContent, applyGalleryContent,
   applyStage6Content, applyStage7Content, applyStage8Content, applyStage9Content, applyStage10Content,
   applyStage11Content, applyStage12Content, applyStage13Content, applyStage14Content,
   applyStage15Content, applyStage16Content, applyStage17Content
@@ -77,6 +79,22 @@ document.getElementById('muteBtn').addEventListener('click', () => {
   // previously mute only prevented NEW sounds from starting.
   applyMuteState();
   document.getElementById('muteBtn').innerHTML = speakerIconSVG(state.muted);
+});
+
+// Game music on/off (js/music.js), remembered between visits. Mute
+// still silences it along with everything else.
+function syncMusicButton(){
+  const btn = document.getElementById('musicBtn');
+  const on = musicEnabled();
+  btn.innerHTML = musicIconSVG(on);
+  btn.classList.toggle('off', !on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.title = on ? 'Game music is on: click to turn it off' : 'Game music is off: click to turn it on';
+}
+syncMusicButton();
+document.getElementById('musicBtn').addEventListener('click', () => {
+  setMusicEnabled(!musicEnabled());
+  syncMusicButton();
 });
 
 // Lite mode by hand (js/quality.js): for a slow classroom PC. The button
@@ -255,7 +273,7 @@ document.getElementById('changeLessonBtn').addEventListener('click', async () =>
 // The last stage's "Finish" (Jelly Dance since 2026-12-02) — the end of
 // the lesson, so no warning about discarding scores; the game is over by
 // the time anyone presses it.
-document.getElementById('danceFinishBtn').addEventListener('click', showLessonSelect);
+document.getElementById('sledFinishBtn').addEventListener('click', showLessonSelect);
 
 /* =========================================================
    INIT

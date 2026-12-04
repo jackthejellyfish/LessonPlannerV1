@@ -2,7 +2,9 @@ import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { shuffle } from '../utils.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { beep, sfxImpact, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -123,7 +125,7 @@ document.getElementById('whackStartBtn').addEventListener('click', () => {
   state.whackTeams = readTeamsFromSetup('whack', whackRowColors);
   state.whackCurrentTeam = 0;
   state.whackTurnsPlayed = 0;
-  state.whackQuestionOrder = pickQuestions(WHACK_QUESTIONS);
+  state.whackQuestionOrder = pickQuestions(WHACK_QUESTIONS, beginRounds('whack', state.whackTeams.length));
   state.whackQuestionsAsked = 0;
   showWhackReady(false);
 
@@ -138,7 +140,7 @@ function renderWhackScoreboard(){
   renderTeamScoreboard('whackTeamList', state.whackTeams, state.whackCurrentTeam);
 }
 function renderWhackTurnBanner(){
-  renderTurnBanner('whack', state.whackTeams[state.whackCurrentTeam], state.whackTurnsPlayed + 1, GAME_TURNS, 'turn');
+  renderTurnBanner('whack', state.whackTeams[state.whackCurrentTeam], state.whackTurnsPlayed + 1);
 }
 
 /* ---- The teacher's lane picker (shown between turns) ---- */
@@ -834,6 +836,7 @@ function renderWhackCanvas(){
 ========================================================= */
 function startWhackRound(){
   cancelWhackRound();
+  startGameMusic('whack');
   state.whackRoundActive = true;
   state.whackScore = 0;
   creatures = []; bubbles = []; shells = []; whackFloatTexts = [];
@@ -906,7 +909,7 @@ function finishWhackRound(){
   renderWhackScoreboard();
 
   showTurnResultModal('whackNextTeamBtn', { teams: state.whackTeams, currentTeamIndex: state.whackCurrentTeam }).then(() => {
-    if(state.whackTurnsPlayed >= GAME_TURNS){ endWhackGame(); return; }
+    if(state.whackTurnsPlayed >= gameTurns('whack')){ endWhackGame(); return; }
     state.whackCurrentTeam = (state.whackCurrentTeam + 1) % state.whackTeams.length;
     renderWhackScoreboard();
     renderWhackTurnBanner();
@@ -926,11 +929,12 @@ function endWhackGame(){
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'whack',
+  endGame: endWhackGame,
   getTeams: () => state.whackTeams,
   renderScoreboard: renderWhackScoreboard,
   cancelRound: cancelWhackRound
 });
 
-document.getElementById('whackBackBtn').addEventListener('click', () => goToStage(17));
+document.getElementById('whackBackBtn').addEventListener('click', () => goToStage(18));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('hoopNextStageBtn').addEventListener('click', () => goToStage(18));
+document.getElementById('hoopNextStageBtn').addEventListener('click', () => goToStage(19));

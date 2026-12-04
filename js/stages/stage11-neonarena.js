@@ -1,7 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { ensureAudio, beep, audioOut, sfxImpact, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -285,7 +287,7 @@ document.getElementById('neonStartBtn').addEventListener('click', () => {
   state.neonTeams = readTeamsFromSetup('neon', neonRowColors);
   state.neonCurrentTeam = 0;
   state.neonTurnsPlayed = 0;
-  state.neonQuestionOrder = pickQuestions(NEON_QUESTIONS);
+  state.neonQuestionOrder = pickQuestions(NEON_QUESTIONS, beginRounds('neon', state.neonTeams.length));
   state.neonLives = NEON_MAX_LIVES;
   state.neonLevel = 0;
 
@@ -302,7 +304,7 @@ function renderNeonScoreboard(){
   renderTeamScoreboard('neonTeamList', state.neonTeams, state.neonCurrentTeam);
 }
 function renderNeonTurnBanner(){
-  renderTurnBanner('neon', state.neonTeams[state.neonCurrentTeam], state.neonTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('neon', state.neonTeams[state.neonCurrentTeam], state.neonTurnsPlayed + 1);
 }
 function renderNeonLives(){
   document.getElementById('neonLivesDisplay').innerHTML = Array.from({ length: NEON_MAX_LIVES }, (_, i) =>
@@ -1868,6 +1870,7 @@ function drawNeonPowerBar(ctx, canvas, scale, now){
 ========================================================= */
 function startNeonRound(){
   cancelNeonRound();
+  startGameMusic('neon');
   state.neonRoundActive = true;
   state.neonScore = 0;
   state.neonLives = NEON_MAX_LIVES;
@@ -1997,7 +2000,7 @@ function finishNeonRound(){
   renderNeonScoreboard();
 
   showNeonResult().then(() => {
-    if(state.neonTurnsPlayed >= GAME_TURNS){
+    if(state.neonTurnsPlayed >= gameTurns('neon')){
       endNeonGame();
     } else {
       state.neonCurrentTeam = (state.neonCurrentTeam + 1) % state.neonTeams.length;
@@ -2038,13 +2041,14 @@ export function debugNeonInternals(){
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'neon',
+  endGame: endNeonGame,
   getTeams: () => state.neonTeams,
   renderScoreboard: renderNeonScoreboard,
   cancelRound: cancelNeonRound
 });
 
-document.getElementById('neonBackBtn').addEventListener('click', () => goToStage(14));
+document.getElementById('neonBackBtn').addEventListener('click', () => goToStage(15));
 // Wired here (the target stage's own file), not in stage10 — same
 // existing convention as qsNextStageBtn: a "Next" button's click
 // handler lives in the file for the stage it goes TO.
-document.getElementById('billiardsNextStageBtn').addEventListener('click', () => goToStage(15));
+document.getElementById('billiardsNextStageBtn').addEventListener('click', () => goToStage(16));

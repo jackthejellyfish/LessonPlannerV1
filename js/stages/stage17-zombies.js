@@ -1,7 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions, GAME_TURNS } from '../questionDeck.js';
+import { pickQuestions } from '../questionDeck.js';
+import { beginRounds, gameTurns } from '../gameRounds.js';
+import { startGameMusic } from '../music.js';
 import { beep, sfxImpact, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
@@ -171,7 +173,7 @@ document.getElementById('zombieStartBtn').addEventListener('click', () => {
   state.zombieTeams = readTeamsFromSetup('zombie', zombieRowColors);
   state.zombieCurrentTeam = 0;
   state.zombieTurnsPlayed = 0;
-  state.zombieQuestionOrder = pickQuestions(ZOMBIE_QUESTIONS);
+  state.zombieQuestionOrder = pickQuestions(ZOMBIE_QUESTIONS, beginRounds('zombie', state.zombieTeams.length));
   state.zombieLevel = 0;
   showGameScreen('zombie');
   renderZombieScoreboard();
@@ -185,7 +187,7 @@ function renderZombieScoreboard(){
   renderTeamScoreboard('zombieTeamList', state.zombieTeams, state.zombieCurrentTeam);
 }
 function renderZombieTurnBanner(){
-  renderTurnBanner('zombie', state.zombieTeams[state.zombieCurrentTeam], state.zombieTurnsPlayed + 1, GAME_TURNS);
+  renderTurnBanner('zombie', state.zombieTeams[state.zombieCurrentTeam], state.zombieTurnsPlayed + 1);
 }
 
 /* ---- The teacher's level picker (shown between turns) ---- */
@@ -1090,6 +1092,7 @@ function renderZombieCanvas(){
 ========================================================= */
 function startZombieRound(){
   cancelZombieRound();
+  startGameMusic('zombie');
   state.zombieRoundActive = true;
   state.zombieScore = 0;
   loadLevel(state.zombieLevel);
@@ -1171,7 +1174,7 @@ function finishZombieRound(){
   renderZombieScoreboard();
 
   showTurnResultModal('zombieNextTeamBtn', { teams: state.zombieTeams, currentTeamIndex: state.zombieCurrentTeam }).then(() => {
-    if(state.zombieTurnsPlayed >= GAME_TURNS){
+    if(state.zombieTurnsPlayed >= gameTurns('zombie')){
       endZombieGame();
     } else {
       state.zombieCurrentTeam = (state.zombieCurrentTeam + 1) % state.zombieTeams.length;
@@ -1225,11 +1228,12 @@ export function debugZombieBonk(){
 ========================================================= */
 wireTeamManagementButtons({
   prefix: 'zombie',
+  endGame: endZombieGame,
   getTeams: () => state.zombieTeams,
   renderScoreboard: renderZombieScoreboard,
   cancelRound: cancelZombieRound
 });
 
-document.getElementById('zombieBackBtn').addEventListener('click', () => goToStage(20));
+document.getElementById('zombieBackBtn').addEventListener('click', () => goToStage(21));
 // A "Next" button's click handler lives in the file for the stage it goes TO.
-document.getElementById('jumpNextStageBtn').addEventListener('click', () => goToStage(21));
+document.getElementById('jumpNextStageBtn').addEventListener('click', () => goToStage(22));

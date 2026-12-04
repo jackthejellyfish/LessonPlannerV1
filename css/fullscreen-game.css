@@ -46,6 +46,12 @@ body.fullscreen-game.hide-nav .stage:not(.hidden) .stage-body{
   padding-top: clamp(10px, 1.8vh, 20px);
 }
 body.fullscreen-game .wrap{ max-width:none; }
+/* 25 steps (2026-12-04) in what's left beside the corner buttons: at
+   1536px that is about 1250px, so 50px a step at most. The labels shrink
+   with the screen (12px from about 1700px) so "Controlled" and
+   "Questions" don't run into their neighbours. */
+body.fullscreen-game .step{ min-width:48px; }
+body.fullscreen-game .step .step-label{ font-size:clamp(10px, 0.7vw, 12px); }
 
 /* The fullscreen stage itself sits at z-index:50 (below), which was
    already higher than .mute-toggle's z-index:40 — meaning the mute
@@ -119,7 +125,7 @@ body.fullscreen-game .pop-main{ width:100%; height:100%; }
    the Back button and the Next/Restart buttons ---- */
 body.fullscreen-game .fs-footer-info{
   flex:1; min-width:0; display:flex; align-items:center; justify-content:center;
-  gap:clamp(16px,3vw,36px); flex-wrap:wrap;
+  gap:clamp(14px,2.2vw,36px); flex-wrap:wrap;
 }
 /* The strip's contents are moved here out of the game screen, so they no
    longer hide with it: on the intro menu the footer showed "Reset scores /
@@ -173,7 +179,11 @@ body.fullscreen-game .pop-turn-box{
 }
 body.fullscreen-game .pop-turn-box > span[id$="TurnBanner"]{ display:none; }
 body.fullscreen-game .inv-lives{ font-size:clamp(15px,2vh,19px); }
-body.fullscreen-game .pop-sidebar-actions{ gap:8px; }
+/* Reset scores / Change teams / End game in a short column, so the
+   footer stays one line on a 1280px screen with the round box beside. */
+body.fullscreen-game .pop-sidebar-actions{
+  flex-direction:column; flex-wrap:nowrap; align-items:flex-start; gap:3px;
+}
 body.fullscreen-game .pop-sidebar-reset{ color:rgba(255,255,255,0.55); white-space:nowrap; }
 body.fullscreen-game .pop-sidebar-reset:hover{ color:#fff; }
 
@@ -185,7 +195,7 @@ body.fullscreen-game .pop-hud{ gap:clamp(16px,2.4vw,32px); }
 body.fullscreen-game .pop-hud-label{ color:rgba(255,255,255,0.55); font-size:10px; }
 body.fullscreen-game .pop-hud-num{ color:#fff; font-size:clamp(18px,2.6vh,26px); }
 body.fullscreen-game .timer-bar-track{
-  width:clamp(90px,10vw,160px); height:6px; margin:0;
+  width:clamp(80px,8vw,160px); height:6px; margin:0;
 }
 
 /* Ball Pop's DOM-based balls are already %-sized (they grow with the
@@ -219,6 +229,14 @@ body.fullscreen-game.hide-nav .navhide-toggle{ background:var(--primary); color:
 .lite-toggle{ display:none; }
 body.fullscreen-game .lite-toggle{ display:flex; right:182px; }
 body.fullscreen-game.low-quality .lite-toggle{ background:var(--primary); color:#fff; }
+
+/* ---- Game music toggle (js/music.js, 2026-12-04) ----
+   Second row, beside Change lesson: the top row is full (the step bar
+   is padded to clear exactly four buttons). Struck through and dimmed
+   while the music is off. */
+.music-toggle{ display:none; }
+body.fullscreen-game .music-toggle{ display:flex; top:74px; right:74px; }
+body.fullscreen-game .music-toggle.off{ color:var(--muted); }
 
 body.fullscreen-game.compact-game .stage:not(.hidden){
   inset:auto; top:50%; left:50%; transform:translate(-50%, -50%);
@@ -274,7 +292,21 @@ body.fullscreen-game.compact-game .timer-bar-track{ width:clamp(60px,7vw,110px);
   body.fullscreen-game .compact-toggle{ right:54px; }
   body.fullscreen-game .navhide-toggle{ right:96px; }
   body.fullscreen-game .lite-toggle{ right:138px; }
+  body.fullscreen-game .music-toggle{ top:58px; right:54px; }
   body.fullscreen-game .stepper{ padding-right:184px; padding-left:10px; }
-  body.fullscreen-game .step{ min-width:46px; }
-  body.fullscreen-game .step .step-label{ font-size:11px; }
+  /* 25 steps in 1086px at 1280: 43px each at most. */
+  body.fullscreen-game .step{ min-width:42px; }
+  body.fullscreen-game .step .step-label{ font-size:clamp(9.5px, 0.75vw, 10.5px); }
 }
+
+/* Round progress and End game, in the footer (js/gameRounds.js). */
+body.fullscreen-game .pop-turn-box .round-box-label{ color:rgba(255,255,255,0.55); }
+body.fullscreen-game .pop-turn-box .round-box-num{ color:#fff; }
+body.fullscreen-game .round-pips i{ background:rgba(255,255,255,0.22); }
+body.fullscreen-game .round-pips i.done{ background:rgba(255,255,255,0.7); }
+body.fullscreen-game .round-pips i.now{ background:#FFC94A; }
+body.fullscreen-game .round-box.over .round-pips i{ background:rgba(255,255,255,0.7); }
+body.fullscreen-game .pop-sidebar-reset.pop-end-game{
+  color:#fff; border-color:rgba(255,255,255,0.45); padding:1px 9px; margin-top:1px;
+}
+body.fullscreen-game .pop-sidebar-reset.pop-end-game:hover{ background:var(--hazard); border-color:var(--hazard); }

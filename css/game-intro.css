@@ -223,10 +223,39 @@
   .gi-menu-btn{ flex-basis:100%; }
 }
 
-/* Five or six teams (the maximum since 2026-11-19): two rows side by
-   side, so the list stays three rows tall and Start game stays on screen
-   on a 768px-tall laptop. */
-.game-intro .pop-team-inputs:has(> :nth-child(5)){
+/* Four to six teams (six is the maximum since 2026-11-19): two rows
+   side by side, so the list stays at most three rows tall and Start game
+   stays on screen on a 720px-tall laptop. (From five teams until the
+   rounds picker joined this screen, 2026-12-04.) */
+.game-intro .pop-team-inputs:has(> :nth-child(4)){
   display:grid; grid-template-columns:1fr 1fr; max-width:940px;
 }
-.game-intro .gi-teams:has(.pop-team-inputs > :nth-child(5)) .pop-setup-actions{ max-width:940px; }
+.game-intro .gi-teams:has(.pop-team-inputs > :nth-child(4)) .pop-setup-actions{ max-width:940px; }
+
+/* =========================================================
+   ROUNDS (js/gameRounds.js, 2026-12-04)
+   How many rounds the game lasts, under the team rows. One choice for
+   every game, remembered between visits.
+========================================================= */
+.gi-rounds{
+  width:100%; max-width:720px;
+  display:flex; align-items:center; flex-wrap:wrap;
+  gap:clamp(8px,1.2vw,14px);
+  margin:0 0 clamp(14px,2.6vh,28px);
+}
+.gi-rounds-label{
+  font-family:var(--font-display); font-weight:800;
+  font-size:clamp(16px,2.4vh,22px); color:var(--ink);
+}
+.gi-rounds-choices{ display:flex; gap:6px; flex-wrap:wrap; }
+.gi-round-btn{
+  min-width:clamp(36px,5.2vh,48px); height:clamp(36px,5.2vh,48px); padding:0 8px;
+  border-radius:12px; border:2px solid var(--line); background:var(--surface);
+  font-family:var(--font-display); font-weight:800; font-size:clamp(15px,2.3vh,20px);
+  color:var(--muted); cursor:pointer;
+  transition:border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.gi-round-btn:hover, .gi-round-btn:focus-visible{ border-color:var(--primary); color:var(--ink); outline:none; }
+.gi-round-btn.active{ background:var(--primary); border-color:var(--primary); color:#fff; }
+.gi-rounds-note{ font-size:clamp(12px,1.7vh,15px); font-weight:600; color:var(--muted); }
+.game-intro .gi-teams:has(.pop-team-inputs > :nth-child(4)) .gi-rounds{ max-width:940px; }
