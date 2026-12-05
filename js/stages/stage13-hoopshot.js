@@ -286,8 +286,11 @@ wireHoldButton('hoopPowerDown', 0, -0.05);
 wireHoldButton('hoopPowerUp', 0, 0.05);
 document.getElementById('hoopShootBtn').addEventListener('click', kick);
 
+// The Football stage's own section, so the keys don't depend on its
+// stage number (they broke when stages were added or removed before it).
+const hoopStage = document.getElementById('hoopShootBtn').closest('.stage');
 document.addEventListener('keydown', (e) => {
-  if(state.currentStage !== 18 || !canAim()) return;
+  if(hoopStage.classList.contains('hidden') || !canAim()) return;
   if(document.querySelector('.overlay:not(.hidden)')) return;
   if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const map = { ArrowLeft: [-0.06, 0], ArrowRight: [0.06, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] };
@@ -856,6 +859,6 @@ wireTeamManagementButtons({
   cancelRound: cancelHoopRound
 });
 
-document.getElementById('hoopBackBtn').addEventListener('click', () => goToStage(16));
+document.getElementById('hoopBackBtn').addEventListener('click', () => goToStage(19));
 // Wired here (the target stage's own file) — the existing convention.
-document.getElementById('fruitNextStageBtn').addEventListener('click', () => goToStage(17));
+document.getElementById('fruitNextStageBtn').addEventListener('click', () => goToStage(20));

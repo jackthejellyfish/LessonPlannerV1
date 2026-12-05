@@ -1181,6 +1181,6 @@ wireTeamManagementButtons({
   cancelRound: cancelDanceRound
 });
 
-document.getElementById('danceBackBtn').addEventListener('click', () => goToStage(20));
+document.getElementById('danceBackBtn').addEventListener('click', () => goToStage(23));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('zombieNextStageBtn').addEventListener('click', () => goToStage(21));
+document.getElementById('zombieNextStageBtn').addEventListener('click', () => goToStage(24));

@@ -8,6 +8,9 @@ import { renderSurvey } from './stages/survey.js';
 import { renderReading } from './stages/reading.js';
 import { renderDice, cancelDiceRoll } from './stages/dice.js';
 import { renderGallery } from './stages/gallery.js';
+import { renderRoleplay } from './stages/roleplay.js';
+import { renderWordsearch } from './stages/wordsearch.js';
+import { renderBingo } from './stages/bingo.js';
 import { gameForStage, cancelAllRounds } from './games.js';
 import { enterFooterLayout, exitFooterLayout } from './fullscreenLayout.js';
 
@@ -60,13 +63,17 @@ export function goToStage(num){
   // Built fresh on every visit (cheap, and always this lesson's content);
   // the dictation's revealed sentences live in state.
   // Stage numbers since 2026-12-05 (Free practice and Jelly Maze gone,
-  // Practice questions moved up to follow the Gallery walk).
+  // Practice questions moved up to follow the Gallery walk; Role-play,
+  // Word search and Bingo added after the dice).
   if(num === 5) renderDictation();
   if(num === 6) renderSurvey();
   if(num === 7) renderReading();
   if(num === 8) renderDice();
-  if(num === 9) renderGallery();
-  if(num === 10 && !state.qsStarted){ state.qsStarted = true; initQs(); }
+  if(num === 9) renderRoleplay();
+  if(num === 10) renderWordsearch();
+  if(num === 11) renderBingo();
+  if(num === 12) renderGallery();
+  if(num === 13 && !state.qsStarted){ state.qsStarted = true; initQs(); }
   const game = gameForStage(num);
   if(game) game.ensureLayout();
 }

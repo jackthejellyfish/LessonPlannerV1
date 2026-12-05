@@ -121,4 +121,99 @@
     #printableActivity .pa-gw-answers{ margin:0; padding-left:9mm; font-size:17pt; font-weight:700; }
     #printableActivity .pa-gw-answers li{ padding-top:1mm; }
     #printableActivity .pa-gw-line{ display:block; border-bottom:1.2px solid #555; height:7.6mm; }
+
+    /* Role-play: four role cards (two pairs, A and B side by side) on one
+       page, cut along the dashed lines. Bingo cards use the same page. */
+    @page cards{ size:A4 portrait; margin:8mm; }
+    #printableActivity .pa-rp-page{ page:cards; font-family:Arial, Helvetica, sans-serif; }
+    #printableActivity .pa-rp-page{
+      display:grid; grid-template-columns:1fr 1fr; grid-template-rows:139.5mm 139.5mm;
+      border-top:1.5px dashed #888; border-left:1.5px dashed #888; break-inside:avoid;
+    }
+    #printableActivity .pa-rp-card{
+      box-sizing:border-box; overflow:hidden; padding:4.5mm 5mm 4mm;
+      border-right:1.5px dashed #888; border-bottom:1.5px dashed #888;
+      display:flex; flex-direction:column; font-size:10.5pt; line-height:1.3;
+    }
+    #printableActivity .pa-rp-head{ display:flex; align-items:center; gap:3mm; }
+    #printableActivity .pa-rp-letter{
+      flex-shrink:0; width:11mm; height:11mm; box-sizing:border-box; border-radius:50%; border:0.9mm solid #222;
+      display:flex; align-items:center; justify-content:center; font-size:19pt; font-weight:900; line-height:1;
+    }
+    #printableActivity .pa-rp-kicker{ margin:0; font-size:8.5pt; color:#666; text-transform:uppercase; letter-spacing:0.04em; }
+    #printableActivity .pa-rp-role{ margin:0; font-size:12pt; font-weight:700; line-height:1.2; }
+    #printableActivity .pa-rp-secret{ margin:2mm 0 0; font-size:9pt; font-weight:700; font-style:italic; color:#444; }
+    #printableActivity .pa-rp-scene{ margin:1.2mm 0 0; font-size:9.5pt; color:#333; }
+    #printableActivity .pa-rp-card h3{
+      margin:2.5mm 0 1mm; padding-bottom:0.5mm; border-bottom:1px solid #999;
+      font-size:9.5pt; text-transform:uppercase; letter-spacing:0.05em;
+    }
+    #printableActivity .pa-rp-know, #printableActivity .pa-rp-find{ margin:0; padding-left:5mm; }
+    #printableActivity .pa-rp-know li{ margin:0 0 0.8mm; }
+    #printableActivity .pa-rp-line{ display:block; height:5.6mm; border-bottom:1px solid #777; margin-bottom:0.8mm; }
+    #printableActivity .pa-rp-together{ margin:auto 0 0; padding-top:2mm; font-size:9.5pt; }
+
+    /* Word search: the grid big in the middle, the words to find under
+       it. The answers copy draws a grey band over each word. */
+    #printableActivity .pa-fd{ font-family:Arial, Helvetica, sans-serif; }
+    #printableActivity .pa-fd h1{ font-size:22pt; text-align:center; margin:0 0 1mm; }
+    #printableActivity .pa-fd .pa-subtitle{ margin-bottom:4mm; }
+    #printableActivity .pa-fd-board{
+      position:relative; width:150mm; height:150mm; margin:0 auto; padding:3mm; box-sizing:border-box;
+      border:1.5px solid #333; border-radius:3mm;
+    }
+    #printableActivity .pa-fd-grid{
+      position:relative; z-index:1; width:100%; height:100%;
+      display:grid; grid-template-columns:repeat(var(--n, 12), 1fr); grid-template-rows:repeat(var(--n, 12), 1fr);
+    }
+    #printableActivity .pa-fd-grid span{ display:flex; align-items:center; justify-content:center; font-size:19pt; font-weight:700; line-height:1; }
+    #printableActivity .pa-fd-lines{ position:absolute; top:3mm; left:3mm; width:calc(100% - 6mm); height:calc(100% - 6mm); }
+    #printableActivity .pa-fd-lines line{ stroke:#555; stroke-width:0.78; stroke-linecap:round; opacity:0.3; fill:none; }
+    #printableActivity .pa-fd-how{ text-align:center; font-size:13pt; font-weight:700; margin:6mm 0 3mm; }
+    #printableActivity .pa-fd-words{
+      list-style:none; margin:0 auto; padding:0; max-width:160mm;
+      display:flex; flex-wrap:wrap; justify-content:center; gap:2.5mm 3mm;
+    }
+    #printableActivity .pa-fd-words li{
+      display:flex; align-items:center; gap:2mm; padding:1.8mm 3mm; border:1.2px solid #777; border-radius:2mm;
+      font-size:12pt; font-weight:700; letter-spacing:0.03em;
+    }
+    #printableActivity .pa-fd-words li::before{ content:''; width:3.4mm; height:3.4mm; border:1.2px solid #555; border-radius:0.6mm; }
+
+    /* Bingo: four numbered cards to a page (the role cards' page), cut
+       along the dashed lines; 32 cards on 8 pages. */
+    #printableActivity .pa-bn-page{
+      page:cards; font-family:Arial, Helvetica, sans-serif;
+      display:grid; grid-template-columns:1fr 1fr; grid-template-rows:139.5mm 139.5mm;
+      border-top:1.5px dashed #888; border-left:1.5px dashed #888;
+      break-inside:avoid; break-after:page; page-break-after:always;
+    }
+    #printableActivity .pa-bn-page:last-child{ break-after:auto; page-break-after:auto; }
+    #printableActivity .pa-bn-card{
+      box-sizing:border-box; overflow:hidden; padding:5mm 4mm 4mm;
+      border-right:1.5px dashed #888; border-bottom:1.5px dashed #888;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    #printableActivity .pa-bn-head{ width:100%; display:flex; align-items:center; justify-content:space-between; }
+    #printableActivity .pa-bn-logo{ display:flex; gap:1.2mm; }
+    #printableActivity .pa-bn-logo b{
+      width:9mm; height:9mm; box-sizing:border-box; border-radius:50%; border:0.9mm solid var(--c);
+      display:flex; align-items:center; justify-content:center;
+      font-size:15pt; font-weight:900; line-height:1; color:var(--c);
+    }
+    #printableActivity .pa-bn-num{ font-size:13pt; font-weight:800; padding:1mm 3mm; border:1.2px solid #333; border-radius:2mm; }
+    #printableActivity .pa-bn-sub{ margin:2mm 0 3mm; font-size:9.5pt; color:#555; text-align:center; }
+    #printableActivity .pa-bn-grid{
+      width:88mm; height:98mm; box-sizing:border-box; border:1.8px solid #222;
+      display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(4, 1fr);
+    }
+    #printableActivity .pa-bn-grid span{
+      display:flex; align-items:center; justify-content:center; text-align:center; padding:1mm; overflow:hidden;
+      border-right:1px solid #444; border-bottom:1px solid #444;
+      font-size:11pt; font-weight:700; line-height:1.15;
+    }
+    #printableActivity .pa-bn-grid span:nth-child(4n){ border-right:0; }
+    #printableActivity .pa-bn-grid span:nth-child(n+13){ border-bottom:0; }
+    #printableActivity .pa-bn-grid span.long{ font-size:9pt; }
+    #printableActivity .pa-bn-name{ margin:auto 0 0; width:100%; font-size:10.5pt; }
   }

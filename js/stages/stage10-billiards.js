@@ -1031,6 +1031,6 @@ wireTeamManagementButtons({
   cancelRound: cancelBilliardsRound
 });
 
-document.getElementById('billiardsBackBtn').addEventListener('click', () => goToStage(13));
+document.getElementById('billiardsBackBtn').addEventListener('click', () => goToStage(16));
 // A "Next" button's click handler lives in the file for the stage it
 // goes TO: Spin the Wheel's is in stage8-spinwheel.js.

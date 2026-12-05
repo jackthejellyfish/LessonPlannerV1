@@ -117,20 +117,20 @@ async function beginTurn(page, prefix) {
 }
 
 const GAMES = [
-  { name: 'Balloon Pop',   step: 10,  prefix: 'pop' },
+  { name: 'Balloon Pop',   step: 13,  prefix: 'pop' },
   // Five players: the fullest sky (28 balloons at once).
-  { name: 'Balloon Pop x5', step: 10, prefix: 'pop', setup: (page) => page.click('#popPlayers [data-players="5"]') },
-  { name: 'Star Defender', step: 11,  prefix: 'inv' },
-  { name: 'Billiards',     step: 13,  prefix: 'billiards' },
-  { name: 'Jelly Blaster', step: 14, prefix: 'neon' },
-  { name: 'Fruit Ninja',   step: 15, prefix: 'fruit' },
-  { name: 'Hoop Shot',     step: 16, prefix: 'hoop' },
-  { name: 'Whack-a-Jelly', step: 17, prefix: 'whack' },
-  { name: 'Ninja Jump',    step: 18, prefix: 'jump' },
-  { name: 'Zombie Dash',   step: 19, prefix: 'zombie' },
-  { name: 'Jelly Dance',   step: 20, prefix: 'dance' },
-  { name: 'Rocket Road',   step: 21, prefix: 'road' },
-  { name: 'Jelly Sledge',  step: 22, prefix: 'sled' },
+  { name: 'Balloon Pop x5', step: 13, prefix: 'pop', setup: (page) => page.click('#popPlayers [data-players="5"]') },
+  { name: 'Star Defender', step: 14,  prefix: 'inv' },
+  { name: 'Billiards',     step: 16,  prefix: 'billiards' },
+  { name: 'Jelly Blaster', step: 17, prefix: 'neon' },
+  { name: 'Fruit Ninja',   step: 18, prefix: 'fruit' },
+  { name: 'Hoop Shot',     step: 19, prefix: 'hoop' },
+  { name: 'Whack-a-Jelly', step: 20, prefix: 'whack' },
+  { name: 'Ninja Jump',    step: 21, prefix: 'jump' },
+  { name: 'Zombie Dash',   step: 22, prefix: 'zombie' },
+  { name: 'Jelly Dance',   step: 23, prefix: 'dance' },
+  { name: 'Rocket Road',   step: 24, prefix: 'road' },
+  { name: 'Jelly Sledge',  step: 25, prefix: 'sled' },
 ];
 
 test.describe('at a 4K classroom-panel resolution', () => {

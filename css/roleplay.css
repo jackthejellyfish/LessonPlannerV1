@@ -1,0 +1,75 @@
+  /* ---- Role-play (Stage 9) ----
+     The same frame as the dictation and survey (css/activities.css):
+     how-to on the left, the board panel on the right. Plain colour
+     changes only, nothing animated, for slow classroom PCs. */
+  #stage9 .stage-body{ justify-content:safe center; }
+
+  /* ---- Role-play ---- */
+  .rp-text mark{
+    background:color-mix(in srgb, var(--primary) 24%, transparent); color:inherit;
+    border-radius:4px; padding:0 0.1em;
+  }
+  .rp-panel{ --rp-a:#4F7FB8; --rp-b:#C2703D; }
+  /* This how-to column also holds the last job and the useful language,
+     so its text scales with the width too (narrow 4:3 laptops). */
+  #stage9 .act-steps{ gap:clamp(8px,1.5vh,20px); }
+  #stage9 .act-steps li{ font-size:clamp(15px,min(2.4vh,1.6vw),26px); }
+  .rp-together{ display:block; margin-top:4px; font-size:0.8em; font-weight:600; color:var(--muted); }
+  .rp-scene{ margin:0 0 clamp(8px,1.4vh,14px); font-size:clamp(15px,2.3vh,23px); line-height:1.35; color:var(--ink); }
+  .rp-roles{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1vw,14px); margin-bottom:clamp(10px,1.8vh,18px); }
+  .rp-role{
+    margin:0; display:flex; align-items:center; gap:10px;
+    background:var(--surface); border:2px solid var(--line); border-radius:12px;
+    padding:clamp(5px,0.9vh,10px) clamp(8px,0.9vw,14px);
+    font-size:clamp(13px,1.9vh,19px); line-height:1.25; color:var(--ink);
+  }
+  .rp-who{
+    flex-shrink:0; width:clamp(26px,3.8vh,36px); height:clamp(26px,3.8vh,36px); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family:var(--font-display); font-weight:800; font-size:clamp(14px,2vh,19px);
+  }
+  .rp-a .rp-who{ background:var(--rp-a); }
+  .rp-b .rp-who{ background:var(--rp-b); }
+
+  .rp-label{
+    margin:0 0 clamp(5px,0.9vh,10px); font-size:clamp(12px,1.6vh,15px); font-weight:800; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--muted);
+  }
+
+  /* The model conversation: A on the left, B on the right, each line
+     covered until tapped. */
+  .rp-dialogue{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(4px,0.7vh,10px); }
+  .rp-line{ display:flex; align-items:center; gap:10px; cursor:pointer; outline:none; }
+  .rp-line.rp-b{ flex-direction:row-reverse; }
+  .rp-bubble{
+    position:relative; max-width:84%; min-width:9em;
+    background:var(--surface); border:2px solid var(--line); border-radius:14px;
+    padding:clamp(3px,0.6vh,8px) clamp(10px,1vw,16px);
+    transition:border-color .15s ease;
+  }
+  .rp-text{
+    display:block; font-size:clamp(14px,min(2.3vh,1.6vw),23px); font-weight:600; line-height:1.3; color:var(--ink);
+    opacity:0; transition:opacity .2s ease;
+  }
+  .rp-hidden{
+    position:absolute; inset:0; display:flex; align-items:center; padding:0 clamp(10px,1vw,16px);
+    color:var(--muted); font-weight:600; font-style:italic; font-size:clamp(13px,1.8vh,17px);
+    transition:opacity .15s ease;
+  }
+  .rp-line:hover .rp-bubble, .rp-line:focus-visible .rp-bubble{ border-color:var(--primary); }
+  .rp-a.revealed .rp-bubble{ border-color:color-mix(in srgb, var(--rp-a) 45%, var(--line)); }
+  .rp-b.revealed .rp-bubble{ border-color:color-mix(in srgb, var(--rp-b) 45%, var(--line)); }
+  .rp-line.revealed .rp-text{ opacity:1; }
+  .rp-line.revealed .rp-hidden{ opacity:0; }
+
+  /* Useful language, under the steps. */
+  .rp-phrases{ display:flex; flex-wrap:wrap; align-items:center; gap:clamp(5px,0.8vh,8px); margin-top:clamp(10px,2.2vh,28px); }
+  .rp-phrases .rp-label{ flex-basis:100%; margin:0; }
+  .rp-phrase{
+    padding:1px 9px; border-radius:999px; background:var(--surface); border:2px solid var(--line);
+    font-size:clamp(12px,min(1.9vh,1.3vw),18px); font-weight:600; color:var(--ink);
+  }
+
+  @media (max-width:900px){
+    .rp-roles{ grid-template-columns:1fr; }
+  }

@@ -1,0 +1,174 @@
+  /* ---- Word search (Stage 10) and Bingo (Stage 11) ----
+     Animations here are short and run once (a found word, a ball rolling
+     in), never in a loop: slow classroom PCs. */
+  #stage10 .stage-body, #stage11 .stage-body{ justify-content:safe center; }
+  @keyframes fd-pop{ from{ transform:scale(0.7); opacity:0; } }
+
+  /* ---- Word search ----
+     The board is a square as big as the space allows (container units
+     of .fd-layout); the word list sits beside it. */
+  .fd-layout{
+    flex:1; min-height:0; width:100%; max-width:1280px; margin:0 auto;
+    display:flex; align-items:center; justify-content:center; gap:clamp(18px,3vw,48px);
+    container-type:size;
+  }
+  .fd-board{
+    --pad:clamp(8px,1.6vh,16px);
+    position:relative; flex-shrink:0; box-sizing:border-box;
+    width:min(100cqh, 60cqw); height:min(100cqh, 60cqw); padding:var(--pad);
+    background:var(--surface); border:2px solid var(--line); border-radius:18px;
+  }
+  .fd-grid{
+    position:relative; z-index:1; width:100%; height:100%;
+    display:grid; grid-template-columns:repeat(var(--n, 12), 1fr); grid-template-rows:repeat(var(--n, 12), 1fr);
+    font-size:calc(min(100cqh, 60cqw) * 0.047);
+    touch-action:none; cursor:pointer; user-select:none; -webkit-user-select:none;
+  }
+  .fd-cell{
+    display:flex; align-items:center; justify-content:center; border-radius:50%;
+    font-family:var(--font-display); font-weight:700; color:var(--ink); line-height:1;
+  }
+  .fd-cell:hover{ color:var(--primary); }
+  .fd-cell.pending{ background:color-mix(in srgb, var(--primary) 30%, transparent); color:var(--ink); }
+  /* The coloured bands sit under the letters. */
+  .fd-lines{
+    position:absolute; z-index:0; pointer-events:none;
+    top:var(--pad); left:var(--pad); width:calc(100% - 2 * var(--pad)); height:calc(100% - 2 * var(--pad));
+  }
+  .fd-lines line{ stroke-linecap:round; stroke-width:0.78; fill:none; }
+  .fd-found{ opacity:0.55; }
+  .fd-answer{ stroke:var(--muted); opacity:0.25; }
+  .fd-live{ stroke:var(--primary); opacity:0.35; }
+  .fd-live.fd-miss{ stroke:var(--error); }
+
+  .fd-side{ flex:0 1 430px; min-width:0; display:flex; flex-direction:column; gap:clamp(8px,1.6vh,16px); }
+  .fd-side .act-eyebrow{ margin:0; }
+  .fd-how{ margin:0; font-size:clamp(15px,2.2vh,21px); line-height:1.4; color:var(--ink); }
+  .fd-progress{ display:flex; align-items:center; gap:12px; font-weight:700; font-size:clamp(14px,2vh,18px); color:var(--ink); }
+  .fd-bar{ flex:1; height:10px; border-radius:99px; background:var(--line); overflow:hidden; }
+  .fd-bar span{ display:block; height:100%; width:0; border-radius:inherit; background:var(--primary); transition:width .35s ease; }
+  .fd-words{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(5px,1vh,10px) clamp(8px,1vw,14px); }
+  .fd-word{
+    display:flex; align-items:center; gap:10px; min-width:0;
+    padding:clamp(4px,0.9vh,9px) 12px; border-radius:10px;
+    background:var(--surface); border:2px solid var(--line);
+    font-family:var(--font-display); font-weight:700; font-size:clamp(14px,2.2vh,21px); letter-spacing:0.04em; color:var(--ink);
+  }
+  .fd-word::before{ content:''; flex-shrink:0; width:12px; height:12px; border-radius:50%; border:2px solid var(--line); }
+  .fd-word.found{
+    color:var(--muted); text-decoration:line-through; text-decoration-thickness:2px;
+    border-color:color-mix(in srgb, var(--c) 60%, var(--line)); background:color-mix(in srgb, var(--c) 14%, var(--surface));
+  }
+  .fd-word.found::before{ background:var(--c); border-color:var(--c); }
+  .fd-word.shown{ color:var(--muted); border-style:dashed; }
+  .fd-done{
+    margin:0; padding:10px 14px; border-radius:12px; text-align:center;
+    background:var(--success-bg); color:var(--success); font-weight:800; font-size:clamp(16px,2.4vh,22px);
+    animation:fd-pop .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .fd-btns{ display:flex; flex-wrap:wrap; gap:10px; }
+
+  @media (max-width:900px){
+    .fd-layout{ flex-direction:column; container-type:normal; }
+    .fd-board{ width:min(92vw, 60vh); height:min(92vw, 60vh); }
+    .fd-grid{ font-size:calc(min(92vw, 60vh) * 0.047); }
+  }
+
+  /* ---- Bingo ----
+     As in the gallery, the layout is as tall as it needs or as the stage
+     allows; the panel fills it and the list of called answers, last in
+     it, scrolls when twenty long answers don't fit (1024x768). */
+  .bn-layout{ grid-template-rows:minmax(0, 1fr); flex:0 1 auto; min-height:0; }
+  .bn-layout > .bn-panel{ position:relative; align-self:stretch; display:flex; flex-direction:column; min-height:0; }
+  .bn-panel > *{ flex-shrink:0; }
+  .bn-panel > .bn-called{ flex-shrink:1; min-height:0; overflow-y:auto; align-content:flex-start; }
+  /* The caller: a ball with the call number, and the clue. */
+  .bn-caller{
+    display:flex; align-items:center; gap:clamp(14px,2vw,28px);
+    min-height:clamp(120px,22vh,210px);
+    padding:clamp(12px,2vh,22px) clamp(14px,1.6vw,26px);
+    border-radius:18px; border:2px solid var(--line);
+    background:
+      radial-gradient(rgba(255,255,255,0.55) 2px, transparent 2.5px) 0 0 / 22px 22px,
+      linear-gradient(135deg, #FFF1CC, #FFDCE8 55%, #DDEBFF);
+  }
+  .bn-ball{
+    --size:clamp(84px,15vh,150px);
+    flex-shrink:0; width:var(--size); height:var(--size); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--ball) 35%, white) 0 12%, var(--ball) 48%, color-mix(in srgb, var(--ball) 70%, black) 100%);
+    box-shadow:0 10px 22px color-mix(in srgb, var(--ball) 35%, transparent);
+  }
+  .bn-ball > span{
+    width:58%; height:58%; border-radius:50%; background:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:800; font-size:calc(var(--size) * 0.3); line-height:1; color:#2D2A32;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,0.08);
+  }
+  .bn-ball.roll{ animation:bn-roll .6s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes bn-roll{ from{ transform:translateX(-120%) rotate(-240deg) scale(0.6); opacity:0; } }
+  .bn-ball-sm{ --size:clamp(44px,8vh,72px); animation:bn-bounce .7s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(var(--i) * 90ms); }
+  @keyframes bn-bounce{ from{ transform:translateY(-40px) scale(0.6); opacity:0; } }
+  .bn-idle{ flex:1; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+  .bn-logo{ display:flex; gap:clamp(6px,1vw,12px); }
+  .bn-idle p{ margin:0; font-size:clamp(15px,2.3vh,22px); font-weight:600; color:var(--ink); }
+  .bn-call{ flex:1; min-width:0; display:flex; flex-direction:column; gap:clamp(8px,1.4vh,14px); }
+  .bn-clue{ margin:0; font-size:clamp(18px,3.1vh,34px); font-weight:700; line-height:1.3; color:var(--ink); }
+  .bn-gap{ display:inline-block; width:3em; margin:0 0.12em; border-bottom:3px solid currentColor; }
+  .bn-answer{
+    align-self:flex-start; margin:0; padding:3px 18px; border-radius:999px;
+    background:#fff; border:2px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+    font-family:var(--font-display); font-weight:800; font-size:clamp(17px,2.8vh,30px); color:var(--muted);
+  }
+  .bn-answer.shown{ border-style:solid; border-color:var(--success); color:var(--success); animation:fd-pop .45s cubic-bezier(.34,1.56,.64,1); }
+  .bn-controls{ display:flex; justify-content:flex-end; gap:12px; margin:clamp(10px,1.8vh,18px) 0; }
+  .bn-call-btn{ font-size:clamp(15px,2.2vh,20px); padding:clamp(10px,1.6vh,14px) clamp(20px,2.6vw,34px); }
+
+  .bn-called{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+  .bn-chip{
+    display:inline-flex; align-items:center; gap:6px; padding:2px 10px 2px 2px; border-radius:999px;
+    background:var(--surface); border:2px solid color-mix(in srgb, var(--ball) 40%, var(--line));
+    font-weight:700; font-size:clamp(12px,1.8vh,16px); color:var(--ink);
+  }
+  .bn-chip:last-child{ animation:fd-pop .35s cubic-bezier(.34,1.56,.64,1); }
+  .bn-chip-n{
+    width:1.8em; height:1.8em; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:var(--ball); color:#fff; font-family:var(--font-display); font-size:0.85em;
+  }
+  .bn-none{ color:var(--muted); font-style:italic; font-size:clamp(13px,1.8vh,16px); }
+
+  /* Check a card: the number box under the steps. */
+  .bn-check{ margin-top:clamp(14px,2.6vh,28px); }
+  .bn-check .act-eyebrow{ display:block; }
+  .bn-check-row{ display:flex; gap:10px; }
+  .bn-check-input{
+    width:8em; padding:8px 12px; border:2px solid var(--line); border-radius:10px;
+    background:var(--surface); color:var(--ink); font:inherit; font-size:clamp(15px,2.2vh,20px);
+  }
+  .bn-check-input:focus{ outline:none; border-color:var(--primary); }
+  /* ...and the card it shows, over the caller. */
+  .bn-cardview{
+    position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; gap:10px;
+    padding:clamp(12px,2vh,24px) clamp(14px,1.6vw,26px);
+    border-radius:18px; background:var(--paper);
+    animation:fd-pop .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .bn-cardview-head{ display:flex; align-items:center; justify-content:space-between; }
+  .bn-cardview-head h4{ margin:0; font-family:var(--font-display); font-size:clamp(18px,2.8vh,28px); color:var(--ink); }
+  .bn-mini{
+    flex:1; min-height:0; width:100%; max-width:560px; align-self:center;
+    display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:1fr; gap:6px;
+  }
+  .bn-mini-cell{
+    position:relative; display:flex; align-items:center; justify-content:center; text-align:center; padding:4px;
+    border-radius:10px; background:var(--surface); border:2px solid var(--line);
+    font-weight:700; font-size:clamp(12px,1.9vh,18px); line-height:1.15; color:var(--ink);
+  }
+  .bn-mini-cell.hit{ background:color-mix(in srgb, var(--error) 8%, var(--surface)); }
+  .bn-mini-cell.hit::after{
+    content:''; position:absolute; inset:4px; border-radius:50%;
+    border:3px solid color-mix(in srgb, var(--error) 65%, transparent); pointer-events:none;
+  }
+  .bn-mini-cell.line{ background:color-mix(in srgb, var(--success) 22%, var(--surface)); border-color:var(--success); }
+  .bn-verdict{ margin:0; text-align:center; font-size:clamp(16px,2.4vh,24px); font-weight:600; color:var(--ink); }
+  .bn-verdict.win b{ color:var(--success); }

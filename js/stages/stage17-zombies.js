@@ -1234,6 +1234,6 @@ wireTeamManagementButtons({
   cancelRound: cancelZombieRound
 });
 
-document.getElementById('zombieBackBtn').addEventListener('click', () => goToStage(19));
+document.getElementById('zombieBackBtn').addEventListener('click', () => goToStage(22));
 // A "Next" button's click handler lives in the file for the stage it goes TO.
-document.getElementById('jumpNextStageBtn').addEventListener('click', () => goToStage(20));
+document.getElementById('jumpNextStageBtn').addEventListener('click', () => goToStage(23));

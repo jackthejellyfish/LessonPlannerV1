@@ -1099,8 +1099,8 @@ wireTeamManagementButtons({
   cancelRound: cancelFruitRound
 });
 
-document.getElementById('fruitBackBtn').addEventListener('click', () => goToStage(15));
+document.getElementById('fruitBackBtn').addEventListener('click', () => goToStage(18));
 // Wired here (the target stage's own file), not in stage11 — same
 // existing convention as billiardsNextStageBtn: a "Next" button's
 // click handler lives in the file for the stage it goes TO.
-document.getElementById('neonNextStageBtn').addEventListener('click', () => goToStage(16));
+document.getElementById('neonNextStageBtn').addEventListener('click', () => goToStage(19));

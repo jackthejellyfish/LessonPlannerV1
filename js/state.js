@@ -38,6 +38,14 @@ function createState(lessonId, muted){
     galleryRevealed: new Set(), // Gallery walk: which answers are showing
     galleryShown: new Set(),    // Gallery walk: which pictures the teacher has uncovered on the overview
     galleryFocus: null,      // Gallery walk: the station shown big (null = all six)
+    rpRevealed: new Set(),   // Role-play: lines of the model dialogue showing
+    findPuzzle: 1,           // Word search: which puzzle (the same number prints the same grid)
+    findFound: new Set(),    // Word search: words found on the board
+    findShowAll: false,      // Word search: answers showing
+    bingoOrder: [],          // Bingo: the order this game calls the words in (indexes)
+    bingoCalled: 0,          // Bingo: how many have been called
+    bingoAnswer: false,      // Bingo: the latest call's answer is showing
+    bingoCheck: null,        // Bingo: the card number being checked (null = none)
     qsStarted: false,   // Practice questions (worksheet) set up for this lesson (keeps revealed answers on revisits)
     popTeams: [],
     popCurrentTeam: 0,

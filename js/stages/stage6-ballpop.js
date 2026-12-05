@@ -1158,7 +1158,7 @@ wireTeamManagementButtons({
   cancelRound: cancelPopRound
 });
 
-document.getElementById('popBackBtn').addEventListener('click', () => goToStage(10));
-document.getElementById('popNextBtn').addEventListener('click', () => goToStage(12));
+document.getElementById('popBackBtn').addEventListener('click', () => goToStage(13));
+document.getElementById('popNextBtn').addEventListener('click', () => goToStage(15));
 // Practice questions (stage 10) comes just before Balloon Pop since 2026-12-05.
-document.getElementById('qsNextStageBtn').addEventListener('click', () => goToStage(11));
+document.getElementById('qsNextStageBtn').addEventListener('click', () => goToStage(14));

@@ -10,8 +10,8 @@ const { test, expect } = require('@playwright/test');
 async function openGallery(page, lesson = 0){
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(lesson).click();
-  await page.locator('.step').nth(8).evaluate((el) => el.click());
-  await expect(page.locator('#stage9')).toBeVisible();
+  await page.locator('.step').nth(11).evaluate((el) => el.click());
+  await expect(page.locator('#stage12')).toBeVisible();
 }
 
 test('board: cards start covered; uncover one, open it, reveal its answer, step through, show / hide all', async ({ page }) => {
@@ -67,7 +67,7 @@ test('fits a 1280x720 board in both views', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openGallery(page);
   const bottoms = async () => page.evaluate(() => {
-    const s = document.querySelector('#stage9');
+    const s = document.querySelector('#stage12');
     const foot = s.querySelector('.stage-footer').getBoundingClientRect().top;
     const shown = [...s.querySelectorAll('.gw-card, .gw-check-pic, .gw-check-side')].filter((e) => e.offsetParent);
     return { foot, content: Math.max(...shown.map((e) => e.getBoundingClientRect().bottom)) };

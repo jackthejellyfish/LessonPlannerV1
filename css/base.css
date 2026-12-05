@@ -145,7 +145,7 @@
      fallback here, not a broken one. */
   .stepper{
     display:flex; align-items:flex-start; justify-content:safe center; flex-shrink:0;
-    gap:0; margin: 0 auto clamp(10px, 2vh, 24px); max-width:1400px; width:100%;
+    gap:0; margin: 0 auto clamp(10px, 2vh, 24px); max-width:1480px; width:100%;
     padding-right: clamp(56px, 7vw, 70px);
     /* overflow-x:auto forces overflow-y to auto as well, so the bar clips
        anything that pokes out of it - the hovered circle grows 10% and
@@ -192,17 +192,20 @@
   /* 22 steps since 2026-12-02 (Jelly Dance): at 56px each they need
      1232px, so on a 1280-1500px screen the last step ran under the
      corner buttons. 25 since 2026-12-04 (Gallery walk, Jelly Moto - now Rocket
-     Road - and Jelly Sledge): 52px above (25 x 52 fits the 1330px the bar has beside the
-     buttons) and 46px here (1150 of the 1170px at 1280).
+     Road - and Jelly Sledge). 26 since 2026-12-05 (Role-play, Word
+     search, Bingo): the bar's cap went from 1400px to 1480px, so above
+     1500px 26 x 52 fits the 1410px beside the buttons; here 44px (1144
+     of the 1170px at 1280).
      The longest one-word labels set the floor: "Controlled" and
      "Questions" are about 58px at 12px, wider than a step, so the
-     smaller font here is what keeps neighbouring labels apart. This rule
+     smaller font here (10px at 1280) is what keeps neighbouring labels
+     apart. This rule
      must come after the .step-label one above: it sat before it until
      2026-12-04, so the 12px won and the 11px never applied. Games have
      their own rule in fullscreen-game.css. */
   @media (max-width: 1500px){
-    .step{ min-width:46px; }
-    .step .step-label{ font-size:clamp(10px, 0.82vw, 11px); }
+    .step{ min-width:44px; }
+    .step .step-label{ font-size:clamp(10px, 0.78vw, 11px); }
   }
   .step-line{
     position:absolute; top:clamp(14px,2vh,17px); left:-50%; width:100%; height:2px;

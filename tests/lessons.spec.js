@@ -15,7 +15,7 @@ const { test, expect } = require('@playwright/test');
    {prompt, answer} banks and are covered by the error check alone.
 ========================================================= */
 
-const STAGE_COUNT = 23;
+const STAGE_COUNT = 26;
 
 test('every lesson renders every stage with no console errors', async ({ page }) => {
   // About 2.5s a lesson: past the 30s default once there were 12 lessons.
@@ -70,18 +70,82 @@ test('every lesson renders every stage with no console errors', async ({ page })
     expect(await page.locator('.learn-card-rule').count(),
       `${title}: stage 2 ends on a rule`).toBe(1);
 
-    await steps.nth(9).evaluate((el) => el.click());
-    expect(await page.locator('.ws-col').count(), `${title}: stage 10 sections`).toBe(3);
-    expect(await page.locator('.ws-item').count(), `${title}: stage 10 questions`).toBe(15);
+    await steps.nth(12).evaluate((el) => el.click());
+    expect(await page.locator('.ws-col').count(), `${title}: stage 13 sections`).toBe(3);
+    expect(await page.locator('.ws-item').count(), `${title}: stage 13 questions`).toBe(15);
 
     // Gallery walk: six stations, each drawn (an unknown picture part
     // logs a console error, caught by the check at the end).
-    await steps.nth(8).evaluate((el) => el.click());
+    await steps.nth(11).evaluate((el) => el.click());
     expect(await page.locator('.gw-card').count(), `${title}: gallery stations`).toBe(6);
     expect(await page.locator('.gw-card .gw-svg').count(), `${title}: gallery pictures`).toBe(6);
+
+    // Role-play, Word search and Bingo: this lesson's content.
+    await steps.nth(8).evaluate((el) => el.click());
+    expect(await page.locator('.rp-line').count(), `${title}: role-play dialogue`).toBe(6);
+    expect(await page.locator('.rp-role').count(), `${title}: role-play roles`).toBe(2);
+    await steps.nth(9).evaluate((el) => el.click());
+    expect(await page.locator('.fd-cell').count(), `${title}: word search grid`).toBe(144);
+    expect(await page.locator('.fd-word').count(), `${title}: word search words`).toBe(10);
+    await steps.nth(10).evaluate((el) => el.click());
+    await page.click('#bingoCallBtn');
+    expect((await page.locator('.bn-clue').textContent()).trim().length, `${title}: bingo clue`).toBeGreaterThan(5);
   }
 
   expect(errors).toEqual([]);
+});
+
+// Role-play, Word search and Bingo (added 2026-12-05): the content
+// rules in js/content/roleplay.js, wordsearch.js and bingo.js.
+test('every lesson has a well-formed role-play, word search and bingo', async ({ page }) => {
+  await page.goto('/index.html');
+  const problems = await page.evaluate(async () => {
+    const { LESSONS } = await import('/js/lessons.js');
+    const rp = await import('/js/content/roleplay.js');
+    const ws = await import('/js/content/wordsearch.js');
+    const bn = await import('/js/content/bingo.js');
+    const { buildWordsearch } = await import('/js/wordsearchGrid.js');
+    const out = [];
+    const stars = (id, s) => { if ((s.match(/\*/g) || []).length % 2) out.push(`${id}: unpaired * in "${s}"`); };
+    for (const { id } of LESSONS) {
+      rp.applyLesson(id);
+      const r = rp.ROLEPLAY;
+      if (!r.title || !r.scene || !r.together) out.push(`${id}: role-play title, scene or together missing`);
+      if (r.dialogue.length !== 6) out.push(`${id}: ${r.dialogue.length} dialogue lines (6)`);
+      r.dialogue.forEach(([who, line], i) => {
+        if (who !== (i % 2 ? 'B' : 'A')) out.push(`${id}: dialogue line ${i + 1} should be ${i % 2 ? 'B' : 'A'}`);
+        stars(id, line);
+      });
+      if (r.dialogue.filter(([, l]) => l.includes('*')).length < 4) out.push(`${id}: the grammar is marked in fewer than 4 lines`);
+      for (const k of ['a', 'b']) {
+        if (!r[k].role) out.push(`${id}: card ${k} has no role`);
+        if (r[k].know.length < 3) out.push(`${id}: card ${k} knows fewer than 3 things`);
+        if (r[k].find.length < 3) out.push(`${id}: card ${k} asks fewer than 3 things`);
+      }
+      if (r.phrases.length < 4) out.push(`${id}: fewer than 4 useful phrases`);
+
+      // Word search: ten different words, capitals only, 3 to 11 letters
+      // (the grid is 12 across), and they all fit in a puzzle.
+      ws.applyLesson(id);
+      const words = [...ws.WORDSEARCH_WORDS];
+      if (words.length !== 10 || new Set(words).size !== 10) out.push(`${id}: word search needs 10 different words`);
+      for (const w of words) if (!/^[A-Z]{3,11}$/.test(w)) out.push(`${id}: word search word "${w}"`);
+      try { buildWordsearch(words, `${id}:1`); } catch (e) { out.push(`${id}: ${e.message}`); }
+
+      // Bingo: twenty different answers (a card has 16 of them), each
+      // with a clue that doesn't give it away.
+      bn.applyLesson(id);
+      const calls = bn.BINGO_CALLS;
+      if (calls.length !== 20) out.push(`${id}: ${calls.length} bingo clues (20)`);
+      if (new Set(calls.map(c => c.answer.toLowerCase())).size !== calls.length) out.push(`${id}: two bingo clues share an answer`);
+      for (const { answer, clue } of calls) {
+        if (!answer || !clue) out.push(`${id}: bingo clue or answer missing`);
+        else if (clue.toLowerCase().includes(answer.toLowerCase())) out.push(`${id}: bingo clue "${clue}" gives away "${answer}"`);
+      }
+    }
+    return out;
+  });
+  expect(problems).toEqual([]);
 });
 
 // Guided practice (feedback 2026-12-02): one word per chip, and a

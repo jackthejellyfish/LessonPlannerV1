@@ -44,8 +44,8 @@ body.fullscreen-game.hide-nav .stage:not(.hidden) .stage-body{
   padding-top: clamp(10px, 1.8vh, 20px);
 }
 body.fullscreen-game .wrap{ max-width:none; }
-/* 23 steps (2026-12-05) in what's left beside the corner buttons: at
-   1536px that is about 1310px, so 57px a step at most. The labels shrink
+/* 26 steps (2026-12-05) in what's left beside the corner buttons: at
+   1536px that is about 1304px, so 50px a step at most. The labels shrink
    with the screen (12px from about 1700px) so "Controlled" and
    "Questions" don't run into their neighbours. */
 body.fullscreen-game .step{ min-width:48px; }
@@ -241,8 +241,8 @@ body.fullscreen-game .music-toggle.off{ color:var(--muted); }
   body.fullscreen-game .lite-toggle{ right:96px; }
   body.fullscreen-game .music-toggle{ top:58px; right:54px; }
   body.fullscreen-game .stepper{ padding-right:142px; padding-left:10px; }
-  /* 23 steps in 1128px at 1280: 49px each at most. */
-  body.fullscreen-game .step{ min-width:44px; }
+  /* 26 steps in 1128px at 1280: 43px each at most. */
+  body.fullscreen-game .step{ min-width:43px; }
   body.fullscreen-game .step .step-label{ font-size:clamp(9.5px, 0.75vw, 10.5px); }
 }
 

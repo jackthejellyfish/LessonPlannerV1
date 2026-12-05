@@ -15,19 +15,19 @@ const { test, expect } = require('@playwright/test');
 ========================================================= */
 
 const GAMES = [
-  { step: 10, prefix: 'pop' },
-  { step: 11, prefix: 'inv' },
-  { step: 12, prefix: 'wheel' },
-  { step: 13, prefix: 'billiards' },
-  { step: 14, prefix: 'neon' },
-  { step: 15, prefix: 'fruit' },
-  { step: 16, prefix: 'hoop' },
-  { step: 17, prefix: 'whack' },
-  { step: 18, prefix: 'jump' },
-  { step: 19, prefix: 'zombie' },
-  { step: 20, prefix: 'dance' },
-  { step: 21, prefix: 'road' },
-  { step: 22, prefix: 'sled' },
+  { step: 13, prefix: 'pop' },
+  { step: 14, prefix: 'inv' },
+  { step: 15, prefix: 'wheel' },
+  { step: 16, prefix: 'billiards' },
+  { step: 17, prefix: 'neon' },
+  { step: 18, prefix: 'fruit' },
+  { step: 19, prefix: 'hoop' },
+  { step: 20, prefix: 'whack' },
+  { step: 21, prefix: 'jump' },
+  { step: 22, prefix: 'zombie' },
+  { step: 23, prefix: 'dance' },
+  { step: 24, prefix: 'road' },
+  { step: 25, prefix: 'sled' },
 ];
 
 const VIEWPORTS = [
@@ -89,14 +89,14 @@ test('the game footer is slim in every game', async ({ page }) => {
   await expect(page.locator('#compactModeBtn')).toHaveCount(0);
 });
 
-// 23 steps since 2026-12-05 (25 for a day before that): on a normal (non-game) page the last step
+// 26 steps (Role-play, Word search and Bingo added 2026-12-05): on a normal (non-game) page the last step
 // must clear the corner buttons at laptop widths too.
 for (const vp of VIEWPORTS) {
   test(`every step is visible beside the corner buttons at ${vp.width}x${vp.height}`, async ({ page }) => {
     await page.setViewportSize(vp);
     await page.goto('/index.html');
     await page.locator('.lesson-card').nth(0).click();
-    for (const stage of [0, 8, 19, 22]) {
+    for (const stage of [0, 8, 9, 10, 22, 25]) {
       await page.locator('.step').nth(stage).evaluate((el) => el.click());
       await page.waitForTimeout(150);
       const r = await page.evaluate(() => {

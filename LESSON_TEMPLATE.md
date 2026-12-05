@@ -61,7 +61,13 @@ How should a question be worded? (e.g. "What is the comparative of X?" or
 will vary phrasing/subject across the game stages for variety the way the
 Health lesson does.
 
-## 6. Anything else worth knowing
+## 6. A situation for the role-play (optional)
+
+A real-life situation where two people need to swap information using this
+language (e.g. a waiter and a customer, two friends planning a weekend).
+Leave it blank and Claude picks one from the vocabulary.
+
+## 7. Anything else worth knowing
 
 Irregular forms, false friends, things that don't fit the pattern cleanly,
 tone/register notes, or source material (textbook name/unit, screenshots) —
@@ -84,7 +90,13 @@ Stage 4 and the Practice questions worksheet get
 hand-written sentences/frames (Stage 4: one word per chip, plus `alts` for
 any other order that is also right, e.g. "juice and soup"); `js/lessons.js`
 gets six `followUps` (short speaking tasks on the lesson's theme, shown
-under a game answer); Stage 2 gets rule cards (reusing the existing
+under a game answer); the Role-play stage gets Student A and B cards whose
+facts answer each other's questions, a six-line model conversation
+(different details from the cards, so it doesn't give the answers away)
+and useful phrases; the Word search gets ten of the lesson's words (3-11
+letters); Bingo gets twenty answers from the vocabulary list, each with a
+clue (a gapped sentence or a definition) that doesn't contain its answer;
+Stage 2 gets rule cards (reusing the existing
 `[base, suffix]` shape if it fits the grammar type above) and, if the
 Word-transformation vs Modal shape doesn't apply, may need a couple of new
 small SVG icon cases added to `buildCompareIcon()`. No game/rendering logic

@@ -2,7 +2,7 @@
      Overview: how it works on the left, the six pictures as cards on
      the right. Check: one picture big with its question and a tap-to-
      show answer, for going through the answers with the class. */
-  #stage9 .stage-body{ justify-content:safe center; }
+  #stage12 .stage-body{ justify-content:safe center; }
   /* The six cards fit the height left under the title and above the
      footer, whatever their text (2026-12-05: pictures 4-6 dropped below
      the footer at 1560x809, and further with the answers showing). The
