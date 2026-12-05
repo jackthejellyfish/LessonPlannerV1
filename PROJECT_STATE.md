@@ -59,22 +59,22 @@ quiz the same language.
 | 7 | Class survey | How-to slide with a filled-in example row; **Print survey** gives the handout (same questions, empty rows, no example) (`js/stages/survey.js`, content `js/content/survey.js`) |
 | 8 | Reading | ~100-word reading and six graded questions; tap a card once for the question, again for the answer. Prints: reading + answer sheet (2 pages, double-sided) and the six questions as cut-out strips (`js/stages/reading.js`, content `js/content/reading.js`) |
 | 9 | Speaking dice | Six questions; click the small felt tray (left column) to roll a colour-per-face dice (one Web Animations hop-spin-land, ~0.8s, faces flick past on timers; the physics simulation was dropped 2026-12-02 as laggy); the question it lands on opens in the big card that fills most of the page, with phrases and a word bank; the six questions are a strip under it; the same number twice in a row crosses that question out. Tiles can be opened by hand too (`js/stages/dice.js`, content `js/content/dice.js`). Reworked 2026-12-02: question bigger, dice smaller, less repainting |
-| 10 | Gallery walk | Six pictures, each with a question about it in the lesson's language (added 2026-12-04). **Print pictures**: one A4 page per picture and question, filling the page, to stick round the room; **Print answer sheets**: numbered 1-6 with lines, two to an A4 page (cut in half). Students walk round and write their answers; back at their seats the teacher opens each station on the board (picture, question, then the answer on a tap). Revealed answers stay revealed for the lesson. Pictures are SVG scenes drawn by `js/galleryArt.js` from `js/content/gallery.js` (`js/stages/gallery.js`, `css/gallery.css`) |
+| 10 | Gallery walk | Six pictures, each with a question about it in the lesson's language (added 2026-12-04). **Print pictures**: one A4 page per picture and question, filling the page, to stick round the room; **Print answer sheets**: numbered 1-6 with lines, two to an A4 page (cut in half). Students walk round and write their answers; back at their seats the teacher opens each station on the board (picture, question, then the answer on a tap). Revealed answers stay revealed for the lesson. Since 2026-12-05 the board's cards start **covered** ("Find picture N on the wall!"), so the class has to explore the room: the teacher uncovers a card with a tap (a second tap opens it big), or all at once with **Show all** / **Hide all**; a station opened with Prev / Next or the dots is uncovered too (`state.galleryShown`). Pictures are SVG scenes drawn by `js/galleryArt.js` from `js/content/gallery.js` (`js/stages/gallery.js`, `css/gallery.css`) |
 | 11 | Balloon Pop | Team game, canvas: balloons float up with buoyancy, sway and springy strings; tap to pop. Since 2026-12-04 the sky starts with nine balloons already up and holds up to 13 (was 9; 10 and 7 in lite: 16 measured ~7fps slower), and three new kinds: Clock (+2 seconds), Ice (everything slows for 3.5s) and Giant (3 taps, +5) |
 | 12 | Star Defender | Team game, canvas shooter: the ship follows the pointer, hold to fire, frequent power-ups (Rapid Fire, Spread Shot, Shield, Bomb) caught by shooting or flying into them |
 | 13 | Spin the Wheel | Team game, answer first: a right answer earns a spin and the slice's points (a wrong one: no spin); pegs and a flapping pointer, two ★ bonus slices a game (Double / Triple / Steal) |
 | 14 | Practice questions | The worksheet on the board: gap fill, unscramble and sentences side by side on one screen; tap a question (or a section's Show) to reveal its answer. Free writing is on the printed sheet only |
 | 15 | Billiards | Team game, canvas physics |
 | 16 | Jelly Blaster (was Neon Arena) | Team game, canvas, 10s rounds: Jack the jellyfish swims (WASD / arrows / held finger) and holds to blow bubbles at grumpy fish (+1), squid (+2), crabs (3 hits, +3) and the anglerfish boss (+15); bubble power-ups (Pearl Power, Turbo, Bubble Fan, Bubble Bomb). Six underwater levels (teacher picks, each lap moves on): Coral Reef, Kelp Forest (a current), Sunken Ship (treasure chests +5), Frozen Sea (slippery), Volcano Vents (eruptions pop creatures), The Deep (dark, the anglerfish always comes). Reworked 2026-12-02; ids keep the `neon` prefix. Made more hectic the same day: faster spawns (at most 13 creatures plus a school), schools of fish across the screen (all popped +5), a shark that charges a lane after a flashing warning (6 bubbles, +8), golden fish (+5), a COMBO multiplier (x2 at 4 quick pops, x3 at 8) and a 3-second FRENZY finish (double points). All fish are drawn in a few batched fills (`drawFishBatch`) |
-| 17 | Fruit Ninja | Team game, canvas, five fruit (orange, berry, watermelon, banana, kiwi): throws come in patterns (a single, a scatter from different edges a beat apart, a fan, a crossfire, rain from the top), and each shape's start is picked to keep its path clear of the others (2026-12-02: "more random, more space"); bombs cost 5; a mega bomb halves the score; the blade never freezes |
+| 17 | Fruit Ninja | Team game, canvas, five fruit (orange, berry, watermelon, banana, kiwi): throws come in patterns (a single, a scatter from different edges a beat apart, a fan, a crossfire, rain from the top), and each shape's start is picked to keep its path clear of the others (2026-12-02: "more random, more space"); bombs cost 5; a mega bomb halves the score; the blade never freezes. Since 2026-12-05 an **ice fruit** (a frosted square with a snowflake, +1, twice a round at random times) slows everything to 35% for 3.5 s, like Balloon Pop's freeze: a frosty edge shows while it lasts, and the throws, bombs and timings run on a slowed play clock |
 | 18 | Football | Team game, canvas penalty shoot-out (rebuilt from Hoop Shot; ids keep the `hoop` prefix): tap the goal to aim, KICK, 3 kicks a turn; a swaying keeper who dives late, sometimes a hopping wall |
 | 19 | Whack! (Whack-a-Jelly) | Team game, canvas: jellyfish pop out of a grid of reef holes, 1-5 lanes x 3 rows (teacher picks lanes between turns); every lane gets the same deal. One question per lane before each turn ("Lane 2 of 4"), then the team plays together. Creatures: jelly +1, golden +3, Zippy (pops up twice) +2, Shell (first tap knocks the shell off) +3, pufferfish −2 |
 | 20 | Jelly Maze | Team game, canvas, 20s: Jack escapes a coral maze (escaping ends the turn, +1 per second left), sharks chase by BFS |
 | 21 | Ninja Jump | Team game, canvas platformer, 8 levels (3 easy, 3 medium, 2 hard). The teacher picks the level and the time (10/15/20/30s) between turns; each lap of turns moves on a level; clearing it ends the turn. Moving platforms, fans (updrafts and side winds), springs; triple jump, speed boost and a golden shuriken (+3) at random spots each round. 12 levels since 2026-11-22, with environment themes (jungle, desert, snow, volcano) |
 | 22 | Zombie Dash | Team game, canvas, top-down, for young classes: Pip collects sweets while goofy zombies shuffle after them; beach balls to kick (a fast one bonks a zombie, +2), Cure Potion / Super Sneakers / Bubble Blast, 10 levels incl. jungle, desert, snowy mountain and volcano (teacher picks; each lap moves on). Questions are a review mix from the other games |
 | 23 | Jelly Dance | Team game, canvas rhythm game (added 2026-12-02): bubbles fall down four lanes onto ← ↓ ↑ → pads in time with a synthesised song; arrow keys / D F J K / tap the pad. Perfect +2, Good +1, every 10 in a row +3, FEVER at 20 in a row (double). Ten songs in ten styles, easy to Expert (since 2026-12-04: reggae, salsa, rock, techno, drum and bass; Expert charts a double note every two beats); teacher picks, each lap moves on. Jack's moves get fancier as the combo builds (Jump, Squash, Lean → Slide, Wiggle, Star jump → FEVER Shimmy, Bounce, Float; a double note is Splits, Twist or Wave; a backflip every 20 in a row), and the backup jellies copy him from 10 in a row. Same review-mix questions as Zombie Dash (`js/stages/jellydance.js`, `css/jellydance.css`, prefix `dance`) |
-| 24 | Jelly Moto | Team game, canvas, side-on trials stunt bike (added 2026-12-04, replaces Jelly Kart): 45s a turn to ride a level of jumps, kickers, ramps, whoops, stairs, pillars, springs and turbo pads to the finish flag. → / D gas, ← / A brake, ↑ ↓ / W S lean back and forward (or hold the round buttons on the board). Lean in the air to land on both wheels; a crash (head down, upside down, into a pit) puts the bike back at the last flag. Finish +10 and +1 per 5 seconds left; stars +1, flags +1, big air +1, each flip +3. Eight levels (teacher picks, each lap moves on): Sandy Beach, Coral Reef (easy), Classroom Chaos, Candy Canyon, Snowy Peaks (medium), Pirate Shipwreck, Volcano Run, Cloud Castle (hard). Review-mix questions. The physics is a pure module (`js/motoSim.js`: a four-point Verlet bike, fixed 1/120 s steps) with an autopilot the tests use to prove every level can be finished (`js/stages/moto.js`, `css/moto.css`, prefix `moto`) |
-| 25 | Jelly Sledge | Team game, canvas line-drawing puzzle (added 2026-12-04): draw lines with a limited amount of ink, press **Go**, and Jack's sledge slides down them under gravity; reach the level's star. Lines can be redrawn (Undo, Clear, Stop) as often as the 60s turn allows. Star +8, ink left over +1 to +3, first-go bonus +2, mini stars +1. Water, a hot hob and spikes end a run; springs throw the sledge; striped zones can't be drawn in. Eight levels, each with its own star (teacher picks, each lap moves on): The Gold Star, The Starfish (easy), The Star Cookie, The Shooting Star, The Star Fruit (medium), The Sheriff's Badge, The Tree-top Star, The North Star (hard). Review-mix questions. The physics is a pure module (`js/sledgeSim.js`, a circle on line segments, 1/240 s steps); every level keeps a tested solution that fits its ink. Ends with **Finish: choose a lesson** (`js/stages/sledge.js`, `css/sledge.css`, prefix `sled`) |
+| 24 | Rocket Road | Team game, canvas, a behind-the-car arcade road in fake 3D (added 2026-12-04, replaces Jelly Moto, which was "way too hard"). 30s a turn; the car drives itself, the team only changes lane (← → / A D, the Left and Right buttons, or tap the left or right of the road) and hops (↑ / W / Space, the Hop button, or tap the middle). Five rival cars start ahead: overtake each +3, 1st place +5. Coins +1, gems +3, hop over something +1, hop over a car (leapfrog) +3, ramp flip +3, smash +1 (+3 for a car); a bump just spins the car for a second and costs 2 (never below 0). ? boxes give MEGA (a giant car that smashes everything, 5s) or ROCKET (very fast, pulls coins in, 4s). Eight levels, each with a twist (teacher picks, each lap moves on): Sunny Farm (cows cross), Beach Drive (crabs) (easy); Neon City (traffic), Ice Mountain (the car slides, snowballs roll at you), Candy Land (jelly pads, sticky puddles) (medium); Desert Canyon (tumbleweeds, big ramps), Volcano Run (falling rocks with shadows, lava), Space Highway (low gravity, warp rings) (hard). After TIME! the car rolls to a stop and the score is final. Review-mix questions. The track and rules are a pure module (`js/roadSim.js`, fixed 1/120 s steps, seeded tracks) with an autopilot the tests use to prove every level can be won from the back (`js/stages/road.js`, `css/road.css`, prefix `road`) |
+| 25 | Jelly Sledge | Team game, canvas line-drawing puzzle (added 2026-12-04): draw lines with a limited amount of ink, press **Go**, and Jack's sledge slides down them under gravity; reach the level's star. Lines can be redrawn (Undo, Clear, Stop) as often as the 60s turn allows. Star +8, ink left over +1 to +3, first-go bonus +2, mini stars +1. Water, a hot hob and spikes end a run; springs throw the sledge; striped zones can't be drawn in. Eight levels, each with its own star (teacher picks, each lap moves on): The Gold Star, The Starfish (easy), The Star Cookie, The Shooting Star, The Star Fruit (medium), The Sheriff's Badge, The Tree-top Star, The North Star (hard). Made easier 2026-12-05 ("draw longer lines"): the sledge and stars are drawn smaller and the levels feel bigger, the star is caught from further off (`STAR_CATCH`), every level has 30% more ink, and the hard levels got roomier landings (a rock pool, a shelf, a lower tree, smaller no-draw zones). Review-mix questions. The physics is a pure module (`js/sledgeSim.js`, a circle on line segments, 1/240 s steps); every level keeps a tested solution that fits its ink. Ends with **Finish: choose a lesson** (`js/stages/sledge.js`, `css/sledge.css`, prefix `sled`) |
 
 Every team game follows the same loop: a setup screen (rules plus teams and
 colours) → a team answers a question → the team plays a short timed turn →
@@ -123,7 +123,7 @@ js/gameRounds.js      the rounds picker, rounds x teams turns, the footer's roun
 js/music.js           each game's background loop: startGameMusic(key), stopGameMusic(), the music button
 js/synth.js           the oscillator instruments music.js and Jelly Dance play (drums, bass, lead, chords)
 js/galleryArt.js      the Gallery walk's SVG scenes (people, animals, food, labels...)
-js/motoSim.js         Jelly Moto's levels and physics (no DOM; Node can import it)
+js/roadSim.js         Rocket Road's tracks, rules and autopilot (no DOM; Node can import it)
 js/sledgeSim.js       Jelly Sledge's levels, ink and physics (no DOM; Node can import it)
 js/timerRing.js, audio.js, particles.js, confirmDialog.js, icons.js, utils.js
 js/stages/stageN-*.js game and stage logic
@@ -157,7 +157,7 @@ archive/              original single-file app, and the full history doc
   otherwise the array can capture `undefined`.
 - **Id prefix convention.** Each game uses one prefix (`pop`, `inv`, `wheel`,
   `billiards`, `neon`, `fruit`, `hoop`, `whack`, `maze`, `jump`) for all its ids:
-  `popSetup`, `popGame`, `popTurnBanner`, `popTeamInputs`, and so on (`zombie` for Zombie Dash, `dance` for Jelly Dance, `moto` for Jelly Moto, `sled` for Jelly Sledge). The
+  `popSetup`, `popGame`, `popTurnBanner`, `popTeamInputs`, and so on (`zombie` for Zombie Dash, `dance` for Jelly Dance, `road` for Rocket Road, `sled` for Jelly Sledge). The
   shared helpers (`readTeamsFromSetup`, `showGameScreen`, `renderTurnBanner`)
   depend on this.
 - **Content vs logic.** Each content file in `js/content/` holds a
@@ -204,7 +204,7 @@ practice, so every game moved up five (Balloon Pop is stage 11, Zombie
 Dash 22) but kept its file name (`stage6-ballpop.js` etc.). Go by the
 `GAMES` registry and the `<section id="stageN">`, not the file name. The
 new stages' files have no number (`dictation.js`, `gallery.js`,
-`moto.js`, `sledge.js`). Jelly Dance (23), Jelly Moto (24) and Jelly Sledge
+`road.js`, `sledge.js`). Jelly Dance (23), Rocket Road (24) and Jelly Sledge
 (25) were added at the end,
 which needs no renumbering: prefer that.
 
@@ -536,16 +536,27 @@ worst frame, and whether lite mode is on.
   Keep the id and clear it in the stage's cancel function.
 - **Stage 9 is set up once per lesson** (`state.qsStarted`), so answers
   already revealed stay revealed when you move to another stage and back.
-- **Jelly Moto and Jelly Sledge levels must stay beatable.** Both
-  physics modules are DOM-free, so `tests/new-games.spec.js` imports them
-  and checks every level: Moto's `autopilot()` must finish each one with
-  no crash, and each Sledge level's `solution` (three-point curves,
+- **Rocket Road and Jelly Sledge levels must stay beatable.** Both
+  modules are DOM-free, so `tests/new-games.spec.js` imports them and
+  checks every level: Rocket Road's `autopilot()` must come 1st in a
+  30 s turn on every level with few bumps, and beat a car left alone
+  (no input); each Sledge level's `solution` (three-point curves,
   `curveLine`) must reach its star within `ink` and outside `nodraw`.
-  After changing a jump, a gap, gravity, friction or a level, run that
-  file. A Moto jump that is too short for its run-up (a crash after a
-  restart at a flag) is fixed with a boost pad before it; a spring needs
-  a long flat landing; a Sledge level with one obvious shortcut needs a
-  no-draw zone that blocks it.
+  After changing speeds, gaps, the level mix, gravity, friction or a
+  level, run that file. Rocket Road's tracks come from one seeded
+  random sequence, so anything that draws from it (scenery included)
+  reshuffles the whole track. In Jelly Sledge a spring needs a long
+  flat landing, and is checked before solids (a spring lying on a box's
+  top edge never fired otherwise); a level with one obvious shortcut
+  needs a no-draw zone that blocks it.
+- **Rocket Road's cost is its pictures.** Each is drawn once into a
+  small canvas and then scaled, and at 1440p with the CPU slowed 6x the
+  scaled draws were the frame rate (36 to 48fps while driving, others
+  60). What helped: drawing only every other roadside picture and none
+  far off, smaller city buildings, and drawing everything except the
+  cars unsmoothed (`imageSmoothingEnabled = false`, ~8fps in Neon
+  City). Lite mode looks less far and reaches 56-58fps. The road itself
+  (about seven batched fills) is cheap.
 
 ---
 
@@ -562,8 +573,8 @@ npm test                                         # serial (workers: 1); serves o
 | `layout-fit` | every game's play area clears the step bar and footer at 1280x720, 1366x768, 1536x730, and in compact mode |
 | `lessons` | every lesson through every stage; guided practice is one word per chip and accepts its `alts` |
 | `question-banks` | 15+ questions per game per lesson, no repeats in a bank; the deck asks no repeats until a lesson's questions run out |
-| `team-games`, `new-games` | real played turns through the result modal (incl. Jelly Blaster's levels, Jelly Dance hits by key and by autoplay and its Expert moves, Whack's new creatures, the follow-up lines, Jelly Moto: every level finished headless and on the browser autopilot, keys and hold buttons, scoring; Jelly Sledge: every level's stored solution reaches its star within the ink and outside no-draw zones, no level can be won without a line, drawing / no-draw / undo / miss / win / first-go bonus / level per lap) |
-| `gallery` | the Gallery walk board (reveal, step through, answers stay), fit at 1280x720, and its print: six full A4 posters, two answer sheets to a page |
+| `team-games`, `new-games` | real played turns through the result modal (incl. Jelly Blaster's levels, Jelly Dance hits by key and by autoplay and its Expert moves, Whack's new creatures, the follow-up lines, Fruit Ninja's ice fruit slows everything; Rocket Road: every level won from the back headless (and the autopilot beats no input), hops / ramps / boxes / MEGA smashes / lane dodges / leapfrogs, a browser turn on the autopilot, lanes and hops by key, button and tap; Jelly Sledge: every level's stored solution reaches its star within the ink and outside no-draw zones, no level can be won without a line, drawing / no-draw / undo / miss / win / first-go bonus / level per lap) |
+| `gallery` | the Gallery walk board (cards covered until uncovered, Show all / Hide all, reveal, step through, answers stay), fit at 1280x720, and its print: six full A4 posters, two answer sheets to a page |
 | `rounds` | the rounds picker (shared, remembered), rounds x teams turns, the round box, End game in every game |
 | `music` | each game's loop starts with the play and stops with the turn, leaving and restart; the music button |
 | `quality` | lite mode off by default, forced on, auto-triggers, remembered / forgotten, level 2; `?fps` meter; Billiards survives compact mode; Spin Wheel repaints after a resize |

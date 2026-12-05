@@ -1,0 +1,87 @@
+  /* ---- Rocket Road (Stage 24, added 2026-12-04 in place of Jelly Moto) ----
+     Reuses .inv-play-area/.inv-canvas like every canvas game. Only the
+     legend swatches, the Begin-turn placement, the lane / hop buttons
+     and the level picker's difficulty colours are its own. */
+  .road-legend-swatch{ display:block; position:relative; }
+  /* A car from behind. */
+  .road-legend-swatch.car{
+    width:30px; height:20px; border-radius:6px 6px 4px 4px; background:#3A7BD5;
+    box-shadow:inset 0 -5px 0 rgba(0,0,0,0.22);
+  }
+  .road-legend-swatch.car::before{
+    content:''; position:absolute; left:6px; right:6px; top:-7px; height:9px; background:#3A7BD5;
+    clip-path:polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+  }
+  .road-legend-swatch.car::after{
+    content:''; position:absolute; left:2px; right:2px; top:5px; height:4px;
+    background:linear-gradient(90deg, #FF2A2A 0 26%, transparent 26% 74%, #FF2A2A 74%);
+  }
+  .road-legend-swatch.first{
+    width:26px; height:26px; border-radius:50%; background:#FFD23F; box-shadow:inset 0 0 0 3px #E39B00;
+    color:#4A3300; font:900 14px/26px var(--font-display); text-align:center;
+  }
+  .road-legend-swatch.coin{
+    width:24px; height:24px; border-radius:50%; background:#FFC83D; box-shadow:inset 0 0 0 4px #FFC83D, inset 0 0 0 7px #E39B00;
+  }
+  .road-legend-swatch.gem{
+    width:24px; height:26px; background:linear-gradient(135deg, #B4F4FF, #4FD8F5 50%, #1FA8D0);
+    clip-path:polygon(16% 0, 84% 0, 100% 32%, 50% 100%, 0 32%);
+  }
+  /* A hop: an arc arrow over a cone. */
+  .road-legend-swatch.hop{ width:28px; height:26px; }
+  .road-legend-swatch.hop::before{
+    content:''; position:absolute; left:2px; top:2px; width:20px; height:20px; border-radius:50%;
+    border:3px solid #7FE8FF; border-bottom-color:transparent; border-left-color:transparent; transform:rotate(-45deg);
+  }
+  .road-legend-swatch.hop::after{
+    content:''; position:absolute; left:8px; bottom:0; width:10px; height:12px; background:#FF7A1A;
+    clip-path:polygon(50% 0, 100% 100%, 0 100%);
+  }
+  /* A bump: a red starburst. */
+  .road-legend-swatch.bump{
+    width:26px; height:26px; background:#FF6B6B;
+    clip-path:polygon(50% 0, 61% 30%, 95% 20%, 72% 48%, 100% 70%, 64% 70%, 58% 100%, 42% 74%, 12% 92%, 28% 62%, 0 40%, 34% 34%);
+  }
+  /* A ramp. */
+  .road-legend-swatch.ramp{
+    width:30px; height:20px; background:#F2B33D; clip-path:polygon(0 100%, 100% 0, 100% 100%);
+  }
+
+  #roadPlayArea #roadBeginTurnBtn{
+    position:absolute; top:58%; left:50%; transform:translate(-50%,-50%);
+    z-index:23; font-size:clamp(15px,2vh,18px); padding:clamp(10px,1.6vh,16px) clamp(20px,3vw,32px);
+  }
+  .inv-play-area:not(.idle) #roadBeginTurnBtn{ display:none; }
+  .game-hint.road-hint{ top:14%; }
+  #roadPlayArea:not(.idle), #roadCanvas{ touch-action:none; }
+
+  /* Lane buttons bottom left, the hop button bottom right (where thumbs
+     are on a tablet, and a hand reaches on a board). Only while a team
+     is driving. */
+  .road-controls{
+    position:absolute; left:0; right:0; bottom:clamp(8px,1.6vh,16px); z-index:22;
+    display:flex; justify-content:space-between; padding:0 clamp(8px,1.4vw,18px);
+    pointer-events:none;
+  }
+  .inv-play-area.idle .road-controls{ display:none; }
+  .road-pad{ display:flex; gap:clamp(6px,0.8vw,12px); pointer-events:auto; }
+  .road-controls button{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    width:clamp(62px,8.5vh,96px); height:clamp(62px,8.5vh,96px); border-radius:50%;
+    border:2px solid rgba(255,255,255,0.75); background:rgba(20,26,40,0.45); color:#FFFFFF;
+    font:800 clamp(10px,1.3vh,13px)/1.1 var(--font-display); cursor:pointer;
+    touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  }
+  .road-controls button .road-ctl-icon{ width:44%; height:auto; display:block; }
+  .road-controls button .road-ctl-icon svg{ width:100%; height:auto; display:block; }
+  .road-controls button.road-hop{ background:rgba(255,159,28,0.65); width:clamp(72px,10vh,110px); height:clamp(72px,10vh,110px); }
+  .road-controls button.held{ background:#FFFFFF; color:#1E2433; transform:scale(0.95); }
+
+  /* Level buttons coloured by difficulty, as in Zombie Dash. */
+  .game-picker.road-level-picker{ top:clamp(54px,10%,86px); bottom:auto; }
+  .road-level-picker button.lvl-easy{ border-color:rgba(124,255,178,0.7); }
+  .road-level-picker button.lvl-medium{ border-color:rgba(255,200,61,0.75); }
+  .road-level-picker button.lvl-hard{ border-color:rgba(255,107,107,0.8); }
+  .road-level-picker button.lvl-easy.active{ background:#7CFFB2; border-color:#7CFFB2; color:#0B3F2A; }
+  .road-level-picker button.lvl-medium.active{ background:#FFC83D; border-color:#FFC83D; color:#4A3300; }
+  .road-level-picker button.lvl-hard.active{ background:#FF6B6B; border-color:#FF6B6B; color:#4A0A0A; }

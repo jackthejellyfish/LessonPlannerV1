@@ -133,14 +133,15 @@ export const TUNES = {
     bass: 'r . r . r . o .', bassWave: 'sawtooth', bassPeak: 0.16,
     drums: { kick: [0, 8], snare: [4, 12], hat: EVERY_8TH }, hatV: 0.5
   },
-  // Jelly Moto: stunt-show rock, a chugging bass under a big riff.
-  moto: {
-    bpm: 150, root: 64, scale: PENTA_MINOR, chords: [1, 1, 4, 5],
-    lead: ['1 . 1 2 3 . 2 1', '5 . . 4 3 . . .', '1 . 1 2 3 . 5 6', '5 . 4 . 3 . 2 .'],
-    leadInst: 'lead', leadWave: 'sawtooth', leadPeak: 0.045,
-    stabs: [0, 6], stabWave: 'square', stabPeak: 0.02,
-    bass: 'r r o r r r o r', bassWave: 'sawtooth', bassPeak: 0.15,
-    drums: { kick: [0, 6, 8, 10], snare: [4, 12], hat: EVERY_8TH }
+  // Rocket Road: a bright arcade driving tune, a bouncing octave bass
+  // and four-on-the-floor kicks.
+  road: {
+    bpm: 144, root: 62, scale: MAJOR, chords: [1, 5, 6, 4],
+    lead: ['3 . 5 . 8 . 7 5', '7 . . 5 . . 2 .', '3 . 5 . 6 . 5 3', '4 . . . 4 5 6 .'],
+    leadInst: 'lead', leadWave: 'square', leadPeak: 0.045,
+    stabs: [2, 6, 10, 14], stabWave: 'triangle', stabPeak: 0.022,
+    bass: 'r o r o r o r o', bassWave: 'sawtooth', bassPeak: 0.14,
+    drums: { kick: [0, 4, 8, 12], snare: [4, 12], hat: EVERY_8TH }, hatV: 0.6
   },
   // Jelly Sledge: a winter tune, sleigh-bell hats and a music-box top.
   sled: {

@@ -191,8 +191,8 @@
   .step.active .step-label{ color:var(--ink); font-weight:600; }
   /* 22 steps since 2026-12-02 (Jelly Dance): at 56px each they need
      1232px, so on a 1280-1500px screen the last step ran under the
-     corner buttons. 25 since 2026-12-04 (Gallery walk, Jelly Moto, Jelly
-     Sledge): 52px above (25 x 52 fits the 1330px the bar has beside the
+     corner buttons. 25 since 2026-12-04 (Gallery walk, Jelly Moto - now Rocket
+     Road - and Jelly Sledge): 52px above (25 x 52 fits the 1330px the bar has beside the
      buttons) and 46px here (1150 of the 1170px at 1280).
      The longest one-word labels set the floor: "Controlled" and
      "Questions" are about 58px at 12px, wider than a step, so the

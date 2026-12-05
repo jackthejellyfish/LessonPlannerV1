@@ -14,13 +14,22 @@ async function openGallery(page, lesson = 0){
   await expect(page.locator('#stage10')).toBeVisible();
 }
 
-test('board: open a station, reveal its answer, step through, back to all six', async ({ page }) => {
+test('board: cards start covered; uncover one, open it, reveal its answer, step through, show / hide all', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await openGallery(page);
 
+  // The cards start covered (the class has to find them on the walls):
+  // the first tap uncovers one, the next opens it big.
   await expect(page.locator('.gw-card')).toHaveCount(6);
+  await expect(page.locator('.gw-card.shown')).toHaveCount(0);
+  await expect(page.locator('.gw-card').nth(2).locator('.gw-card-q')).toBeHidden();
+  await expect(page.locator('.gw-card').nth(2).locator('.gw-cover-num')).toHaveText('3');
+  await page.locator('.gw-card').nth(2).click();
+  await expect(page.locator('#galleryOverview')).toBeVisible();
+  await expect(page.locator('.gw-card').nth(2).locator('.gw-card-q')).toBeVisible();
+  await expect(page.locator('.gw-card.shown')).toHaveCount(1);
   await page.locator('.gw-card').nth(2).click();
   await expect(page.locator('#galleryCheck')).toBeVisible();
   await expect(page.locator('#galleryNum')).toHaveText('Station 3 of 6');
@@ -42,6 +51,14 @@ test('board: open a station, reveal its answer, step through, back to all six', 
   await expect(page.locator('#galleryOverview')).toBeVisible();
   await expect(page.locator('.gw-card').nth(2)).toHaveClass(/revealed/);
   await expect(page.locator('.gw-card.revealed')).toHaveCount(1);
+  // Stations opened big are uncovered too (3, 4 and 6); Show all / Hide all.
+  await expect(page.locator('.gw-card.shown')).toHaveCount(3);
+  await expect(page.locator('#galleryShowAllBtn')).toHaveText('Show all');
+  await page.click('#galleryShowAllBtn');
+  await expect(page.locator('.gw-card.shown')).toHaveCount(6);
+  await expect(page.locator('#galleryShowAllBtn')).toHaveText('Hide all');
+  await page.click('#galleryShowAllBtn');
+  await expect(page.locator('.gw-card.shown')).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });

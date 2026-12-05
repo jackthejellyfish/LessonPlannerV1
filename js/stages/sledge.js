@@ -339,7 +339,7 @@ function puff(x, y, n){
 function trail(){
   const r = game.run;
   if(!r || !r.contact || Math.hypot(r.vx, r.vy) < 14 || Math.random() < 0.55) return;
-  particles.push({ x: r.x - Math.cos(r.ang) * 2, y: r.y + SLED_R * 0.8, vx: -r.vx * 0.004, vy: -0.06 - Math.random() * 0.08,
+  particles.push({ x: r.x - Math.cos(r.ang) * 1.4, y: r.y + SLED_R * 0.8, vx: -r.vx * 0.004, vy: -0.06 - Math.random() * 0.08,
     size: 0.6 + Math.random() * 0.6, alpha: 0.8, decay: 0.04, color: '#FFFFFF' });
 }
 
@@ -671,7 +671,7 @@ function renderSledCanvas(now = performance.now()){
 
   // The class's lines.
   ctx.strokeStyle = t.line;
-  ctx.lineWidth = 1.1;
+  ctx.lineWidth = 0.85;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -856,9 +856,11 @@ function drawSledge(ctx, x, y, ang, color, now, flying){
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(ang);
-  // Drawn bigger than the sledge's circle (so it reads on a board),
-  // lifted so the runners still sit on the line.
-  ctx.scale(1.5, 1.5);
+  // The art is drawn for a sledge of radius 1.2 (smaller since
+  // 2026-12-04, so there's more room to draw), lifted so the runners
+  // sit on the line.
+  const art = SLED_R / 1.2;
+  ctx.scale(art, art);
   ctx.translate(0, -0.3);
   // Scarf, streaming behind.
   ctx.strokeStyle = color;
@@ -1073,4 +1075,4 @@ wireTeamManagementButtons({
 
 document.getElementById('sledBackBtn').addEventListener('click', () => goToStage(24));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('motoNextStageBtn').addEventListener('click', () => goToStage(25));
+document.getElementById('roadNextStageBtn').addEventListener('click', () => goToStage(25));

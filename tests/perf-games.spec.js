@@ -97,10 +97,15 @@ async function beginTurn(page, prefix) {
   if (prefix === 'whack') await page.click('#whackGoBtn');
   // Star Defender asks "play now or bank the time?" before its round.
   if (prefix === 'inv') await page.click('#confirmOkBtn');
-  // Jelly Moto: ride on the autopilot (the world scrolling is the cost).
+  // Rocket Road: drive on the autopilot (the road and its pictures are the cost).
   // Jelly Sledge: lay down the level's solution and go (a run, not the
   // drawing screen).
-  if (prefix === 'moto') await page.evaluate(async () => (await import('/js/stages/moto.js')).debugMotoAutopilot(true));
+  if (prefix === 'road') {
+    await page.evaluate(async () => (await import('/js/stages/road.js')).debugRoadAutopilot(true));
+    // Past the 3-2-1 (a still car) to the driving.
+    await expect.poll(async () => (await page.evaluate(async () => (await import('/js/stages/road.js')).debugRoadInternals())).driving, { timeout: 8000 }).toBe(true);
+    await page.waitForTimeout(1500);
+  }
   if (prefix === 'sled') {
     await page.evaluate(async () => (await import('/js/stages/sledge.js')).debugSledSolve());
     await page.click('#sledGoBtn');
@@ -120,7 +125,7 @@ const GAMES = [
   { name: 'Ninja Jump',    step: 20, prefix: 'jump' },
   { name: 'Zombie Dash',   step: 21, prefix: 'zombie' },
   { name: 'Jelly Dance',   step: 22, prefix: 'dance' },
-  { name: 'Jelly Moto',    step: 23, prefix: 'moto' },
+  { name: 'Rocket Road',   step: 23, prefix: 'road' },
   { name: 'Jelly Sledge',  step: 24, prefix: 'sled' },
 ];
 

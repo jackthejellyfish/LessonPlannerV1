@@ -886,108 +886,191 @@ test('Fruit Ninja: bananas and kiwis are thrown too', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-/* ---- Jelly Moto (2026-12-04) ----
-   A stunt bike, side-on, across eight levels of jumps, springs and
-   boosts. The physics and levels are in js/motoSim.js (no page), with
-   an autopilot: full gas, leaning to match the ground ahead. */
-const motoInternals = (page) => page.evaluate(async () => (await import('/js/stages/moto.js')).debugMotoInternals());
-
-test('Jelly Moto: every level can be ridden to the finish, with stars, flips possible', async ({ page }) => {
-  await page.goto('/index.html');
-  const runs = await page.evaluate(async () => {
-    const M = await import('/js/motoSim.js');
-    const out = M.LEVELS.map((def) => {
-      const ride = M.createRide(M.build(def));
-      let t = null;
-      for (let i = 0; i < 45 / M.STEP && t === null; i++) for (const e of M.stepRide(ride, M.autopilot(ride))) if (e.type === 'finish') t = e.t;
-      return { id: def.id, t, crashes: ride.crashes, stars: ride.stars.size, of: ride.lv.stars.length, airs: ride.airs };
-    });
-    // Holding lean back in the air off a big jump turns the bike over: a flip.
-    const ride = M.createRide(M.build({ id: 'flip', ops: [['flat', 40], ['jump', 'XL'], ['flat', 60], ['finish'], ['flat', 40]] }));
-    let flips = 0;
-    for (let i = 0; i < 8 / M.STEP; i++) {
-      const b = ride.bike;
-      const inp = b.offGround > 0.05 && b.air < 0.85 ? { gas: true, back: true } : M.autopilot(ride);
-      for (const e of M.stepRide(ride, inp)) if (e.type === 'flip') flips += e.turns;
-    }
-    return { out, flips };
+/* ---- Fruit Ninja: the ice fruit (2026-12-04) ----
+   Like Balloon Pop's ice balloon: slicing it (+1) slows the fruit to 35%
+   for 3.5 seconds, with a frosty edge on the play area. */
+test('Fruit Ninja: slicing the ice fruit slows everything down for a few seconds', async ({ page }) => {
+  test.setTimeout(40000);
+  const errors = watchErrors(page);
+  await openGame(page, 16, 'fruit');
+  // The first one is thrown 2-3 seconds in; wait until it is well up the screen.
+  await expect.poll(async () => page.evaluate(async () => {
+    const { state } = await import('/js/state.js');
+    return state.fruitShapes.some((s) => s.type === 'ice' && !s.half && s.y < 70);
+  }), { timeout: 8000, intervals: [50] }).toBe(true);
+  const box = await page.locator('#fruitCanvas').boundingBox();
+  const ice = await page.evaluate(async () => {
+    const { state } = await import('/js/state.js');
+    const s = state.fruitShapes.find((f) => f.type === 'ice' && !f.half);
+    return { x: s.x, y: s.y };
   });
-  expect(runs.out).toHaveLength(8);
-  for (const r of runs.out) {
-    expect(r.t, `${r.id}: finished`).not.toBeNull();
-    expect(r.t, `${r.id}: inside a 45 s turn with time to spare`).toBeLessThan(35);
-    expect(r.crashes, `${r.id}: no crashes on the autopilot`).toBe(0);
-    expect(r.stars, `${r.id}: most stars on the way`).toBeGreaterThanOrEqual(r.of - 1);
-    expect(r.airs, `${r.id}: big air`).toBeGreaterThan(0);
-  }
-  expect(runs.flips, 'a held lean flips the bike').toBeGreaterThanOrEqual(1);
+  const y = box.y + box.height * ice.y / 100;
+  await page.mouse.move(box.x + box.width * Math.max(1, ice.x - 14) / 100, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move(box.x + box.width * Math.min(99, ice.x - 14 + i * 28 / 6) / 100, y);
+  await page.mouse.up();
+  await expect(page.locator('#fruitPlayArea')).toHaveClass(/ice-active/);
+
+  // Fruit now moves at about a third of its speed.
+  const ratio = await page.evaluate(async () => {
+    const { state } = await import('/js/state.js');
+    const s = state.fruitShapes.find((f) => !f.half && Math.abs(f.vx) > 3);
+    if (!s) return null;
+    const x0 = s.x, t0 = performance.now();
+    await new Promise((r) => setTimeout(r, 400));
+    return (s.x - x0) / (s.vx * (performance.now() - t0) / 1000);
+  });
+  if (ratio !== null) expect(ratio).toBeLessThan(0.5);
+  await expect(page.locator('#fruitPlayArea')).not.toHaveClass(/ice-active/, { timeout: 5000 });
+  expect(errors).toEqual([]);
 });
 
-test('Jelly Moto: ride to the finish for points; keys and buttons drive; leaving stops it', async ({ page }) => {
+/* ---- Rocket Road (2026-12-04, in place of Jelly Moto) ----
+   A behind-the-car road in fake 3D: the car drives itself, the team
+   changes lane and hops. Overtake five cars for 1st; coins, gems, ramp
+   flips, ? boxes. The track and the rules are in js/roadSim.js (no
+   page), with an autopilot. */
+const roadInternals = (page) => page.evaluate(async () => (await import('/js/stages/road.js')).debugRoadInternals());
+
+test('Rocket Road: every level can be won from the back, and hops, ramps, boxes and smashes work', async ({ page }) => {
+  await page.goto('/index.html');
+  const runs = await page.evaluate(async () => {
+    const R = await import('/js/roadSim.js');
+    const turn = (i, drive) => {
+      const race = R.createRace(R.buildTrack(i));
+      for (let n = 0; n < 30 / R.STEP; n++) R.stepRace(race, drive ? R.autopilot(race) : {});
+      return { score: race.score, place: race.place, counts: race.counts };
+    };
+    const levels = R.LEVELS.map((def, i) => ({ id: def.id, auto: turn(i, true), idle: turn(i, false) }));
+
+    // One thing on an empty road, the car already at full speed in the
+    // middle lane; `drive` gives each step's input. Returns the events.
+    const test = (things, drive = () => ({}), setup = () => {}, secs = 3) => {
+      const tr = R.buildTrack(0);
+      const race = R.createRace(tr);
+      race.rivals = [];
+      race.things = things.map((t, id) => ({ id, done: false, x: R.LANES[1], z0: t.z, ...t }));
+      race.car.speed = tr.topV;
+      setup(race);
+      const seen = [];
+      for (let n = 0; n < secs / R.STEP; n++) for (const e of R.stepRace(race, drive(race))) seen.push(e.type);
+      return { seen, race };
+    };
+    const ahead = 4000;
+    // Hop when the thing is the top of a hop away.
+    const hopAt = (race, z) => ({ hop: !race.car.air && z - race.car.z < race.car.speed * 0.37 });
+    const cone = { type: 'block', kind: 'cone', z: ahead };
+    const hopped = test([cone], (race) => hopAt(race, ahead));
+    const bumped = test([cone]);
+    const mega = test([cone], () => ({}), (race) => { race.car.megaT = 5; });
+    const ramp = test([{ type: 'ramp', kind: 'ramp', z: ahead }]);
+    const box = test([{ type: 'box', kind: 'box', z: ahead, h: 200 }], () => ({}), () => {}, 1.5);
+    const dodged = test([cone], (race) => ({ lane: race.car.lane === 1 ? -1 : 0 }));
+    // A slow car right ahead: hop over it (a leapfrog), or drive round it.
+    const rival = (race) => { race.rivals = [{ id: 0, z: 1500, lane: 1, x: R.LANES[1], speed: race.track.topV * 0.6, hue: 0, spinT: 0, passed: false, ahead: true, laneT: 99 }]; };
+    const gap = (race) => race.rivals[0].z - race.car.z;
+    const leap = test([], (race) => ({ hop: !race.car.air && gap(race) < (race.car.speed - race.rivals[0].speed) * 0.37 }), rival);
+    const round = test([], (race) => ({ lane: race.car.lane === 1 ? 1 : 0 }), rival);
+    return {
+      levels,
+      hopped: hopped.seen, bumped: bumped.seen, mega: mega.seen, ramp: ramp.seen, box: { seen: box.seen, mega: box.race.car.megaT, rocket: box.race.car.rocketT },
+      dodged: { seen: dodged.seen, x: dodged.race.car.x, left: R.LANES[0] },
+      leap: { seen: leap.seen, place: leap.race.place }, round: { seen: round.seen, place: round.race.place }
+    };
+  });
+  expect(runs.levels).toHaveLength(8);
+  for (const l of runs.levels) {
+    expect(l.auto.place, `${l.id}: the autopilot comes 1st`).toBe(1);
+    expect(l.auto.counts.overtake, `${l.id}: all five cars overtaken`).toBe(5);
+    expect(l.auto.counts.spin, `${l.id}: hardly any bumps`).toBeLessThanOrEqual(3);
+    expect(l.auto.score, `${l.id}: a good score`).toBeGreaterThanOrEqual(50);
+    expect(l.auto.score, `${l.id}: driving beats doing nothing`).toBeGreaterThan(l.idle.score);
+  }
+  expect(runs.hopped, 'a hop clears a cone').toContain('hop');
+  expect(runs.hopped).not.toContain('spin');
+  expect(runs.bumped, 'driving into it spins the car').toContain('spin');
+  expect(runs.mega, 'a MEGA car smashes it').toContain('smash');
+  expect(runs.mega).not.toContain('spin');
+  expect(runs.ramp, 'a ramp: up, a flip, and down').toEqual(expect.arrayContaining(['ramp', 'stunt', 'land']));
+  expect(runs.box.seen).toContain('power');
+  expect(runs.box.mega + runs.box.rocket, 'a ? box gives MEGA or ROCKET').toBeGreaterThan(0);
+  expect(runs.dodged.seen, 'changing lane misses it').not.toContain('spin');
+  expect(runs.dodged.x).toBeCloseTo(runs.dodged.left, 1);
+  expect(runs.leap.seen, 'hopping over a car').toEqual(expect.arrayContaining(['leapfrog', 'overtake', 'first']));
+  expect(runs.leap.place).toBe(1);
+  expect(runs.round.seen, 'or overtaking in the next lane').toEqual(expect.arrayContaining(['overtake', 'first']));
+  expect(runs.round.seen).not.toContain('spin');
+});
+
+test('Rocket Road: a turn drives itself to points; keys, buttons and taps steer and hop; leaving stops it', async ({ page }) => {
   test.setTimeout(120000);
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
   await page.locator('.step').nth(23).evaluate((el) => el.click());
-  await page.click('#motoNewGameBtn');
-  await page.click('#motoStartBtn');
+  await page.click('#roadNewGameBtn');
+  await page.click('#roadStartBtn');
   await page.waitForTimeout(250);
-  await expect(page.locator('#motoLevels [data-level]')).toHaveCount(8);
-  await expect(page.locator('#motoLevels [data-level="0"]')).toHaveClass(/active/);
+  await expect(page.locator('#roadLevels [data-level]')).toHaveCount(8);
+  await expect(page.locator('#roadLevels [data-level="0"]')).toHaveClass(/active/);
 
-  // Team 1 on the autopilot: GO after the countdown, then to the finish.
-  await page.evaluate(async () => (await import('/js/stages/moto.js')).debugMotoAutopilot(true));
-  await page.click('#motoBeginTurnBtn');
+  // Team 1 on the autopilot: GO after the countdown, then 30 seconds.
+  await page.evaluate(async () => (await import('/js/stages/road.js')).debugRoadAutopilot(true));
+  await page.click('#roadBeginTurnBtn');
   await answerAll(page);
-  await expect(page.locator('#motoPlayArea')).not.toHaveClass(/idle/);
-  await expect(page.locator('#motoControls')).toBeVisible();
-  expect((await motoInternals(page)).riding).toBe(false);
+  await expect(page.locator('#roadPlayArea')).not.toHaveClass(/idle/);
+  await expect(page.locator('#roadControls')).toBeVisible();
+  expect((await roadInternals(page)).driving, 'a countdown first').toBe(false);
   await page.waitForTimeout(6000);
-  const mid = await motoInternals(page);
-  expect(mid.riding).toBe(true);
+  const mid = await roadInternals(page);
+  expect(mid.driving).toBe(true);
   expect(mid.engine, 'the engine hums').toBe(true);
-  expect(mid.x, 'the bike rides on').toBeGreaterThan(40);
+  expect(mid.z, 'the car drives on').toBeGreaterThan(2000);
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 45000 });
-  const done = await motoInternals(page);
-  expect(done.finished, 'over the line').toBe(true);
-  expect(done.stars, 'stars on the way').toBeGreaterThan(2);
-  expect(done.checks, 'checkpoints passed').toBeGreaterThan(0);
-  // +10 for the finish, at least +1 for time left, and the rest.
-  expect(done.score).toBeGreaterThanOrEqual(11 + done.stars + done.checks + done.airs);
-  expect(Number(await page.locator('#motoScoreDisplay').textContent())).toBe(done.score);
+  const done = await roadInternals(page);
+  expect(done.counts.overtake, 'cars overtaken').toBeGreaterThan(1);
+  expect(done.counts.coin, 'coins picked up').toBeGreaterThan(5);
+  expect(done.score).toBeGreaterThan(20);
+  expect(Number(await page.locator('#roadScoreDisplay').textContent())).toBe(done.score);
   expect(done.engine, 'the engine stops with the turn').toBe(false);
-  await page.click('#motoNextTeamBtn');
+  await page.click('#roadNextTeamBtn');
+  await expect(page.locator('#roadTeamList')).toContainText(String(done.score));
 
-  // Team 2 drives: the right arrow is gas, the left arrow brakes, and
-  // the Gas button on the board works the same.
-  await page.evaluate(async () => (await import('/js/stages/moto.js')).debugMotoAutopilot(false));
-  await page.click('#motoBeginTurnBtn');
+  // Team 2 drives by hand.
+  await page.evaluate(async () => (await import('/js/stages/road.js')).debugRoadAutopilot(false));
+  await page.click('#roadBeginTurnBtn');
   await answerAll(page);
-  await expect.poll(async () => (await motoInternals(page)).riding, { timeout: 8000 }).toBe(true);
-  const x0 = (await motoInternals(page)).x;
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(800);
-  await page.keyboard.up('ArrowRight');
-  const x1 = (await motoInternals(page)).x;
-  expect(x1, 'gas moves the bike').toBeGreaterThan(x0 + 5);
-  await page.keyboard.down('ArrowLeft');
-  await page.waitForTimeout(1200);
-  await page.keyboard.up('ArrowLeft');
-  expect(Math.abs((await motoInternals(page)).speed), 'the brake stops it').toBeLessThan(4);
-  const gas = page.locator('#motoControls [data-ctl="gas"]');
-  const gb = await gas.boundingBox();
-  const x2 = (await motoInternals(page)).x;
-  await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
-  await page.mouse.down();
-  await expect(gas).toHaveClass(/held/);
-  await page.waitForTimeout(800);
-  await page.mouse.up();
-  await expect(gas).not.toHaveClass(/held/);
-  expect((await motoInternals(page)).x, 'the Gas button moves the bike').toBeGreaterThan(x2 + 5);
+  await expect.poll(async () => (await roadInternals(page)).driving, { timeout: 8000 }).toBe(true);
+  // (An empty road, so no bump gets in the way of the steering.)
+  expect(await page.evaluate(async () => (await import('/js/stages/road.js')).debugRoadClear())).toBe(true);
+  const lane = async () => (await roadInternals(page)).lane;
+  expect(await lane()).toBe(1);
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(lane, { timeout: 2000 }).toBe(0);
+  await page.keyboard.press('d');
+  await page.keyboard.press('d');
+  await expect.poll(lane, { timeout: 2000 }).toBe(2);
+  // The Left button on the board.
+  const leftBtn = page.locator('#roadControls [data-ctl="left"]');
+  await leftBtn.dispatchEvent('pointerdown');
+  await expect(leftBtn).toHaveClass(/held/);
+  await expect.poll(lane, { timeout: 2000 }).toBe(1);
+  // Tapping the right of the road.
+  const box = await page.locator('#roadCanvas').boundingBox();
+  await page.mouse.click(box.x + box.width * 0.85, box.y + box.height * 0.7);
+  await expect.poll(lane, { timeout: 2000 }).toBe(2);
+  // A hop: up arrow, then the Hop button.
+  const airborne = async () => (await roadInternals(page)).air;
+  await expect.poll(airborne, { timeout: 3000 }).toBe(null);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(airborne, { timeout: 1000, intervals: [30] }).not.toBe(null);
+  await expect.poll(airborne, { timeout: 3000 }).toBe(null);
+  await page.locator('#roadControls [data-ctl="hop"]').dispatchEvent('pointerdown');
+  await expect.poll(airborne, { timeout: 1000, intervals: [30] }).not.toBe(null);
 
   // Leaving mid-turn stops the turn and the engine at once.
   await page.locator('.step').nth(21).evaluate((el) => el.click());
-  const left = await motoInternals(page);
+  const left = await roadInternals(page);
   expect(left.active).toBe(false);
   expect(left.engine).toBe(false);
   expect(errors).toEqual([]);
@@ -1050,8 +1133,8 @@ test('Jelly Sledge: draw within the ink, not in the no-draw boxes; undo; go, mis
     for (const p of pts.slice(1)) await page.mouse.move(...at(...p), { steps: 4 });
     await page.mouse.up();
   };
-  // Starting in the sea draws nothing.
-  await draw([[80, 30], [90, 40]]);
+  // Starting over the sea draws nothing.
+  await draw([[80, 50], [90, 60]]);
   expect((await sledInternals(page)).lines).toBe(0);
   // A line on the left: it counts against the ink.
   await draw([[22, 24], [35, 34], [48, 44]]);

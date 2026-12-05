@@ -118,21 +118,21 @@ test('the last stage has a Finish button that returns to the lesson picker', asy
   await page.click('.lesson-card >> nth=0');
   const steps = page.locator('.step');
   // Zombie Dash leads on to Jelly Dance (2026-12-02), Jelly Dance to
-  // Jelly Moto and Jelly Moto to Jelly Sledge (2026-12-04), which has
-  // the Finish.
+  // Rocket Road (was Jelly Moto) and Rocket Road to Jelly Sledge
+  // (2026-12-04), which has the Finish.
   await steps.nth(21).evaluate((el) => el.click());
   await page.locator('#zombieNextStageBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage23')).not.toHaveClass(/hidden/);
   await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
-  await page.locator('#motoBackBtn').evaluate((el) => el.click());
+  await page.locator('#roadBackBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage23')).not.toHaveClass(/hidden/);
   await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#motoNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#roadNextStageBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
   await page.locator('#sledBackBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
-  await page.locator('#motoNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#roadNextStageBtn').evaluate((el) => el.click());
   await page.locator('#sledFinishBtn').evaluate((el) => el.click());
   await expect(page.locator('#lessonSelect')).not.toHaveClass(/hidden/);
   await expect(page.locator('#wrap')).toHaveClass(/hidden/);

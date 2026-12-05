@@ -97,7 +97,7 @@ test('the music button turns it off mid-turn, back on, and is remembered', async
 test('every game has its own tune', async ({ page }) => {
   await page.goto('/index.html');
   const keys = await page.evaluate(async () => Object.keys((await import('/js/music.js')).TUNES));
-  for (const k of ['pop', 'inv', 'wheel', 'billiards', 'neon', 'fruit', 'hoop', 'whack', 'maze', 'jump', 'zombie', 'moto', 'sled']) {
+  for (const k of ['pop', 'inv', 'wheel', 'billiards', 'neon', 'fruit', 'hoop', 'whack', 'maze', 'jump', 'zombie', 'road', 'sled']) {
     expect(keys, k).toContain(k);
   }
 });

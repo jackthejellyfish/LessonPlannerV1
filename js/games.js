@@ -32,7 +32,7 @@ import { cancelMazeRound, renderMazeTeamInputs, ensureMazeLayout } from './stage
 import { cancelJumpRound, renderJumpTeamInputs, ensureJumpLayout } from './stages/stage16-ninjajump.js';
 import { cancelZombieRound, renderZombieTeamInputs, ensureZombieLayout } from './stages/stage17-zombies.js';
 import { cancelDanceRound, renderDanceTeamInputs, ensureDanceLayout } from './stages/jellydance.js';
-import { cancelMotoRound, renderMotoTeamInputs, ensureMotoLayout } from './stages/moto.js';
+import { cancelRoadRound, renderRoadTeamInputs, ensureRoadLayout } from './stages/road.js';
 import { cancelSledRound, renderSledTeamInputs, ensureSledLayout } from './stages/sledge.js';
 import { stopGameMusic } from './music.js';
 
@@ -49,7 +49,7 @@ export const GAMES = [
   { stage: 21, prefix: 'jump',      ensureLayout: ensureJumpLayout,      cancelRound: cancelJumpRound,      renderTeamInputs: renderJumpTeamInputs },
   { stage: 22, prefix: 'zombie',    ensureLayout: ensureZombieLayout,    cancelRound: cancelZombieRound,    renderTeamInputs: renderZombieTeamInputs },
   { stage: 23, prefix: 'dance',     ensureLayout: ensureDanceLayout,     cancelRound: cancelDanceRound,     renderTeamInputs: renderDanceTeamInputs },
-  { stage: 24, prefix: 'moto',      ensureLayout: ensureMotoLayout,      cancelRound: cancelMotoRound,      renderTeamInputs: renderMotoTeamInputs },
+  { stage: 24, prefix: 'road',      ensureLayout: ensureRoadLayout,      cancelRound: cancelRoadRound,      renderTeamInputs: renderRoadTeamInputs },
   { stage: 25, prefix: 'sled',      ensureLayout: ensureSledLayout,      cancelRound: cancelSledRound,      renderTeamInputs: renderSledTeamInputs }
 ];
 

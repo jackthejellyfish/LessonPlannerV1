@@ -36,6 +36,30 @@
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
   }
   .gw-card-a{ display:none; font-weight:700; color:var(--success); font-size:clamp(12px,1.7vh,16px); line-height:1.2; }
+  /* Covered until the teacher shows it: the class has to find it on the
+     wall. The picture stays in the page underneath (same card size). */
+  .gw-card-cover{
+    position:absolute; inset:0; border-radius:12px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(4px,1vh,10px);
+    background:
+      repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 7%, transparent) 0 12px, transparent 12px 24px),
+      color-mix(in srgb, var(--primary) 5%, var(--surface));
+    text-align:center; padding:8px;
+  }
+  .gw-cover-num{
+    width:clamp(48px,9vh,96px); height:clamp(48px,9vh,96px); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--surface); border:3px dashed color-mix(in srgb, var(--primary) 55%, var(--line));
+    color:var(--primary); font-family:var(--font-display); font-weight:800; font-size:clamp(26px,5.4vh,56px);
+  }
+  .gw-cover-text{ font-weight:700; color:var(--ink); font-size:clamp(12px,1.8vh,18px); line-height:1.2; }
+  .gw-card:not(.shown) .gw-card-pic, .gw-card:not(.shown) .gw-card-q{ visibility:hidden; }
+  .gw-card.shown .gw-card-cover{ display:none; }
+  .gw-card:not(.shown) .gw-card-num{ display:none; }
+  .gw-card.uncovering .gw-card-pic, .gw-card.uncovering .gw-card-q{ animation:gw-uncover .35s ease-out; }
+  @keyframes gw-uncover{ from{ opacity:0; transform:scale(0.96); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){ .gw-card.uncovering .gw-card-pic, .gw-card.uncovering .gw-card-q{ animation:none; } }
+  .gw-head-btns{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
   .gw-card.revealed{ border-color:color-mix(in srgb, var(--success) 50%, var(--line)); }
   .gw-card.revealed .gw-card-num{ background:var(--success); }
   .gw-card.revealed .gw-card-a{ display:block; }

@@ -75,8 +75,8 @@
     <link rel="modulepreload" href="js/stages/stage16-ninjajump.js" />
     <link rel="modulepreload" href="js/stages/stage17-zombies.js" />
     <link rel="modulepreload" href="js/stages/jellydance.js" />
-    <link rel="modulepreload" href="js/motoSim.js" />
-    <link rel="modulepreload" href="js/stages/moto.js" />
+    <link rel="modulepreload" href="js/roadSim.js" />
+    <link rel="modulepreload" href="js/stages/road.js" />
     <link rel="modulepreload" href="js/sledgeSim.js" />
     <link rel="modulepreload" href="js/stages/sledge.js" />
     <link rel="modulepreload" href="js/stages/stage2-rules.js" />
@@ -125,7 +125,7 @@
     <link rel="stylesheet" href="css/stage16-ninjajump.css" />
     <link rel="stylesheet" href="css/stage17-zombies.css" />
     <link rel="stylesheet" href="css/jellydance.css" />
-    <link rel="stylesheet" href="css/moto.css" />
+    <link rel="stylesheet" href="css/road.css" />
     <link rel="stylesheet" href="css/sledge.css" />
     <link rel="stylesheet" href="css/fullscreen-game.css" />
     <link rel="stylesheet" href="css/print.css" />
@@ -584,7 +584,10 @@
             <div class="act-panel">
               <div class="act-panel-head">
                 <h3>The six pictures</h3>
-                <button class="btn btn-primary" id="galleryCheckBtn" type="button">Check the answers →</button>
+                <div class="gw-head-btns">
+                  <button class="btn btn-ghost" id="galleryShowAllBtn" type="button">Show all</button>
+                  <button class="btn btn-primary" id="galleryCheckBtn" type="button">Check the answers →</button>
+                </div>
               </div>
               <ol class="gw-grid" id="galleryGrid"></ol>
             </div>
@@ -1591,23 +1594,23 @@
           <button class="btn btn-ghost" id="danceBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="danceNextStageBtn" type="button">Next: Jelly Moto →</button>
+            <button class="btn btn-primary" id="danceNextStageBtn" type="button">Next: Rocket Road →</button>
           </div>
         </div>
       </section>
       <section class="stage hidden" id="stage24">
-        <h2>Jelly Moto</h2>
+        <h2>Rocket Road</h2>
         <div class="stage-body">
-          <div id="motoSetup"></div>
+          <div id="roadSetup"></div>
 
-          <div id="motoGame" class="hidden pop-game-layout">
+          <div id="roadGame" class="hidden pop-game-layout">
             <div class="pop-sidebar">
-              <ul class="pop-team-list" id="motoTeamList"></ul>
+              <ul class="pop-team-list" id="roadTeamList"></ul>
               <div class="pop-turn-box">
-                <span id="motoTurnBanner"></span>
+                <span id="roadTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="motoResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="motoChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset" id="roadResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="roadChangeTeamsBtn" type="button">Change teams</button>
                 </div>
               </div>
             </div>
@@ -1617,52 +1620,50 @@
                 <div class="pop-hud">
                   <div>
                     <span class="pop-hud-label">Time left</span
-                    ><span class="pop-hud-num" id="motoTimeDisplay">--</span>
+                    ><span class="pop-hud-num" id="roadTimeDisplay">--</span>
                   </div>
                   <div>
                     <span class="pop-hud-label">Score</span
-                    ><span class="pop-hud-num" id="motoScoreDisplay">0</span>
+                    ><span class="pop-hud-num" id="roadScoreDisplay">0</span>
                   </div>
                 </div>
                 <div class="timer-bar-track">
-                  <div class="timer-bar-fill" id="motoTimerFill"></div>
+                  <div class="timer-bar-fill" id="roadTimerFill"></div>
                 </div>
               </div>
 
-              <div id="motoPlayArea" class="inv-play-area moto-play-area idle">
-                <canvas id="motoCanvas" class="inv-canvas"></canvas>
-                <p class="game-hint moto-hint hidden" id="motoHint">Gas &rarr; (D) &middot; brake &larr; (A) &middot; lean &uarr; &darr; (W S) &middot; or hold the buttons</p>
-                <button class="btn btn-primary" id="motoBeginTurnBtn" type="button">Begin turn</button>
-                <!-- Held down, not clicked (several at once is fine). Shown
-                     only while a team is riding. -->
-                <div class="moto-controls" id="motoControls">
-                  <div class="moto-pad">
-                    <button type="button" data-ctl="back" aria-label="Lean back"><span class="moto-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.5 A6 6 0 1 1 13 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M9.5 2.2 L15.2 4.6 L11 8.8 Z" fill="currentColor"/></svg></span><span>Lean back</span></button>
-                    <button type="button" data-ctl="fwd" aria-label="Lean forward"><span class="moto-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 12.5 A6 6 0 1 0 7 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M10.5 2.2 L4.8 4.6 L9 8.8 Z" fill="currentColor"/></svg></span><span>Lean forward</span></button>
+              <div id="roadPlayArea" class="inv-play-area road-play-area idle">
+                <canvas id="roadCanvas" class="inv-canvas"></canvas>
+                <p class="game-hint road-hint hidden" id="roadHint">Change lane &larr; &rarr; (A D) &middot; hop &uarr; or Space &middot; or tap the road</p>
+                <button class="btn btn-primary" id="roadBeginTurnBtn" type="button">Begin turn</button>
+                <!-- Shown only while a team is driving. -->
+                <div class="road-controls" id="roadControls">
+                  <div class="road-pad">
+                    <button type="button" data-ctl="left" aria-label="Left lane"><span class="road-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3 L3 10 L15 17 Z" fill="currentColor"/></svg></span><span>Left</span></button>
+                    <button type="button" data-ctl="right" aria-label="Right lane"><span class="road-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/></svg></span><span>Right</span></button>
                   </div>
-                  <div class="moto-pad">
-                    <button type="button" data-ctl="brake" aria-label="Brake"><span class="moto-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3 L3 10 L15 17 Z" fill="currentColor"/></svg></span><span>Brake</span></button>
-                    <button type="button" data-ctl="gas" class="moto-gas" aria-label="Gas"><span class="moto-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/></svg></span><span>Gas</span></button>
+                  <div class="road-pad">
+                    <button type="button" data-ctl="hop" class="road-hop" aria-label="Hop"><span class="road-ctl-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15 Q10 -1 17 15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M13.6 12.4 L17.6 16.2 L18.4 10.8 Z" fill="currentColor"/></svg></span><span>Hop</span></button>
                   </div>
                 </div>
-                <div class="game-picker moto-level-picker" id="motoLevels" role="group" aria-label="Level">
+                <div class="game-picker road-level-picker" id="roadLevels" role="group" aria-label="Level">
                   <span class="game-picker-label">Level</span>
                 </div>
-                <div class="game-over-banner hidden" id="motoGameOverBanner">
+                <div class="game-over-banner hidden" id="roadGameOverBanner">
                   <div class="game-over-title">Game over</div>
-                  <div class="game-over-winner" id="motoGameOverWinner"></div>
+                  <div class="game-over-winner" id="roadGameOverWinner"></div>
                 </div>
               </div>
 
-              <button class="btn btn-primary hidden" id="motoPlayAgainBtn" type="button">Play again</button>
+              <button class="btn btn-primary hidden" id="roadPlayAgainBtn" type="button">Play again</button>
             </div>
           </div>
         </div>
         <div class="stage-footer">
-          <button class="btn btn-ghost" id="motoBackBtn">← Back</button>
+          <button class="btn btn-ghost" id="roadBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="motoNextStageBtn" type="button">Next: Jelly Sledge &rarr;</button>
+            <button class="btn btn-primary" id="roadNextStageBtn" type="button">Next: Jelly Sledge &rarr;</button>
           </div>
         </div>
       </section>

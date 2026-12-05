@@ -4,7 +4,7 @@ import { askTeamQuestion } from '../questionChoices.js';
 import { pickQuestions } from '../questionDeck.js';
 import { beginRounds, gameTurns } from '../gameRounds.js';
 import { startGameMusic } from '../music.js';
-import { sfxImpact, sfxRisingChime, sfxSlash, sfxCombo } from '../audio.js';
+import { sfxImpact, sfxRisingChime, sfxSlash, sfxCombo, beep } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
 import { FRUIT_QUESTIONS } from '../content/stage12-fruitninja.js';
@@ -87,6 +87,12 @@ const FRUIT_GOLDEN_CHANCE = 0.09;
 // covers one swipe gesture without also chaining together two
 // deliberately separate slices.
 const FRUIT_COMBO_WINDOW_MS = 220;
+// The ice fruit (2026-12-04, like Balloon Pop's ice balloon): an ice
+// cube with a snowflake. Slicing it (+1) slows the fruit AND the throws
+// to 35% for 3.5 seconds; the clock keeps running, so it buys easy
+// slices, not time. Two a round, each thrown on its own so it's seen.
+const FRUIT_ICE_MS = 3500, FRUIT_ICE_SLOW = 0.35;
+const FRUIT_ICE_COLOR = '#7DD3FC';
 
 // Fruit colours, not shape colours: an orange, a berry and a slice of
 // watermelon (see drawFruitShape). Each is far enough from the others
@@ -95,6 +101,7 @@ function fruitShapeColor(type){
   if(type === 'bomb') return '#2B2B3A';
   if(type === 'mega') return '#7A1022';
   if(type === 'golden') return '#FFD23F';
+  if(type === 'ice') return FRUIT_ICE_COLOR;
   return type === 'circle' ? '#FF9F1C'      // orange
     : type === 'square' ? '#9B5DE5'          // berry
     : type === 'banana' ? '#FFE14D'          // banana
@@ -133,6 +140,9 @@ let fruitFlashUntil = 0;
 let fruitFlashColor = '#FF4444';
 // Round-relative times (ms) at which this round's mega bombs launch.
 let fruitMegaTimes = [];
+// ...and its ice fruit; while performance.now() < fruitIceUntil, all is slow.
+let fruitIceTimes = [];
+let fruitIceUntil = 0;
 // Shapes of the current throw pattern still to come: { at: ms into the round, opts }.
 let fruitPending = [];
 const FRUIT_FLASH_DURATION_MS = 220;
@@ -159,6 +169,7 @@ renderGameIntro('fruitSetup', {
     { swatch: '<span class="fruit-legend-swatch banana"></span>', label: 'Banana', points: '+1' },
     { swatch: '<span class="fruit-legend-swatch kiwi"></span>', label: 'Kiwi', points: '+1' },
     { swatch: '<span class="fruit-legend-swatch golden"></span>', label: 'Golden star', points: '+3', tone: 'bonus' },
+    { swatch: '<span class="fruit-legend-swatch ice"></span>', label: 'Ice fruit &mdash; everything slows down', points: 'slow for 3s', tone: 'bonus' },
     { swatch: '<span class="fruit-legend-swatch bomb"></span>', label: 'Bomb', points: '&minus;5', tone: 'bad' },
     { swatch: '<span class="fruit-legend-swatch mega"></span>', label: 'MEGA bomb &mdash; halves your score!', points: '&divide;2', tone: 'bad' }
   ],
@@ -397,7 +408,7 @@ function spawnFruitShape(opts = {}){
     rotSpeed: type === 'mega' ? 0.8 : (Math.random() - 0.5) * 3.2,
     // Bigger shapes are easier to hit — the swipe test is a distance
     // check against this radius, so this directly widens the margin.
-    radiusPct: type === 'mega' ? 8.5 : 5.2 + Math.random() * 2.3,
+    radiusPct: type === 'mega' ? 8.5 : type === 'ice' ? 6.8 : 5.2 + Math.random() * 2.3,
     type, color: fruitShapeColor(type)
   });
 }
@@ -457,6 +468,14 @@ function cutFruitShape(shape, canvas){
     triggerShake(fruitShake, 7);
     sfxImpact(1.1);
     fruitComboCount = 0; // a bomb breaks any combo in progress
+  } else if(shape.type === 'ice'){
+    state.fruitScore += 1;
+    document.getElementById('fruitScoreDisplay').textContent = String(state.fruitScore);
+    fruitIceUntil = performance.now() + FRUIT_ICE_MS;
+    spawnFruitParticles(px, py, '#E0F2FE', 24, 1.3);
+    spawnShockwave(fruitShockwaves, px, py, FRUIT_ICE_COLOR, { big: true });
+    spawnFloatText(fruitFloatTexts, px, py, 'FREEZE!', FRUIT_ICE_COLOR, -1.2);
+    [1568, 1318, 1175, 988].forEach((f, i) => beep(f, 0.12, 'sine', 0.1, i * 0.06));
   } else {
     const isGolden = shape.type === 'golden';
     const gained = isGolden ? 3 : 1;
@@ -634,6 +653,7 @@ function drawFruitShape(ctx, canvas, s){
     if(s.type === 'mega') drawGlow(ctx, x, y, r * 1.5, '#FF2A2A', 0.55 + 0.25 * Math.sin(performance.now() / 110), 1.8);
     else if(s.type === 'bomb') drawGlow(ctx, x, y, r * 1.4, '#FF4444', 0.5, 1.8);
     else if(s.type === 'golden') drawGlow(ctx, x, y, r * 1.5, '#FFD23F', 0.5, 1.8);
+    else if(s.type === 'ice') drawGlow(ctx, x, y, r * 1.5, FRUIT_ICE_COLOR, 0.55, 1.8);
   }
   ctx.save();
   ctx.globalAlpha = s.half ? Math.max(0, s.alpha) : 1;
@@ -679,8 +699,8 @@ function drawFruitShape(ctx, canvas, s){
     ctx.quadraticCurveTo(0, r * 0.38, -r * 0.98, -r * 0.3);
   } else if(s.type === 'circle' || s.type === 'kiwi' || s.type === 'golden' || s.type === 'bomb' || s.type === 'mega'){
     ctx.arc(0, 0, r, 0, Math.PI * 2);
-  } else if(s.type === 'square'){
-    // Rounded, slightly squashed — a berry, not a box.
+  } else if(s.type === 'square' || s.type === 'ice'){
+    // Rounded, slightly squashed — a berry, not a box (and the ice cube).
     const k = r * 0.42;
     ctx.moveTo(-r + k, -r);
     ctx.arcTo(r, -r, r, r, k);
@@ -710,6 +730,23 @@ function drawFruitShape(ctx, canvas, s){
       ctx.beginPath();
       ctx.arc(-r * 0.36, -r * 0.36, r * 0.22, 0, Math.PI * 2);
       ctx.fill();
+    } else if(s.type === 'ice'){
+      // Ice cube: a white snowflake (six spokes with a tick on each) and
+      // a pale top edge.
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = Math.max(1.5, r * 0.12);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for(let i = 0; i < 6; i++){
+        const a = i * Math.PI / 3, c = Math.cos(a), sn = Math.sin(a), L = r * 0.62;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(c * L, sn * L);
+        ctx.moveTo(c * L * 0.6 + sn * r * 0.16, sn * L * 0.6 - c * r * 0.16);
+        ctx.lineTo(c * L * 0.8, sn * L * 0.8);
+      }
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(-r * 0.62, -r * 0.86, r * 1.24, r * 0.16);
     } else if(s.type === 'square'){
       // Berry: a glint.
       ctx.fillStyle = 'rgba(255,255,255,0.5)';
@@ -898,6 +935,8 @@ function renderFruitCanvas(){
 /* =========================================================
    ROUND LIFECYCLE
 ========================================================= */
+function fruitPlayAreaEl(){ return document.getElementById('fruitPlayArea'); }
+
 function startFruitRound(){
   cancelFruitRound();
   startGameMusic('fruit');
@@ -915,6 +954,10 @@ function startFruitRound(){
   // Two mega bombs a round: one early-ish, one late. Never in the first
   // 3s (let them warm up) or the last 3s (no time to see it coming).
   fruitMegaTimes = [3000 + Math.random() * 2500, 8500 + Math.random() * 3000];
+  // Two ice fruit, clear of the mega bombs: one early, one mid-round.
+  fruitIceTimes = [1800 + Math.random() * 1000, 6300 + Math.random() * 1600];
+  fruitIceUntil = 0;
+  fruitPlayAreaEl().classList.remove('ice-active');
   fruitDragging = false;
   fruitLastPoint = null;
 
@@ -931,6 +974,10 @@ function startFruitRound(){
   fruitPending = [];
   const start = performance.now();
   let lastTime = start;
+  // The throws run on their own clock, which the ice fruit slows down
+  // with the fruit (so a freeze doesn't pile up fruit); the round's
+  // timer uses the real time.
+  let playMs = 0, frozenShown = false;
   const timeDisplay = document.getElementById('fruitTimeDisplay');
   const timerFill = document.getElementById('fruitTimerFill');
   const updateTimerHud = createTimerHud(timeDisplay, timerFill, FRUIT_ROUND_SECONDS);
@@ -944,26 +991,35 @@ function startFruitRound(){
 
     updateTimerHud(remaining);
 
-    if(elapsedMs >= nextSpawnAt){
+    const frozen = now < fruitIceUntil;
+    if(frozen !== frozenShown){ frozenShown = frozen; playArea.classList.toggle('ice-active', frozen); }
+    const slow = frozen ? FRUIT_ICE_SLOW : 1;
+    playMs += dt * slow;
+
+    if(playMs >= nextSpawnAt){
       // A throw pattern (FRUIT_PATTERNS): some shapes now, the rest
       // queued a beat apart. About 2.8 shapes a second on average (it
       // was 3.4, in clumps), so there is room between them.
-      for(const [delay, opts] of pickFruitPattern()) fruitPending.push({ at: elapsedMs + delay, opts });
-      nextSpawnAt = elapsedMs + (560 + Math.random() * 360);
+      for(const [delay, opts] of pickFruitPattern()) fruitPending.push({ at: playMs + delay, opts });
+      nextSpawnAt = playMs + (560 + Math.random() * 360);
     }
     if(fruitPending.length){
-      const due = fruitPending.filter(p => p.at <= elapsedMs);
+      const due = fruitPending.filter(p => p.at <= playMs);
       if(due.length){
-        fruitPending = fruitPending.filter(p => p.at > elapsedMs);
+        fruitPending = fruitPending.filter(p => p.at > playMs);
         for(const p of due) spawnFruitShape(p.opts);
       }
     }
-    if(fruitMegaTimes.length && elapsedMs >= fruitMegaTimes[0]){
+    if(fruitMegaTimes.length && playMs >= fruitMegaTimes[0]){
       fruitMegaTimes.shift();
       spawnMegaVolley();
     }
+    if(fruitIceTimes.length && playMs >= fruitIceTimes[0]){
+      fruitIceTimes.shift();
+      spawnFruitShape({ type: 'ice' });
+    }
 
-    updateFruitShapes(dt / 1000);
+    updateFruitShapes(dt / 1000 * slow);
     updateFruitTrail();
     const k = frameFactor(dt);
     updateFruitParticles(k);
@@ -983,6 +1039,8 @@ export function cancelFruitRound(){
   // Also detaches the drag listeners — navigating away mid-swipe would
   // otherwise leave them attached with no mouseup ever coming.
   onFruitPointerUp();
+  fruitIceUntil = 0;
+  fruitPlayAreaEl()?.classList.remove('ice-active');
   if(state.fruitRoundActive){
     state.fruitRoundActive = false;
     const playArea = document.getElementById('fruitPlayArea');
@@ -1002,6 +1060,8 @@ function finishFruitRound(){
 
   const playArea = document.getElementById('fruitPlayArea');
   playArea.classList.add('idle');
+  playArea.classList.remove('ice-active');
+  fruitIceUntil = 0;
   document.getElementById('fruitHint').classList.add('hidden');
 
   const team = state.fruitTeams[state.fruitCurrentTeam];

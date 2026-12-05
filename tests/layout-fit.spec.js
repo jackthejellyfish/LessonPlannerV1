@@ -27,7 +27,7 @@ const GAMES = [
   { step: 20, prefix: 'jump' },
   { step: 21, prefix: 'zombie' },
   { step: 22, prefix: 'dance' },
-  { step: 23, prefix: 'moto' },
+  { step: 23, prefix: 'road' },
   { step: 24, prefix: 'sled' },
 ];
 

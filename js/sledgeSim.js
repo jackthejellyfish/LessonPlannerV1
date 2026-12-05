@@ -23,9 +23,14 @@
 export const W = 160, H = 90;
 export const STEP = 1 / 240;
 export const GRAVITY = 40;
-export const SLED_R = 1.8;
-export const STAR_R = 3.4;
-export const MINI_R = 1.6;
+// Smaller sledge and stars since 2026-12-04 ("too difficult: make the
+// levels bigger and the characters smaller so they can draw longer
+// lines"): the sledge was 1.8 and the stars 3.4 / 1.6. The catch
+// distances stay generous: a near miss still gets the star.
+export const SLED_R = 1.2;
+export const STAR_R = 2.4;      // drawn size
+export const MINI_R = 1.1;
+const STAR_CATCH = 5.6, MINI_CATCH = 3.0;   // sledge centre to star centre
 const FRICTION = 0.99985;       // per step, along a line
 const BOUNCE = 0.1;
 const SPRING_SPEED = 58;
@@ -46,8 +51,12 @@ export const POINT_GAP = 1.4;   // a drawn line keeps a point every this far
    cactus / tree: only for drawing (which spikes are a cactus; which
    solid is a pine tree).
    solution: lines that do it, within the ink (for the tests), each as
-   three points for curveLine(). Found by a search over such curves;
-   the ink is about 1.6 times the least any of them needed, plus 15.
+   three points for curveLine(). Found by a search over such curves.
+   Made easier 2026-12-04 (classes found it too hard): more ink, and
+   stars where a rough jump still gets there (a rock pool, a wide
+   shelf, a lower tree, no-draw boxes that leave room). Measured as the
+   share of one-curve lines from the start ledge that win within the
+   ink: easy about 40%, medium 8-25%, hard 3-16% (most were under 1%).
 ========================================================= */
 const ledge = (x0, y0, x1, y1, d = 3) => [[x0, y0], [x1, y1], [x1, y1 + d], [x0, y0 + d]];
 const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
@@ -58,34 +67,36 @@ export const LEVELS = [
     start: [7, 16.7], star: { kind: 'gold', x: 134, y: 66 },
     solids: [ledge(3, 17.5, 21, 23), box(112, 71, 160, 90)],
     minis: [[60, 46], [96, 60]],
-    ink: 85, solution: [[[21.3, 22.8], [50.3, 48.8], [63.3, 43.8]]]
+    ink: 110, solution: [[[21.3, 22.8], [50.3, 48.8], [63.3, 43.8]]]
   },
   {
     id: 'starfish', name: 'The Starfish', diff: 'easy', theme: 'beach',
-    start: [7, 16.7], star: { kind: 'starfish', x: 121, y: 55 },
-    solids: [ledge(3, 17.5, 21, 23), box(0, 76, 60, 90), [[112, 62], [160, 46], [160, 90], [112, 90]]],
-    spikes: [[60, 86, 112, 86]],
-    nodraw: [{ x: 62, y: 0, w: 48, h: 90 }],
+    start: [7, 16.7], star: { kind: 'starfish', x: 124, y: 74 },
+    // The starfish lies in a rock pool: land anywhere on the rock and
+    // the sledge slides down into it.
+    solids: [ledge(3, 17.5, 21, 23), box(0, 76, 60, 90), [[96, 66], [124, 78], [146, 68], [160, 52], [160, 90], [96, 90]]],
+    spikes: [[60, 86, 96, 86]],
+    nodraw: [{ x: 66, y: 34, w: 28, h: 56 }],
     minis: [[86, 40]],
-    ink: 95, solution: [[[21.3, 22.8], [50.3, 64.8], [59.3, 55.8]]]
+    ink: 125, solution: [[[21.3, 22.8], [45.3, 40.8], [59.3, 34.8]]]
   },
   {
     id: 'cookie', name: 'The Star Cookie', diff: 'medium', theme: 'kitchen',
-    start: [7, 12.7], star: { kind: 'cookie', x: 142, y: 36 },
-    solids: [ledge(3, 13.5, 21, 19), box(120, 40, 160, 44), box(0, 82, 96, 90)],
+    start: [7, 12.7], star: { kind: 'cookie', x: 138, y: 44 },
+    solids: [ledge(3, 13.5, 21, 19), box(114, 48, 160, 52), box(0, 82, 96, 90)],
     spikes: [[96, 86, 160, 86]],
-    nodraw: [{ x: 94, y: 0, w: 26, h: 90 }],
+    nodraw: [{ x: 96, y: 0, w: 18, h: 90 }],
     minis: [[106, 30], [70, 72]],
-    ink: 125, solution: [[[21.3, 18.8], [70.3, 64.8], [87.3, 45.8]]]
+    ink: 160, solution: [[[21.3, 18.8], [70.3, 44.8], [83.3, 33.8]]]
   },
   {
     id: 'shooting', name: 'The Shooting Star', diff: 'medium', theme: 'night',
-    start: [7, 10.7], star: { kind: 'shooting', x: 86, y: 32 },
+    start: [7, 10.7], star: { kind: 'shooting', x: 86, y: 46 },
     solids: [ledge(3, 11.5, 21, 17), box(0, 84, 46, 90), box(122, 70, 160, 90)],
     spikes: [[46, 86, 122, 86]],
-    nodraw: [{ x: 50, y: 0, w: 70, h: 56 }],
+    nodraw: [{ x: 50, y: 0, w: 70, h: 40 }],
     minis: [[38, 62], [70, 66]],
-    ink: 125, solution: [[[21.3, 16.8], [60.3, 82.8], [67.3, 58.8]]]
+    ink: 160, solution: [[[21.3, 16.8], [35.3, 50.8], [55.3, 43.8]]]
   },
   {
     id: 'starfruit', name: 'The Star Fruit', diff: 'medium', theme: 'jungle',
@@ -94,26 +105,26 @@ export const LEVELS = [
     spikes: [[40, 86, 120, 86]],
     nodraw: [{ x: 44, y: 46, w: 76, h: 44 }],
     minis: [[44, 62], [90, 34]],
-    ink: 90, solution: [[[21.3, 16.8], [60.3, 50.8], [79.3, 37.8]]]
+    ink: 115, solution: [[[21.3, 16.8], [60.3, 50.8], [79.3, 37.8]]]
   },
   {
     id: 'badge', name: "The Sheriff's Badge", diff: 'hard', theme: 'desert',
-    start: [7, 10.7], star: { kind: 'badge', x: 150, y: 56 },
-    solids: [ledge(3, 11.5, 21, 17), box(28, 0, 62, 36), box(0, 84, 64, 90), box(88, 52, 118, 90), box(138, 62, 160, 90), box(118, 87, 138, 90)],
-    spikes: [[72, 50, 72, 90], [78, 50, 78, 90], [72, 50, 78, 50], [118, 86, 138, 86]],
-    nodraw: [{ x: 64, y: 30, w: 22, h: 60 }, { x: 120, y: 30, w: 16, h: 60 }],
-    cactus: [72, 50, 78, 90],
+    start: [7, 10.7], star: { kind: 'badge', x: 150, y: 59 },
+    solids: [ledge(3, 11.5, 21, 17), box(30, 0, 58, 28), box(0, 84, 64, 90), box(84, 56, 118, 90), box(118, 64, 160, 90)],
+    spikes: [[70, 60, 70, 90], [76, 60, 76, 90], [70, 60, 76, 60]],
+    nodraw: [{ x: 62, y: 44, w: 20, h: 46 }],
+    cactus: [70, 60, 76, 90],
     minis: [[80, 38], [128, 46]],
-    ink: 95, solution: [[[21.3, 16.8], [25.3, 70.8], [51.3, 49.8]]]
+    ink: 125, solution: [[[21.3, 16.8], [30.3, 58.8], [103.3, 31.8]]]
   },
   {
     id: 'treetop', name: 'The Tree-top Star', diff: 'hard', theme: 'forest',
-    start: [7, 10.7], star: { kind: 'tree', x: 128, y: 30 },
-    solids: [ledge(3, 11.5, 21, 17), [[112, 86], [128, 34], [144, 86]], box(0, 86, 160, 90)],
+    start: [7, 10.7], star: { kind: 'tree', x: 128, y: 50 },
+    solids: [ledge(3, 11.5, 21, 17), [[110, 86], [128, 54], [146, 86]], box(0, 86, 160, 90)],
     tree: 1,
-    nodraw: [{ x: 98, y: 0, w: 62, h: 86 }],
+    nodraw: [{ x: 102, y: 0, w: 58, h: 86 }],
     minis: [[70, 56], [106, 34]],
-    ink: 140, solution: [[[21.3, 16.8], [75.3, 74.8], [95.3, 46.8]]]
+    ink: 180, solution: [[[21.3, 16.8], [60.3, 70.8], [79.3, 49.8]]]
   },
   {
     id: 'north', name: 'The North Star', diff: 'hard', theme: 'arctic',
@@ -123,7 +134,7 @@ export const LEVELS = [
     spikes: [[80, 86, 160, 86]],
     nodraw: [{ x: 58, y: 0, w: 102, h: 70 }],
     minis: [[50, 66], [96, 40]],
-    ink: 40, solution: [[[21.3, 44.8], [35.3, 58.8], [43.3, 56.8]]]
+    ink: 50, solution: [[[21.3, 44.8], [30.3, 66.8], [47.3, 65.8]]]
   }
 ];
 
@@ -143,6 +154,10 @@ export function solutionLines(def){ return (def.solution || []).map(c => curveLi
 export function buildLevel(def){
   const segs = [];
   const seg = (ax, ay, bx, by, kind) => segs.push({ ax, ay, bx, by, kind });
+  // Springs first: a spring lies on its block's top edge, and if the
+  // edge were checked first it would push the sledge clear of the spring
+  // (exactly one radius away) before the spring got a look.
+  for(const [ax, ay, bx, by] of def.springs || []) seg(ax, ay, bx, by, 'spring');
   for(const poly of def.solids || []){
     for(let i = 0; i < poly.length; i++){
       const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
@@ -150,7 +165,6 @@ export function buildLevel(def){
     }
   }
   for(const [ax, ay, bx, by] of def.spikes || []) seg(ax, ay, bx, by, 'spike');
-  for(const [ax, ay, bx, by] of def.springs || []) seg(ax, ay, bx, by, 'spring');
   // The sides of the world are walls: the sledge bounces back in.
   seg(0, -60, 0, H + 20, 'solid');
   seg(W, -60, W, H + 20, 'solid');
@@ -257,13 +271,13 @@ export function stepRun(run){
   }
   run.contact = !!contact;
   const star = starAt(def, run.t);
-  if(Math.hypot(run.x - star.x, run.y - star.y) < SLED_R + STAR_R){
+  if(Math.hypot(run.x - star.x, run.y - star.y) < STAR_CATCH){
     run.result = 'star';
     run.events.push({ type: 'star', x: star.x, y: star.y });
     return run.events;
   }
   (def.minis || []).forEach(([mx, my], i) => {
-    if(!run.minis.has(i) && Math.hypot(run.x - mx, run.y - my) < SLED_R + MINI_R){
+    if(!run.minis.has(i) && Math.hypot(run.x - mx, run.y - my) < MINI_CATCH){
       run.minis.add(i);
       run.events.push({ type: 'mini', i, x: mx, y: my });
     }
