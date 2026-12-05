@@ -139,9 +139,18 @@ async function openRound(page, { stepIndex, prefix }) {
   await page.click(`#${prefix}StartBtn`);
   await page.waitForTimeout(300);
   await page.click(`#${prefix}BeginTurnBtn`);
-  await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
-  await page.click('#popCheckBtn');
-  await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
+  const overlay = page.locator('#popQuestionOverlay');
+  await expect(overlay).not.toHaveClass(/hidden/);
+  // Balloon Pop asks one question per player (two by default): answer
+  // until play starts, then press Go.
+  for (let i = 0; i < 6 && !(await overlay.getAttribute('class')).includes('hidden'); i++) {
+    if (await page.locator('#popCheckBtn').isVisible()) { await page.click('#popCheckBtn'); await page.click('#popCorrectBtn'); }
+    else { await page.locator('.mc-choice').first().click(); await page.click('#popMcContinueBtn'); }
+    if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
+    await page.waitForTimeout(80);
+  }
+  if (prefix === 'pop') await page.click('#popGoBtn');
+  await expect(page.locator(`#${prefix}PlayArea`)).not.toHaveClass(/idle/);
   await page.waitForTimeout(250);
 }
 
@@ -155,7 +164,7 @@ test('perf: Ball Pop holds its frame budget under CPU throttling', async ({ page
 
 test('perf: Fruit Ninja holds its frame budget under CPU throttling', async ({ page }) => {
   await throttle(page);
-  await openRound(page, { stepIndex: 16, prefix: 'fruit' });
+  await openRound(page, { stepIndex: 15, prefix: 'fruit' });
 
   const stats = summarise('Fruit Ninja', await sampleFrames(page, SAMPLE_MS));
   expect(stats.fps).toBeGreaterThan(MIN_FPS.fruit);

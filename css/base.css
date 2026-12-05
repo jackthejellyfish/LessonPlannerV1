@@ -232,17 +232,8 @@
      sets display:none, so the moment it's removed the element is freshly
      laid out and `.stage:not(.hidden)`'s animation plays from scratch
      every time, the same way it would on first paint. */
-  /* opacity only — this used to also animate transform:translateY(10px→0),
-     which fought compact mode's own static centering transform
-     (body.fullscreen-game.compact-game .stage:not(.hidden){transform:
-     translate(-50%,-50%)} in fullscreen-game.css): a CSS animation wins
-     the cascade for any property it touches for its own duration, so for
-     this animation's 0.4s the box rendered without the centering
-     translate at all (sitting with its top-left corner at viewport
-     center, i.e. the bottom-right quadrant) before snapping to true
-     center once the animation finished and control reverted to the
-     static rule — the reported "spawns bottom-right, then recentres"
-     glitch on every game switch while compact mode was on. */
+  /* opacity only: a transform here would fight any static transform a
+     stage box carries (it did, with the old compact mode). */
   .stage:not(.hidden){ animation: stageFadeIn 0.4s cubic-bezier(.16,1,.3,1); }
   @keyframes stageFadeIn{
     0%{ opacity:0; }
@@ -496,3 +487,21 @@
   .game-picker button:hover{ border-color:#7FE8FF; transform:translateY(-2px); }
   .game-picker button.active{ background:#7FE8FF; border-color:#7FE8FF; color:#06283F; }
   .game-picker button:focus-visible{ outline:2px solid #FFFFFF; outline-offset:2px; }
+
+  /* "Get ready!" after a turn's questions, when several players play at
+     once (Whack-a-Jelly's lanes, Balloon Pop's players): they come to
+     the board, then the teacher presses Go. */
+  .game-ready{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:24;
+    display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.6vh,16px);
+    padding:clamp(18px,3.4vh,36px) clamp(26px,4vw,56px); border-radius:24px; text-align:center;
+    background:rgba(6,22,40,0.88); border:2px solid rgba(127,232,255,0.45);
+    box-shadow:0 18px 40px rgba(0,0,0,0.35);
+  }
+  .game-ready.hidden{ display:none; }
+  .game-ready-title{
+    margin:0; color:#FFFFFF; font-family:var(--font-display); font-weight:800;
+    font-size:clamp(30px,6vh,60px); line-height:1.05;
+  }
+  .game-ready-sub{ margin:0; color:#BDF2FF; font-weight:700; font-size:clamp(16px,2.6vh,24px); }
+  .game-go-btn{ font-size:clamp(20px,3.4vh,32px); padding:clamp(12px,2vh,20px) clamp(40px,5vw,72px); margin-top:clamp(4px,0.8vh,8px); }

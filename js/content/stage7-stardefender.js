@@ -197,7 +197,7 @@ const LESSON_CONTENT = {
       { prompt: "Which taste? 'Lemons taste ___.'", answer: "sour" },
       { prompt: "Which taste? 'Chillies taste ___.'", answer: "spicy" },
       { prompt: "Which taste? 'Sugar tastes ___.'", answer: "sweet" },
-      { prompt: "Which taste? 'Chips with lots of salt taste ___.'", answer: "salty" },
+      { prompt: "Which taste? 'Soy sauce tastes ___.'", answer: "salty" },
       { prompt: "Which taste? 'Grapefruit juice tastes a bit ___.'", answer: "bitter" },
       { prompt: "Which taste? 'Fried chicken with lots of oil tastes ___.'", answer: "greasy" },
       { prompt: "Which taste? 'Honey tastes ___.'", answer: "sweet" },
@@ -206,7 +206,7 @@ const LESSON_CONTENT = {
       { prompt: "Which taste? 'Curry with lots of chilli tastes ___.'", answer: "spicy" },
       { prompt: "Which taste? 'Lemon juice tastes ___.'", answer: "sour" },
       { prompt: "Which taste? 'Chocolate cake tastes ___.'", answer: "sweet" },
-      { prompt: "Which taste? 'Popcorn with lots of salt tastes ___.'", answer: "salty" },
+      { prompt: "Which taste? 'Ham tastes a bit ___.'", answer: "salty" },
       { prompt: "Which taste? 'Burgers with lots of oil taste ___.'", answer: "greasy" },
       { prompt: "Which taste? 'Green apples taste a bit ___.'", answer: "sour" }
     ]

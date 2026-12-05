@@ -291,8 +291,8 @@ document.getElementById('diceResetBtn').addEventListener('click', () => {
 });
 window.addEventListener('resize', () => { if(!rolling && felt.clientWidth) layout(); });
 
-document.getElementById('diceBackBtn').addEventListener('click', () => goToStage(8));
-document.getElementById('diceNextBtn').addEventListener('click', () => goToStage(10));
+document.getElementById('diceBackBtn').addEventListener('click', () => goToStage(7));
+document.getElementById('diceNextBtn').addEventListener('click', () => goToStage(9));
 
 // For the automated tests only: what the dice is showing.
 export function debugDice(){ return { rolling, last: state.diceLast, active: state.diceActive, done: [...state.diceDone], face: shownFace }; }

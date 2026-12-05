@@ -8,7 +8,6 @@ import { renderSurvey } from './stages/survey.js';
 import { renderReading } from './stages/reading.js';
 import { renderDice, cancelDiceRoll } from './stages/dice.js';
 import { renderGallery } from './stages/gallery.js';
-import { pauseStopwatch } from './stages/stage5-free.js';
 import { gameForStage, cancelAllRounds } from './games.js';
 import { enterFooterLayout, exitFooterLayout } from './fullscreenLayout.js';
 
@@ -20,15 +19,14 @@ import { enterFooterLayout, exitFooterLayout } from './fullscreenLayout.js';
 const isFullscreenStage = (num) => gameForStage(num) !== null;
 
 // Stops everything the current stage might have running: the Stage 3/4
-// countdowns (and Stage 3's pause before its next question), the Stage 5
-// countdown and any game round. Without this a
+// countdowns (and Stage 3's pause before its next question), the dice
+// roll and any game round. Without this a
 // hidden stage keeps counting down and plays its beeps and time-up sound
 // over whatever is on screen. Every way out of a stage goes through here:
 // moving stage, Restart, and opening the lesson picker.
 export function stopStageActivity(){
   cancelMcTimer();
   cancelSemiTimer();
-  pauseStopwatch();
   cancelDiceRoll();
   cancelAllRounds();
 }
@@ -61,12 +59,14 @@ export function goToStage(num){
   // popping to another stage and back wiped everything students had typed.
   // Built fresh on every visit (cheap, and always this lesson's content);
   // the dictation's revealed sentences live in state.
-  if(num === 6) renderDictation();
-  if(num === 7) renderSurvey();
-  if(num === 8) renderReading();
-  if(num === 9) renderDice();
-  if(num === 10) renderGallery();
-  if(num === 14 && !state.qsStarted){ state.qsStarted = true; initQs(); }
+  // Stage numbers since 2026-12-05 (Free practice and Jelly Maze gone,
+  // Practice questions moved up to follow the Gallery walk).
+  if(num === 5) renderDictation();
+  if(num === 6) renderSurvey();
+  if(num === 7) renderReading();
+  if(num === 8) renderDice();
+  if(num === 9) renderGallery();
+  if(num === 10 && !state.qsStarted){ state.qsStarted = true; initQs(); }
   const game = gameForStage(num);
   if(game) game.ensureLayout();
 }

@@ -20,24 +20,22 @@
    than getting its own shrunk-down "in-game" appearance. #hideNavBtn (see
    below) lets a teacher opt back OUT of this per-game when they want the
    old edge-to-edge no-chrome look instead. padding-right clears the mute/
-   compact/hide-nav/lite button cluster (top:20px, right:20/74/128/182px, z-
-   index:60 — above this bar's z-index:55) so the last step never renders
+   hide-nav/lite button row (top:20px, right:20/74/128px, z-index:60 —
+   above this bar's z-index:55) so the last step never renders
    underneath them, the same overlap bug fixed once already for the
    normal stepper (see js/lessons.js's change-lesson button placement).
-   The true minimum clearance is the `.lite-toggle`'s right:182px +
-   its own 44px width = 226px — clamp() floor stays a few px above that
-   so it never shrinks below the real minimum, while still narrowing on
-   displays smaller than the 1600px dev viewport this was authored at. */
+   The true minimum clearance is the `.lite-toggle`'s right:128px +
+   its own 44px width = 172px — the clamp() floor stays a few px above
+   that. (Three buttons since 2026-12-05: the compact-mode one went.) */
 body.fullscreen-game .stepper{
   display:flex; position:fixed; top:0; left:0; right:0; z-index:55;
   max-width:none; margin:0;
   background:var(--surface);
   border-bottom:1px solid var(--line);
-  padding: clamp(10px,1.8vh,18px) clamp(234px,17vw,254px) clamp(10px,1.8vh,18px) clamp(14px,2.5vw,32px);
+  padding: clamp(10px,1.8vh,18px) clamp(180px,13vw,200px) clamp(10px,1.8vh,18px) clamp(14px,2.5vw,32px);
 }
 /* ---- Hide-nav opt-out ----
-   Toggled by #hideNavBtn (js/main.js), independent of compact mode:
-   drops the stepper bar entirely for a fully edge-to-edge game, the
+   Toggled by #hideNavBtn (js/main.js): drops the stepper bar entirely for a fully edge-to-edge game, the
    look fullscreen mode had before the nav was pinned back on above.
    Resets the top reservation from .stage-body below since there's no
    stepper left to clear. */
@@ -46,8 +44,8 @@ body.fullscreen-game.hide-nav .stage:not(.hidden) .stage-body{
   padding-top: clamp(10px, 1.8vh, 20px);
 }
 body.fullscreen-game .wrap{ max-width:none; }
-/* 25 steps (2026-12-04) in what's left beside the corner buttons: at
-   1536px that is about 1250px, so 50px a step at most. The labels shrink
+/* 23 steps (2026-12-05) in what's left beside the corner buttons: at
+   1536px that is about 1310px, so 57px a step at most. The labels shrink
    with the screen (12px from about 1700px) so "Controlled" and
    "Questions" don't run into their neighbours. */
 body.fullscreen-game .step{ min-width:48px; }
@@ -55,7 +53,7 @@ body.fullscreen-game .step .step-label{ font-size:clamp(10px, 0.7vw, 12px); }
 
 /* The fullscreen stage itself sits at z-index:50 (below), which was
    already higher than .mute-toggle's z-index:40 — meaning the mute
-   button (and now the compact-mode button) were sitting UNDER the game
+   button (and the other corner buttons) were sitting UNDER the game
    content the whole time in fullscreen mode, unclickable. Never caught
    before because nothing had tried clicking mute specifically while a
    game was open. */
@@ -99,7 +97,7 @@ body.fullscreen-game .stage:not(.hidden) .stage-footer > div{ display:flex; gap:
    content genuinely varies per game and per team count. Sized for the
    FULL labeled stepper (circle up to 38px + 4px gap + 2-line label
    ~29px + this bar's own padding) now that it's shown at full size
-   in-game rather than a shrunk "compact" variant. */
+   in-game rather than a shrunk variant. */
 /* --fs-stepper-h / --fs-footer-h are the bars' MEASURED heights (a
    ResizeObserver in main.js). The flat clamp() guesses that used to be
    here were fine on a 1600px dev screen, but on a laptop the footer
@@ -204,84 +202,34 @@ body.fullscreen-game .timer-bar-track{
 body.fullscreen-game .pop-ball.bomb{ font-size:clamp(1.1rem, 2.2vw, 1.8rem); }
 body.fullscreen-game .pop-float-text{ font-size:clamp(28px, 3vw, 46px); }
 
-/* ---- Compact mode ----
-   For younger players who physically can't reach the far edges/corners
-   of a large classroom display: shrinks the whole game into a smaller,
-   centered box with generous margin all around, everything within easy
-   reach. Toggled by #compactModeBtn (js/main.js), independent of which
-   game is open — the preference persists as you move between games. */
-.compact-toggle{ display:none; }
-body.fullscreen-game .compact-toggle{ display:flex; right:74px; }
-body.fullscreen-game.compact-game .compact-toggle{ background:var(--primary); color:#fff; }
-
 /* ---- Hide-nav toggle ----
    Only meaningful (and only shown) while a game owns the screen; sits
-   one slot further out than the compact toggle so all three fullscreen-
-   only buttons (mute/compact/hide-nav) form one row without overlapping. */
+   one slot in from the mute button, so the fullscreen-only buttons
+   (mute/hide-nav/lite) form one row without overlapping. */
 .navhide-toggle{ display:none; }
-body.fullscreen-game .navhide-toggle{ display:flex; right:128px; }
+body.fullscreen-game .navhide-toggle{ display:flex; right:74px; }
 body.fullscreen-game.hide-nav .navhide-toggle{ background:var(--primary); color:#fff; }
 
 /* ---- Lite mode toggle (2026-11-25) ----
-   The fourth button in the row: switches js/quality.js's lite mode by
+   The third button in the row: switches js/quality.js's lite mode by
    hand for a slow classroom PC. Filled while lite mode is on, whether
    the teacher or the PC itself switched it on. */
 .lite-toggle{ display:none; }
-body.fullscreen-game .lite-toggle{ display:flex; right:182px; }
+body.fullscreen-game .lite-toggle{ display:flex; right:128px; }
 body.fullscreen-game.low-quality .lite-toggle{ background:var(--primary); color:#fff; }
 
 /* ---- Game music toggle (js/music.js, 2026-12-04) ----
    Second row, beside Change lesson: the top row is full (the step bar
-   is padded to clear exactly four buttons). Struck through and dimmed
+   is padded to clear exactly three buttons). Struck through and dimmed
    while the music is off. */
 .music-toggle{ display:none; }
 body.fullscreen-game .music-toggle{ display:flex; top:74px; right:74px; }
 body.fullscreen-game .music-toggle.off{ color:var(--muted); }
 
-body.fullscreen-game.compact-game .stage:not(.hidden){
-  inset:auto; top:50%; left:50%; transform:translate(-50%, -50%);
-  width:min(82vw, 980px); height:min(80vh, 720px);
-  border-radius:28px; border:1px solid rgba(255,255,255,0.14);
-  box-shadow:0 24px 70px rgba(0,0,0,0.4);
-}
-body.fullscreen-game.compact-game .stage:not(.hidden) .stage-footer{
-  position:absolute; left:0; right:0; bottom:0;
-  border-radius:0 0 28px 28px;
-}
-/* --fs-footer-h is kept in sync with the footer's REAL rendered
-   height by a ResizeObserver in main.js — the footer's content (team
-   pills, HUD fields, button labels) varies per game and can wrap
-   differently at this box's narrower width, so a single fixed guess
-   here (the old clamp(52px,10vh,68px)) undershot badly for some games:
-   confirmed via measurement, Billiards' actual footer ran 145px tall
-   against a 68px reservation, leaving the canvas extending ~59px
-   UNDER the footer — hiding the bottom row of pockets and the power
-   meter entirely, not just cosmetically crowding them. The clamp stays
-   as the fallback for the brief instant before the observer's first
-   measurement lands. */
-body.fullscreen-game.compact-game .stage:not(.hidden) .stage-body{
-  /* padding-top:0 overrides the flat clamp(80px,13vh,104px) reservation
-     above — that space is for the stepper bar, which in compact mode is
-     a completely separate fixed element sitting at the TRUE viewport
-     top, not something this smaller centered box needs to clear itself.
-     Left in place, it ate ~180px (top+bottom) out of an already-small
-     ~720px box, squashing every game's actual content into a fraction
-     of the box — the reported "minimized version looks squashed up"
-     regression, introduced when the stepper's reservation was added. */
-  padding-top: 0;
-  padding-bottom: var(--fs-footer-h, clamp(52px, 10vh, 68px));
-}
-/* The footer strip is proportionally tighter on a smaller board, so its
-   contents shrink a notch too rather than crowding/wrapping. */
-body.fullscreen-game.compact-game .pop-team-list .pop-score{ font-size:clamp(15px,2vh,20px); }
-body.fullscreen-game.compact-game .pop-hud-num{ font-size:clamp(15px,2vh,20px); }
-body.fullscreen-game.compact-game .fs-footer-info{ gap:clamp(10px,1.6vw,20px); }
-body.fullscreen-game.compact-game .timer-bar-track{ width:clamp(60px,7vw,110px); }
-
 /* ---- Laptop-width boards (2026-11-25) ----
    21 steps at their 56px minimum need 1176px, so at 1280-1500px the
-   in-game step bar ran on under the four corner buttons and the last
-   steps (Jelly Maze, Ninja Jump, Zombie Dash) were hidden behind them.
+   in-game step bar ran on under the corner buttons and the last
+   steps were hidden behind them.
    Here the buttons are a little smaller and closer together, and the
    steps a little narrower, so every step stays visible. */
 @media (max-width: 1500px){
@@ -289,13 +237,12 @@ body.fullscreen-game.compact-game .timer-bar-track{ width:clamp(60px,7vw,110px);
   body.fullscreen-game #muteBtn,
   body.fullscreen-game .change-lesson-toggle{ right:12px; }
   body.fullscreen-game .change-lesson-toggle{ top:58px; }
-  body.fullscreen-game .compact-toggle{ right:54px; }
-  body.fullscreen-game .navhide-toggle{ right:96px; }
-  body.fullscreen-game .lite-toggle{ right:138px; }
+  body.fullscreen-game .navhide-toggle{ right:54px; }
+  body.fullscreen-game .lite-toggle{ right:96px; }
   body.fullscreen-game .music-toggle{ top:58px; right:54px; }
-  body.fullscreen-game .stepper{ padding-right:184px; padding-left:10px; }
-  /* 25 steps in 1086px at 1280: 43px each at most. */
-  body.fullscreen-game .step{ min-width:42px; }
+  body.fullscreen-game .stepper{ padding-right:142px; padding-left:10px; }
+  /* 23 steps in 1128px at 1280: 49px each at most. */
+  body.fullscreen-game .step{ min-width:44px; }
   body.fullscreen-game .step .step-label{ font-size:clamp(9.5px, 0.75vw, 10.5px); }
 }
 
@@ -310,3 +257,47 @@ body.fullscreen-game .pop-sidebar-reset.pop-end-game{
   color:#fff; border-color:rgba(255,255,255,0.45); padding:1px 9px; margin-top:1px;
 }
 body.fullscreen-game .pop-sidebar-reset.pop-end-game:hover{ background:var(--hazard); border-color:var(--hazard); }
+
+/* ---- A slimmer footer in games (2026-12-05: "footer needs to be
+   smaller during games") ----
+   Smaller buttons, team pills and HUD numbers, and Restart lesson
+   shrinks to its ↺ (the words stay as its tooltip and label, set in
+   main.js). One line at 1280px with up to four teams (two lines with
+   five or six there, one from 1366px). */
+body.fullscreen-game .stage:not(.hidden) .stage-footer{
+  padding:5px clamp(10px,1.6vw,22px);
+  gap:clamp(8px,1.2vw,16px);
+}
+body.fullscreen-game .stage:not(.hidden) .stage-footer .btn{
+  padding:7px 13px; font-size:13px; border-radius:9px; line-height:1.2;
+}
+body.fullscreen-game .stage:not(.hidden) .stage-footer > div{ gap:6px; }
+body.fullscreen-game .stage:not(.hidden) .stage-footer .restart-lesson-btn{
+  font-size:0; padding:0; width:33px; height:33px;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+body.fullscreen-game .stage:not(.hidden) .stage-footer .restart-lesson-btn::before{
+  content:'↺'; font-size:17px; line-height:1;
+}
+body.fullscreen-game .fs-footer-info{ gap:clamp(10px,1.4vw,24px); }
+body.fullscreen-game .pop-sidebar{ gap:clamp(8px,1.1vw,14px); }
+body.fullscreen-game .pop-team-list{ gap:6px; }
+body.fullscreen-game .pop-team-list li{ padding:3px 10px 3px 8px; gap:6px; border-width:1.5px; }
+body.fullscreen-game .pop-team-list .name{ font-size:12px; max-width:9em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body.fullscreen-game .pop-team-list .pop-score{ font-size:clamp(16px,2.3vh,22px); }
+body.fullscreen-game .pop-team-list:has(> li:nth-child(5)) .name{ max-width:6.5em; }
+body.fullscreen-game .pop-team-list:has(> li:nth-child(5)) li{ padding:3px 8px 3px 7px; }
+/* Reset scores and Change teams side by side, End game under them:
+   two short lines instead of three. */
+body.fullscreen-game .pop-sidebar-actions{
+  display:grid; grid-template-columns:auto auto; gap:3px 10px; align-items:center;
+}
+body.fullscreen-game .pop-sidebar-actions > :not(.pop-sidebar-reset){ grid-column:1 / -1; }
+body.fullscreen-game .pop-sidebar-actions .pop-end-game{ grid-column:1 / -1; justify-self:start; }
+body.fullscreen-game .pop-hud-card{ gap:clamp(10px,1.4vw,18px); }
+body.fullscreen-game .pop-hud{ gap:clamp(10px,1.6vw,22px); }
+body.fullscreen-game .pop-hud-label{ font-size:9px; }
+body.fullscreen-game .pop-hud-num{ font-size:clamp(15px,2.1vh,20px); }
+body.fullscreen-game .timer-bar-track{ width:clamp(64px,6vw,130px); height:5px; }
+body.fullscreen-game .pop-turn-box .round-box-num{ font-size:clamp(12px,1.7vh,15px); }
+body.fullscreen-game .pop-sidebar-reset{ font-size:10.5px; }

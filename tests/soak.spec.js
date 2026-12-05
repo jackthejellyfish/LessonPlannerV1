@@ -19,10 +19,10 @@ const log = (line) => { console.log(line); if(LOG) fs.appendFileSync(LOG, line +
 
 const GAMES = [
   { step: 10, prefix: 'pop' }, { step: 11, prefix: 'inv' }, { step: 12, prefix: 'wheel' },
-  { step: 14, prefix: 'billiards' }, { step: 15, prefix: 'neon' }, { step: 16, prefix: 'fruit' },
-  { step: 17, prefix: 'hoop' }, { step: 18, prefix: 'whack' }, { step: 19, prefix: 'maze' },
-  { step: 20, prefix: 'jump' }, { step: 21, prefix: 'zombie' }, { step: 22, prefix: 'dance' },
-  { step: 23, prefix: 'road' }, { step: 24, prefix: 'sled' }
+  { step: 13, prefix: 'billiards' }, { step: 14, prefix: 'neon' }, { step: 15, prefix: 'fruit' },
+  { step: 16, prefix: 'hoop' }, { step: 17, prefix: 'whack' },
+  { step: 18, prefix: 'jump' }, { step: 19, prefix: 'zombie' }, { step: 20, prefix: 'dance' },
+  { step: 21, prefix: 'road' }, { step: 22, prefix: 'sled' }
 ];
 const TURNS = Number(process.env.SOAK_TURNS || 3);
 
@@ -41,7 +41,8 @@ async function metrics(cdp){
 async function answerQuestion(page){
   const overlay = page.locator('#popQuestionOverlay');
   await expect(overlay).not.toHaveClass(/hidden/, { timeout: 15000 });
-  // Whack-a-Jelly asks one per lane: keep answering until play starts.
+  // Whack-a-Jelly asks one per lane, Balloon Pop one per player: keep
+  // answering until play starts.
   for(let i = 0; i < 8 && !(await overlay.getAttribute('class')).includes('hidden'); i++){
     const choice = page.locator('#popQuestionBody .mc-choice').first();
     if(await choice.count()){
@@ -58,8 +59,10 @@ async function answerQuestion(page){
 async function playTurn(page, prefix, { abandon = false } = {}){
   await page.click(`#${prefix}BeginTurnBtn`);
   await answerQuestion(page);
-  // Whack-a-Jelly waits on "Get ready!" for the teacher's Go.
+  // Whack-a-Jelly (and Balloon Pop with 2+ players) waits on "Get
+  // ready!" for the teacher's Go.
   if(prefix === 'whack') await page.click('#whackGoBtn');
+  if(prefix === 'pop' && await page.locator('#popGoBtn').isVisible()) await page.click('#popGoBtn');
   // Star Defender asks "play now or bank it?" after the question.
   const playNow = page.locator('#confirmOverlay:not(.hidden) #confirmOkBtn');
   if(await playNow.isVisible().catch(() => false)) await playNow.click();

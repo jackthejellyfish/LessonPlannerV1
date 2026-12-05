@@ -18,6 +18,8 @@ async function openGame(page, step, prefix) {
   await page.click(`#${prefix}NewGameBtn`);
   await page.click(`#${prefix}StartBtn`);
   await page.waitForTimeout(250);
+  // Balloon Pop: one player, so one question and no "Get ready!".
+  if (prefix === 'pop') await page.click('#popPlayers [data-players="1"]');
   await page.click(`#${prefix}BeginTurnBtn`);
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
   await page.click('#popCheckBtn');
@@ -27,10 +29,10 @@ async function openGame(page, step, prefix) {
 
 // Answers every turn question until the play starts (Whack-a-Jelly asks
 // one per lane), open or multiple choice.
-async function answerAll(page) {
+async function answerAll(page, max = 8) {
   const overlay = page.locator('#popQuestionOverlay');
   await expect(overlay).not.toHaveClass(/hidden/);
-  for (let i = 0; i < 8 && !(await overlay.getAttribute('class')).includes('hidden'); i++) {
+  for (let i = 0; i < max && !(await overlay.getAttribute('class')).includes('hidden'); i++) {
     if (await page.locator('#popCheckBtn').isVisible()) {
       await page.click('#popCheckBtn');
       await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn');
@@ -109,7 +111,7 @@ test('Zombie Dash: zombies climb out, sweets and ball bonks score, and laps move
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(21).evaluate((el) => el.click());
+  await page.locator('.step').nth(19).evaluate((el) => el.click());
   await page.click('#zombieNewGameBtn');
   await page.click('#zombieStartBtn');
   await page.waitForTimeout(250);
@@ -159,7 +161,7 @@ test('Zombie Dash: zombies climb out, sweets and ball bonks score, and laps move
 test('Football: tap the goal to aim, KICK scores past a parked keeper, three kicks end the turn', async ({ page }) => {
   test.setTimeout(60000);
   const errors = watchErrors(page);
-  await openGame(page, 17, 'hoop');
+  await openGame(page, 16, 'hoop');
   const fb = () => page.evaluate(async () => (await import('/js/stages/stage13-hoopshot.js')).debugFootball());
   const shotsLeft = page.locator('#hoopShotsDisplay');
   const kick = page.locator('#hoopShootBtn');
@@ -202,7 +204,7 @@ test('Whack-a-Jelly: jellyfish swim up and tapping them scores; the teacher can 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(18).evaluate((el) => el.click());
+  await page.locator('.step').nth(17).evaluate((el) => el.click());
   await page.click('#whackNewGameBtn');
   await page.click('#whackStartBtn');
   await page.waitForTimeout(250);
@@ -240,7 +242,7 @@ test('Whack-a-Jelly: every lane gets the same number of jellies, even when one l
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(18).evaluate((el) => el.click());
+  await page.locator('.step').nth(17).evaluate((el) => el.click());
   await page.click('#whackNewGameBtn');
   await page.click('#whackStartBtn');
   await page.waitForTimeout(250);
@@ -299,52 +301,63 @@ test('Balloon Pop: tapping balloons pops them and scores, and the round reaches 
   expect(errors).toEqual([]);
 });
 
-/* ---- The games added 2026-11-18: Jelly Maze and Ninja Jump ---- */
-
-test('Jelly Maze: the keyboard steers Jack, a full turn reaches the result modal', async ({ page }) => {
-  test.setTimeout(60000);
+// Feedback 2026-12-05: "User should enter how many players for the
+// team: this will determine how many questions (similar to the lanes in
+// the jelly whack game)", more balloons, and a bomb with minus points.
+test('Balloon Pop: the teacher picks the players, each answers a question, then Go', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 19, 'maze');
-  await expect(page.locator('#mazeHint')).toBeVisible();
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(10).evaluate((el) => el.click());
+  await page.click('#popNewGameBtn');
+  await page.click('#popStartBtn');
+  await page.waitForTimeout(250);
+  await expect(page.locator('#popPlayers [data-players="2"]')).toHaveClass(/active/); // the default
+  // More players, a fuller sky while it waits.
+  const sky = () => page.evaluate(async () => (await import('/js/stages/stage6-ballpop.js')).debugBalloonTargets().length);
+  await page.click('#popPlayers [data-players="1"]');
+  const one = await sky();
+  await page.click('#popPlayers [data-players="5"]');
+  expect(await sky()).toBeGreaterThan(one);
+  await page.click('#popPlayers [data-players="3"]');
+  await expect(page.locator('#popPlayers [data-players="3"]')).toHaveClass(/active/);
 
-  // Swim around for a while: right along the bottom, then up, then hold
-  // on the board (the pointer steering path) towards the exit corner.
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(1500);
-  await page.keyboard.up('ArrowRight');
-  await page.keyboard.down('w');
-  await page.waitForTimeout(1500);
-  await page.keyboard.up('w');
-  const box = await page.locator('#mazeCanvas').boundingBox();
-  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1);
-  await page.mouse.down();
-  await page.waitForTimeout(1500);
-  await page.mouse.up();
-  expect(Number(await page.locator('#mazeScoreDisplay').textContent())).toBeGreaterThanOrEqual(0);
-
-  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 35000 });
-  await page.click('#mazeNextTeamBtn');
-  await expect(page.locator('#mazeBeginTurnBtn')).toBeEnabled();
+  await page.click('#popBeginTurnBtn');
+  for (let i = 1; i <= 3; i++) {
+    await expect(page.locator('#popQuestionOverlay .modal-q-label')).toHaveText(`Player ${i} of 3`);
+    await answerAll(page, 1);
+  }
+  await expect(page.locator('#popReady')).toBeVisible();
+  await expect(page.locator('#popReadySub')).toContainText('3 players');
+  await expect(page.locator('#popPlayers')).toBeHidden();
+  await expect(page.locator('#popPlayArea')).toHaveClass(/idle/); // nothing moves yet
+  await page.click('#popGoBtn');
+  await expect(page.locator('#popReady')).toBeHidden();
+  await expect(page.locator('#popPlayArea')).not.toHaveClass(/idle/);
+  expect(await page.evaluate(async () => (await import('/js/state.js')).state.popQuestionsAsked)).toBe(3);
   expect(errors).toEqual([]);
 });
 
-test('Jelly Maze: escaping ends the turn at once, with +10 and a time bonus', async ({ page }) => {
+test('Balloon Pop: popping a bomb costs 3 points', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 19, 'maze');
-  await page.waitForTimeout(300);
-  await page.evaluate(async () => (await import('/js/stages/stage15-maze.js')).debugMoveJackToExit());
-  // Escaped with ~19s of a 20s round left: the result screen comes well
-  // before the clock would have run out.
-  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 4000 });
-  const score = Number(await page.locator('#mazeScoreDisplay').textContent());
-  expect(score, '+10 for the exit plus about a point per second left').toBeGreaterThanOrEqual(10 + 15);
+  await openGame(page, 10, 'pop');
+  await page.evaluate(async () => {
+    (await import('/js/state.js')).state.popScore = 5;
+  });
+  const at = await page.evaluate(async () => (await import('/js/stages/stage6-ballpop.js')).debugPlaceBomb());
+  const box = await page.locator('#popCanvas').boundingBox();
+  await page.mouse.click(box.x + at.x * box.width, box.y + at.y * box.height);
+  expect(await page.evaluate(async () => (await import('/js/state.js')).state.popScore)).toBe(2);
+  await expect(page.locator('#popPopsDisplay')).toHaveText('2');
   expect(errors).toEqual([]);
 });
+
+/* ---- Ninja Jump (added 2026-11-18) ---- */
 
 test('Ninja Jump: running along the floor collects stars, a full turn reaches the result modal', async ({ page }) => {
   test.setTimeout(60000);
   const errors = watchErrors(page);
-  await openGame(page, 20, 'jump');
+  await openGame(page, 18, 'jump');
   await expect(page.locator('#jumpLeftBtn')).toBeVisible(); // touch buttons show during a turn
 
   // Level 1 has ninja stars sitting on the floor to the right of the
@@ -372,7 +385,7 @@ test('Ninja Jump: running along the floor collects stars, a full turn reaches th
 
 test('Ninja Jump: clearing the level ends the turn at once, with +5 and a time bonus', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 20, 'jump');
+  await openGame(page, 18, 'jump');
   await page.waitForTimeout(300);
   await page.evaluate(async () => (await import('/js/stages/stage16-ninjajump.js')).debugCollectAllStars());
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 4000 });
@@ -386,7 +399,7 @@ test('Ninja Jump: the teacher picks the round length between turns', async ({ pa
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(20).evaluate((el) => el.click());
+  await page.locator('.step').nth(18).evaluate((el) => el.click());
   await page.click('#jumpNewGameBtn');
   await page.click('#jumpStartBtn');
   await page.waitForTimeout(250);
@@ -402,9 +415,9 @@ test('Ninja Jump: the teacher picks the round length between turns', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('Jelly Maze and Ninja Jump stop their game loop when you leave mid-turn', async ({ page }) => {
+test('Ninja Jump stops its game loop when you leave mid-turn', async ({ page }) => {
   const errors = watchErrors(page);
-  for (const [step, prefix] of [[19, 'maze'], [20, 'jump']]) {
+  for (const [step, prefix] of [[18, 'jump']]) {
     await openGame(page, step, prefix);
     await page.waitForTimeout(500);
     await page.locator('.step').nth(0).evaluate((el) => el.click());
@@ -431,7 +444,7 @@ test('Ninja Jump: the teacher can pick any level, easy ones first, and laps move
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(20).evaluate((el) => el.click());
+  await page.locator('.step').nth(18).evaluate((el) => el.click());
   await page.click('#jumpNewGameBtn');
   await page.click('#jumpStartBtn');
   await page.waitForTimeout(250);
@@ -461,7 +474,7 @@ test('Ninja Jump: every updraft carries the ninja up onto the plank above it', a
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(20).evaluate((el) => el.click());
+  await page.locator('.step').nth(18).evaluate((el) => el.click());
   await page.click('#jumpNewGameBtn');
   await page.click('#jumpStartBtn');
   await page.waitForTimeout(250);
@@ -487,7 +500,7 @@ test('Ninja Jump: every updraft carries the ninja up onto the plank above it', a
 
 test('Ninja Jump: pick-ups move between rounds, and the golden shuriken is worth 3', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 20, 'jump');
+  await openGame(page, 18, 'jump');
   // Every level has a golden shuriken; ones with several spots don't
   // always put it in the same place.
   const spread = await jumpInternals(page, `
@@ -510,7 +523,7 @@ test('Ninja Jump: pick-ups move between rounds, and the golden shuriken is worth
 
 test('Ninja Jump: the speed boost makes the ninja run faster, and side winds push', async ({ page }) => {
   const errors = watchErrors(page);
-  await openGame(page, 20, 'jump');
+  await openGame(page, 18, 'jump');
   const speedLevel = await jumpInternals(page, 'return J.levels.findIndex(l => l.speed);');
   await jumpInternals(page, 'J.loadLevel(a); Object.assign(J.ninja, { x: 3.5, y: 14, vx: 0, vy: 0 }); J.setInput({ right: true });', speedLevel);
   await page.waitForTimeout(500);
@@ -539,7 +552,7 @@ test('every other turn question is multiple choice, marked by the app', async ({
   // Whack-a-Jelly's "Which is correct?" questions always have options.
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(18).evaluate((el) => el.click());
+  await page.locator('.step').nth(17).evaluate((el) => el.click());
   await page.click('#whackNewGameBtn');
   await page.click('#whackStartBtn');
   await page.waitForTimeout(250);
@@ -576,7 +589,7 @@ test('every other turn question is multiple choice, marked by the app', async ({
 test('Fruit Ninja: fruit comes from the bottom, the top and the sides', async ({ page }) => {
   test.setTimeout(40000);
   const errors = watchErrors(page);
-  await openGame(page, 16, 'fruit');
+  await openGame(page, 15, 'fruit');
   const seen = new Set();
   for (let i = 0; i < 50; i++) {
     const shapes = await page.evaluate(async () => (await import('/js/state.js')).state.fruitShapes.map((s) => ({ x: s.x, y: s.y, vy: s.vy, half: s.half })));
@@ -599,7 +612,7 @@ test('Whack-a-Jelly: the Zippy and Shell jellyfish are in every lane\'s deal', a
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(18).evaluate((el) => el.click());
+  await page.locator('.step').nth(17).evaluate((el) => el.click());
   await page.click('#whackNewGameBtn');
   await page.click('#whackStartBtn');
   await page.waitForTimeout(250);
@@ -623,7 +636,7 @@ test('Jelly Blaster: six levels, the teacher can pick one, a lap moves it on, an
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(15).evaluate((el) => el.click());
+  await page.locator('.step').nth(14).evaluate((el) => el.click());
   await page.click('#neonNewGameBtn');
   await page.click('#neonStartBtn');
   await page.waitForTimeout(250);
@@ -663,7 +676,7 @@ test('Jelly Blaster: six levels, the teacher can pick one, a lap moves it on, an
 async function openDance(page) {
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(22).evaluate((el) => el.click());
+  await page.locator('.step').nth(20).evaluate((el) => el.click());
   await page.click('#danceNewGameBtn');
   await page.click('#danceStartBtn');
   await page.waitForTimeout(250);
@@ -715,7 +728,7 @@ test('Jelly Dance: a song plays, hitting the bubbles scores and builds a combo, 
     expect((await danceInternals(page)).combo).toBe(0);
   }
   // Leaving mid-song stops the band at once.
-  await page.locator('.step').nth(21).evaluate((el) => el.click());
+  await page.locator('.step').nth(19).evaluate((el) => el.click());
   const left = await danceInternals(page);
   expect(left.active).toBe(false);
   expect(left.bus).toBe(false);
@@ -841,7 +854,7 @@ test('Jelly Blaster: schools of fish, a shark with a warning, combos and a FRENZ
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(15).evaluate((el) => el.click());
+  await page.locator('.step').nth(14).evaluate((el) => el.click());
   await page.click('#neonNewGameBtn');
   await page.click('#neonStartBtn');
   await page.waitForTimeout(250);
@@ -875,7 +888,7 @@ test('Jelly Blaster: schools of fish, a shark with a warning, combos and a FRENZ
 test('Fruit Ninja: bananas and kiwis are thrown too', async ({ page }) => {
   test.setTimeout(40000);
   const errors = watchErrors(page);
-  await openGame(page, 16, 'fruit');
+  await openGame(page, 15, 'fruit');
   await page.evaluate(async () => {
     const { state } = await import('/js/state.js');
     window.__kinds = new Set();
@@ -892,7 +905,7 @@ test('Fruit Ninja: bananas and kiwis are thrown too', async ({ page }) => {
 test('Fruit Ninja: slicing the ice fruit slows everything down for a few seconds', async ({ page }) => {
   test.setTimeout(40000);
   const errors = watchErrors(page);
-  await openGame(page, 16, 'fruit');
+  await openGame(page, 15, 'fruit');
   // The first one is thrown 2-3 seconds in; wait until it is well up the screen.
   await expect.poll(async () => page.evaluate(async () => {
     const { state } = await import('/js/state.js');
@@ -1007,7 +1020,7 @@ test('Rocket Road: a turn drives itself to points; keys, buttons and taps steer 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(23).evaluate((el) => el.click());
+  await page.locator('.step').nth(21).evaluate((el) => el.click());
   await page.click('#roadNewGameBtn');
   await page.click('#roadStartBtn');
   await page.waitForTimeout(250);
@@ -1069,7 +1082,7 @@ test('Rocket Road: a turn drives itself to points; keys, buttons and taps steer 
   await expect.poll(airborne, { timeout: 1000, intervals: [30] }).not.toBe(null);
 
   // Leaving mid-turn stops the turn and the engine at once.
-  await page.locator('.step').nth(21).evaluate((el) => el.click());
+  await page.locator('.step').nth(19).evaluate((el) => el.click());
   const left = await roadInternals(page);
   expect(left.active).toBe(false);
   expect(left.engine).toBe(false);
@@ -1111,7 +1124,7 @@ test('Jelly Sledge: draw within the ink, not in the no-draw boxes; undo; go, mis
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(24).evaluate((el) => el.click());
+  await page.locator('.step').nth(22).evaluate((el) => el.click());
   await page.click('#sledNewGameBtn');
   await page.click('#sledStartBtn');
   await page.waitForTimeout(250);

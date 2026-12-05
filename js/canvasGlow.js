@@ -31,6 +31,14 @@ import { isLowQuality } from './quality.js';
 
    Both caches are keyed so they survive across frames but rebuild on
    the things that actually change them (colour, size).
+
+   GPU RESETS (2026-12-05: "the background went black when playing").
+   A weak PC under strain, or a graphics driver hiccup, can make the
+   browser drop and restore its canvases. A restored canvas comes back
+   EMPTY, and nothing redraws a cache on its own, so the game went on
+   copying an empty sky onto an opaque canvas: black, until the canvas
+   changed size (which is why switching to lite mode cured it). Both
+   caches now listen for the loss and rebuild.
 ========================================================= */
 
 /* ---- Colour parsing ------------------------------------------------
@@ -72,6 +80,10 @@ export function getGlowSprite(color, falloff = 1){
 
   const [r, g, b] = parseColor(color);
   sprite = document.createElement('canvas');
+  // Wiped by a GPU reset: forget it, and the next draw makes it again.
+  const forget = () => { if(spriteCache.get(key) === sprite) spriteCache.delete(key); };
+  sprite.addEventListener('contextlost', forget);
+  sprite.addEventListener('contextrestored', forget);
   sprite.width = sprite.height = SPRITE_SIZE;
   const sctx = sprite.getContext('2d');
   const mid = SPRITE_SIZE / 2;
@@ -114,19 +126,27 @@ export function drawGlow(ctx, x, y, radius, color, alpha = 1, falloff = 1){
    existing renderXBackground() functions already have, so adopting it
    is a one-line swap at each call site. */
 export function createBackdrop(renderFn){
-  let layer = null;
+  let layer = null, lctx = null;
   let w = 0, h = 0;
+  let stale = true;
 
   return function draw(ctx, canvas){
     if(canvas.width === 0 || canvas.height === 0) return;
-    if(!layer || w !== canvas.width || h !== canvas.height){
+    if(!layer){
+      layer = document.createElement('canvas');
+      // A GPU reset empties the layer (see the note at the top): paint
+      // it again once the browser gives the canvas back.
+      layer.addEventListener('contextlost', () => { stale = true; });
+      layer.addEventListener('contextrestored', () => { stale = true; });
+      lctx = layer.getContext('2d');
+    }
+    if(stale || w !== canvas.width || h !== canvas.height || (lctx.isContextLost && lctx.isContextLost())){
+      stale = false;
       w = canvas.width;
       h = canvas.height;
-      layer = layer || document.createElement('canvas');
+      // Assigning the size also clears the layer and resets its state.
       layer.width = w;
       layer.height = h;
-      const lctx = layer.getContext('2d');
-      lctx.clearRect(0, 0, w, h);
       renderFn(lctx, w, h);
     }
     // Backdrops are opaque and cover the full canvas, so this doubles as

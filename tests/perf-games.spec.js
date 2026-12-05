@@ -87,14 +87,17 @@ async function openGame(page, stepIndex, prefix) {
 async function beginTurn(page, prefix) {
   await page.click(`#${prefix}BeginTurnBtn`);
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
-  // Whack-a-Jelly asks one question per lane: answer until play starts.
+  // Whack-a-Jelly asks one question per lane, Balloon Pop one per
+  // player: answer until play starts.
   for (let i = 0; i < 8 && await page.locator('#popCheckBtn, .mc-choice').first().isVisible().catch(() => false); i++) {
     if (await page.locator('#popCheckBtn').isVisible()) { await page.click('#popCheckBtn'); await page.click('#popCorrectBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn'); }
     else { await page.locator('.mc-choice').first().click(); await page.click('#popMcContinueBtn'); if (await page.locator('#popFollowupDoneBtn').isVisible()) await page.click('#popFollowupDoneBtn'); }
     await page.waitForTimeout(80);
   }
-  // Whack-a-Jelly waits on "Get ready!" for the teacher's Go.
+  // Whack-a-Jelly (and Balloon Pop with two or more players) waits on
+  // "Get ready!" for the teacher's Go.
   if (prefix === 'whack') await page.click('#whackGoBtn');
+  if (prefix === 'pop' && await page.locator('#popGoBtn').isVisible()) await page.click('#popGoBtn');
   // Star Defender asks "play now or bank the time?" before its round.
   if (prefix === 'inv') await page.click('#confirmOkBtn');
   // Rocket Road: drive on the autopilot (the road and its pictures are the cost).
@@ -115,18 +118,19 @@ async function beginTurn(page, prefix) {
 
 const GAMES = [
   { name: 'Balloon Pop',   step: 10,  prefix: 'pop' },
+  // Five players: the fullest sky (28 balloons at once).
+  { name: 'Balloon Pop x5', step: 10, prefix: 'pop', setup: (page) => page.click('#popPlayers [data-players="5"]') },
   { name: 'Star Defender', step: 11,  prefix: 'inv' },
-  { name: 'Billiards',     step: 14,  prefix: 'billiards' },
-  { name: 'Jelly Blaster', step: 15, prefix: 'neon' },
-  { name: 'Fruit Ninja',   step: 16, prefix: 'fruit' },
-  { name: 'Hoop Shot',     step: 17, prefix: 'hoop' },
-  { name: 'Whack-a-Jelly', step: 18, prefix: 'whack' },
-  { name: 'Jelly Maze',    step: 19, prefix: 'maze' },
-  { name: 'Ninja Jump',    step: 20, prefix: 'jump' },
-  { name: 'Zombie Dash',   step: 21, prefix: 'zombie' },
-  { name: 'Jelly Dance',   step: 22, prefix: 'dance' },
-  { name: 'Rocket Road',   step: 23, prefix: 'road' },
-  { name: 'Jelly Sledge',  step: 24, prefix: 'sled' },
+  { name: 'Billiards',     step: 13,  prefix: 'billiards' },
+  { name: 'Jelly Blaster', step: 14, prefix: 'neon' },
+  { name: 'Fruit Ninja',   step: 15, prefix: 'fruit' },
+  { name: 'Hoop Shot',     step: 16, prefix: 'hoop' },
+  { name: 'Whack-a-Jelly', step: 17, prefix: 'whack' },
+  { name: 'Ninja Jump',    step: 18, prefix: 'jump' },
+  { name: 'Zombie Dash',   step: 19, prefix: 'zombie' },
+  { name: 'Jelly Dance',   step: 20, prefix: 'dance' },
+  { name: 'Rocket Road',   step: 21, prefix: 'road' },
+  { name: 'Jelly Sledge',  step: 22, prefix: 'sled' },
 ];
 
 test.describe('at a 4K classroom-panel resolution', () => {
@@ -151,6 +155,7 @@ test.describe('at a 4K classroom-panel resolution', () => {
       await cdp.send('Performance.enable');
       await openGame(page, g.step, g.prefix);
       const between = await mainThreadLoad(cdp, 2500);
+      if (g.setup) await g.setup(page);
       await beginTurn(page, g.prefix);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: THROTTLE_RATE });
       const live = await sampleFps(page, SAMPLE_MS);

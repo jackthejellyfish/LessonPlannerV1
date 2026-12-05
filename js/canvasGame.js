@@ -71,7 +71,13 @@ export function createCanvasResizer(canvasId, playAreaId, onResize, { renderScal
   let ctx = null;
 
   function getCanvas(){
-    if(!canvasEl) canvasEl = document.getElementById(canvasId);
+    if(!canvasEl){
+      canvasEl = document.getElementById(canvasId);
+      // After a GPU reset the canvas comes back blank (black, if opaque).
+      // A game mid-round repaints on its next frame anyway; between turns
+      // nothing animates, so repaint it here.
+      if(canvasEl) canvasEl.addEventListener('contextrestored', () => { if(onResize) onResize(canvasEl); });
+    }
     return canvasEl;
   }
 
@@ -86,7 +92,7 @@ export function createCanvasResizer(canvasId, playAreaId, onResize, { renderScal
   // Every call also schedules one extra pass a frame later — cheap
   // insurance against the box not having fully settled yet at the exact
   // synchronous moment resize() first ran (e.g. right as a stage becomes
-  // visible, or right after a CSS class toggle like compact mode, where
+  // visible, or right after a CSS class toggle like hiding the step bar, where
   // the "final" box size is only guaranteed reliable after the browser's
   // next layout/paint). A stale canvas buffer reads as squished/
   // stretched content, so this errs toward double-checking once too

@@ -28,7 +28,6 @@ import { NEON_QUESTIONS } from './content/stage11-neonarena.js';
 import { FRUIT_QUESTIONS } from './content/stage12-fruitninja.js';
 import { HOOP_QUESTIONS } from './content/stage13-hoopshot.js';
 import { WHACK_QUESTIONS } from './content/stage14-whack.js';
-import { MAZE_QUESTIONS } from './content/stage15-maze.js';
 import { JUMP_QUESTIONS } from './content/stage16-ninjajump.js';
 
 export const GAME_TURNS = 10;
@@ -36,7 +35,7 @@ export const GAME_TURNS = 10;
 // The banks a game can borrow from. Spin the Wheel's open speaking
 // tasks stay on the wheel (it can still borrow from these).
 const BANKS = [POP_QUESTIONS, INV_QUESTIONS, BILLIARDS_QUESTIONS, NEON_QUESTIONS, FRUIT_QUESTIONS,
-  HOOP_QUESTIONS, WHACK_QUESTIONS, MAZE_QUESTIONS, JUMP_QUESTIONS];
+  HOOP_QUESTIONS, WHACK_QUESTIONS, JUMP_QUESTIONS];
 
 // lesson id -> Map(prompt -> tick it was last asked)
 const askedByLesson = new Map();

@@ -7,6 +7,7 @@ import { burstFromElement } from './particles.js';
 import { setTimerFill } from './hud.js';
 import { roundOf, roundsOf, renderRoundBox, markRoundsOver } from './gameRounds.js';
 import { stopGameMusic, prepareGameMusic } from './music.js';
+import { showVictory } from './victory.js';
 
 /* =========================================================
    SHARED TEAM-GAME ORCHESTRATION
@@ -149,7 +150,8 @@ export function finishTeamGame({ prefix, teams, hasTimerHud = false, setPlayArea
     document.getElementById(`${prefix}TimeDisplay`).textContent = '--';
     setTimerFill(document.getElementById(`${prefix}TimerFill`), 0);
   }
-  document.getElementById(`${prefix}GameOverWinner`).textContent = winnerText;
+  // The victory screen: trophy, podium, confetti (js/victory.js).
+  showVictory(prefix, teams, winnerText);
   document.getElementById(`${prefix}GameOverBanner`).classList.remove('hidden');
   if(setPlayAreaIdle){
     document.getElementById(`${prefix}PlayArea`).classList.add('idle');

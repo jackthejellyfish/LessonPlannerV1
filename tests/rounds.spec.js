@@ -52,7 +52,7 @@ test('the rounds picker is shared by every game and remembered', async ({ page }
 
   await page.reload();
   await page.locator('.lesson-card').nth(0).click();
-  await openTeams(page, 16, 'fruit');
+  await openTeams(page, 15, 'fruit');
   await expect(active('fruit')).toHaveText('2');
   expect(errors).toEqual([]);
 });
@@ -92,6 +92,7 @@ test('End game stops a game mid-round; a new game brings the button back', async
   await openTeams(page, 10, 'pop');
   await page.click('#popStartBtn');
   await expect(roundNum(page, 'pop')).toHaveText('1/5');
+  await page.click('#popPlayers [data-players="1"]');
 
   // Mid-turn: the balloons are flying when the teacher ends it.
   await page.click('#popBeginTurnBtn');
@@ -126,8 +127,8 @@ test('every team game has an End game button and a round box', async ({ page }) 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  const games = [['pop', 10], ['inv', 11], ['wheel', 12], ['billiards', 14], ['neon', 15], ['fruit', 16],
-    ['hoop', 17], ['whack', 18], ['maze', 19], ['jump', 20], ['zombie', 21], ['dance', 22], ['road', 23], ['sled', 24]];
+  const games = [['pop', 10], ['inv', 11], ['wheel', 12], ['billiards', 13], ['neon', 14], ['fruit', 15],
+    ['hoop', 16], ['whack', 17], ['jump', 18], ['zombie', 19], ['dance', 20], ['road', 21], ['sled', 22]];
   for (const [prefix, step] of games) {
     await openTeams(page, step, prefix);
     await page.click(`#${prefix}StartBtn`);
@@ -137,5 +138,33 @@ test('every team game has an End game button and a round box', async ({ page }) 
     await page.click('#confirmOkBtn');
     await expect(page.locator(`#${prefix}GameOverBanner`), prefix).toBeVisible();
   }
+  expect(errors).toEqual([]);
+});
+
+// The victory screen (2026-12-05: "more exciting and fun"): the winner's
+// name pops in letter by letter over a trophy, and the top three stand
+// on a podium, 2nd - 1st - 3rd.
+test('the victory screen names the winner and puts the top three on a podium', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await openTeams(page, 10, 'pop');
+  await page.click('#popAddTeamBtn');
+  await page.click('#popAddTeamBtn');
+  await page.click('#popStartBtn');
+  await page.evaluate(async () => {
+    const { state } = await import('/js/state.js');
+    [12, 30, 7, 20].forEach((n, i) => { state.popTeams[i].total = n; });
+  });
+  await page.click('#popEndGameBtn');
+  await page.click('#confirmOkBtn');
+  const banner = page.locator('#popGameOverBanner');
+  await expect(banner).toHaveClass(/victory/);
+  await expect(page.locator('#popGameOverWinner')).toContainText('Team 2');
+  await expect(banner.locator('.vic-trophy svg')).toHaveCount(1);
+  await expect(banner.locator('.vic-step')).toHaveCount(3);
+  // Second, first, third, left to right.
+  await expect(banner.locator('.vic-step .vic-step-score')).toHaveText(['20', '30', '12']);
+  await expect(banner.locator('.vic-step.place-1 .vic-step-name')).toHaveText('Team 2');
   expect(errors).toEqual([]);
 });

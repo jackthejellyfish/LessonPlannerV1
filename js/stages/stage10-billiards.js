@@ -373,7 +373,7 @@ const billiardsCanvasResizer = createCanvasResizer('billiardsCanvas', 'billiards
 
 /* ---- Keeping the rack on the table through a resize ----
    Ball positions, radii and speeds are in canvas PIXELS (the physics,
-   pockets and cushions are all pixel-based). Toggling compact mode,
+   pockets and cushions are all pixel-based). Going fullscreen (F11),
    hiding the nav or resizing the window mid-turn changes the canvas
    size, which used to leave every ball where it was in pixels: off the
    edge of a smaller table, or bunched in one corner of a bigger one.
@@ -1031,8 +1031,6 @@ wireTeamManagementButtons({
   cancelRound: cancelBilliardsRound
 });
 
-document.getElementById('billiardsBackBtn').addEventListener('click', () => goToStage(14));
-// Wired here (the target stage's own file), not in stage9 — same
-// existing convention throughout: a "Next" button's click handler lives
-// in the file for the stage it goes TO.
-document.getElementById('qsNextStageBtn').addEventListener('click', () => goToStage(15));
+document.getElementById('billiardsBackBtn').addEventListener('click', () => goToStage(13));
+// A "Next" button's click handler lives in the file for the stage it
+// goes TO: Spin the Wheel's is in stage8-spinwheel.js.

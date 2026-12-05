@@ -22,7 +22,6 @@ import { renderAimHeader, renderAimExamples } from './stages/stage1-aim.js';
 import { renderLearnSlide, renderPrintableRules } from './stages/stage2-rules.js';
 import './stages/stage3-controlled.js';
 import './stages/stage4-guided.js';
-import { renderWordBank, renderScaffoldList, resetStopwatch, initStopwatchDisplay } from './stages/stage5-free.js';
 import './stages/stage9-questions.js';
 import { GAMES, gameForStage } from './games.js';
 
@@ -38,7 +37,6 @@ import { applyLesson as applyStage1Content } from './content/stage1-aim.js';
 import { applyLesson as applyStage2Content } from './content/stage2-rules.js';
 import { applyLesson as applyStage3Content } from './content/stage3-controlled.js';
 import { applyLesson as applyStage4Content } from './content/stage4-guided.js';
-import { applyLesson as applyStage5Content } from './content/stage5-free.js';
 import { applyLesson as applyStage6Content } from './content/stage6-ballpop.js';
 import { applyLesson as applyStage7Content } from './content/stage7-stardefender.js';
 import { applyLesson as applyStage8Content } from './content/stage8-spinwheel.js';
@@ -53,18 +51,17 @@ import { applyLesson as applyStage11Content } from './content/stage11-neonarena.
 import { applyLesson as applyStage12Content } from './content/stage12-fruitninja.js';
 import { applyLesson as applyStage13Content } from './content/stage13-hoopshot.js';
 import { applyLesson as applyStage14Content } from './content/stage14-whack.js';
-import { applyLesson as applyStage15Content } from './content/stage15-maze.js';
 import { applyLesson as applyStage16Content } from './content/stage16-ninjajump.js';
 // Zombie Dash's review mix reads the other games' banks, so it is
 // applied LAST, once they hold the new lesson.
 import { applyLesson as applyStage17Content } from './content/stage17-zombies.js';
 
 const CONTENT_APPLIERS = [
-  applyStage1Content, applyStage2Content, applyStage3Content, applyStage4Content, applyStage5Content,
+  applyStage1Content, applyStage2Content, applyStage3Content, applyStage4Content,
   applyDictationContent, applySurveyContent, applyReadingContent, applyDiceContent, applyGalleryContent,
   applyStage6Content, applyStage7Content, applyStage8Content, applyStage9Content, applyStage10Content,
   applyStage11Content, applyStage12Content, applyStage13Content, applyStage14Content,
-  applyStage15Content, applyStage16Content, applyStage17Content
+  applyStage16Content, applyStage17Content
 ];
 
 function applyLessonContent(id){
@@ -110,39 +107,21 @@ syncLiteButton();
 onQualityChange(syncLiteButton);
 document.getElementById('liteModeBtn').addEventListener('click', () => setLiteMode(!isLowQuality()));
 
-// Compact mode: shrinks the fullscreen game into a smaller, centered
-// board for players who can't physically reach the far edges of a large
-// display. Only visible/relevant while a game is open (see
-// css/fullscreen-game.css); the preference persists across games until
-// toggled off again.
-// Toggling compact mode resizes the stage box via CSS alone, which does
-// NOT fire a native window 'resize' event — each game's <canvas> keeps
-// its OLD pixel-buffer dimensions until something explicitly re-measures
-// it, so its drawn content (e.g. Ball Pop's glow rings) ends up
-// stretched/misaligned relative to the new box size. Shared by the
-// click handler below AND the footer-height ResizeObserver, since both
-// need to re-measure whichever game is actually open; the others are
-// hidden (0 size) and get re-measured correctly whenever the teacher
-// navigates to them.
-
-// The game list lives in js/games.js, shared with navigation.js.
+// Showing or hiding the step bar, or a footer changing height, resizes
+// the play area through CSS alone, which fires no window 'resize': each
+// game's <canvas> would keep its old buffer size (stretched drawing)
+// until something re-measures it. The game list lives in js/games.js.
+// (Compact mode, which shrank a game to a centred card, was removed
+// 2026-12-05: "not useful".)
 function resizeCurrentStageCanvas(){
   const game = gameForStage(state.currentStage);
   if(game) game.ensureLayout();
 }
 
-document.getElementById('compactModeBtn').addEventListener('click', () => {
-  const compact = document.body.classList.toggle('compact-game');
-  const btn = document.getElementById('compactModeBtn');
-  btn.textContent = compact ? '⤡' : '⤢';
-  btn.setAttribute('aria-label', compact ? 'Return game to full size' : 'Shrink game to a smaller, easier-to-reach size');
-  resizeCurrentStageCanvas();
-});
-
 // Hide-nav: lets a teacher opt back out of the always-visible fullscreen
 // stepper (see css/fullscreen-game.css) for a fully edge-to-edge game
-// with no chrome at all. Independent of compact mode and, like it,
-// persists as you move between games until toggled off again.
+// with no chrome at all. Persists as you move between games until
+// toggled off again.
 document.getElementById('hideNavBtn').addEventListener('click', () => {
   const hidden = document.body.classList.toggle('hide-nav');
   const btn = document.getElementById('hideNavBtn');
@@ -150,22 +129,12 @@ document.getElementById('hideNavBtn').addEventListener('click', () => {
   resizeCurrentStageCanvas();
 });
 
-// Compact mode's footer floats as a position:absolute overlay at the
-// bottom of the shrunk stage box, so .stage-body reserves space for it
-// via padding-bottom — but the footer's real height varies per game
-// (team count, HUD field count, button label lengths all wrap
-// differently at this box's narrower width) and can't be reliably
-// guessed with one fixed CSS value. A ResizeObserver keeps
-// --fs-footer-h in sync with each stage's footer's ACTUAL
-// rendered height instead, re-running the current game's canvas resize
-// whenever it changes so the canvas always sizes against the real
-// available space, not an approximation (see the CSS var's definition
-// in fullscreen-game.css for the bug this fixes — confirmed via
-// measurement, not just guessed at).
-//
-// Since 2026-11-18 this covers NORMAL fullscreen too, not just compact
-// mode. There the footer is position:fixed and the play area reserved a
-// flat clamp(56px,8vh,76px) for it, but on a laptop-sized screen (or
+// The game footer's real height varies per game (team count, HUD
+// fields and button labels wrap differently), so a ResizeObserver keeps
+// --fs-footer-h in sync with each stage's footer's ACTUAL rendered
+// height, re-running the current game's canvas resize whenever it
+// changes. The play area used to reserve a flat clamp(56px,8vh,76px)
+// for it, but on a laptop-sized screen (or
 // with 4 teams) the footer wraps to two lines and grows to ~120px. The
 // extra 40-60px covered the bottom of the game - the Star Defender ship
 // and the Hoop Shot ball were hidden entirely. tests/layout-fit.spec.js.
@@ -227,15 +196,18 @@ function performFullReset(lessonId){
   renderAimExamples();
   renderLearnSlide();
   renderPrintableRules();
-  renderWordBank();
-  renderScaffoldList();
-  resetStopwatch();
   goToStage(1);
   // Stage 3/4 are left uninitialized here on purpose — goToStage()
   // will set each one up fresh (new timer included) the next time the
   // learner actually navigates to it, same as a first-time visit.
 }
 
+// In a game's slim footer the button shows only its ↺ (css/fullscreen-
+// game.css), so the words live on as its tooltip and accessible name.
+document.querySelectorAll('.restart-lesson-btn').forEach(btn => {
+  btn.title = 'Restart lesson';
+  btn.setAttribute('aria-label', 'Restart lesson');
+});
 document.querySelectorAll('.restart-lesson-btn').forEach(btn => btn.addEventListener('click', async () => {
   if(!await confirmDialog('Restart the whole lesson from the beginning?', { confirmLabel: 'Restart', danger: true })) return;
   performFullReset();
@@ -270,7 +242,7 @@ document.getElementById('changeLessonBtn').addEventListener('click', async () =>
   showLessonSelect();
 });
 
-// The last stage's "Finish" (Jelly Dance since 2026-12-02) — the end of
+// The last stage's "Finish" (Jelly Sledge since 2026-12-04) — the end of
 // the lesson, so no warning about discarding scores; the game is over by
 // the time anyone presses it.
 document.getElementById('sledFinishBtn').addEventListener('click', showLessonSelect);
@@ -289,9 +261,6 @@ renderAimHeader();
 renderAimExamples();
 renderLearnSlide();
 renderPrintableRules();
-renderWordBank();
-renderScaffoldList();
-initStopwatchDisplay();
 // Stage 3 (Controlled practice) and Stage 4 (Guided practice) are
 // deliberately NOT initialized here — goToStage() sets each of them
 // up the first time the learner actually reaches that stage, so their

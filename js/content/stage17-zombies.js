@@ -17,11 +17,10 @@ import { NEON_QUESTIONS } from './stage11-neonarena.js';
 import { FRUIT_QUESTIONS } from './stage12-fruitninja.js';
 import { HOOP_QUESTIONS } from './stage13-hoopshot.js';
 import { WHACK_QUESTIONS } from './stage14-whack.js';
-import { MAZE_QUESTIONS } from './stage15-maze.js';
 import { JUMP_QUESTIONS } from './stage16-ninjajump.js';
 
 const BANKS = [POP_QUESTIONS, INV_QUESTIONS, BILLIARDS_QUESTIONS, NEON_QUESTIONS, FRUIT_QUESTIONS,
-  HOOP_QUESTIONS, WHACK_QUESTIONS, MAZE_QUESTIONS, JUMP_QUESTIONS];
+  HOOP_QUESTIONS, WHACK_QUESTIONS, JUMP_QUESTIONS];
 export const ZOMBIE_QUESTIONS = [];
 let sourceBank = new Map();
 

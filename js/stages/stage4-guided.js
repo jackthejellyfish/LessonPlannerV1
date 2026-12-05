@@ -181,7 +181,7 @@ document.getElementById('semiNext').addEventListener('click', () => {
     document.getElementById('semiProgressFill').style.width = '100%';
     document.getElementById('semiCounter').textContent = 'All sentences complete!';
     document.getElementById('chipBank').innerHTML = '';
-    document.getElementById('semiFeedback').textContent = `Final score: ${state.semiScore} points. Click "Next: Free practice" when you're ready.`;
+    document.getElementById('semiFeedback').textContent = `Final score: ${state.semiScore} points. Click "Next: Running dictation" when you're ready.`;
     document.getElementById('semiFeedback').className = 'semi-feedback correct';
     document.querySelector('#stage4 .semi-actions').classList.add('hidden');
   }

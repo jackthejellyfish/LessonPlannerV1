@@ -331,5 +331,18 @@ export function followupFor(q){
 export function askTeamQuestion(q, bank, turnIndex, { label = '' } = {}){
   markAsked(q);
   const choices = turnIndex % 2 === 1 ? buildChoices(q, homeBank(q) || bank) : null;
-  return showQuestionModal(promptParts(q), q.answer, { followup: followupFor(q), choices, label });
+  const parts = promptParts(q);
+  if(!choices) hideOptionsInLabel(parts);
+  return showQuestionModal(parts, q.answer, { followup: followupFor(q), choices, label });
+}
+
+// An open question doesn't show its two options (feedback 2026-12-05:
+// "Are there ___ mushrooms?" under a "Some or any?" label had the answer
+// on the screen). A gap question labelled "X or Y?" is asked as "Fill the
+// gap"; the multiple-choice turns still offer X and Y as answer buttons.
+// Without a gap ("Countable or uncountable? 'rice'") the label IS the
+// question, so it stays.
+export function hideOptionsInLabel(parts){
+  if(/^[\w'’-]+ or [\w'’-]+\?$/i.test(parts.kind) && parts.html.includes('q-gap')) parts.kind = 'Fill the gap';
+  return parts;
 }

@@ -49,5 +49,5 @@ document.getElementById('surveyPrintBtn').addEventListener('click', () => {
     </div>`);
 });
 
-document.getElementById('surveyBackBtn').addEventListener('click', () => goToStage(6));
-document.getElementById('surveyNextBtn').addEventListener('click', () => goToStage(8));
+document.getElementById('surveyBackBtn').addEventListener('click', () => goToStage(5));
+document.getElementById('surveyNextBtn').addEventListener('click', () => goToStage(7));

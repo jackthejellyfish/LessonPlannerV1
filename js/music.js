@@ -107,15 +107,6 @@ export const TUNES = {
     bass: 'r . f . r . f .', bassWave: 'sine', bassPeak: 0.32,
     drums: { kick: [0, 8], snare: [4, 12], block: [6, 14] }
   },
-  // Jelly Maze: mysterious, soft plucks and a slow heartbeat.
-  maze: {
-    bpm: 96, root: 69, scale: HARMONIC, chords: [1, 6, 4, 5],
-    lead: ['1 . 3 . 5 . 6 .', '5 . . . 3 . . .', '4 . 3 . 2 . 3 .', '7 . . . . . . .'],
-    leadInst: 'pluck', leadWave: 'sine', leadPeak: 0.12, leadDur: 0.5,
-    arp: { pattern: [0, 1, 2, 1], every: 2, wave: 'triangle', oct: -1, peak: 0.04, dur: 0.2 },
-    bass: 'r . . . r . . .', bassWave: 'sine', bassPeak: 0.3,
-    drums: { kick: [0, 3], hat: [8] }, kickV: 0.7, hatV: 0.5
-  },
   // Ninja Jump: fast and driving, a minor pentatonic run.
   jump: {
     bpm: 148, root: 64, scale: PENTA_MINOR, chords: [1, 1, 4, 5],

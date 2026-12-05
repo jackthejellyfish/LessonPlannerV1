@@ -1,6 +1,6 @@
-  /* ---- Running dictation (Stage 6) and Class survey (Stage 7) ----
+  /* ---- Running dictation (Stage 5) and Class survey (Stage 6) ----
      Both: how-to on the left, the thing to look at on the right. */
-  #stage6 .stage-body, #stage7 .stage-body{ justify-content:safe center; }
+  #stage5 .stage-body, #stage6 .stage-body{ justify-content:safe center; }
   .act-layout{
     display:grid; grid-template-columns:minmax(0, 0.9fr) minmax(0, 1.5fr);
     gap:clamp(18px,3vw,44px); align-items:center;

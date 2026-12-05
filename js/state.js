@@ -16,7 +16,6 @@ function createState(lessonId, muted){
     currentStage: 1,
     completedStages: new Set(),
     learnIndex: 0,             // Stage 2 slide: the rules first, then the worked examples
-    freeIndex: 0,              // Stage 5 slide: the task, then your turn
     mcIndex: 0,
     mcScore: 0,
     mcAnswered: false,
@@ -31,20 +30,22 @@ function createState(lessonId, muted){
     semiChecked: false,
     semiTimerRAF: null,
     semiStarted: false, // becomes true the first time the learner actually reaches stage 4
-    dictRevealed: new Set(), // Stage 6: which dictation sentences are showing
-    readingSteps: [],        // Stage 8: per question 0 hidden / 1 question / 2 answer
-    diceLast: null,          // Stage 9: the previous roll (rolling it again crosses it out)
-    diceActive: null,        // Stage 9: the question the dice is on
-    diceDone: new Set(),     // Stage 9: crossed-out questions
-    galleryRevealed: new Set(), // Stage 10: which Gallery walk answers are showing
-    galleryShown: new Set(),    // Stage 10: which pictures the teacher has uncovered on the overview
-    galleryFocus: null,      // Stage 10: the station shown big (null = all six)
-    qsStarted: false,   // Stage 9 worksheet set up for this lesson (keeps revealed answers on revisits)
+    dictRevealed: new Set(), // Running dictation: which sentences are showing
+    readingSteps: [],        // Reading: per question 0 hidden / 1 question / 2 answer
+    diceLast: null,          // Speaking dice: the previous roll (rolling it again crosses it out)
+    diceActive: null,        // Speaking dice: the question the dice is on
+    diceDone: new Set(),     // Speaking dice: crossed-out questions
+    galleryRevealed: new Set(), // Gallery walk: which answers are showing
+    galleryShown: new Set(),    // Gallery walk: which pictures the teacher has uncovered on the overview
+    galleryFocus: null,      // Gallery walk: the station shown big (null = all six)
+    qsStarted: false,   // Practice questions (worksheet) set up for this lesson (keeps revealed answers on revisits)
     popTeams: [],
     popCurrentTeam: 0,
     popQuestionOrder: [],  // the questions this game asks, one per turn (pickQuestions, js/questionDeck.js); every game's xQuestionOrder is the same
     popTurnsPlayed: 0,
     popScore: 0,           // pops scored in the round currently in progress
+    popPlayers: 2,         // how many of the team pop at once (teacher's picker, 1-5)
+    popQuestionsAsked: 0,  // how far through popQuestionOrder (one question per player)
     popRoundActive: false,
     popRoundRAF: null,
     popMultiplierUntil: 0,  // performance.now() timestamp — while in the future, all scoring doubles
@@ -137,14 +138,6 @@ function createState(lessonId, muted){
     whackRoundActive: false,
     whackRoundRAF: null,
     whackColumns: 4,      // lanes the jellyfish come up in (1-5), the teacher's choice
-    // Stage 15 (Jelly Maze)
-    mazeTeams: [],
-    mazeCurrentTeam: 0,
-    mazeQuestionOrder: [],
-    mazeTurnsPlayed: 0,
-    mazeScore: 0,
-    mazeRoundActive: false,
-    mazeRoundRAF: null,
     // Stage 16 (Ninja Jump)
     jumpTeams: [],
     jumpCurrentTeam: 0,

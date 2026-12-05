@@ -36,13 +36,11 @@
     <link rel="modulepreload" href="js/content/stage12-fruitninja.js" />
     <link rel="modulepreload" href="js/content/stage13-hoopshot.js" />
     <link rel="modulepreload" href="js/content/stage14-whack.js" />
-    <link rel="modulepreload" href="js/content/stage15-maze.js" />
     <link rel="modulepreload" href="js/content/stage16-ninjajump.js" />
     <link rel="modulepreload" href="js/content/stage17-zombies.js" />
     <link rel="modulepreload" href="js/content/stage2-rules.js" />
     <link rel="modulepreload" href="js/content/stage3-controlled.js" />
     <link rel="modulepreload" href="js/content/stage4-guided.js" />
-    <link rel="modulepreload" href="js/content/stage5-free.js" />
     <link rel="modulepreload" href="js/content/stage6-ballpop.js" />
     <link rel="modulepreload" href="js/content/stage7-stardefender.js" />
     <link rel="modulepreload" href="js/content/stage8-spinwheel.js" />
@@ -71,7 +69,6 @@
     <link rel="modulepreload" href="js/stages/stage12-fruitninja.js" />
     <link rel="modulepreload" href="js/stages/stage13-hoopshot.js" />
     <link rel="modulepreload" href="js/stages/stage14-whack.js" />
-    <link rel="modulepreload" href="js/stages/stage15-maze.js" />
     <link rel="modulepreload" href="js/stages/stage16-ninjajump.js" />
     <link rel="modulepreload" href="js/stages/stage17-zombies.js" />
     <link rel="modulepreload" href="js/stages/jellydance.js" />
@@ -82,7 +79,6 @@
     <link rel="modulepreload" href="js/stages/stage2-rules.js" />
     <link rel="modulepreload" href="js/stages/stage3-controlled.js" />
     <link rel="modulepreload" href="js/stages/stage4-guided.js" />
-    <link rel="modulepreload" href="js/stages/stage5-free.js" />
     <link rel="modulepreload" href="js/stages/stage6-ballpop.js" />
     <link rel="modulepreload" href="js/stages/stage7-stardefender.js" />
     <link rel="modulepreload" href="js/stages/stage8-spinwheel.js" />
@@ -98,6 +94,7 @@
     <link rel="modulepreload" href="js/stepper.js" />
     <link rel="modulepreload" href="js/teamColorPicker.js" />
     <link rel="modulepreload" href="js/teamGameFlow.js" />
+    <link rel="modulepreload" href="js/victory.js" />
     <link rel="modulepreload" href="js/timerRing.js" />
     <link rel="modulepreload" href="js/utils.js" />
     <link rel="stylesheet" href="css/base.css" />
@@ -108,7 +105,6 @@
     <link rel="stylesheet" href="css/stage2-rules.css" />
     <link rel="stylesheet" href="css/stage3-controlled.css" />
     <link rel="stylesheet" href="css/stage4-guided.css" />
-    <link rel="stylesheet" href="css/stage5-free.css" />
     <link rel="stylesheet" href="css/activities.css" />
     <link rel="stylesheet" href="css/reading-dice.css" />
     <link rel="stylesheet" href="css/gallery.css" />
@@ -121,12 +117,12 @@
     <link rel="stylesheet" href="css/stage12-fruitninja.css" />
     <link rel="stylesheet" href="css/stage13-hoopshot.css" />
     <link rel="stylesheet" href="css/stage14-whack.css" />
-    <link rel="stylesheet" href="css/stage15-maze.css" />
     <link rel="stylesheet" href="css/stage16-ninjajump.css" />
     <link rel="stylesheet" href="css/stage17-zombies.css" />
     <link rel="stylesheet" href="css/jellydance.css" />
     <link rel="stylesheet" href="css/road.css" />
     <link rel="stylesheet" href="css/sledge.css" />
+    <link rel="stylesheet" href="css/victory.css" />
     <link rel="stylesheet" href="css/fullscreen-game.css" />
     <link rel="stylesheet" href="css/print.css" />
   </head>
@@ -144,14 +140,6 @@
       aria-label="Game music on or off"
       aria-pressed="true"
     ></button>
-    <button
-      class="mute-toggle compact-toggle"
-      id="compactModeBtn"
-      type="button"
-      aria-label="Shrink game to a smaller, easier-to-reach size"
-    >
-      ⤢
-    </button>
     <button
       class="mute-toggle navhide-toggle"
       id="hideNavBtn"
@@ -319,123 +307,13 @@
           <button class="btn btn-ghost" id="guidedBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="guidedNextBtn">
-              Next: Free practice →
-            </button>
+            <button class="btn btn-primary" id="guidedNextBtn">Next: Running dictation →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 5: FREE PRACTICE -->
+      <!-- STAGE 5: RUNNING DICTATION (js/stages/dictation.js) -->
       <section class="stage hidden" id="stage5">
-        <h2>Free practice</h2>
-        <div class="stage-body">
-          <!-- Three slides, one at a time (renderFreeSlide in
-               js/stages/stage5-free.js): the task, then the timer with
-               the helper language beside it. All three stay in the DOM so the running
-               timer is never torn down by a slide change. -->
-          <div class="free-slides">
-            <section class="free-slide" id="freeSlideTask">
-              <div class="free-task-card" id="freeTask"></div>
-            </section>
-
-            <section class="free-slide hidden" id="freeSlideGo">
-              <!-- Kept deliberately simple (2026-11-22: "an overwhelming
-                   amount of things going on"): the task in one line, the
-                   timer, and three sentence starters. The word bank is one
-                   tap away instead of always on screen. -->
-              <div class="free-go">
-                <p class="free-go-task" id="freeGoTask"></p>
-                <div class="free-go-row">
-                  <div class="stopwatch" id="stopwatch">
-                    <div class="stopwatch-display">
-                      <input
-                        type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                        maxlength="2"
-                        id="stopwatchMin"
-                        value="03"
-                        aria-label="Minutes"
-                      />
-                      <span class="colon">:</span>
-                      <input
-                        type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                        maxlength="2"
-                        id="stopwatchSec"
-                        value="00"
-                        aria-label="Seconds"
-                      />
-                    </div>
-                    <div class="stopwatch-adjust">
-                      <button
-                        class="adjust-btn"
-                        id="stopwatchMinus"
-                        type="button"
-                        aria-label="Subtract one minute"
-                      >
-                        −
-                      </button>
-                      <button
-                        class="adjust-btn"
-                        id="stopwatchPlus"
-                        type="button"
-                        aria-label="Add one minute"
-                      >
-                        +
-                      </button>
-                    </div>
-                    <div class="stopwatch-controls">
-                      <button
-                        class="btn btn-primary"
-                        id="stopwatchToggle"
-                        type="button"
-                      >
-                        Start
-                      </button>
-                      <button class="btn btn-ghost" id="stopwatchReset" type="button">
-                        Reset
-                      </button>
-                    </div>
-                  </div>
-                  <div class="free-help">
-                    <div class="free-help-tabs" role="tablist">
-                      <button class="free-help-tab active" id="freeShowStarters" type="button" role="tab" aria-selected="true">Sentence starters</button>
-                      <button class="free-help-tab" id="freeShowWords" type="button" role="tab" aria-selected="false">Word bank</button>
-                    </div>
-                    <div class="free-help-panel" id="sentenceStartersCard">
-                      <div class="scaffold-list" id="scaffoldList"></div>
-                    </div>
-                    <div class="free-help-panel hidden" id="wordBankCard">
-                      <div class="word-bank-row" id="wordBank"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-
-        </div>
-        <div class="stage-footer">
-          <button class="btn btn-ghost" id="freeBackBtn">← Back</button>
-          <div class="slide-nav">
-            <button class="slide-arrow" id="freePrevSlideBtn" type="button" aria-label="Previous slide">←</button>
-            <div class="free-steps" id="freeSteps"></div>
-            <button class="slide-arrow" id="freeNextSlideBtn" type="button" aria-label="Next slide">→</button>
-          </div>
-          <div class="footer-actions">
-            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="freeNextBtn">
-              Next: Running dictation →
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- STAGE 6: RUNNING DICTATION (js/stages/dictation.js) -->
-      <section class="stage hidden" id="stage6">
         <h2>Running dictation</h2>
         <div class="stage-body">
           <div class="act-layout">
@@ -468,8 +346,8 @@
         </div>
       </section>
 
-      <!-- STAGE 7: CLASS SURVEY (js/stages/survey.js) -->
-      <section class="stage hidden" id="stage7">
+      <!-- STAGE 6: CLASS SURVEY (js/stages/survey.js) -->
+      <section class="stage hidden" id="stage6">
         <h2>Class survey</h2>
         <div class="stage-body">
           <div class="act-layout">
@@ -500,8 +378,8 @@
         </div>
       </section>
 
-      <!-- STAGE 8: READING (js/stages/reading.js) -->
-      <section class="stage hidden" id="stage8">
+      <!-- STAGE 7: READING (js/stages/reading.js) -->
+      <section class="stage hidden" id="stage7">
         <h2>Reading</h2>
         <div class="stage-body">
           <div class="rd-layout">
@@ -527,8 +405,8 @@
         </div>
       </section>
 
-      <!-- STAGE 9: SPEAKING DICE (js/stages/dice.js) -->
-      <section class="stage hidden" id="stage9">
+      <!-- STAGE 8: SPEAKING DICE (js/stages/dice.js) -->
+      <section class="stage hidden" id="stage8">
         <h2>Speaking dice</h2>
         <div class="stage-body">
           <div class="dice-layout">
@@ -566,8 +444,8 @@
         </div>
       </section>
 
-      <!-- STAGE 10: GALLERY WALK (js/stages/gallery.js) -->
-      <section class="stage hidden" id="stage10">
+      <!-- STAGE 9: GALLERY WALK (js/stages/gallery.js) -->
+      <section class="stage hidden" id="stage9">
         <h2>Gallery walk</h2>
         <div class="stage-body">
           <div class="gw-layout" id="galleryOverview">
@@ -616,7 +494,33 @@
             <button class="btn btn-ghost" id="galleryPrintBtn" type="button">Print pictures</button>
             <button class="btn btn-ghost" id="galleryAnswersPrintBtn" type="button">Print answer sheets</button>
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="galleryNextBtn" type="button">Next: Balloon Pop →</button>
+            <button class="btn btn-primary" id="galleryNextBtn" type="button">Next: Practice questions →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 10: PRACTICE QUESTIONS (the worksheet, on the board) -->
+      <section class="stage hidden" id="stage10">
+        <h2>Practice questions</h2>
+        <div class="stage-body">
+          <!-- The printed worksheet's sections side by side on one screen.
+               The class works on paper; the teacher taps a question (or a
+               section's Show button) to reveal its answer. Free writing is
+               on the printed sheet only. Built by renderQsBoard() in
+               js/stages/stage9-questions.js. -->
+          <div class="ws-board" id="qsQuestionArea"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="qsBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="qsRevealAllBtn" type="button">
+              Show all answers
+            </button>
+            <button class="btn btn-ghost" id="qsPrintBtn" type="button">
+              Print worksheet
+            </button>
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="qsNextStageBtn" type="button">Next: Balloon Pop →</button>
           </div>
         </div>
       </section>
@@ -671,8 +575,17 @@
               <div id="popPlayArea" class="pop-play-area idle">
                 <canvas id="popCanvas" class="pop-canvas"></canvas>
                 <p class="game-hint pop-hint hidden" id="popHint">
-                  Tap the balloons to pop them! Not the black bombs!
+                  Tap the balloons to pop them! Don't pop the bombs!
                 </p>
+                <!-- The teacher's player count, shown between turns only. -->
+                <div class="game-picker" id="popPlayers" role="group" aria-label="How many players">
+                  <span class="game-picker-label">Players</span>
+                  <button type="button" data-players="1">1</button>
+                  <button type="button" data-players="2">2</button>
+                  <button type="button" data-players="3">3</button>
+                  <button type="button" data-players="4">4</button>
+                  <button type="button" data-players="5">5</button>
+                </div>
                 <button
                   class="btn btn-primary"
                   id="popBeginTurnBtn"
@@ -680,6 +593,12 @@
                 >
                   Begin turn
                 </button>
+                <!-- After the questions: a pause so the players can come to the board. -->
+                <div class="game-ready hidden" id="popReady" role="dialog" aria-label="Get ready">
+                  <p class="game-ready-title">Get ready!</p>
+                  <p class="game-ready-sub" id="popReadySub"></p>
+                  <button class="btn btn-primary game-go-btn" id="popGoBtn" type="button">Go!</button>
+                </div>
                 <div class="game-over-banner hidden" id="popGameOverBanner">
                   <div class="game-over-title">Game over</div>
                   <div class="game-over-winner" id="popGameOverWinner"></div>
@@ -866,43 +785,13 @@
           <button class="btn btn-ghost" id="wheelBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="wheelNextBtn">
-              Next: Practice questions →
-            </button>
+            <button class="btn btn-primary" id="wheelNextBtn">Next: Billiards →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 14: PRACTICE QUESTIONS (the worksheet, on the board) -->
+      <!-- STAGE 14: BILLIARDS -->
       <section class="stage hidden" id="stage14">
-        <h2>Practice questions</h2>
-        <div class="stage-body">
-          <!-- The printed worksheet's sections side by side on one screen.
-               The class works on paper; the teacher taps a question (or a
-               section's Show button) to reveal its answer. Free writing is
-               on the printed sheet only. Built by renderQsBoard() in
-               js/stages/stage9-questions.js. -->
-          <div class="ws-board" id="qsQuestionArea"></div>
-        </div>
-        <div class="stage-footer">
-          <button class="btn btn-ghost" id="qsBackBtn">← Back</button>
-          <div class="footer-actions">
-            <button class="btn btn-ghost" id="qsRevealAllBtn" type="button">
-              Show all answers
-            </button>
-            <button class="btn btn-ghost" id="qsPrintBtn" type="button">
-              Print worksheet
-            </button>
-            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="qsNextStageBtn" type="button">
-              Next: Billiards →
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- STAGE 15: BILLIARDS -->
-      <section class="stage hidden" id="stage15">
         <h2>Billiards</h2>
         <div class="stage-body">
           <div id="billiardsSetup"></div>
@@ -998,8 +887,8 @@
         </div>
       </section>
 
-      <!-- STAGE 16: NEON ARENA -->
-      <section class="stage hidden" id="stage16">
+      <!-- STAGE 15: NEON ARENA -->
+      <section class="stage hidden" id="stage15">
         <h2>Jelly Blaster</h2>
         <div class="stage-body">
           <div id="neonSetup"></div>
@@ -1094,8 +983,8 @@
         </div>
       </section>
 
-      <!-- STAGE 17: FRUIT NINJA -->
-      <section class="stage hidden" id="stage17">
+      <!-- STAGE 16: FRUIT NINJA -->
+      <section class="stage hidden" id="stage16">
         <h2>Fruit Ninja</h2>
         <div class="stage-body">
           <div id="fruitSetup"></div>
@@ -1178,8 +1067,8 @@
         </div>
       </section>
 
-      <!-- STAGE 18: FOOTBALL (rebuilt from Hoop Shot; ids keep the hoop prefix) -->
-      <section class="stage hidden" id="stage18">
+      <!-- STAGE 17: FOOTBALL (rebuilt from Hoop Shot; ids keep the hoop prefix) -->
+      <section class="stage hidden" id="stage17">
         <h2>Football</h2>
         <div class="stage-body">
           <div id="hoopSetup"></div>
@@ -1253,13 +1142,13 @@
           <button class="btn btn-ghost" id="hoopBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="hoopNextStageBtn">Next: Whack-a-Monster →</button>
+            <button class="btn btn-primary" id="hoopNextStageBtn">Next: Whack! →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 19: WHACK-A-MONSTER -->
-      <section class="stage hidden" id="stage19">
+      <!-- STAGE 18: WHACK-A-MONSTER -->
+      <section class="stage hidden" id="stage18">
         <h2>Whack-a-Jelly</h2>
         <div class="stage-body">
           <div id="whackSetup"></div>
@@ -1313,10 +1202,10 @@
                   Begin turn
                 </button>
                 <!-- After the questions: a pause so the players can get to their lanes. -->
-                <div class="whack-ready hidden" id="whackReady" role="dialog" aria-label="Get ready">
-                  <p class="whack-ready-title">Get ready!</p>
-                  <p class="whack-ready-sub" id="whackReadySub"></p>
-                  <button class="btn btn-primary whack-go-btn" id="whackGoBtn" type="button">Go!</button>
+                <div class="game-ready hidden" id="whackReady" role="dialog" aria-label="Get ready">
+                  <p class="game-ready-title">Get ready!</p>
+                  <p class="game-ready-sub" id="whackReadySub"></p>
+                  <button class="btn btn-primary game-go-btn" id="whackGoBtn" type="button">Go!</button>
                 </div>
                 <div class="game-over-banner hidden" id="whackGameOverBanner">
                   <div class="game-over-title">Game over</div>
@@ -1334,71 +1223,13 @@
           <button class="btn btn-ghost" id="whackBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="whackNextStageBtn" type="button">Next: Jelly Maze →</button>
+            <button class="btn btn-primary" id="whackNextStageBtn" type="button">Next: Ninja Jump →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 20: JELLY MAZE -->
-      <section class="stage hidden" id="stage20">
-        <h2>Jelly Maze</h2>
-        <div class="stage-body">
-          <div id="mazeSetup"></div>
-
-          <div id="mazeGame" class="hidden pop-game-layout">
-            <div class="pop-sidebar">
-              <ul class="pop-team-list" id="mazeTeamList"></ul>
-              <div class="pop-turn-box">
-                <span id="mazeTurnBanner"></span>
-                <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="mazeResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="mazeChangeTeamsBtn" type="button">Change teams</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="pop-main">
-              <div class="pop-hud-card">
-                <div class="pop-hud">
-                  <div>
-                    <span class="pop-hud-label">Time left</span
-                    ><span class="pop-hud-num" id="mazeTimeDisplay">--</span>
-                  </div>
-                  <div>
-                    <span class="pop-hud-label">Score</span
-                    ><span class="pop-hud-num" id="mazeScoreDisplay">0</span>
-                  </div>
-                </div>
-                <div class="timer-bar-track">
-                  <div class="timer-bar-fill" id="mazeTimerFill"></div>
-                </div>
-              </div>
-
-              <div id="mazePlayArea" class="inv-play-area idle">
-                <canvas id="mazeCanvas" class="inv-canvas"></canvas>
-                <p class="game-hint maze-hint hidden" id="mazeHint">Move: WASD or arrow keys &middot; or hold on the board where you want Jack to swim</p>
-                <button class="btn btn-primary" id="mazeBeginTurnBtn" type="button">Begin turn</button>
-                <div class="game-over-banner hidden" id="mazeGameOverBanner">
-                  <div class="game-over-title">Game over</div>
-                  <div class="game-over-winner" id="mazeGameOverWinner"></div>
-                </div>
-              </div>
-
-              <button class="btn btn-primary hidden" id="mazePlayAgainBtn" type="button">Play again</button>
-            </div>
-          </div>
-        </div>
-        <div class="stage-footer">
-          <button class="btn btn-ghost" id="mazeBackBtn">← Back</button>
-          <div class="footer-actions">
-            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="mazeNextStageBtn" type="button">Next: Ninja Jump →</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- STAGE 21: NINJA JUMP -->
-      <section class="stage hidden" id="stage21">
+      <!-- STAGE 19: NINJA JUMP -->
+      <section class="stage hidden" id="stage19">
         <h2>Ninja Jump</h2>
         <div class="stage-body">
           <div id="jumpSetup"></div>
@@ -1475,8 +1306,8 @@
         </div>
       </section>
 
-      <!-- STAGE 22: ZOMBIE DASH -->
-      <section class="stage hidden" id="stage22">
+      <!-- STAGE 20: ZOMBIE DASH -->
+      <section class="stage hidden" id="stage20">
         <h2>Zombie Dash</h2>
         <div class="stage-body">
           <div id="zombieSetup"></div>
@@ -1537,7 +1368,7 @@
           </div>
         </div>
       </section>
-      <section class="stage hidden" id="stage23">
+      <section class="stage hidden" id="stage21">
         <h2>Jelly Dance</h2>
         <div class="stage-body">
           <div id="danceSetup"></div>
@@ -1598,7 +1429,7 @@
           </div>
         </div>
       </section>
-      <section class="stage hidden" id="stage24">
+      <section class="stage hidden" id="stage22">
         <h2>Rocket Road</h2>
         <div class="stage-body">
           <div id="roadSetup"></div>
@@ -1668,7 +1499,7 @@
         </div>
       </section>
 
-      <section class="stage hidden" id="stage25">
+      <section class="stage hidden" id="stage23">
         <h2>Jelly Sledge</h2>
         <div class="stage-body">
           <div id="sledSetup"></div>

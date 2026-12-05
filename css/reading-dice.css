@@ -1,5 +1,5 @@
   /* ---- Reading (Stage 8) ---- */
-  #stage8 .stage-body, #stage9 .stage-body{ justify-content:safe center; }
+  #stage7 .stage-body, #stage8 .stage-body{ justify-content:safe center; }
   .rd-layout{
     display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr);
     gap:clamp(16px,2.6vw,40px); align-items:center;
@@ -52,12 +52,12 @@
      strip below it. The felt lost its dot texture (a big repeating
      gradient repainted under the moving dice) and is `contain`ed, so a
      throw only repaints inside the tray. */
-  #stage9 [data-face="1"]{ --face:#E8453C; --face-dark:#B32D25; }
-  #stage9 [data-face="2"]{ --face:#F28C28; --face-dark:#C0651A; }
-  #stage9 [data-face="3"]{ --face:#E5A50A; --face-dark:#A97803; }
-  #stage9 [data-face="4"]{ --face:#2FA866; --face-dark:#1E7A48; }
-  #stage9 [data-face="5"]{ --face:#3A86FF; --face-dark:#2560C4; }
-  #stage9 [data-face="6"]{ --face:#8E5CF5; --face-dark:#6537C4; }
+  #stage8 [data-face="1"]{ --face:#E8453C; --face-dark:#B32D25; }
+  #stage8 [data-face="2"]{ --face:#F28C28; --face-dark:#C0651A; }
+  #stage8 [data-face="3"]{ --face:#E5A50A; --face-dark:#A97803; }
+  #stage8 [data-face="4"]{ --face:#2FA866; --face-dark:#1E7A48; }
+  #stage8 [data-face="5"]{ --face:#3A86FF; --face-dark:#2560C4; }
+  #stage8 [data-face="6"]{ --face:#8E5CF5; --face-dark:#6537C4; }
 
   .dice-layout{
     display:grid; grid-template-columns:minmax(0, 0.36fr) minmax(0, 1fr);

@@ -925,7 +925,7 @@ function renderFruitCanvas(){
 
   // Same "reference width" scaling convention Star Defender's
   // canvasScale() uses, so the shared helper's default ring sizes read
-  // at a consistent visual size in fullscreen vs. compact mode here too.
+  // at a consistent visual size on any screen size here too.
   drawShockwaves(ctx, fruitShockwaves, canvas.width / FRUIT_REFERENCE_WIDTH);
   drawFloatTexts(ctx, fruitFloatTexts, Math.max(16, canvas.width * 0.028));
 
@@ -1099,8 +1099,8 @@ wireTeamManagementButtons({
   cancelRound: cancelFruitRound
 });
 
-document.getElementById('fruitBackBtn').addEventListener('click', () => goToStage(16));
+document.getElementById('fruitBackBtn').addEventListener('click', () => goToStage(15));
 // Wired here (the target stage's own file), not in stage11 — same
 // existing convention as billiardsNextStageBtn: a "Next" button's
 // click handler lives in the file for the stage it goes TO.
-document.getElementById('neonNextStageBtn').addEventListener('click', () => goToStage(17));
+document.getElementById('neonNextStageBtn').addEventListener('click', () => goToStage(16));

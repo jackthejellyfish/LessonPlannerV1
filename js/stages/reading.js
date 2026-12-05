@@ -101,5 +101,5 @@ document.getElementById('readingQuestionsPrintBtn').addEventListener('click', ()
     </div>`);
 });
 
-document.getElementById('readingBackBtn').addEventListener('click', () => goToStage(7));
-document.getElementById('readingNextBtn').addEventListener('click', () => goToStage(9));
+document.getElementById('readingBackBtn').addEventListener('click', () => goToStage(6));
+document.getElementById('readingNextBtn').addEventListener('click', () => goToStage(8));

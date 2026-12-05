@@ -75,9 +75,12 @@ Reads `js/lessons.js` for the current lesson registry, adds a new entry there
 (title/tagline/objective/print titles/question template), then adds a
 matching dataset to every `js/content/stage*.js` file's `applyLesson()`
 switch — game-stage question banks (`{prompt,answer}`, one file per game,
-**15 questions each**, so 150 per lesson; a game asks 10 and the class
-meets new ones on a replay) get generated with varied phrasing/subjects
-from the vocab list; Stage 4/9/5 get
+**15 questions each**, so 135 across the nine banks; a game asks 10 and
+the class meets new ones on a replay) get generated with varied
+phrasing/subjects from the vocab list. A question must never give its own
+answer away: no hint in brackets that IS the answer ("Are there ___
+mushrooms? (any)"), and no answer word sitting elsewhere in the prompt.
+Stage 4 and the Practice questions worksheet get
 hand-written sentences/frames (Stage 4: one word per chip, plus `alts` for
 any other order that is also right, e.g. "juice and soup"); `js/lessons.js`
 gets six `followUps` (short speaking tasks on the lesson's theme, shown

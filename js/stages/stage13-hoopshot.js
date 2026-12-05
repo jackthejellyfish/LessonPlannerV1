@@ -856,6 +856,6 @@ wireTeamManagementButtons({
   cancelRound: cancelHoopRound
 });
 
-document.getElementById('hoopBackBtn').addEventListener('click', () => goToStage(17));
+document.getElementById('hoopBackBtn').addEventListener('click', () => goToStage(16));
 // Wired here (the target stage's own file) — the existing convention.
-document.getElementById('fruitNextStageBtn').addEventListener('click', () => goToStage(18));
+document.getElementById('fruitNextStageBtn').addEventListener('click', () => goToStage(17));

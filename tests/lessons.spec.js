@@ -2,20 +2,20 @@ const { test, expect } = require('@playwright/test');
 
 /* =========================================================
    EVERY LESSON, EVERY STAGE
-   tests/full-regression.spec.js walks all 12 stages but only ever on
+   tests/full-regression.spec.js walks every stage but only ever on
    the FIRST lesson card, so a typo in a newly added lesson's content
    (a missing icon case, a malformed question entry, a stage whose
    content array came out empty) would not show up there at all.
 
    This walks every lesson in the picker through every stage and
    asserts zero console/page errors, plus that the hand-authored
-   stages actually rendered something. Those four — aim, rules, free
-   practice, worksheet — are the ones written by hand per lesson, so
+   stages actually rendered something. Those four — aim, rules,
+   worksheet, gallery — are the ones written by hand per lesson, so
    they are where content mistakes land; the game stages are uniform
    {prompt, answer} banks and are covered by the error check alone.
 ========================================================= */
 
-const STAGE_COUNT = 25;
+const STAGE_COUNT = 23;
 
 test('every lesson renders every stage with no console errors', async ({ page }) => {
   // About 2.5s a lesson: past the 30s default once there were 12 lessons.
@@ -70,17 +70,13 @@ test('every lesson renders every stage with no console errors', async ({ page })
     expect(await page.locator('.learn-card-rule').count(),
       `${title}: stage 2 ends on a rule`).toBe(1);
 
-    await steps.nth(4).evaluate((el) => el.click());
-    expect(await page.locator('#wordBank li, #wordBank .word-pair, #wordBank > *').count(),
-      `${title}: stage 5 word bank`).toBeGreaterThan(5);
-
-    await steps.nth(13).evaluate((el) => el.click());
-    expect(await page.locator('.ws-col').count(), `${title}: stage 9 sections`).toBe(3);
-    expect(await page.locator('.ws-item').count(), `${title}: stage 9 questions`).toBe(15);
+    await steps.nth(9).evaluate((el) => el.click());
+    expect(await page.locator('.ws-col').count(), `${title}: stage 10 sections`).toBe(3);
+    expect(await page.locator('.ws-item').count(), `${title}: stage 10 questions`).toBe(15);
 
     // Gallery walk: six stations, each drawn (an unknown picture part
     // logs a console error, caught by the check at the end).
-    await steps.nth(9).evaluate((el) => el.click());
+    await steps.nth(8).evaluate((el) => el.click());
     expect(await page.locator('.gw-card').count(), `${title}: gallery stations`).toBe(6);
     expect(await page.locator('.gw-card .gw-svg').count(), `${title}: gallery pictures`).toBe(6);
   }

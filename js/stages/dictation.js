@@ -12,9 +12,9 @@ import { printActivity } from './activityPrint.js';
    along, to stick round the room. Afterwards the teacher reveals the
    sentences one at a time (or all at once) so pairs can check.
 
-   File names for the stages added after Free practice don't carry a
-   number (the games that follow kept their old file numbers when
-   they moved up two places).
+   File names for the stages added after Guided practice don't carry a
+   number (the games kept their old file numbers whenever stages were
+   added or removed before them).
 ========================================================= */
 
 export function renderDictation(){
@@ -68,5 +68,5 @@ document.getElementById('dictPrintBtn').addEventListener('click', () => {
     </div>`);
 });
 
-document.getElementById('dictBackBtn').addEventListener('click', () => goToStage(5));
-document.getElementById('dictNextBtn').addEventListener('click', () => goToStage(7));
+document.getElementById('dictBackBtn').addEventListener('click', () => goToStage(4));
+document.getElementById('dictNextBtn').addEventListener('click', () => goToStage(6));

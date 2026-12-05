@@ -42,11 +42,11 @@ const LESSON_CONTENT = {
     QS_SETS: [
       { label:"Gap Fill", type:"gap", desc:"Fill in the blank with should or shouldn't.",
         questions:[
-          {prompt:"She's got a fever. She ___ stay in bed. (should)", answer:"should"},
-          {prompt:"He's eaten five burgers. He ___ eat so much. (shouldn't)", answer:"shouldn't"},
-          {prompt:"I've got a toothache. I ___ see a dentist. (should)", answer:"should"},
-          {prompt:"They're tired, but it's a school night. They ___ stay up late. (shouldn't)", answer:"shouldn't"},
-          {prompt:"We've got sore throats. We ___ drink some hot tea. (should)", answer:"should"},
+          {prompt:"She's got a fever. She ___ stay in bed.", answer:"should"},
+          {prompt:"He's eaten five burgers. He ___ eat so much.", answer:"shouldn't"},
+          {prompt:"I've got a toothache. I ___ see a dentist.", answer:"should"},
+          {prompt:"They're tired, but it's a school night. They ___ stay up late.", answer:"shouldn't"},
+          {prompt:"We've got sore throats. We ___ drink some hot tea.", answer:"should"},
         ]},
       { label:"Unscramble", type:"scramble", desc:"Put the words in the correct order to make a sentence.",
         questions:[
@@ -110,11 +110,11 @@ const LESSON_CONTENT = {
     QS_SETS: [
       { label:"Gap Fill", type:"gap", desc:"Fill in the blank with will or won\u2019t.",
         questions:[
-          {prompt:"It\u2019s very cloudy. I think it ___ rain. (will)", answer:"will"},
-          {prompt:"He never studies, so he ___ pass the test. (won\u2019t)", answer:"won\u2019t"},
-          {prompt:"Don\u2019t worry \u2014 I ___ tell anyone. (won\u2019t)", answer:"won\u2019t"},
-          {prompt:"She ___ be twelve next birthday. (will)", answer:"will"},
-          {prompt:"It\u2019s freezing outside. You ___ need a coat. (will)", answer:"will"},
+          {prompt:"It\u2019s very cloudy. I think it ___ rain.", answer:"will"},
+          {prompt:"He never studies, so he ___ pass the test.", answer:"won\u2019t"},
+          {prompt:"Don\u2019t worry \u2014 I ___ tell anyone.", answer:"won\u2019t"},
+          {prompt:"She ___ be twelve next birthday.", answer:"will"},
+          {prompt:"It\u2019s freezing outside. You ___ need a coat.", answer:"will"},
         ]},
       { label:"Unscramble", type:"scramble", desc:"Put the words in the correct order to make a sentence.",
         questions:[
@@ -144,11 +144,11 @@ const LESSON_CONTENT = {
     QS_SETS: [
       { label:"Gap Fill", type:"gap", desc:"Fill in the blank with have or has.",
         questions:[
-          {prompt:"I ___ visited Japan twice. (have)", answer:"have"},
-          {prompt:"She ___ finished her homework. (has)", answer:"has"},
-          {prompt:"They ___ never eaten sushi. (have)", answer:"have"},
-          {prompt:"My brother ___ broken his arm. (has)", answer:"has"},
-          {prompt:"___ you ever ridden a horse? (Have)", answer:"Have"},
+          {prompt:"I ___ visited Japan twice.", answer:"have"},
+          {prompt:"She ___ finished her homework.", answer:"has"},
+          {prompt:"They ___ never eaten sushi.", answer:"have"},
+          {prompt:"My brother ___ broken his arm.", answer:"has"},
+          {prompt:"___ you ever ridden a horse?", answer:"Have"},
         ]},
       { label:"Unscramble", type:"scramble", desc:"Put the words in the correct order to make a sentence.",
         questions:[
@@ -181,8 +181,8 @@ const LESSON_CONTENT = {
           {prompt:"Yesterday I ___ a 3D film. (watch)", answer:"watched"},
           {prompt:"We ___ on a roller coaster. (go)", answer:"went"},
           {prompt:"She ___ the merry-go-round. (ride)", answer:"rode"},
-          {prompt:"The haunted house was ___. (scary / scared)", answer:"scary"},
-          {prompt:"The film was great. I was ___. (amazing / amazed)", answer:"amazed"},
+          {prompt:"The haunted house was ___. (scare)", answer:"scary"},
+          {prompt:"The film was great. I was ___. (amaze)", answer:"amazed"},
         ]},
       { label:"Unscramble", type:"scramble", desc:"Put the words in the correct order to make a sentence.",
         questions:[
@@ -215,7 +215,7 @@ const LESSON_CONTENT = {
           {prompt:"I bake biscuits. → I ___ biscuits.", answer:"will bake"},
           {prompt:"She comes to the party. → She ___ to the party.", answer:"will come"},
           {prompt:"Tony watches a film. → Tony ___ a film.", answer:"will watch"},
-          {prompt:"Sam hasn’t got any money. He ___ buy the tickets. (will / won’t)", answer:"won’t"},
+          {prompt:"Sam hasn’t got any money. He ___ buy the tickets.", answer:"won’t"},
           {prompt:"Will you bring games? — Yes, I ___.", answer:"will"},
         ]},
       { label:"Unscramble", type:"scramble", desc:"Put the words in the correct order to make a sentence.",
