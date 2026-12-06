@@ -965,5 +965,5 @@ wireTeamManagementButtons({
   cancelRound: cancelInvRound
 });
 
-document.getElementById('invBackBtn').addEventListener('click', () => goToStage(14));
-document.getElementById('invNextBtn').addEventListener('click', () => goToStage(16));
+document.getElementById('invBackBtn').addEventListener('click', () => goToStage(15));
+document.getElementById('invNextBtn').addEventListener('click', () => goToStage(17));

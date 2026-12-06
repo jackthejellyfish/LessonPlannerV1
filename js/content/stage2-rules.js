@@ -15,7 +15,15 @@
    let each side use a *different* icon type instead, for demos
    that pair two different things (a symptom and its advice)
    rather than comparing one thing's size.
+
+   Since 2026-12-06 each example is drawn as a whole picture instead
+   (js/content/learnPictures.js, the Gallery walk's art): applyLesson
+   adds that picture's `scene` and `alt` (and any `caption` it replaces)
+   to the example here. The icons are kept only as a fallback for an
+   example with no picture.
 ========================================================= */
+import { LEARN_PICTURES } from './learnPictures.js';
+
 const LESSON_CONTENT = {
   comparatives: {
     RULES: [
@@ -383,7 +391,8 @@ export function applyLesson(id){
   RULES.length = 0;
   RULES.push(...data.RULES);
   COMPARE_DEMOS.length = 0;
-  COMPARE_DEMOS.push(...data.COMPARE_DEMOS);
+  const pictures = LEARN_PICTURES[id] || (LESSON_CONTENT[id] ? [] : LEARN_PICTURES.comparatives);
+  COMPARE_DEMOS.push(...data.COMPARE_DEMOS.map((demo, i) => pictures[i] ? Object.assign({}, demo, pictures[i]) : demo));
   Object.keys(COMPARE_ICON_COLORS).forEach(k => delete COMPARE_ICON_COLORS[k]);
   Object.assign(COMPARE_ICON_COLORS, data.COMPARE_ICON_COLORS);
 }

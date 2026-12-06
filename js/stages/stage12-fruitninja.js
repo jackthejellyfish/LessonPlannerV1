@@ -55,7 +55,15 @@ const FRUIT_REFERENCE_WIDTH = 900;
 
 // Five fruit since 2026-12-02 (a banana and a kiwi joined the orange,
 // berry and watermelon).
-const FRUIT_SHAPE_TYPES = ['circle', 'square', 'triangle', 'banana', 'kiwi'];
+// Seven since 2026-12-06 ("more fruit... more hectic"): a green apple
+// and a strawberry.
+const FRUIT_SHAPE_TYPES = ['circle', 'square', 'triangle', 'banana', 'kiwi', 'apple', 'strawberry'];
+// More throws, and from everywhere (2026-12-06: "not all from the same
+// place"): a throw every 0.33-0.57 s (was 0.56-0.92), a burst from every
+// edge at once, and a FRUIT FRENZY wave once a round. Whole shapes in
+// the air are capped so a weak PC never gets a screen it can't draw.
+const FRUIT_MAX_AIRBORNE = 22;
+const FRUIT_FRENZY_MS = 2200;
 // Bomb/golden are spawned OUTSIDE this rotation (see spawnFruitShape) —
 // a fixed per-spawn chance each, not "one more entry in the array,"
 // since they need to stay rare rather than as common as the 3 base
@@ -106,6 +114,8 @@ function fruitShapeColor(type){
     : type === 'square' ? '#9B5DE5'          // berry
     : type === 'banana' ? '#FFE14D'          // banana
     : type === 'kiwi' ? '#7A5A30'            // kiwi (the brown skin; the green inside is drawn over it)
+    : type === 'apple' ? '#7CD342'           // green apple
+    : type === 'strawberry' ? '#F0304A'      // strawberry
     : '#FF4D6D';                             // watermelon
 }
 
@@ -145,6 +155,7 @@ let fruitIceTimes = [];
 let fruitIceUntil = 0;
 // Shapes of the current throw pattern still to come: { at: ms into the round, opts }.
 let fruitPending = [];
+let fruitFrenzyAt = 0;    // play-clock ms when this round's FRUIT FRENZY wave starts
 const FRUIT_FLASH_DURATION_MS = 220;
 function triggerFruitFlash(color, durationMs = FRUIT_FLASH_DURATION_MS){
   fruitFlashUntil = performance.now() + durationMs;
@@ -160,14 +171,11 @@ renderGameIntro('fruitSetup', {
   steps: [
     'One team answers a question.',
     'Swipe or click-drag across a shape to slice it.',
-    'Slice as many as you can in 15 seconds - but watch out for bombs!'
+    'Fruit flies in from every side. Slice as many as you can in 15 seconds - but watch out for bombs!',
+    'Near the end comes the FRUIT FRENZY: fruit everywhere!'
   ],
   scoring: [
-    { swatch: '<span class="fruit-legend-swatch circle"></span>', label: 'Orange', points: '+1' },
-    { swatch: '<span class="fruit-legend-swatch square"></span>', label: 'Berry', points: '+1' },
-    { swatch: '<span class="fruit-legend-swatch triangle"></span>', label: 'Watermelon', points: '+1' },
-    { swatch: '<span class="fruit-legend-swatch banana"></span>', label: 'Banana', points: '+1' },
-    { swatch: '<span class="fruit-legend-swatch kiwi"></span>', label: 'Kiwi', points: '+1' },
+    { swatch: '<span class="fruit-legend-swatch circle"></span><span class="fruit-legend-swatch kiwi"></span><span class="fruit-legend-swatch triangle"></span>', label: 'Any fruit &mdash; seven kinds, from every side!', points: '+1' },
     { swatch: '<span class="fruit-legend-swatch golden"></span>', label: 'Golden star', points: '+3', tone: 'bonus' },
     { swatch: '<span class="fruit-legend-swatch ice"></span>', label: 'Ice fruit &mdash; everything slows down', points: 'slow for 3s', tone: 'bonus' },
     { swatch: '<span class="fruit-legend-swatch bomb"></span>', label: 'Bomb', points: '&minus;5', tone: 'bad' },
@@ -272,8 +280,8 @@ function updateFruitParticles(k){
    the best of a few random tries: the one whose path stays furthest
    from the shapes already in the air (fruitSpacedLaunch). */
 const FRUIT_LAUNCH_WEIGHTS = [
-  ['bottom', 0.4], ['top', 0.2], ['left', 0.12], ['right', 0.12],
-  ['cornerBottom', 0.08], ['cornerTop', 0.08]
+  ['bottom', 0.24], ['top', 0.18], ['left', 0.16], ['right', 0.16],
+  ['cornerBottom', 0.13], ['cornerTop', 0.13]
 ];
 const FRUIT_DROP_GRAVITY = 0.42;   // x FRUIT_GRAVITY for shapes dropped from the top
 function pickFruitLaunch(){
@@ -372,6 +380,12 @@ const FRUIT_PATTERNS = [
   [0.14, () => {
     const lowLeft = Math.random() < 0.5;
     return [[0, { edge: 'left', side: lowLeft ? 'low' : 'high' }], [90 + Math.random() * 160, { edge: 'right', side: lowLeft ? 'high' : 'low' }]];
+  }],
+  // Burst (2026-12-06): one from every side at once - left, right,
+  // the top and the bottom - so the class has to look everywhere.
+  [0.12, () => {
+    const edges = ['left', 'right', 'top', 'bottom', Math.random() < 0.5 ? 'cornerBottom' : 'cornerTop'];
+    return edges.map((edge, i) => [i * 45, { edge }]);
   }],
   // Rain: two or three dropping from the top, well apart.
   [0.14, () => {
@@ -697,8 +711,13 @@ function drawFruitShape(ctx, canvas, s){
     ctx.moveTo(-r * 0.98, -r * 0.3);
     ctx.quadraticCurveTo(0, r * 1.35, r * 0.98, -r * 0.3);
     ctx.quadraticCurveTo(0, r * 0.38, -r * 0.98, -r * 0.3);
-  } else if(s.type === 'circle' || s.type === 'kiwi' || s.type === 'golden' || s.type === 'bomb' || s.type === 'mega'){
+  } else if(s.type === 'circle' || s.type === 'kiwi' || s.type === 'apple' || s.type === 'golden' || s.type === 'bomb' || s.type === 'mega'){
     ctx.arc(0, 0, r, 0, Math.PI * 2);
+  } else if(s.type === 'strawberry'){
+    // A rounded heart pointing down.
+    ctx.moveTo(0, r * 1.0);
+    ctx.bezierCurveTo(-r * 1.15, r * 0.25, -r * 1.05, -r * 0.95, 0, -r * 0.62);
+    ctx.bezierCurveTo(r * 1.05, -r * 0.95, r * 1.15, r * 0.25, 0, r * 1.0);
   } else if(s.type === 'square' || s.type === 'ice'){
     // Rounded, slightly squashed — a berry, not a box (and the ice cube).
     const k = r * 0.42;
@@ -747,6 +766,37 @@ function drawFruitShape(ctx, canvas, s){
       ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
       ctx.fillRect(-r * 0.62, -r * 0.86, r * 1.24, r * 0.16);
+    } else if(s.type === 'apple'){
+      // Green apple: a brown stalk, a leaf and a shine, in three fills.
+      ctx.fillStyle = '#5D3A1A';
+      ctx.fillRect(-r * 0.06, -r * 1.12, r * 0.12, r * 0.42);
+      ctx.fillStyle = '#2E7D32';
+      ctx.beginPath();
+      ctx.moveTo(r * 0.04, -r * 0.92);
+      ctx.quadraticCurveTo(r * 0.42, -r * 1.3, r * 0.74, -r * 1.02);
+      ctx.quadraticCurveTo(r * 0.4, -r * 0.78, r * 0.04, -r * 0.92);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath();
+      ctx.arc(-r * 0.38, -r * 0.3, r * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if(s.type === 'strawberry'){
+      // Green leaves on top and pale seeds, one fill each.
+      ctx.fillStyle = '#2E9E5B';
+      ctx.beginPath();
+      for(const a of [-0.9, -0.3, 0.3, 0.9]){
+        ctx.moveTo(0, -r * 0.6);
+        ctx.lineTo(Math.sin(a) * r * 0.62, -r * 0.6 - Math.cos(a) * r * 0.42);
+        ctx.lineTo(Math.sin(a + 0.25) * r * 0.3, -r * 0.55);
+      }
+      ctx.fill();
+      ctx.fillStyle = '#FFE8A3';
+      ctx.beginPath();
+      for(const [sx, sy] of [[-0.4, -0.15], [0.05, -0.25], [0.45, -0.1], [-0.2, 0.25], [0.25, 0.3], [0, 0.65]]){
+        ctx.moveTo(sx * r + r * 0.06, sy * r);
+        ctx.arc(sx * r, sy * r, r * 0.06, 0, Math.PI * 2);
+      }
+      ctx.fill();
     } else if(s.type === 'square'){
       // Berry: a glint.
       ctx.fillStyle = 'rgba(255,255,255,0.5)';
@@ -956,6 +1006,8 @@ function startFruitRound(){
   fruitMegaTimes = [3000 + Math.random() * 2500, 8500 + Math.random() * 3000];
   // Two ice fruit, clear of the mega bombs: one early, one mid-round.
   fruitIceTimes = [1800 + Math.random() * 1000, 6300 + Math.random() * 1600];
+  // The frenzy wave: clear of the first mega bomb's warm-up, done before the end.
+  fruitFrenzyAt = 9500 + Math.random() * 2000;
   fruitIceUntil = 0;
   fruitPlayAreaEl().classList.remove('ice-active');
   fruitDragging = false;
@@ -977,7 +1029,7 @@ function startFruitRound(){
   // The throws run on their own clock, which the ice fruit slows down
   // with the fruit (so a freeze doesn't pile up fruit); the round's
   // timer uses the real time.
-  let playMs = 0, frozenShown = false;
+  let playMs = 0, frozenShown = false, frenzyShown = false;
   const timeDisplay = document.getElementById('fruitTimeDisplay');
   const timerFill = document.getElementById('fruitTimerFill');
   const updateTimerHud = createTimerHud(timeDisplay, timerFill, FRUIT_ROUND_SECONDS);
@@ -996,12 +1048,27 @@ function startFruitRound(){
     const slow = frozen ? FRUIT_ICE_SLOW : 1;
     playMs += dt * slow;
 
-    if(playMs >= nextSpawnAt){
+    const airborne = state.fruitShapes.reduce((n, sh) => n + (sh.half ? 0 : 1), 0);
+    const frenzy = playMs >= fruitFrenzyAt && playMs < fruitFrenzyAt + FRUIT_FRENZY_MS;
+    if(frenzy !== frenzyShown){
+      frenzyShown = frenzy;
+      if(frenzy){
+        spawnFloatText(fruitFloatTexts, fruitCanvasResizer.getCanvas().width / 2, fruitCanvasResizer.getCanvas().height * 0.3, 'FRUIT FRENZY!', '#FFD23F', -0.8);
+        sfxRisingChime([660, 880, 1100, 1320, 1760]);
+      }
+    }
+    if(playMs >= nextSpawnAt && airborne < FRUIT_MAX_AIRBORNE){
       // A throw pattern (FRUIT_PATTERNS): some shapes now, the rest
-      // queued a beat apart. About 2.8 shapes a second on average (it
-      // was 3.4, in clumps), so there is room between them.
-      for(const [delay, opts] of pickFruitPattern()) fruitPending.push({ at: playMs + delay, opts });
-      nextSpawnAt = playMs + (560 + Math.random() * 360);
+      // queued a beat apart. About 4.5 shapes a second on average since
+      // 2026-12-06 (was 2.8): "more fruit, more hectic". During the
+      // frenzy a single fruit flies in from a random edge every ~90 ms.
+      if(frenzy){
+        fruitPending.push({ at: playMs, opts: { edge: pickFruitLaunch(), type: FRUIT_SHAPE_TYPES[Math.floor(Math.random() * FRUIT_SHAPE_TYPES.length)] } });
+        nextSpawnAt = playMs + 80 + Math.random() * 40;
+      } else {
+        for(const [delay, opts] of pickFruitPattern()) fruitPending.push({ at: playMs + delay, opts });
+        nextSpawnAt = playMs + (330 + Math.random() * 240);
+      }
     }
     if(fruitPending.length){
       const due = fruitPending.filter(p => p.at <= playMs);
@@ -1099,8 +1166,8 @@ wireTeamManagementButtons({
   cancelRound: cancelFruitRound
 });
 
-document.getElementById('fruitBackBtn').addEventListener('click', () => goToStage(18));
+document.getElementById('fruitBackBtn').addEventListener('click', () => goToStage(19));
 // Wired here (the target stage's own file), not in stage11 — same
 // existing convention as billiardsNextStageBtn: a "Next" button's
 // click handler lives in the file for the stage it goes TO.
-document.getElementById('neonNextStageBtn').addEventListener('click', () => goToStage(19));
+document.getElementById('neonNextStageBtn').addEventListener('click', () => goToStage(20));

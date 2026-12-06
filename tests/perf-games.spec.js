@@ -96,7 +96,7 @@ async function beginTurn(page, prefix) {
   }
   // Whack-a-Jelly (and Balloon Pop with two or more players) waits on
   // "Get ready!" for the teacher's Go.
-  if (prefix === 'whack') await page.click('#whackGoBtn');
+  if (prefix === 'whack' || prefix === 'frog' || prefix === 'cake' || prefix === 'seal') await page.click(`#${prefix}GoBtn`);
   if (prefix === 'pop' && await page.locator('#popGoBtn').isVisible()) await page.click('#popGoBtn');
   // Star Defender asks "play now or bank the time?" before its round.
   if (prefix === 'inv') await page.click('#confirmOkBtn');
@@ -117,20 +117,23 @@ async function beginTurn(page, prefix) {
 }
 
 const GAMES = [
-  { name: 'Balloon Pop',   step: 13,  prefix: 'pop' },
+  { name: 'Balloon Pop',   step: 14,  prefix: 'pop' },
   // Five players: the fullest sky (28 balloons at once).
-  { name: 'Balloon Pop x5', step: 13, prefix: 'pop', setup: (page) => page.click('#popPlayers [data-players="5"]') },
-  { name: 'Star Defender', step: 14,  prefix: 'inv' },
-  { name: 'Billiards',     step: 16,  prefix: 'billiards' },
-  { name: 'Jelly Blaster', step: 17, prefix: 'neon' },
-  { name: 'Fruit Ninja',   step: 18, prefix: 'fruit' },
-  { name: 'Hoop Shot',     step: 19, prefix: 'hoop' },
-  { name: 'Whack-a-Jelly', step: 20, prefix: 'whack' },
-  { name: 'Ninja Jump',    step: 21, prefix: 'jump' },
-  { name: 'Zombie Dash',   step: 22, prefix: 'zombie' },
-  { name: 'Jelly Dance',   step: 23, prefix: 'dance' },
-  { name: 'Rocket Road',   step: 24, prefix: 'road' },
-  { name: 'Jelly Sledge',  step: 25, prefix: 'sled' },
+  { name: 'Balloon Pop x5', step: 14, prefix: 'pop', setup: (page) => page.click('#popPlayers [data-players="5"]') },
+  { name: 'Star Defender', step: 15,  prefix: 'inv' },
+  { name: 'Billiards',     step: 17,  prefix: 'billiards' },
+  { name: 'Jelly Blaster', step: 18, prefix: 'neon' },
+  { name: 'Fruit Ninja',   step: 19, prefix: 'fruit' },
+  { name: 'Hoop Shot',     step: 20, prefix: 'hoop' },
+  { name: 'Whack-a-Jelly', step: 21, prefix: 'whack' },
+  { name: 'Ninja Jump',    step: 22, prefix: 'jump' },
+  { name: 'Zombie Dash',   step: 23, prefix: 'zombie' },
+  { name: 'Jelly Dance',   step: 24, prefix: 'dance' },
+  { name: 'Rocket Road',   step: 25, prefix: 'road' },
+  { name: 'Jelly Sledge',  step: 26, prefix: 'sled' },
+  { name: 'Frog Feast x4', step: 27, prefix: 'frog', setup: (page) => page.click('#frogPlayers [data-players="4"]') },
+  { name: 'Cake Tower x4', step: 28, prefix: 'cake', setup: (page) => page.click('#cakePlayers [data-players="4"]') },
+  { name: 'Seal Sumo x4',  step: 29, prefix: 'seal', setup: (page) => page.click('#sealPlayers [data-players="4"]') },
 ];
 
 test.describe('at a 4K classroom-panel resolution', () => {

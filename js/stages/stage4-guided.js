@@ -5,6 +5,7 @@ import { sfxCorrect, sfxIncorrect, sfxCountdownTick, sfxTimeUp } from '../audio.
 import { burstFromElement } from '../particles.js';
 import { setTimerRing, TIMER_RING_CIRCUMFERENCE } from '../timerRing.js';
 import { SEMI_ITEMS } from '../content/stage4-guided.js';
+import { showPracticeResults, hidePracticeResults } from '../practiceResults.js';
 
 /* =========================================================
    STAGE 4 — GUIDED (SEMI-CONTROLLED) PRACTICE
@@ -58,7 +59,11 @@ function bumpSemiScore(){
 }
 
 export function loadSemiItem(){
+  hidePracticeResults(document.querySelector('#stage4 .stage-body'));
+  document.querySelector('#stage4 .semi-actions').classList.remove('hidden');
   const item = SEMI_ITEMS[state.semiIndex];
+  state.semiTries = 0;
+  state.semiQStart = performance.now();
   state.semiBank = scramble(item.chips.map((text, i) => ({ text, id: i })), { textOf: (c) => c.text });
   state.semiAnswer = [];
   state.semiChecked = false;
@@ -127,6 +132,7 @@ document.getElementById('semiCheck').addEventListener('click', () => {
   // Another order can be just as right ("juice and soup" for "soup and
   // juice"); the content lists those as `alts`.
   const accepted = [item.chips.join(' '), ...(item.alts || [])];
+  state.semiTries++;
   const feedback = document.getElementById('semiFeedback');
   const strip = document.getElementById('answerStrip');
 
@@ -137,6 +143,7 @@ document.getElementById('semiCheck').addEventListener('click', () => {
 
   if(accepted.includes(built)){
     cancelSemiTimer();
+    logSemi(item, true);
     state.semiScore += 10;
     sfxCorrect();
     burstFromElement(strip, document.getElementById('stage4'), '#5C9C7C');
@@ -160,6 +167,7 @@ function handleSemiTimeout(){
   if(state.semiChecked) return;
   state.semiChecked = true;
   const item = SEMI_ITEMS[state.semiIndex];
+  logSemi(item, false);
   const strip = document.getElementById('answerStrip');
   const feedback = document.getElementById('semiFeedback');
 
@@ -168,6 +176,39 @@ function handleSemiTimeout(){
   feedback.className = 'semi-feedback incorrect';
   sfxTimeUp();
   document.getElementById('semiNext').classList.remove('hidden');
+}
+
+function logSemi(item, right){
+  state.semiLog[state.semiIndex] = {
+    right, tries: Math.max(1, state.semiTries),
+    ms: right ? performance.now() - state.semiQStart : SEMI_TIME_LIMIT * 1000,
+    q: `Sentence ${state.semiIndex + 1}`, a: item.chips.join(' ')
+  };
+}
+
+// The end of the sentences: the results screen (js/practiceResults.js).
+function showSemiResults(){
+  const total = SEMI_ITEMS.length;
+  showPracticeResults(document.querySelector('#stage4 .stage-body'), {
+    title: 'Guided practice',
+    score: state.semiScore,
+    log: state.semiLog.filter(Boolean),
+    nextLabel: 'Next: Running dictation →',
+    tiles: (s, score) => [
+      { value: score, label: 'Points', big: true },
+      { value: s.right, unit: `/${total}`, label: 'Sentences right' },
+      { value: s.firstTry, label: 'Right first time' },
+      { value: s.avgMs / 1000, dec: 1, unit: 's', label: 'Average time' },
+      { value: s.best, label: 'Best streak' }
+    ],
+    onRetry: () => {
+      state.semiIndex = 0;
+      state.semiScore = 0;
+      state.semiLog = [];
+      loadSemiItem();
+    },
+    onNext: () => goToStage(5)
+  });
 }
 
 document.getElementById('semiNext').addEventListener('click', () => {
@@ -184,6 +225,7 @@ document.getElementById('semiNext').addEventListener('click', () => {
     document.getElementById('semiFeedback').textContent = `Final score: ${state.semiScore} points. Click "Next: Running dictation" when you're ready.`;
     document.getElementById('semiFeedback').className = 'semi-feedback correct';
     document.querySelector('#stage4 .semi-actions').classList.add('hidden');
+    showSemiResults();
   }
 });
 

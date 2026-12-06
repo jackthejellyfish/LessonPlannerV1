@@ -15,19 +15,25 @@ const { test, expect } = require('@playwright/test');
 ========================================================= */
 
 const GAMES = [
-  { step: 13, prefix: 'pop' },
-  { step: 14, prefix: 'inv' },
-  { step: 15, prefix: 'wheel' },
-  { step: 16, prefix: 'billiards' },
-  { step: 17, prefix: 'neon' },
-  { step: 18, prefix: 'fruit' },
-  { step: 19, prefix: 'hoop' },
-  { step: 20, prefix: 'whack' },
-  { step: 21, prefix: 'jump' },
-  { step: 22, prefix: 'zombie' },
-  { step: 23, prefix: 'dance' },
-  { step: 24, prefix: 'road' },
-  { step: 25, prefix: 'sled' },
+  { step: 11, prefix: 'spin' },
+  { step: 14, prefix: 'pop' },
+  { step: 15, prefix: 'inv' },
+  { step: 16, prefix: 'wheel' },
+  { step: 17, prefix: 'billiards' },
+  { step: 18, prefix: 'neon' },
+  { step: 19, prefix: 'fruit' },
+  { step: 20, prefix: 'hoop' },
+  { step: 21, prefix: 'whack' },
+  { step: 22, prefix: 'jump' },
+  { step: 23, prefix: 'zombie' },
+  { step: 24, prefix: 'dance' },
+  { step: 25, prefix: 'road' },
+  { step: 26, prefix: 'sled' },
+  { step: 27, prefix: 'frog' },
+  { step: 28, prefix: 'cake' },
+  { step: 29, prefix: 'seal' },
+  { step: 30, prefix: 'sea' },
+  { step: 31, prefix: 'quiz' },
 ];
 
 const VIEWPORTS = [
@@ -89,14 +95,14 @@ test('the game footer is slim in every game', async ({ page }) => {
   await expect(page.locator('#compactModeBtn')).toHaveCount(0);
 });
 
-// 26 steps (Role-play, Word search and Bingo added 2026-12-05): on a normal (non-game) page the last step
+// 32 steps (Frog Feast, Cake Tower, Quiz Show, Picture Spinner, Seal Sumo and Sea Ladders added 2026-12-06): on a normal (non-game) page the last step
 // must clear the corner buttons at laptop widths too.
 for (const vp of VIEWPORTS) {
   test(`every step is visible beside the corner buttons at ${vp.width}x${vp.height}`, async ({ page }) => {
     await page.setViewportSize(vp);
     await page.goto('/index.html');
     await page.locator('.lesson-card').nth(0).click();
-    for (const stage of [0, 8, 9, 10, 22, 25]) {
+    for (const stage of [0, 8, 9, 10, 11, 22, 25, 28, 29, 30, 31]) {
       await page.locator('.step').nth(stage).evaluate((el) => el.click());
       await page.waitForTimeout(150);
       const r = await page.evaluate(() => {

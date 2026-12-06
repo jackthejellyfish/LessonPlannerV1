@@ -85,6 +85,9 @@ body.low-quality .brand-mark{ animation:none; }
    step label. Stacking down keeps both buttons in that same proven-clear
    margin column instead of widening into stepper content. ---- */
 .change-lesson-toggle{ top:74px; }
+/* On a lesson page (not a game) it sits beside the mute button, in the
+   step bar's row (2026-12-06, the full-width bar). */
+body:not(.fullscreen-game) .change-lesson-toggle{ top:20px; right:74px; }
 
 /* Nine lessons (2026-11-19): five cards a row, 5 + 4, so the picker
    stays two rows tall instead of wrapping a lone ninth card onto a

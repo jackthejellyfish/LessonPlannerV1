@@ -81,7 +81,7 @@
   .bn-layout{ grid-template-rows:minmax(0, 1fr); flex:0 1 auto; min-height:0; }
   .bn-layout > .bn-panel{ position:relative; align-self:stretch; display:flex; flex-direction:column; min-height:0; }
   .bn-panel > *{ flex-shrink:0; }
-  .bn-panel > .bn-called{ flex-shrink:1; min-height:0; overflow-y:auto; align-content:flex-start; }
+  .bn-panel > .bn-words{ flex-shrink:1; }
   /* The caller: a ball with the call number, and the clue. */
   .bn-caller{
     display:flex; align-items:center; gap:clamp(14px,2vw,28px);
@@ -124,51 +124,39 @@
   .bn-controls{ display:flex; justify-content:flex-end; gap:12px; margin:clamp(10px,1.8vh,18px) 0; }
   .bn-call-btn{ font-size:clamp(15px,2.2vh,20px); padding:clamp(10px,1.6vh,14px) clamp(20px,2.6vw,34px); }
 
-  .bn-called{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
-  .bn-chip{
-    display:inline-flex; align-items:center; gap:6px; padding:2px 10px 2px 2px; border-radius:999px;
-    background:var(--surface); border:2px solid color-mix(in srgb, var(--ball) 40%, var(--line));
-    font-weight:700; font-size:clamp(12px,1.8vh,16px); color:var(--ink);
+  /* The word list (2026-12-06): this game's twelve words, big, to copy
+     onto a blank card. In Play the list stays on screen and a word is
+     crossed off, with its ball's number, once its answer is shown. */
+  .bn-tabs{ display:flex; gap:4px; padding:4px; border-radius:999px; background:var(--paper); }
+  .bn-tabs button{
+    border:none; background:transparent; cursor:pointer; border-radius:999px;
+    padding:clamp(6px,1vh,10px) clamp(12px,1.4vw,20px);
+    font-family:var(--font-display); font-weight:800; font-size:clamp(13px,1.9vh,17px); color:var(--muted);
   }
-  .bn-chip:last-child{ animation:fd-pop .35s cubic-bezier(.34,1.56,.64,1); }
-  .bn-chip-n{
-    width:1.8em; height:1.8em; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    background:var(--ball); color:#fff; font-family:var(--font-display); font-size:0.85em;
+  .bn-tabs button.active{ background:var(--primary); color:#fff; }
+  .bn-panel[data-view="words"] .bn-play{ display:none; }
+  .bn-panel[data-view="play"] .bn-words-actions{ display:none; }
+  .bn-words{
+    list-style:none; margin:0; padding:0; flex:1 1 auto; min-height:0; overflow-y:auto;
+    display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:clamp(8px,1.4vh,14px);
+    align-content:start;
   }
-  .bn-none{ color:var(--muted); font-style:italic; font-size:clamp(13px,1.8vh,16px); }
-
-  /* Check a card: the number box under the steps. */
-  .bn-check{ margin-top:clamp(14px,2.6vh,28px); }
-  .bn-check .act-eyebrow{ display:block; }
-  .bn-check-row{ display:flex; gap:10px; }
-  .bn-check-input{
-    width:8em; padding:8px 12px; border:2px solid var(--line); border-radius:10px;
-    background:var(--surface); color:var(--ink); font:inherit; font-size:clamp(15px,2.2vh,20px);
+  .bn-panel[data-view="words"] .bn-words{ gap:clamp(10px,2vh,20px); align-content:center; }
+  .bn-word{
+    position:relative; display:flex; align-items:center; justify-content:center; text-align:center;
+    min-height:clamp(44px,7vh,70px); padding:6px 12px; border-radius:16px;
+    background:var(--surface); border:2.5px solid var(--line);
+    font-family:var(--font-display); font-weight:800; line-height:1.15; color:var(--ink);
+    font-size:clamp(17px,3vh,32px);
   }
-  .bn-check-input:focus{ outline:none; border-color:var(--primary); }
-  /* ...and the card it shows, over the caller. */
-  .bn-cardview{
-    position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; gap:10px;
-    padding:clamp(12px,2vh,24px) clamp(14px,1.6vw,26px);
-    border-radius:18px; background:var(--paper);
-    animation:fd-pop .3s cubic-bezier(.34,1.56,.64,1);
+  .bn-panel[data-view="play"] .bn-words{ grid-template-columns:repeat(4, minmax(0, 1fr)); gap:clamp(6px,1vh,10px); }
+  .bn-panel[data-view="play"] .bn-word{ min-height:clamp(30px,4.6vh,52px); font-size:clamp(13px,2vh,22px); padding:4px 8px 4px 26px; }
+  .bn-panel[data-view="play"] .bn-controls{ margin:clamp(8px,1.4vh,16px) 0; }
+  .bn-word.crossed{ background:color-mix(in srgb, var(--ball) 10%, var(--surface)); border-color:color-mix(in srgb, var(--ball) 55%, var(--line)); color:var(--muted); animation:fd-pop .35s cubic-bezier(.34,1.56,.64,1); }
+  .bn-word.crossed .bn-word-text{ text-decoration:line-through; text-decoration-thickness:3px; text-decoration-color:var(--ball); }
+  .bn-word-n{
+    position:absolute; left:6px; top:50%; transform:translateY(-50%);
+    width:1.7em; height:1.7em; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:var(--ball); color:#fff; font-size:0.62em;
   }
-  .bn-cardview-head{ display:flex; align-items:center; justify-content:space-between; }
-  .bn-cardview-head h4{ margin:0; font-family:var(--font-display); font-size:clamp(18px,2.8vh,28px); color:var(--ink); }
-  .bn-mini{
-    flex:1; min-height:0; width:100%; max-width:560px; align-self:center;
-    display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:1fr; gap:6px;
-  }
-  .bn-mini-cell{
-    position:relative; display:flex; align-items:center; justify-content:center; text-align:center; padding:4px;
-    border-radius:10px; background:var(--surface); border:2px solid var(--line);
-    font-weight:700; font-size:clamp(12px,1.9vh,18px); line-height:1.15; color:var(--ink);
-  }
-  .bn-mini-cell.hit{ background:color-mix(in srgb, var(--error) 8%, var(--surface)); }
-  .bn-mini-cell.hit::after{
-    content:''; position:absolute; inset:4px; border-radius:50%;
-    border:3px solid color-mix(in srgb, var(--error) 65%, transparent); pointer-events:none;
-  }
-  .bn-mini-cell.line{ background:color-mix(in srgb, var(--success) 22%, var(--surface)); border-color:var(--success); }
-  .bn-verdict{ margin:0; text-align:center; font-size:clamp(16px,2.4vh,24px); font-weight:600; color:var(--ink); }
-  .bn-verdict.win b{ color:var(--success); }
+  .bn-words-actions{ display:flex; justify-content:center; margin-top:clamp(10px,2vh,20px); }

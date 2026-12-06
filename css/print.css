@@ -180,8 +180,8 @@
     }
     #printableActivity .pa-fd-words li::before{ content:''; width:3.4mm; height:3.4mm; border:1.2px solid #555; border-radius:0.6mm; }
 
-    /* Bingo: four numbered cards to a page (the role cards' page), cut
-       along the dashed lines; 32 cards on 8 pages. */
+    /* Bingo: four blank cards to a page (the role cards' page), cut
+       along the dashed lines. */
     #printableActivity .pa-bn-page{
       page:cards; font-family:Arial, Helvetica, sans-serif;
       display:grid; grid-template-columns:1fr 1fr; grid-template-rows:139.5mm 139.5mm;
@@ -216,4 +216,44 @@
     #printableActivity .pa-bn-grid span:nth-child(n+13){ border-bottom:0; }
     #printableActivity .pa-bn-grid span.long{ font-size:9pt; }
     #printableActivity .pa-bn-name{ margin:auto 0 0; width:100%; font-size:10.5pt; }
+    /* Blank 3 x 3 cards (2026-12-06): the students write in nine words. */
+    #printableActivity .pa-bn-grid.pa-bn-grid3{
+      width:90mm; height:90mm; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 1fr);
+    }
+    #printableActivity .pa-bn-grid3 span:nth-child(4n){ border-right:1px solid #444; }
+    #printableActivity .pa-bn-grid3 span:nth-child(3n){ border-right:0; }
+    #printableActivity .pa-bn-grid3 span:nth-child(n+7){ border-bottom:0; }
+    #printableActivity .pa-bn-blank .pa-bn-head{ justify-content:center; }
+    /* Picture Spinner (2026-12-06): the teacher's own sheet. The title,
+       the language box, a pencil-and-paperclip picture, the spinner (white
+       slices, the pictures in colour), and a points box per team. */
+    @page spinner{ size:A4 portrait; margin:9mm; }
+    #printableActivity .pa-spinner{ page:spinner; font-family:Arial, Helvetica, sans-serif; color:#111; }
+    #printableActivity .pa-spinner h1{ font-size:26pt; text-align:center; margin:0 0 1mm; font-family:Arial, Helvetica, sans-serif; }
+    #printableActivity .pa-spinner .pa-small{ margin:0 0 3mm; }
+    #printableActivity .pa-spin-top{ display:flex; align-items:center; gap:5mm; margin:0 0 2.5mm; }
+    #printableActivity .pa-spin-frame{ flex:1; border:2px solid #222; border-radius:3mm; padding:2.5mm 4mm; }
+    #printableActivity .pa-spin-frame p{ margin:0; font-size:15pt; line-height:1.4; }
+    #printableActivity .pa-spin-frame b{ text-decoration:underline; }
+    #printableActivity .pa-spin-note{ flex:0 0 40mm; border:1.5px dashed #555; border-radius:3mm; padding:2mm 3mm; font-size:11pt; text-align:center; }
+    #printableActivity .pa-spin-icon{ flex:0 0 24mm; width:24mm; height:24mm; }
+    #printableActivity .pa-spin-how{ font-size:10.5pt; color:#333; margin:0 0 2mm; text-align:center; }
+    #printableActivity .pa-spin-wheel{ width:142mm; height:142mm; margin:0 auto 3mm; }
+    #printableActivity .pa-spin-wheel svg{ display:block; width:100%; height:100%; }
+    #printableActivity .spin-rim{ fill:#fff; stroke:#222; stroke-width:6; }
+    #printableActivity .spin-lines, #printableActivity .spin-edge{ stroke:#222; }
+    #printableActivity .spin-q{ fill:#fff; stroke:#222; stroke-width:8px; }
+    #printableActivity .spin-pts circle{ fill:#fff; stroke:#222; }
+    #printableActivity .spin-pts text, #printableActivity .spin-word{ fill:#111; }
+    #printableActivity .spin-hub-ring{ stroke:#222; }
+    #printableActivity .pa-spin-teams{ display:grid; grid-template-columns:repeat(var(--n, 2), 1fr); gap:3mm 4mm; }
+    #printableActivity .pa-spin-team{
+      border:2px solid #222; border-radius:3mm; padding:2mm 3mm; break-inside:avoid;
+      display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 13mm; gap:1.5mm 3mm;
+    }
+    #printableActivity .pa-spin-team-name{ font-size:14pt; font-weight:700; grid-column:1 / -1; }
+    #printableActivity .pa-spin-team-name i{ display:inline-block; width:80%; border-bottom:1.5px solid #555; height:7mm; vertical-align:bottom; }
+    #printableActivity .pa-spin-tally{ border:1px dashed #999; border-radius:2mm; }
+    #printableActivity .pa-spin-points{ align-self:end; font-size:13pt; font-weight:700; white-space:nowrap; }
+    #printableActivity .pa-spin-points i{ display:inline-block; width:14mm; height:9mm; border:2px solid #222; border-radius:2mm; vertical-align:middle; margin-right:1.5mm; }
   }

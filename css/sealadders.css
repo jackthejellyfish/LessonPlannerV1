@@ -1,0 +1,192 @@
+/* ---- Sea Ladders (Stage 31, added 2026-12-06) ----
+   Snakes and ladders under the sea (js/stages/sealadders.js). The board
+   is one SVG drawn once a game; the characters are DOM layers moved by
+   transforms; the bubbles drifting up the sea are a few CSS-animated
+   dots (transform and opacity), stopped in lite mode. */
+
+/* The legend on the how-to screen */
+.sea-legend{ display:block; position:relative; }
+.sea-legend.lift{
+  width:22px; height:34px;
+  background:
+    radial-gradient(circle at 50% 14%, #CFF3FF 0 5px, transparent 5.5px),
+    radial-gradient(circle at 30% 46%, #CFF3FF 0 4px, transparent 4.5px),
+    radial-gradient(circle at 62% 74%, #CFF3FF 0 6px, transparent 6.5px);
+  filter:drop-shadow(0 0 1px #2A9FD6) drop-shadow(0 0 1px #2A9FD6);
+}
+.sea-legend.eel{
+  width:40px; height:16px; border-radius:10px;
+  background:repeating-linear-gradient(90deg, #5CCB6A 0 8px, #3FA857 8px 12px);
+  box-shadow:inset 0 0 0 2px #1E6B3A;
+}
+.sea-legend.chest{ width:30px; height:22px; border-radius:6px 6px 3px 3px; background:linear-gradient(180deg, #D9893F 45%, #B86B2B 45%); box-shadow:inset 0 0 0 2px #1D2430; }
+.sea-legend.chest::after{ content:''; position:absolute; left:11px; top:7px; width:8px; height:8px; border-radius:2px; background:#FFD84D; box-shadow:0 0 0 1.5px #1D2430; }
+.sea-legend.finish{ width:34px; height:34px; border-radius:10px; background:linear-gradient(180deg, #FFE36B, #FFB020); color:#5A3A00; font:900 14px/34px var(--font-display); text-align:center; box-shadow:inset 0 0 0 2px #8A5A00; }
+
+/* ---- The team screen: a character button in place of the colour ---- */
+#seaTeamInputs .team-color-swatch{ display:none; }
+.sea-char-btn{
+  flex:none; width:clamp(48px, 7vh, 72px); height:clamp(48px, 7vh, 72px); padding:2px;
+  border-radius:16px; border:3px solid var(--tc, #888); background:#fff; cursor:pointer;
+  box-shadow:0 3px 0 var(--tc-ink, #555);
+  transition:transform .15s ease;
+}
+.sea-char-btn:hover{ transform:translateY(-2px) rotate(-4deg); }
+.sea-char-btn .sea-char{ width:100%; height:100%; display:block; }
+.sea-char-pop{
+  position:fixed; z-index:1000; width:min(620px, 94vw);
+  background:#fff; border-radius:20px; padding:14px; box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  border:3px solid #2A9FD6;
+}
+.sea-char-pop-title{ margin:0 0 10px; font-family:var(--font-display); font-weight:800; font-size:20px; text-align:center; color:#0B3E73; }
+.sea-char-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+.sea-char-opt{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:8px 6px; border-radius:14px; cursor:pointer;
+  border:3px solid color-mix(in srgb, var(--tc) 35%, transparent);
+  background:color-mix(in srgb, var(--tc) 8%, #fff);
+  transition:transform .15s ease, border-color .15s ease;
+}
+.sea-char-opt:hover:not(:disabled){ transform:translateY(-3px); border-color:var(--tc); }
+.sea-char-opt.on{ border-color:var(--tc); box-shadow:0 0 0 3px color-mix(in srgb, var(--tc) 30%, transparent); }
+.sea-char-opt:disabled{ opacity:.4; cursor:not-allowed; }
+.sea-char-opt .sea-char{ width:84px; height:84px; }
+.sea-char-name{ font-weight:800; font-size:14px; color:var(--tc-ink, #333); text-align:center; line-height:1.15; }
+.sea-char-taken{ position:absolute; top:6px; right:6px; font-size:11px; font-weight:800; background:#333; color:#fff; padding:1px 6px; border-radius:8px; }
+
+/* ---- The sea ---- */
+.sea-play-area{
+  position:relative; flex:1; min-height:0; width:100%;
+  border-radius:16px; overflow:hidden;
+  background:linear-gradient(180deg, #1C7FBE, #0A3A6E);
+  box-shadow:inset 0 0 0 3px #0B3E73;
+}
+body.fullscreen-game .sea-play-area{ height:100%; }
+.sea-ambient{ position:absolute; inset:0; pointer-events:none; }
+.sea-ambient i{
+  position:absolute; bottom:-30px; width:14px; height:14px; border-radius:50%;
+  border:2px solid rgba(255,255,255,0.55); background:rgba(255,255,255,0.12);
+  animation:seaRise 9s linear infinite;
+}
+.sea-ambient i:nth-child(1){ left:4%; animation-delay:0s; }
+.sea-ambient i:nth-child(2){ left:16%; animation-delay:-3s; width:9px; height:9px; }
+.sea-ambient i:nth-child(3){ left:31%; animation-delay:-6s; }
+.sea-ambient i:nth-child(4){ left:47%; animation-delay:-1.5s; width:20px; height:20px; }
+.sea-ambient i:nth-child(5){ left:58%; animation-delay:-4.5s; width:8px; height:8px; }
+.sea-ambient i:nth-child(6){ left:69%; animation-delay:-7.5s; }
+.sea-ambient i:nth-child(7){ left:84%; animation-delay:-2.2s; width:11px; height:11px; }
+.sea-ambient i:nth-child(8){ left:95%; animation-delay:-5.2s; }
+@keyframes seaRise{
+  0%{ transform:translate(0, 0); opacity:0; }
+  10%{ opacity:1; }
+  50%{ transform:translate(14px, -55vh); }
+  100%{ transform:translate(-6px, -110vh); opacity:0; }
+}
+
+.sea-layout{
+  position:relative; height:100%; min-height:0;
+  display:grid; grid-template-columns:minmax(0, 1fr) clamp(240px, 21vw, 400px);
+  gap:clamp(10px, 1.4vw, 26px); padding:clamp(8px, 1.6vh, 22px) clamp(10px, 1.4vw, 24px);
+}
+.sea-board-col{ position:relative; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; }
+.sea-board-box{ position:relative; flex:none; width:100%; aspect-ratio:900 / 500; border-radius:18px; overflow:hidden; box-shadow:0 12px 40px rgba(0,20,50,0.5); }
+.sea-board, .sea-tokens{ position:absolute; inset:0; }
+.sea-board > svg{ display:block; width:100%; height:100%; }
+.sea-tokens{ pointer-events:none; }
+
+/* The board's drawing */
+.sea-ray{ fill:#fff; opacity:0.06; }
+.sea-weed{ fill:none; stroke:#2E9E5A; stroke-width:9; stroke-linecap:round; }
+.sea-weed.w1{ stroke:#3FB86B; }
+.sea-cell{ stroke:rgba(255,255,255,0.75); stroke-width:3; }
+.sea-cell.a{ fill:#7FD3E8; }
+.sea-cell.b{ fill:#A9E7F2; }
+.sea-cell.chest{ fill:#FFE1A6; }
+.sea-cell.finish{ fill:#FFD84D; stroke:#fff; stroke-width:5; }
+.sea-num{ font-family:var(--font-display), sans-serif; font-weight:900; font-size:22px; fill:#0B3E73; text-anchor:middle; opacity:0.75; }
+.sea-finish-label{ font-family:var(--font-display), sans-serif; font-weight:900; font-size:15px; fill:#8A5A00; text-anchor:middle; }
+.sea-start-label{ font-family:var(--font-display), sans-serif; font-weight:900; font-size:15px; fill:#1D2430; text-anchor:middle; }
+.sea-lift-stream{ fill:none; stroke:rgba(207,243,255,0.35); stroke-width:30; stroke-linecap:round; stroke-linejoin:round; }
+.sea-lift-bubble{ fill:rgba(255,255,255,0.35); stroke:#fff; stroke-width:2.5; }
+.sea-lift-arrow{ fill:none; stroke:#fff; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; }
+.sea-eel-out{ fill:none; stroke:#1D2430; stroke-linecap:round; stroke-linejoin:round; }
+.sea-eel-body{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.sea-eel-spots{ fill:none; stroke:rgba(255,255,255,0.45); stroke-width:5; stroke-dasharray:2 16; stroke-linecap:round; }
+.sea-eel-body.e0, .sea-eel-head.e0{ stroke:#5CCB6A; fill:#5CCB6A; }
+.sea-eel-body.e1, .sea-eel-head.e1{ stroke:#F2994A; fill:#F2994A; }
+.sea-eel-body.e2, .sea-eel-head.e2{ stroke:#B57BEA; fill:#B57BEA; }
+.sea-eel-body.e3, .sea-eel-head.e3{ stroke:#EB5F8A; fill:#EB5F8A; }
+.sea-eel-body{ fill:none !important; }
+.sea-eel-head{ stroke:#1D2430 !important; stroke-width:3; }
+
+/* The characters on the board */
+.sea-token{ position:absolute; left:0; top:0; will-change:transform; }
+.sea-token-shadow{
+  position:absolute; left:18%; right:18%; bottom:-4%; height:16%; border-radius:50%;
+  background:rgba(5,30,60,0.35);
+}
+.sea-token-body{ position:absolute; inset:0; transform-origin:50% 100%; }
+.sea-token-body .sea-char{ width:100%; height:100%; display:block; overflow:visible; filter:drop-shadow(0 2px 0 rgba(0,0,0,0.25)); }
+.sea-token.current .sea-token-shadow{ background:color-mix(in srgb, var(--tc) 70%, transparent); box-shadow:0 0 0 3px #fff; }
+.sea-token-bubble{
+  position:absolute; inset:-16%; border-radius:50%;
+  border:3px solid rgba(255,255,255,0.9); background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.6), rgba(200,240,255,0.15) 40%, rgba(255,255,255,0.05));
+  opacity:0; transform:scale(.6); transition:opacity .2s ease, transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.sea-token.in-bubble .sea-token-bubble{ opacity:1; transform:scale(1); }
+.sea-pop{ position:absolute; left:0; top:0; width:0; height:0; z-index:999; }
+.sea-pop i{
+  position:absolute; left:-6px; top:-6px; width:12px; height:12px; border-radius:50%;
+  border:2px solid #fff; animation:seaPop .8s ease-out forwards;
+}
+@keyframes seaPop{ from{ transform:translate(0, 0) scale(1); opacity:1; } to{ transform:translate(var(--dx), var(--dy)) scale(.3); opacity:0; } }
+
+/* ---- The turn card ---- */
+.sea-side{ min-width:0; min-height:0; display:flex; flex-direction:column; gap:clamp(8px, 1.4vh, 16px); justify-content:center; }
+.sea-card{
+  flex:0 1 auto; min-height:0; display:flex; flex-direction:column; align-items:center; text-align:center;
+  gap:clamp(4px, 0.9vh, 10px);
+  background:#fff; border-radius:24px; border:5px solid var(--tc, #2A9FD6);
+  padding:clamp(10px, 2vh, 24px) clamp(10px, 1.2vw, 20px);
+  box-shadow:0 14px 40px rgba(0,20,50,0.45);
+}
+.sea-card-char{ width:clamp(90px, 22vh, 230px); height:clamp(90px, 22vh, 230px); animation:seaBob 2.2s ease-in-out infinite; }
+.sea-card-char .sea-char{ width:100%; height:100%; display:block; overflow:visible; }
+@keyframes seaBob{ 0%, 100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-8px) rotate(3deg); } }
+.sea-card-name{ margin:0; font-family:var(--font-display); font-weight:900; font-size:clamp(20px, 3.8vh, 40px); line-height:1.05; color:var(--tc-ink, #0B3E73); overflow-wrap:anywhere; }
+.sea-card-square{ margin:0; font-weight:800; font-size:clamp(13px, 2vh, 20px); color:var(--muted, #667); text-transform:uppercase; letter-spacing:.05em; }
+.sea-card-line{ margin:0; font-weight:700; font-size:clamp(15px, 2.4vh, 26px); color:#0B3E73; min-height:1.3em; }
+.sea-card-line.good{ color:#168A4A; }
+.sea-card-line.bad{ color:#C0392B; }
+.sea-die{
+  width:clamp(60px, 11vh, 110px); height:clamp(60px, 11vh, 110px); margin-top:4px;
+  display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 1fr);
+  padding:12%; gap:6%; border-radius:20%;
+  background:linear-gradient(145deg, #fff, #E4ECF5); box-shadow:inset 0 0 0 3px #1D2430, 0 6px 0 #1D2430;
+}
+.sea-die i{ border-radius:50%; }
+.sea-die i.on{ background:#1D2430; }
+.sea-die.rolling{ animation:seaRoll .75s cubic-bezier(.3,.6,.4,1); }
+@keyframes seaRoll{
+  0%{ transform:translateY(0) rotate(0); }
+  30%{ transform:translateY(-40px) rotate(220deg) scale(1.1); }
+  60%{ transform:translateY(0) rotate(420deg); }
+  80%{ transform:translateY(-12px) rotate(520deg); }
+  100%{ transform:translateY(0) rotate(720deg); }
+}
+.sea-btn{ width:100%; flex:none; font-size:clamp(16px, 2.8vh, 30px); font-weight:900; padding:clamp(10px, 1.8vh, 20px) 14px; border-radius:999px; }
+.sea-roll{
+  background:linear-gradient(180deg, #FFE36B, #FF9F1C); color:#4A2200; border:0;
+  box-shadow:0 6px 0 #B35A00; font-family:var(--font-display); font-size:clamp(20px, 4vh, 44px);
+}
+.sea-roll:hover{ transform:translateY(-2px); }
+.sea-roll:active{ transform:translateY(4px); box-shadow:0 2px 0 #B35A00; }
+
+@media (max-width:1100px){
+  .sea-layout{ grid-template-columns:minmax(0, 1fr) 220px; }
+}
+body.low-quality .sea-ambient, body.low-quality .sea-card-char{ animation:none; }
+body.low-quality .sea-ambient i{ display:none; }
+@media (prefers-reduced-motion: reduce){
+  .sea-play-area *, .sea-play-area *::before, .sea-play-area *::after{ animation:none !important; }
+}

@@ -18,11 +18,12 @@ const LOG = process.env.SOAK_LOG;
 const log = (line) => { console.log(line); if(LOG) fs.appendFileSync(LOG, line + '\n'); };
 
 const GAMES = [
-  { step: 13, prefix: 'pop' }, { step: 14, prefix: 'inv' }, { step: 15, prefix: 'wheel' },
-  { step: 16, prefix: 'billiards' }, { step: 17, prefix: 'neon' }, { step: 18, prefix: 'fruit' },
-  { step: 19, prefix: 'hoop' }, { step: 20, prefix: 'whack' },
-  { step: 21, prefix: 'jump' }, { step: 22, prefix: 'zombie' }, { step: 23, prefix: 'dance' },
-  { step: 24, prefix: 'road' }, { step: 25, prefix: 'sled' }
+  { step: 14, prefix: 'pop' }, { step: 15, prefix: 'inv' }, { step: 16, prefix: 'wheel' },
+  { step: 17, prefix: 'billiards' }, { step: 18, prefix: 'neon' }, { step: 19, prefix: 'fruit' },
+  { step: 20, prefix: 'hoop' }, { step: 21, prefix: 'whack' },
+  { step: 22, prefix: 'jump' }, { step: 23, prefix: 'zombie' }, { step: 24, prefix: 'dance' },
+  { step: 25, prefix: 'road' }, { step: 26, prefix: 'sled' },
+  { step: 27, prefix: 'frog' }, { step: 28, prefix: 'cake' }, { step: 29, prefix: 'seal' }
 ];
 const TURNS = Number(process.env.SOAK_TURNS || 3);
 
@@ -61,7 +62,7 @@ async function playTurn(page, prefix, { abandon = false } = {}){
   await answerQuestion(page);
   // Whack-a-Jelly (and Balloon Pop with 2+ players) waits on "Get
   // ready!" for the teacher's Go.
-  if(prefix === 'whack') await page.click('#whackGoBtn');
+  if(prefix === 'whack' || prefix === 'frog' || prefix === 'cake' || prefix === 'seal') await page.click(`#${prefix}GoBtn`);
   if(prefix === 'pop' && await page.locator('#popGoBtn').isVisible()) await page.click('#popGoBtn');
   // Star Defender asks "play now or bank it?" after the question.
   const playNow = page.locator('#confirmOverlay:not(.hidden) #confirmOkBtn');

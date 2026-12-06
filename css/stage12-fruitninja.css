@@ -96,3 +96,6 @@
 
   /* Layout comes from the shared .game-hint (css/base.css). */
   .fruit-hint{ color:#FFE1A8; }
+
+  /* The "any fruit" card shows three fruit side by side (2026-12-06). */
+  .fruit-legend-swatch + .fruit-legend-swatch{ margin-left:5px; }

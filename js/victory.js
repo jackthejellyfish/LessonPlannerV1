@@ -24,7 +24,7 @@ import { beep } from './audio.js';
 ========================================================= */
 const CONFETTI_COLORS = ['#FFD23F', '#FF6B6B', '#4FD8F5', '#7CFFB2', '#FF6FB5', '#A78BFA', '#FFFFFF', '#FF9F1C'];
 
-function trophySVG(){
+export function trophySVG(){
   return `<svg viewBox="0 0 120 120" aria-hidden="true">
     <path d="M30 22 H14 Q8 22 9 30 Q12 50 34 54" fill="none" stroke="#E39B00" stroke-width="7" stroke-linecap="round"/>
     <path d="M90 22 H106 Q112 22 111 30 Q108 50 86 54" fill="none" stroke="#E39B00" stroke-width="7" stroke-linecap="round"/>
@@ -39,7 +39,7 @@ function trophySVG(){
 
 // Each piece gets its own spot, drift, spin, size, speed and start, so
 // the fall never looks like a pattern.
-function confettiHtml(count){
+export function confettiHtml(count){
   let s = '';
   for(let i = 0; i < count; i++){
     const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
@@ -56,7 +56,7 @@ function confettiHtml(count){
 }
 
 // A firework: a ring of sparks flying out from one spot.
-function burstHtml(n, lite){
+export function burstHtml(n, lite){
   const spots = [[18, 26], [80, 22], [30, 62], [72, 58], [50, 16], [12, 70], [88, 68]];
   let s = '';
   for(let b = 0; b < n; b++){

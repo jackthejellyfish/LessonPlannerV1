@@ -7,7 +7,7 @@
    version, just split across files now.
 ========================================================= */
 import { state, resetLessonState } from './state.js';
-import { renderStepper } from './stepper.js';
+import { renderStepper, watchStepperFit } from './stepper.js';
 import { goToStage, stopStageActivity } from './navigation.js';
 import { speakerIconSVG, gaugeIconSVG, musicIconSVG } from './icons.js';
 import { applyMuteState } from './audio.js';
@@ -49,6 +49,7 @@ import { applyLesson as applyGalleryContent } from './content/gallery.js';
 import { applyLesson as applyRoleplayContent } from './content/roleplay.js';
 import { applyLesson as applyWordsearchContent } from './content/wordsearch.js';
 import { applyLesson as applyBingoContent } from './content/bingo.js';
+import { applyLesson as applySpinnerContent } from './content/spinner.js';
 import { applyLesson as applyStage10Content } from './content/stage10-billiards.js';
 import { applyLesson as applyStage11Content } from './content/stage11-neonarena.js';
 import { applyLesson as applyStage12Content } from './content/stage12-fruitninja.js';
@@ -62,7 +63,7 @@ import { applyLesson as applyStage17Content } from './content/stage17-zombies.js
 const CONTENT_APPLIERS = [
   applyStage1Content, applyStage2Content, applyStage3Content, applyStage4Content,
   applyDictationContent, applySurveyContent, applyReadingContent, applyDiceContent,
-  applyRoleplayContent, applyWordsearchContent, applyBingoContent, applyGalleryContent,
+  applyRoleplayContent, applyWordsearchContent, applyBingoContent, applySpinnerContent, applyGalleryContent,
   applyStage6Content, applyStage7Content, applyStage8Content, applyStage9Content, applyStage10Content,
   applyStage11Content, applyStage12Content, applyStage13Content, applyStage14Content,
   applyStage16Content, applyStage17Content
@@ -246,10 +247,10 @@ document.getElementById('changeLessonBtn').addEventListener('click', async () =>
   showLessonSelect();
 });
 
-// The last stage's "Finish" (Jelly Sledge since 2026-12-04) — the end of
+// The last stage's "Finish" (the Quiz Show since 2026-12-06) — the end of
 // the lesson, so no warning about discarding scores; the game is over by
 // the time anyone presses it.
-document.getElementById('sledFinishBtn').addEventListener('click', showLessonSelect);
+document.getElementById('quizFinishBtn').addEventListener('click', showLessonSelect);
 
 /* =========================================================
    INIT
@@ -261,6 +262,7 @@ document.getElementById('sledFinishBtn').addEventListener('click', showLessonSel
 ========================================================= */
 initFpsMeter(); // only when ?fps is in the URL
 renderStepper();
+watchStepperFit();
 renderAimHeader();
 renderAimExamples();
 renderLearnSlide();

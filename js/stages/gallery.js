@@ -172,5 +172,5 @@ document.getElementById('galleryAnswersPrintBtn').addEventListener('click', () =
   printActivity(`<div class="pa-gw-sheets">${answerSheet(lesson)}<div class="pa-gw-cut"></div>${answerSheet(lesson)}</div>`, { tight: true });
 });
 
-document.getElementById('galleryBackBtn').addEventListener('click', () => goToStage(11));
-document.getElementById('galleryNextBtn').addEventListener('click', () => goToStage(13));
+document.getElementById('galleryBackBtn').addEventListener('click', () => goToStage(12));
+document.getElementById('galleryNextBtn').addEventListener('click', () => goToStage(14));

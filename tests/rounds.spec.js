@@ -39,7 +39,7 @@ test('the rounds picker is shared by every game and remembered', async ({ page }
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await openTeams(page, 13, 'pop');
+  await openTeams(page, 14, 'pop');
   const active = (prefix) => page.locator(`#${prefix}Rounds .gi-round-btn.active`);
   await expect(active('pop')).toHaveText('5');
 
@@ -47,12 +47,12 @@ test('the rounds picker is shared by every game and remembered', async ({ page }
   await expect(active('pop')).toHaveText('2');
   await expect(page.locator('#popRounds .gi-round-btn[aria-pressed="true"]')).toHaveCount(1);
 
-  await openTeams(page, 14, 'inv');
+  await openTeams(page, 15, 'inv');
   await expect(active('inv')).toHaveText('2');
 
   await page.reload();
   await page.locator('.lesson-card').nth(0).click();
-  await openTeams(page, 18, 'fruit');
+  await openTeams(page, 19, 'fruit');
   await expect(active('fruit')).toHaveText('2');
   expect(errors).toEqual([]);
 });
@@ -62,7 +62,7 @@ test('a game lasts rounds x teams turns, and the footer counts the rounds', asyn
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await openTeams(page, 15, 'wheel');
+  await openTeams(page, 16, 'wheel');
   await page.click('#wheelAddTeamBtn'); // three teams
   await page.locator('#wheelRounds .gi-round-btn', { hasText: /^2$/ }).click();
   await page.click('#wheelStartBtn');
@@ -89,7 +89,7 @@ test('End game stops a game mid-round; a new game brings the button back', async
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await openTeams(page, 13, 'pop');
+  await openTeams(page, 14, 'pop');
   await page.click('#popStartBtn');
   await expect(roundNum(page, 'pop')).toHaveText('1/5');
   await page.click('#popPlayers [data-players="1"]');
@@ -127,8 +127,9 @@ test('every team game has an End game button and a round box', async ({ page }) 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  const games = [['pop', 13], ['inv', 14], ['wheel', 15], ['billiards', 16], ['neon', 17], ['fruit', 18],
-    ['hoop', 19], ['whack', 20], ['jump', 21], ['zombie', 22], ['dance', 23], ['road', 24], ['sled', 25]];
+  const games = [['pop', 14], ['inv', 15], ['wheel', 16], ['billiards', 17], ['neon', 18], ['fruit', 19],
+    ['hoop', 20], ['whack', 21], ['jump', 22], ['zombie', 23], ['dance', 24], ['road', 25], ['sled', 26],
+    ['frog', 27], ['cake', 28], ['seal', 29], ['quiz', 31], ['spin', 11], ['sea', 30]];
   for (const [prefix, step] of games) {
     await openTeams(page, step, prefix);
     await page.click(`#${prefix}StartBtn`);
@@ -148,7 +149,7 @@ test('the victory screen names the winner and puts the top three on a podium', a
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await openTeams(page, 13, 'pop');
+  await openTeams(page, 14, 'pop');
   await page.click('#popAddTeamBtn');
   await page.click('#popAddTeamBtn');
   await page.click('#popStartBtn');

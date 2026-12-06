@@ -78,12 +78,15 @@
     height:100dvh; /* fixes mobile browser address-bar resize jumping */
     overflow:hidden; /* the whole page never scrolls — see .stage-body for the one workable exception */
     display:flex; flex-direction:column;
-    padding: clamp(8px, 1.5vh, 20px) clamp(10px, 2vw, 20px);
+    /* The page's edge padding, shared with the full-width step bar,
+       which runs out into it (2026-12-06). */
+    --page-py: clamp(8px, 1.5vh, 20px); --page-px: clamp(10px, 2vw, 20px); --page-gap: clamp(8px, 1.4vh, 16px);
+    padding: var(--page-py) var(--page-px);
   }
 
   h1,h2,h3{font-family:var(--font-display); margin:0;}
   .wrap{
-    max-width:1500px; margin:0 auto; position:relative; width:100%;
+    max-width:none; margin:0; position:relative; width:100%;
     flex:1; min-height:0; display:flex; flex-direction:column;
   }
 
@@ -143,76 +146,72 @@
      browsers ignore the whole declaration and fall back to the
      property's initial value (effectively flex-start) — a fine
      fallback here, not a broken one. */
+  /* Since 2026-12-06 ("the first screens don't use the full screen, the
+     top bar gets squished up") the step bar is the same full-width bar
+     on every page, games included: edge to edge along the top, the same
+     padding (room for the corner buttons on the right), so the circles
+     never move when a game opens. The bar used to be capped at 1480px
+     inside a 1500px page, which crushed 29 labels together on a 1920px
+     screen and left wide empty margins either side. Labels that can't
+     fit switch to a compact mode (js/stepper.js fitStepLabels()). */
   .stepper{
     display:flex; align-items:flex-start; justify-content:safe center; flex-shrink:0;
-    gap:0; margin: 0 auto clamp(10px, 2vh, 24px); max-width:1480px; width:100%;
-    padding-right: clamp(56px, 7vw, 70px);
-    /* overflow-x:auto forces overflow-y to auto as well, so the bar clips
-       anything that pokes out of it - the hovered circle grows 10% and
-       casts a shadow, and its top edge was being sliced off (classroom
-       feedback 2026-11-18). A few px of padding gives it room; the
-       negative margin keeps the bar where it was. */
-    padding-top:6px; padding-bottom:4px; margin-top:-6px;
-    overflow-x:auto;
+    gap:0; width:auto; max-width:none;
+    margin: calc(-1 * var(--page-py)) calc(-1 * var(--page-px)) var(--page-gap);
+    background:var(--surface); border-bottom:1px solid var(--line);
+    padding: clamp(10px,1.8vh,18px) clamp(180px,13vw,200px) clamp(8px,1.5vh,14px) clamp(14px,2.5vw,32px);
+    position:relative; z-index:5;
   }
   .step{
     display:flex; flex-direction:column; align-items:center; gap:4px;
-    flex:1; min-width:52px; position:relative; cursor:pointer; background:none; border:none;
+    flex:1 1 0; min-width:0; position:relative; cursor:pointer; background:none; border:none;
     font-family:var(--font-body); padding:0;
   }
   .step .circle{
     width:clamp(28px, 4vh, 38px); height:clamp(28px, 4vh, 38px); border-radius:50%;
     background:var(--surface); border:2px solid var(--line);
-    display:flex; align-items:center; justify-content:center;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
     font-family:var(--font-display); font-weight:700; font-size:14px;
-    color:var(--muted); transition: all 0.15s ease; z-index:1;
+    color:var(--muted); transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; z-index:1;
   }
   .step.active .circle{ background:var(--primary); border-color:var(--primary); color:white; }
   .step.done .circle{ background:var(--success); border-color:var(--success); color:white; }
-  /* The stepper is clickable (jumps to that stage) but had no hover/
-     press/keyboard-focus feedback at all — every OTHER clickable thing
-     on the page responds to interaction in some way, this was a real
-     gap, not a deliberate omission. Same bouncy hover language as
-     .btn/.team-color-swatch, just scoped to the circle so the label
-     text underneath doesn't jitter. */
   .step:hover .circle{
     transform:scale(1.1); border-color:var(--primary);
     box-shadow:0 4px 12px color-mix(in srgb, var(--primary) 30%, transparent);
   }
   .step:active .circle{ transform:scale(0.95); transition-duration:0.08s; }
-  /* outline:none on the button itself, not the usual accessibility red
-     flag it would be elsewhere — the ring is deliberately moved onto
-     just the .circle below instead, so keyboard focus doesn't draw a
-     second, squarer ring around the whole flex column (circle + label)
-     on top of the circle's own round one. */
+  /* The focus ring goes on the circle only (see the hover rule above). */
   .step:focus-visible{ outline:none; }
   .step:focus-visible .circle{ outline:2px solid var(--primary); outline-offset:2px; }
-  .step .step-label{ font-size:12px; color:var(--muted); text-align:center; max-width:clamp(46px, 6.5vw, 90px); line-height:1.2; min-height:2.4em; }
-  .step.active .step-label{ color:var(--ink); font-weight:600; }
-  /* 22 steps since 2026-12-02 (Jelly Dance): at 56px each they need
-     1232px, so on a 1280-1500px screen the last step ran under the
-     corner buttons. 25 since 2026-12-04 (Gallery walk, Jelly Moto - now Rocket
-     Road - and Jelly Sledge). 26 since 2026-12-05 (Role-play, Word
-     search, Bingo): the bar's cap went from 1400px to 1480px, so above
-     1500px 26 x 52 fits the 1410px beside the buttons; here 44px (1144
-     of the 1170px at 1280).
-     The longest one-word labels set the floor: "Controlled" and
-     "Questions" are about 58px at 12px, wider than a step, so the
-     smaller font here (10px at 1280) is what keeps neighbouring labels
-     apart. This rule
-     must come after the .step-label one above: it sat before it until
-     2026-12-04, so the 12px won and the 11px never applied. Games have
-     their own rule in fullscreen-game.css. */
-  @media (max-width: 1500px){
-    .step{ min-width:44px; }
-    .step .step-label{ font-size:clamp(10px, 0.78vw, 11px); }
+  .step .step-label{
+    font-size:12px; color:var(--muted); text-align:center; line-height:1.2; min-height:2.4em;
+    max-width:100%; padding:0 1px; overflow-wrap:normal;
   }
+  .step.active .step-label{ color:var(--ink); font-weight:600; }
+  /* 44-56px a step: smaller labels. */
+  .stepper.labels-small .step .step-label{ font-size:10px; }
+  /* Under 44px a step: only the current step's label, floating under its
+     circle over its (label-less) neighbours, and the one under the
+     pointer while it's there. */
+  .stepper.labels-active .step .step-label{ visibility:hidden; font-size:11px; }
+  .stepper.labels-active .step.active .step-label,
+  .stepper.labels-active .step:hover .step-label{
+    visibility:visible; position:absolute; top:calc(clamp(28px, 4vh, 38px) + 4px); left:50%;
+    transform:translateX(-50%); max-width:none; width:max-content; min-height:0;
+    background:var(--surface); padding:0 4px; border-radius:6px; z-index:2;
+  }
+  .stepper.labels-active:hover .step.active:not(:hover) .step-label{ visibility:hidden; }
   .step-line{
-    position:absolute; top:clamp(14px,2vh,17px); left:-50%; width:100%; height:2px;
+    position:absolute; top:calc(clamp(28px, 4vh, 38px) / 2 - 1px); left:-50%; width:100%; height:2px;
     background:var(--line); z-index:0;
   }
   .step:first-child .step-line{ display:none; }
   .step.done .step-line, .step.active .step-line{ background:var(--primary); }
+  /* The three parts of a lesson (Teach / Class activities / Team games):
+     the first step of a part starts after a short break in the line. */
+  .step.group-start .step-line{ width:calc(100% - 14px); left:calc(-50% + 7px); }
+  .step[data-group="games"]:not(.active):not(.done) .circle{ border-color:color-mix(in srgb, var(--rule-b) 35%, var(--line)); }
 
   /* ---- Stage panels ----
      Each stage fills all remaining vertical space after the stepper.

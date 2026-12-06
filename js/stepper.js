@@ -1,9 +1,20 @@
 import { state } from './state.js';
 import { goToStage } from './navigation.js';
 
-// Kept SHORT on purpose: with 26 stages the stepper gives each label
-// only ~48-80px before it wraps, so "Whack!" beats "Whack-a-Monster".
-export const STAGE_LABELS = ["Aim", "Learn", "Controlled", "Guided", "Dictation", "Survey", "Reading", "Dice", "Role-play", "Word search", "Bingo", "Gallery", "Questions", "Balloon Pop", "Star Defender", "Spin Wheel", "Billiards", "Jelly Blaster", "Fruit Ninja", "Football", "Whack!", "Ninja Jump", "Zombie Dash", "Jelly Dance", "Rocket Road", "Jelly Sledge"];
+// Kept SHORT on purpose: with 32 stages the stepper gives each label
+// only ~35-60px, so "Whack!" beats "Whack-a-Monster".
+export const STAGE_LABELS = ["Aim", "Learn", "Controlled", "Guided", "Dictation", "Survey", "Reading", "Dice", "Role-play", "Word search", "Bingo", "Picture Spinner", "Gallery", "Questions", "Balloon Pop", "Star Defender", "Spin Wheel", "Billiards", "Jelly Blaster", "Fruit Ninja", "Football", "Whack!", "Ninja Jump", "Zombie Dash", "Jelly Dance", "Rocket Road", "Jelly Sledge", "Frog Feast", "Cake Tower", "Seal Sumo", "Sea Ladders", "Quiz Show"];
+
+// The three parts of a lesson, so the bar reads as Teach / Class
+// activities / Team games at a glance (2026-12-06, "the top bar gets
+// squished up"): a small gap and a tinted line between the parts.
+// The first stage of each part after the first.
+const GROUP_STARTS = { 5: 'class', 15: 'games' };
+function groupOf(num){
+  if(num >= 15) return 'games';
+  if(num >= 5) return 'class';
+  return 'teach';
+}
 
 export function renderStepper(){
   const stepper = document.getElementById('stepper');
@@ -12,7 +23,7 @@ export function renderStepper(){
     const isActive = num === state.currentStage;
     const isDone = state.completedStages.has(num) && !isActive;
     return `
-      <button class="step ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" data-stage="${num}"${isActive ? ' aria-current="step"' : ''}>
+      <button class="step ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}${GROUP_STARTS[num] ? ' group-start' : ''}" data-stage="${num}" data-group="${groupOf(num)}" title="${num}. ${label}"${isActive ? ' aria-current="step"' : ''}>
         <div class="step-line"></div>
         <span class="circle">${isDone ? '✓' : num}</span>
         <span class="step-label">${label}</span>
@@ -29,4 +40,35 @@ export function renderStepper(){
       if(num !== state.currentStage) goToStage(num);
     });
   });
+  fitStepLabels();
+}
+
+/* ---- Labels that fit (2026-12-06) ----
+   32 steps share the bar. Each step's room is measured, not guessed per
+   screen width (the bar is narrower in a game, where three corner
+   buttons sit beside it):
+     56px or more  every label, full size
+     44-56px       every label, smaller ("Controlled" still clears its
+                   neighbours)
+     under 44px    only the current step's label (and the one under the
+                   pointer), floating under its circle, so no label is
+                   ever squashed into the next one. Every step keeps its
+                   name as a tooltip. */
+export function fitStepLabels(){
+  const stepper = document.getElementById('stepper');
+  if(!stepper || !stepper.firstElementChild || !stepper.getClientRects().length) return;
+  const cs = getComputedStyle(stepper);
+  const inner = stepper.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const per = inner / STAGE_LABELS.length;
+  stepper.classList.toggle('labels-small', per < 56 && per >= 44);
+  stepper.classList.toggle('labels-active', per < 44);
+}
+
+let fitObserver = null;
+export function watchStepperFit(){
+  if(fitObserver) return;
+  const stepper = document.getElementById('stepper');
+  if(!stepper) return;
+  fitObserver = new ResizeObserver(() => fitStepLabels());
+  fitObserver.observe(stepper);
 }

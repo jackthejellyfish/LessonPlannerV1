@@ -1,57 +1,65 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
-import { escapeHtml, seededRandom, shuffle } from '../utils.js';
+import { escapeHtml, shuffle } from '../utils.js';
 import { getCurrentLesson } from '../lessons.js';
 import { confirmDialog } from '../confirmDialog.js';
-import { sfxRisingChime, sfxFanfare } from '../audio.js';
+import { sfxRisingChime } from '../audio.js';
 import { BINGO_CALLS } from '../content/bingo.js';
 import { printActivity } from './activityPrint.js';
 
 /* =========================================================
-   STAGE 11 — BINGO (added 2026-12-05)
-   "Print bingo cards" gives 32 numbered cards, four to an A4 page. Each
-   card has 16 of the lesson's 20 answers in a 4 x 4 grid, in its own
-   order. The board is the caller: "Next clue" rolls in a ball with a
-   clue, the teacher reads it, the class crosses out the answer if it's
-   on their card, then "Show answer". Four in a row (across, down or
-   corner to corner) is BINGO.
+   STAGE 11 — BINGO
+   Simplified 2026-12-06 ("bingo needs to be simpler: just a 3 x 3 grid,
+   and the students write the words on their own card; I should be able
+   to show the list of words so students can copy them down into the
+   boxes they want"). It used to print 32 ready-made 4 x 4 cards and
+   check a card by its number.
 
-   A card's words come from the lesson and the card's number, so the
-   board can rebuild any card: "Check a card" shows card N with the
-   called answers stamped, to check a winner.
+   Now:
+   1. Print blank cards: four empty 3 x 3 cards to an A4 page.
+   2. Word list: the board shows this game's twelve words, big, and the
+      students copy any NINE of them into their squares, in any order.
+   3. Play: "Next clue" rolls in a ball with a clue (from the lesson's
+      bingo content), the teacher reads it, and "Show answer" crosses
+      that word off the list on the board. Three in a row (across, down
+      or corner to corner) is BINGO; all nine is a FULL HOUSE.
+   "New game" picks another twelve of the lesson's twenty words.
 ========================================================= */
-export const BINGO_CARD_COUNT = 32;
-const SIDE = 4;
+export const BINGO_WORD_COUNT = 12;   // on the board; each card holds 9 of them
 const BALL_COLORS = ['#E8453C', '#F28C28', '#E5A50A', '#2FA866', '#3A86FF', '#8E5CF5'];
 const ballColor = (k) => BALL_COLORS[k % BALL_COLORS.length];
-
-// Card n's sixteen answers (indexes into BINGO_CALLS), the same every time.
-export function bingoCard(n){
-  return shuffle(BINGO_CALLS.map((_, i) => i), seededRandom(`bingo:${state.currentLesson}:${n}`)).slice(0, SIDE * SIDE);
-}
-
-// Every row, column and diagonal of a card, as cell positions.
-const LINES = [
-  ...Array.from({ length: SIDE }, (_, r) => Array.from({ length: SIDE }, (_, c) => r * SIDE + c)),
-  ...Array.from({ length: SIDE }, (_, c) => Array.from({ length: SIDE }, (_, r) => r * SIDE + c)),
-  Array.from({ length: SIDE }, (_, k) => k * SIDE + k),
-  Array.from({ length: SIDE }, (_, k) => k * SIDE + (SIDE - 1 - k))
-];
-
-const calledSet = () => new Set(state.bingoOrder.slice(0, state.bingoCalled));
 const blank = (s) => escapeHtml(s).replace(/_{3,}/g, '<span class="bn-gap"></span>');
 
 function newGame(){
-  state.bingoOrder = shuffle(BINGO_CALLS.map((_, i) => i));
+  state.bingoWords = shuffle(BINGO_CALLS.map((_, i) => i)).slice(0, Math.min(BINGO_WORD_COUNT, BINGO_CALLS.length));
+  state.bingoOrder = shuffle(state.bingoWords.slice());
   state.bingoCalled = 0;
   state.bingoAnswer = false;
-  state.bingoCheck = null;
+  state.bingoView = 'words';
+}
+
+// The words whose answer has been shown, with the number of their ball.
+function crossedOff(){
+  const shown = state.bingoAnswer ? state.bingoCalled : state.bingoCalled - 1;
+  const map = new Map();
+  state.bingoOrder.slice(0, Math.max(0, shown)).forEach((idx, n) => map.set(idx, n + 1));
+  return map;
+}
+
+function renderWords(){
+  const crossed = crossedOff();
+  // Alphabetical on the board: easy to find a word to copy or cross off.
+  const words = state.bingoWords.slice().sort((a, b) => BINGO_CALLS[a].answer.localeCompare(BINGO_CALLS[b].answer));
+  document.getElementById('bingoWords').innerHTML = words.map(idx => {
+    const n = crossed.get(idx);
+    return `<li class="bn-word${n ? ' crossed' : ''}"${n ? ` style="--ball:${ballColor(n - 1)}"` : ''}>
+      ${n ? `<span class="bn-word-n">${n}</span>` : ''}<span class="bn-word-text">${escapeHtml(BINGO_CALLS[idx].answer)}</span></li>`;
+  }).join('');
 }
 
 function renderCaller(roll){
-  const total = BINGO_CALLS.length, k = state.bingoCalled;
+  const total = state.bingoOrder.length, k = state.bingoCalled;
   const caller = document.getElementById('bingoCaller');
-  document.getElementById('bingoHead').textContent = k ? `Clue ${k} of ${total}` : 'Ready to play?';
   if(!k){
     caller.innerHTML = `
       <div class="bn-idle">
@@ -76,110 +84,76 @@ function renderCaller(roll){
   next.textContent = !k ? 'First clue →' : k >= total ? 'All called!' : 'Next clue →';
 }
 
-// The answers called so far (the latest one once it's been shown).
-function renderCalled(){
-  const k = state.bingoCalled;
-  const shown = state.bingoAnswer ? k : k - 1;
-  const list = document.getElementById('bingoCalled');
-  list.innerHTML = shown > 0
-    ? state.bingoOrder.slice(0, shown).map((idx, n) =>
-      `<li class="bn-chip" style="--ball:${ballColor(n)}"><span class="bn-chip-n">${n + 1}</span>${escapeHtml(BINGO_CALLS[idx].answer)}</li>`).join('')
-    : '<li class="bn-none">No answers yet.</li>';
-  list.scrollTop = list.scrollHeight; // when the list scrolls, show the latest
-}
-
-function renderCheck(){
-  const view = document.getElementById('bingoCardView');
-  const n = state.bingoCheck;
-  view.classList.toggle('hidden', n === null);
-  if(n === null) return;
-  const card = bingoCard(n);
-  const called = calledSet();
-  const hit = card.map(i => called.has(i));
-  const full = LINES.filter(line => line.every(c => hit[c]));
-  const inLine = new Set(full.flat());
-  const missing = Math.min(...LINES.map(line => line.filter(c => !hit[c]).length));
-  const verdict = hit.every(Boolean) ? '<b>FULL HOUSE!</b> Every square is crossed out.'
-    : full.length ? `<b>BINGO!</b> ${full.length > 1 ? `${full.length} lines` : 'A line'} of four.`
-    : `Not yet: ${missing} more for a line.`;
-  view.innerHTML = `
-    <div class="bn-cardview-head">
-      <h4>Card ${n}</h4>
-      <button class="btn btn-ghost" id="bingoCardCloseBtn" type="button">Close</button>
-    </div>
-    <div class="bn-mini">${card.map((i, c) =>
-      `<span class="bn-mini-cell${hit[c] ? ' hit' : ''}${inLine.has(c) ? ' line' : ''}">${escapeHtml(BINGO_CALLS[i].answer)}</span>`).join('')}</div>
-    <p class="bn-verdict${full.length ? ' win' : ''}">${verdict}</p>`;
+function renderHead(){
+  const k = state.bingoCalled, total = state.bingoOrder.length;
+  const play = state.bingoView === 'play';
+  document.getElementById('bingoHead').textContent = play
+    ? (k ? `Clue ${k} of ${total}` : 'Ready to play?')
+    : `Choose 9 words and write them on your card`;
+  document.getElementById('bingoPanel').dataset.view = state.bingoView;
+  document.querySelectorAll('#bingoViewTabs [data-view]').forEach(b => {
+    const on = b.dataset.view === state.bingoView;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
 }
 
 export function renderBingo(){
-  if(state.bingoOrder.length !== BINGO_CALLS.length) newGame();
-  document.getElementById('bingoCardNum').max = BINGO_CARD_COUNT;
+  // A new lesson's content (or the first visit) deals a new game.
+  if(!state.bingoWords.length || state.bingoWords.some(i => i >= BINGO_CALLS.length)) newGame();
+  renderHead();
   renderCaller(false);
-  renderCalled();
-  renderCheck();
+  renderWords();
 }
 
+document.getElementById('bingoViewTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-view]');
+  if(!b) return;
+  state.bingoView = b.dataset.view;
+  renderHead();
+});
+document.getElementById('bingoStartCallingBtn').addEventListener('click', () => {
+  state.bingoView = 'play';
+  renderHead();
+});
 document.getElementById('bingoCallBtn').addEventListener('click', () => {
-  if(state.bingoCalled >= BINGO_CALLS.length) return;
+  if(state.bingoCalled >= state.bingoOrder.length) return;
   state.bingoCalled++;
   state.bingoAnswer = false;
+  renderHead();
   renderCaller(true);
-  renderCalled();
-  renderCheck();
+  renderWords();
   sfxRisingChime([523, 659, 784]);
 });
 document.getElementById('bingoAnswerBtn').addEventListener('click', () => {
   state.bingoAnswer = !state.bingoAnswer;
   renderCaller(false);
-  renderCalled();
+  renderWords();
 });
 document.getElementById('bingoNewBtn').addEventListener('click', async () => {
-  if(state.bingoCalled > 0 && state.bingoCalled < BINGO_CALLS.length
-    && !(await confirmDialog('Start a new game? The clues called so far will be cleared.', { confirmLabel: 'New game' }))) return;
+  if(state.bingoCalled > 0 && state.bingoCalled < state.bingoOrder.length
+    && !(await confirmDialog('Start a new game with new words? The clues called so far will be cleared.', { confirmLabel: 'New game' }))) return;
   newGame();
   renderBingo();
 });
 
-function checkCard(){
-  const input = document.getElementById('bingoCardNum');
-  const n = Math.round(Number(input.value));
-  if(!(n >= 1 && n <= BINGO_CARD_COUNT)){ input.focus(); input.select(); return; }
-  state.bingoCheck = n;
-  renderCheck();
-  if(document.querySelector('.bn-verdict.win')) sfxFanfare();
-}
-document.getElementById('bingoCheckBtn').addEventListener('click', checkCard);
-document.getElementById('bingoCardNum').addEventListener('keydown', (e) => { if(e.key === 'Enter') checkCard(); });
-document.getElementById('bingoCardView').addEventListener('click', (e) => {
-  if(e.target.closest('#bingoCardCloseBtn')){ state.bingoCheck = null; renderCheck(); }
-});
-
-// 32 cards, four to an A4 page, cut along the dashed lines.
-function printCard(n, lesson){
+// Blank cards: four empty 3 x 3 grids to an A4 page (cut along the
+// dashed lines). Every card is the same, so the teacher prints as many
+// copies of the page as the class needs.
+function blankCard(lesson){
   return `
-    <section class="pa-bn-card">
+    <section class="pa-bn-card pa-bn-blank">
       <header class="pa-bn-head">
         <span class="pa-bn-logo">${[...'BINGO'].map((ch, i) => `<b style="--c:${ballColor(i)}">${ch}</b>`).join('')}</span>
-        <span class="pa-bn-num">Card ${n}</span>
       </header>
-      <p class="pa-bn-sub">${escapeHtml(lesson.title)}</p>
-      <div class="pa-bn-grid">${bingoCard(n).map(i => {
-        const a = BINGO_CALLS[i].answer;
-        // Smaller type only for a word too wide for the square at full size.
-        const long = a.split(/\s+/).some(w => w.length > 9);
-        return `<span${long ? ' class="long"' : ''}>${escapeHtml(a)}</span>`;
-      }).join('')}</div>
+      <p class="pa-bn-sub">${escapeHtml(lesson.title)} &middot; write 9 words, one in each square</p>
+      <div class="pa-bn-grid pa-bn-grid3">${'<span></span>'.repeat(9)}</div>
       <p class="pa-bn-name">Name: ______________________</p>
     </section>`;
 }
 document.getElementById('bingoPrintBtn').addEventListener('click', () => {
   const lesson = getCurrentLesson();
-  const pages = [];
-  for(let n = 1; n <= BINGO_CARD_COUNT; n += 4){
-    pages.push(`<div class="pa-bn-page">${[n, n + 1, n + 2, n + 3].map(k => printCard(k, lesson)).join('')}</div>`);
-  }
-  printActivity(pages.join(''), { tight: true });
+  printActivity(`<div class="pa-bn-page">${blankCard(lesson).repeat(4)}</div>`, { tight: true });
 });
 
 document.getElementById('bingoBackBtn').addEventListener('click', () => goToStage(10));

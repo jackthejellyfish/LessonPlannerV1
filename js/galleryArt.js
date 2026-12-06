@@ -61,7 +61,7 @@ const ARMS = {
 // Where each hand ends up, so a scene can put a thing in it.
 const HAND = { down: [19, -35], up: [27, -86], hold: [0, -44], out: [31, -42], wave: [30, -84], point: [40, -60], mouth: [20, -62], carry: [24, -38] };
 
-const GRIP = { umbrella: 34, icecream: 12, gluestick: 14, lemonade: 22, juice: 22, balloons: 18, shoppingbag: 44, bag: 48, passport: 12, popcorn: 12, sandwich: 8, tissues: 8 };
+const GRIP = { umbrella: 34, icecream: 12, gluestick: 14, lemonade: 22, juice: 22, balloons: 18, shoppingbag: 44, bag: 48, passport: 12, popcorn: 12, sandwich: 8, tissues: 8, paintbrush: 26, book: 22, football: 14, medal: 40 };
 function held([kind, sc = 0.5, extra = {}], arms, side){
   const hand = HAND[arms];
   if(!hand || arms === 'hold') return place(kind, 0, -24, sc, extra);
@@ -457,6 +457,31 @@ const THINGS = {
   broom(){ return `<path d="M0 0 L0 -70" stroke="#8B5A33" stroke-width="4" stroke-linecap="round"/><path d="M-12 14 L-6 -2 L6 -2 L12 14 Z" fill="#E8C66B" ${S1}/>`; },
   list(o){ const rows = o.rows || []; const h = 30 + rows.length * 26; return `<rect x="-56" y="${-h}" width="112" height="${h}" rx="4" fill="#FFFDF2" ${S}/>${text(o.title || 'My list', 0, -h + 20, 13, '#5B8DEF')}` +
     rows.map(([t, ok], i) => { const y = -h + 46 + i * 26; return text(t, -44, y, 15, INK, 'start') + (ok === true ? `<path d="M30 ${y - 6} L36 ${y} L48 ${y - 14}" fill="none" stroke="#1E9E57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : ok === false ? `<path d="M32 ${y - 14} L46 ${y} M46 ${y - 14} L32 ${y}" stroke="#D93A3A" stroke-width="4" stroke-linecap="round"/>` : ''); }).join(''); },
+  // Added 2026-12-06 for the Learn-the-rule pictures.
+  // A castle tower: `h` tall (default 120), with a window per 40 units.
+  tower(o){ const h = o.h || 120, c = o.color || '#C9B79C'; const wins = Math.max(1, Math.floor((h - 50) / 40));
+    return `<rect x="-22" y="${-h}" width="44" height="${h}" fill="${c}" ${S}/>` +
+      [-22, -6, 10].map(x => `<rect x="${x}" y="${-h - 10}" width="12" height="11" fill="${c}" ${S1}/>`).join('') +
+      Array.from({ length: wins }, (_, i) => `<rect x="-6" y="${-h + 22 + i * 40}" width="12" height="18" rx="6" fill="#3A3340"/>`).join('') +
+      `<path d="M-10 0 L-10 -20 Q0 -30 10 -20 L10 0 Z" fill="#8B5A33" ${S1}/>` +
+      `<path d="M0 ${-h - 10} L0 ${-h - 40}" ${S1}/><path d="M0 ${-h - 40} L22 ${-h - 33} L0 ${-h - 26} Z" fill="${o.flag || '#E84A4A'}" ${S1}/>`; },
+  rocket(o){ const c = o.color || '#E84A4A';
+    return `<path d="M-10 -14 Q0 14 10 -14 Z" fill="#FFC93C" ${S1}/><path d="M-5 -14 Q0 2 5 -14 Z" fill="#FF7A1A"/>` +
+      `<path d="M-16 -14 L-30 0 L-26 -34 Z M16 -14 L30 0 L26 -34 Z" fill="${c}" ${S}/>` +
+      `<path d="M-16 -14 L-16 -70 Q-16 -100 0 -116 Q16 -100 16 -70 L16 -14 Z" fill="#F4F6FA" ${S}/>` +
+      `<path d="M-14 -88 Q0 -98 14 -88 Q10 -106 0 -114 Q-10 -106 -14 -88 Z" fill="${c}" ${S1}/>` +
+      `<circle cx="0" cy="-62" r="8" fill="#9FD8FF" ${S}/>`; },
+  planet(o){ const c = o.color || '#E0704A'; const r = 40;
+    return `<circle cx="0" cy="${-r}" r="${r}" fill="${c}" ${S}/>` +
+      [[-14, -56, 8], [12, -30, 6], [18, -58, 4], [-12, -22, 5]].map(([x, y, rr]) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="#000" opacity="0.14"/>`).join(''); },
+  medal(o){ const c = o.color || '#FFC93C';
+    return `<path d="M-12 -62 L-2 -30 L6 -32 L-2 -62 Z" fill="#3D7BFF" ${S1}/><path d="M12 -62 L2 -30 L-6 -32 L2 -62 Z" fill="#E84A4A" ${S1}/>` +
+      `<circle cx="0" cy="-18" r="16" fill="${c}" ${S}/><circle cx="0" cy="-18" r="9" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.8"/>`; },
+  paintbrush(o){ const c = o.color || '#3D7BFF';
+    return `<g transform="rotate(${o.rot == null ? -20 : o.rot})"><rect x="-3.5" y="-50" width="7" height="34" rx="3" fill="#C98B4E" ${S1}/><rect x="-5" y="-18" width="10" height="7" fill="#B8C4D8" ${S1}/>` +
+      `<path d="M-5 -11 Q-6 2 0 6 Q6 2 5 -11 Z" fill="${c}" ${S1}/></g>`; },
+  rice(){ return `<path d="M-22 -20 Q-18 -38 0 -38 Q18 -38 22 -20 Z" fill="#F7E4A0" ${S1}/>` +
+      [[-10, -26, '#3FAE5A'], [4, -30, '#E8352E'], [12, -24, '#3FAE5A'], [-2, -22, '#FF9F1C']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('') + FOOD.bowl({ color: '#fff' }); },
   ticket(o){ return `<path d="M-30 -24 L30 -24 L30 -16 Q24 -12 30 -8 L30 0 L-30 0 L-30 -8 Q-24 -12 -30 -16 Z" fill="#FFC93C" ${S}/>${text(o.text || 'TICKET', 0, -7, 10)}`; }
 };
 

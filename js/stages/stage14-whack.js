@@ -935,6 +935,6 @@ wireTeamManagementButtons({
   cancelRound: cancelWhackRound
 });
 
-document.getElementById('whackBackBtn').addEventListener('click', () => goToStage(20));
+document.getElementById('whackBackBtn').addEventListener('click', () => goToStage(21));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('hoopNextStageBtn').addEventListener('click', () => goToStage(21));
+document.getElementById('hoopNextStageBtn').addEventListener('click', () => goToStage(22));

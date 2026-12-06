@@ -27,12 +27,10 @@
    The true minimum clearance is the `.lite-toggle`'s right:128px +
    its own 44px width = 172px — the clamp() floor stays a few px above
    that. (Three buttons since 2026-12-05: the compact-mode one went.) */
+/* Same bar as every other page (css/base.css, 2026-12-06), only pinned. */
 body.fullscreen-game .stepper{
   display:flex; position:fixed; top:0; left:0; right:0; z-index:55;
-  max-width:none; margin:0;
-  background:var(--surface);
-  border-bottom:1px solid var(--line);
-  padding: clamp(10px,1.8vh,18px) clamp(180px,13vw,200px) clamp(10px,1.8vh,18px) clamp(14px,2.5vw,32px);
+  margin:0;
 }
 /* ---- Hide-nav opt-out ----
    Toggled by #hideNavBtn (js/main.js): drops the stepper bar entirely for a fully edge-to-edge game, the
@@ -44,12 +42,7 @@ body.fullscreen-game.hide-nav .stage:not(.hidden) .stage-body{
   padding-top: clamp(10px, 1.8vh, 20px);
 }
 body.fullscreen-game .wrap{ max-width:none; }
-/* 26 steps (2026-12-05) in what's left beside the corner buttons: at
-   1536px that is about 1304px, so 50px a step at most. The labels shrink
-   with the screen (12px from about 1700px) so "Controlled" and
-   "Questions" don't run into their neighbours. */
-body.fullscreen-game .step{ min-width:48px; }
-body.fullscreen-game .step .step-label{ font-size:clamp(10px, 0.7vw, 12px); }
+/* How the labels fit 32 steps: js/stepper.js fitStepLabels(). */
 
 /* The fullscreen stage itself sits at z-index:50 (below), which was
    already higher than .mute-toggle's z-index:40 — meaning the mute
@@ -233,17 +226,14 @@ body.fullscreen-game .music-toggle.off{ color:var(--muted); }
    Here the buttons are a little smaller and closer together, and the
    steps a little narrower, so every step stays visible. */
 @media (max-width: 1500px){
-  body.fullscreen-game .mute-toggle{ width:36px; height:36px; top:14px; font-size:15px; }
-  body.fullscreen-game #muteBtn,
-  body.fullscreen-game .change-lesson-toggle{ right:12px; }
-  body.fullscreen-game .change-lesson-toggle{ top:58px; }
+  .mute-toggle{ width:36px; height:36px; top:14px; font-size:15px; }
+  #muteBtn{ right:12px; }
+  body:not(.fullscreen-game) .change-lesson-toggle{ top:14px; right:54px; }
+  body.fullscreen-game .change-lesson-toggle{ right:12px; top:58px; }
   body.fullscreen-game .navhide-toggle{ right:54px; }
   body.fullscreen-game .lite-toggle{ right:96px; }
   body.fullscreen-game .music-toggle{ top:58px; right:54px; }
-  body.fullscreen-game .stepper{ padding-right:142px; padding-left:10px; }
-  /* 26 steps in 1128px at 1280: 43px each at most. */
-  body.fullscreen-game .step{ min-width:43px; }
-  body.fullscreen-game .step .step-label{ font-size:clamp(9.5px, 0.75vw, 10.5px); }
+  .stepper{ padding-right:142px; padding-left:10px; }
 }
 
 /* Round progress and End game, in the footer (js/gameRounds.js). */
@@ -301,3 +291,47 @@ body.fullscreen-game .pop-hud-num{ font-size:clamp(15px,2.1vh,20px); }
 body.fullscreen-game .timer-bar-track{ width:clamp(64px,6vw,130px); height:5px; }
 body.fullscreen-game .pop-turn-box .round-box-num{ font-size:clamp(12px,1.7vh,15px); }
 body.fullscreen-game .pop-sidebar-reset{ font-size:10.5px; }
+
+/* ---- Penalty points (js/teamGameFlow.js, 2026-12-06) ----
+   A small "−" on every team pill opens a picker: take 1, 2, 3 or 5
+   points (bad behaviour). Kept tiny so the slim footer stays one row. */
+.team-penalty-btn{
+  flex-shrink:0; width:20px; height:20px; padding:0; margin-left:2px;
+  border-radius:50%; border:1.5px solid rgba(255,255,255,0.45);
+  background:rgba(0,0,0,0.25); color:#fff; cursor:pointer;
+  font:800 14px/1 var(--font-body);
+  display:inline-flex; align-items:center; justify-content:center;
+  opacity:0.75; transition:opacity .15s ease, background-color .15s ease, transform .15s ease;
+}
+.team-penalty-btn:hover, .team-penalty-btn:focus-visible{ opacity:1; background:#E4574B; border-color:#E4574B; transform:scale(1.15); outline:none; }
+body.fullscreen-game .pop-team-list li:not(.active) .team-penalty-btn{ opacity:0.9; }
+.penalty-pop{
+  position:fixed; z-index:80; min-width:220px;
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  padding:14px 16px 10px; border-radius:16px;
+  background:#1E2433; color:#fff;
+  border:2px solid var(--tc-lit, #fff);
+  box-shadow:0 16px 40px rgba(0,0,0,0.45);
+  animation:penaltyIn .16s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes penaltyIn{ from{ opacity:0; transform:translateY(8px) scale(.9); } to{ opacity:1; transform:none; } }
+.penalty-pop-title{ margin:0; font-weight:700; font-size:15px; }
+.penalty-pop-title b{ color:var(--tc-lit, #fff); }
+.penalty-pop-choices{ display:flex; gap:8px; }
+.penalty-choice{
+  min-width:48px; height:44px; padding:0 10px; border-radius:12px; cursor:pointer;
+  border:2px solid #E4574B; background:rgba(228,87,75,0.16); color:#FF9A90;
+  font:800 19px/1 var(--font-display);
+  transition:background-color .12s ease, color .12s ease, transform .12s ease;
+}
+.penalty-choice:hover, .penalty-choice:focus-visible{ background:#E4574B; color:#fff; transform:translateY(-2px); outline:none; }
+.penalty-cancel{
+  background:none; border:none; color:rgba(255,255,255,0.65); cursor:pointer;
+  font:600 13px/1 var(--font-body); padding:6px 10px; border-radius:8px;
+}
+.penalty-cancel:hover{ color:#fff; background:rgba(255,255,255,0.08); }
+.penalty-float{
+  position:fixed; z-index:81; pointer-events:none;
+  font:800 30px/1 var(--font-display); color:#FF6B5B;
+  text-shadow:0 2px 0 #7A1022, 0 0 14px rgba(255,80,60,0.6);
+}

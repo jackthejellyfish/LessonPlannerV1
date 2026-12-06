@@ -1,0 +1,39 @@
+  /* ---- Frog Feast (Stage 27, added 2026-12-06) ----
+     Reuses .inv-play-area/.inv-canvas like every canvas game. Its own:
+     the legend's bugs, Begin turn in the middle, and the player picker
+     under it (the shared .game-picker), hidden at "Get ready!". */
+  .frog-legend-swatch{ display:block; position:relative; }
+  /* A fly: a dark body and two pale wings. */
+  .frog-legend-swatch.fly{
+    width:20px; height:14px; border-radius:50%; background:#2B2B35; margin-top:8px;
+    box-shadow:-5px -9px 0 -2px rgba(160,215,255,0.95), 5px -9px 0 -2px rgba(160,215,255,0.95);
+  }
+  .frog-legend-swatch.butterfly{
+    width:28px; height:22px;
+    background:
+      radial-gradient(circle at 30% 35%, #FF6FB5 0 7px, transparent 7.5px),
+      radial-gradient(circle at 70% 35%, #FF6FB5 0 7px, transparent 7.5px),
+      radial-gradient(circle at 34% 78%, #FFD84D 0 5px, transparent 5.5px),
+      radial-gradient(circle at 66% 78%, #FFD84D 0 5px, transparent 5.5px),
+      linear-gradient(90deg, transparent 12px, #3A2A50 12px 16px, transparent 16px);
+  }
+  .frog-legend-swatch.dragon{
+    width:32px; height:12px; border-radius:6px; background:linear-gradient(90deg, #FFB800, #FFE36B);
+    box-shadow:0 0 10px rgba(255,216,77,0.9);
+  }
+  .frog-legend-swatch.bee{
+    width:24px; height:18px; border-radius:50%;
+    background:repeating-linear-gradient(90deg, #FFD21A 0 5px, #2B2B35 5px 9px);
+    box-shadow:inset 0 0 0 2px #2B2B35;
+  }
+
+  #frogPlayArea #frogBeginTurnBtn{
+    position:absolute; top:46%; left:50%; transform:translate(-50%,-50%);
+    z-index:23; font-size:clamp(15px,2vh,18px); padding:clamp(10px,1.6vh,16px) clamp(20px,3vw,32px);
+  }
+  .inv-play-area:not(.idle) #frogBeginTurnBtn{ display:none; }
+  #frogPlayers{ top:calc(46% + clamp(34px,5.5vh,52px)); bottom:auto; }
+  #frogPlayArea.ready .game-picker, #frogPlayArea.ready #frogBeginTurnBtn{ display:none; }
+  .game-hint.frog-hint{ top:3%; }
+  /* Taps on the board must not scroll or zoom the page mid-round. */
+  #frogPlayArea:not(.idle), #frogCanvas{ touch-action:none; }

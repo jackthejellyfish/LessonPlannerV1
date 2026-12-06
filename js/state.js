@@ -23,6 +23,8 @@ function createState(lessonId, muted){
     mcAdvanceTimeout: null,  // the pause between an answer and the next question
     mcAdvancePending: false, // that pause was cut short by leaving the stage
     mcStarted: false,   // becomes true the first time the learner actually reaches stage 3
+    mcLog: [],          // one entry per question answered: { right, ms, timedOut, q, a } (the results screen)
+    mcQStart: 0,        // when the current question's timer started (performance.now())
     semiIndex: 0,
     semiScore: 0,
     semiBank: [],     // chips still available to click, in shuffled order
@@ -30,6 +32,9 @@ function createState(lessonId, muted){
     semiChecked: false,
     semiTimerRAF: null,
     semiStarted: false, // becomes true the first time the learner actually reaches stage 4
+    semiLog: [],        // one entry per sentence: { right, ms, tries, q, a } (the results screen)
+    semiTries: 0,       // checks made on the current sentence
+    semiQStart: 0,      // when the current sentence was dealt
     dictRevealed: new Set(), // Running dictation: which sentences are showing
     readingSteps: [],        // Reading: per question 0 hidden / 1 question / 2 answer
     diceLast: null,          // Speaking dice: the previous roll (rolling it again crosses it out)
@@ -42,10 +47,11 @@ function createState(lessonId, muted){
     findPuzzle: 1,           // Word search: which puzzle (the same number prints the same grid)
     findFound: new Set(),    // Word search: words found on the board
     findShowAll: false,      // Word search: answers showing
-    bingoOrder: [],          // Bingo: the order this game calls the words in (indexes)
+    bingoWords: [],          // Bingo: this game's twelve words (indexes into BINGO_CALLS); a card holds nine
+    bingoOrder: [],          // Bingo: the order this game calls those words in
     bingoCalled: 0,          // Bingo: how many have been called
     bingoAnswer: false,      // Bingo: the latest call's answer is showing
-    bingoCheck: null,        // Bingo: the card number being checked (null = none)
+    bingoView: 'words',      // Bingo: 'words' (the list to copy) or 'play' (the caller)
     qsStarted: false,   // Practice questions (worksheet) set up for this lesson (keeps revealed answers on revisits)
     popTeams: [],
     popCurrentTeam: 0,
@@ -172,6 +178,8 @@ function createState(lessonId, muted){
     danceRoundActive: false,
     danceRoundRAF: null,
     danceSong: 0,         // Jelly Dance song up next (0-based); laps move it on, the teacher can pick
+    dancePlayers: 1,      // Jelly Dance: how many dance at once (1-4), the teacher's picker; a highway each
+    danceQuestionsAsked: 0, // how far through danceQuestionOrder (one question per player)
     roadTeams: [],
     roadCurrentTeam: 0,
     roadQuestionOrder: [],
@@ -188,6 +196,59 @@ function createState(lessonId, muted){
     sledRoundActive: false,
     sledRoundRAF: null,
     sledLevel: 0,         // Jelly Sledge level up next (0-based); laps move it on, the teacher can pick
+    frogTeams: [],
+    frogCurrentTeam: 0,
+    frogQuestionOrder: [],
+    frogQuestionsAsked: 0, // how far through frogQuestionOrder (one question per player)
+    frogTurnsPlayed: 0,
+    frogScore: 0,
+    frogRoundActive: false,
+    frogRoundRAF: null,
+    frogPlayers: 1,       // Frog Feast: how many frogs (players) at once, 1-4
+    cakeTeams: [],
+    cakeCurrentTeam: 0,
+    cakeQuestionOrder: [],
+    cakeQuestionsAsked: 0,
+    cakeTurnsPlayed: 0,
+    cakeScore: 0,
+    cakeRoundActive: false,
+    cakeRoundRAF: null,
+    cakePlayers: 1,       // Cake Tower: how many cakes (players) at once, 1-4
+    spinTeams: [],        // Picture Spinner: each team also keeps a `streak` (good sentences in a row)
+    spinTurnsPlayed: 0,
+    spinPhase: 'intro',   // intro | ready | spinning | challenge | mystery | again | result | over
+    spinAngle: 0,         // the paperclip, degrees clockwise from the top
+    spinOmega: 0,         // its speed, degrees a second
+    spinRAF: null,
+    spinGolden: -1,       // this turn's gold (double points) slice
+    spinLanded: -1,
+    spinPending: 0,       // the points a good sentence wins this turn
+    spinMystery: null,
+    sealTeams: [],
+    sealCurrentTeam: 0,
+    sealQuestionOrder: [],
+    sealQuestionsAsked: 0,
+    sealTurnsPlayed: 0,
+    sealScore: 0,
+    sealRoundActive: false,
+    sealRoundRAF: null,
+    sealPlayers: 1,       // Seal Sumo: how many seals (players) at once, 1-4
+    seaTeams: [],         // Sea Ladders: each team also has `char` (its character) and `pos` (its square, 0 = the start)
+    seaCurrentTeam: 0,
+    seaQuestionOrder: [],
+    seaQuestionsAsked: 0,
+    seaTurnsPlayed: 0,
+    seaPhase: 'intro',    // intro | question | roll | rolling | moving | done | finishing | over
+    seaRAF: null,
+    seaForceRoll: 0,      // tests only: the next roll
+    quizTeams: [],        // Quiz Show: each team also keeps a `streak` (right in a row)
+    quizQuestions: [],    // [{ q, ch: { correct, options } }], one per question of the show
+    quizIndex: 0,
+    quizPhase: 'intro',   // intro | starting | live | answered | over
+    quizBuzzed: null,     // the team answering now
+    quizLocked: [],       // teams out of this question (answered wrong)
+    quizTimeLeft: 0,
+    quizRAF: null,
     muted
   };
 }

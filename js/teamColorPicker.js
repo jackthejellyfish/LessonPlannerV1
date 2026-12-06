@@ -264,12 +264,23 @@ export function wireAddTeamButton(containerId, addBtnId, renderFn, max = MAX_TEA
 // The in-game team scoreboard list — identical markup across every
 // team-based game (Ball Pop/Star Defender/Spin Wheel/Billiards/
 // Neon Arena/Fruit Ninja), previously copy-pasted once per stage.
+//
+// Every pill has a small "−" button (2026-12-06: "option to minus points
+// for a team, for bad behaviour"): js/teamGameFlow.js opens the penalty
+// picker from it. The board remembers its teams so that picker can find
+// the team and redraw the board without knowing which game it's in.
+const scoreboards = new Map(); // containerId -> { teams, currentIndex }
+export function scoreboardOf(containerId){ return scoreboards.get(containerId) || null; }
+
 export function renderTeamScoreboard(containerId, teams, currentIndex){
+  scoreboards.set(containerId, { teams, currentIndex });
   document.getElementById(containerId).innerHTML = teams.map((t, i) => `
     <li class="${i === currentIndex ? 'active' : ''}" style="${teamColorVars(t.color)}">
       ${i === currentIndex ? '<span class="turn-badge">▶ Current turn</span>' : ''}
       <span class="name"><span class="dot" style="background:${t.color}"></span>${escapeHtml(t.name)}</span>
       <span class="pop-score">${t.total}</span>
+      <button type="button" class="team-penalty-btn" data-board="${containerId}" data-team="${i}"
+        title="Take points away from ${escapeHtml(t.name)}" aria-label="Take points away from ${escapeHtml(t.name)}">&minus;</button>
     </li>
   `).join('');
 }

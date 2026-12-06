@@ -641,5 +641,5 @@ wireTeamManagementButtons({
   cancelRound: cancelWheelRound
 });
 
-document.getElementById('wheelBackBtn').addEventListener('click', () => goToStage(15));
-document.getElementById('wheelNextBtn').addEventListener('click', () => goToStage(17));
+document.getElementById('wheelBackBtn').addEventListener('click', () => goToStage(16));
+document.getElementById('wheelNextBtn').addEventListener('click', () => goToStage(18));

@@ -8,12 +8,12 @@ const { test, expect } = require('@playwright/test');
 // clicked via locator.evaluate(el => el.click()) to bypass Playwright's
 // visibility gate rather than treating that as a bug.
 //
-// .wrap (stepper + all 26 stages) stays hidden behind the lesson-select
+// .wrap (stepper + all 32 stages) stays hidden behind the lesson-select
 // screen (js/lessons.js) until a lesson card is picked — every test clicks
 // the first card right after goto() purely to get past that gate; which
 // lesson is picked doesn't matter for these structural assertions.
 
-test('all 26 stages are reachable with zero console/page errors', async ({ page }) => {
+test('all 32 stages are reachable with zero console/page errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`CONSOLE: ${msg.text()}`); });
@@ -22,9 +22,9 @@ test('all 26 stages are reachable with zero console/page errors', async ({ page 
   await page.click('.lesson-card >> nth=0');
 
   const steps = page.locator('.step');
-  await expect(steps).toHaveCount(26);
+  await expect(steps).toHaveCount(32);
 
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 32; i++) {
     await steps.nth(i).evaluate((el) => el.click());
     await page.waitForTimeout(150);
   }
@@ -81,7 +81,7 @@ test('stage 11 Balloon Pop starts a round without errors', async ({ page }) => {
 
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(13).evaluate((el) => el.click());
+  await page.locator('.step').nth(14).evaluate((el) => el.click());
   // The setup screen opens on a menu now (New game / How to play).
   await page.click('#popNewGameBtn');
   await page.click('#popStartBtn');
@@ -94,7 +94,7 @@ test('stage 10 shows the worksheet on one screen and reveals answers on tap', as
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(12).evaluate((el) => el.click());
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
   await page.waitForTimeout(200);
   // Gap fill, unscramble and sentences; free writing is on paper only.
   await expect(page.locator('.ws-col')).toHaveCount(3);
@@ -119,21 +119,45 @@ test('the last stage has a Finish button that returns to the lesson picker', asy
   const steps = page.locator('.step');
   // Zombie Dash leads on to Jelly Dance (2026-12-02), Jelly Dance to
   // Rocket Road (was Jelly Moto) and Rocket Road to Jelly Sledge
-  // (2026-12-04), which has the Finish.
-  await steps.nth(22).evaluate((el) => el.click());
+  // (2026-12-04); since 2026-12-06 Jelly Sledge leads on to Frog Feast,
+  // Cake Tower and the Quiz Show, which has the Finish; and since later
+  // that day Cake Tower leads on to Seal Sumo and Sea Ladders first.
+  await steps.nth(23).evaluate((el) => el.click());
   await page.locator('#zombieNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
-  await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
-  await page.locator('#roadBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
   await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#roadNextStageBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage26')).not.toHaveClass(/hidden/);
-  await page.locator('#sledBackBtn').evaluate((el) => el.click());
+  await page.locator('#roadBackBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
+  await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
   await page.locator('#roadNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#sledFinishBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage27')).not.toHaveClass(/hidden/);
+  await page.locator('#sledBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage26')).not.toHaveClass(/hidden/);
+  await page.locator('#roadNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#sledNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage28')).not.toHaveClass(/hidden/);
+  await page.locator('#frogNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage29')).not.toHaveClass(/hidden/);
+  await page.locator('#cakeBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage28')).not.toHaveClass(/hidden/);
+  await page.locator('#frogNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#cakeNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage30')).not.toHaveClass(/hidden/);
+  await page.locator('#sealBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage29')).not.toHaveClass(/hidden/);
+  await page.locator('#cakeNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#sealNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage31')).not.toHaveClass(/hidden/);
+  await page.locator('#seaBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage30')).not.toHaveClass(/hidden/);
+  await page.locator('#sealNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#seaNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage32')).not.toHaveClass(/hidden/);
+  await page.locator('#quizBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage31')).not.toHaveClass(/hidden/);
+  await page.locator('#seaNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#quizFinishBtn').evaluate((el) => el.click());
   await expect(page.locator('#lessonSelect')).not.toHaveClass(/hidden/);
   await expect(page.locator('#wrap')).toHaveClass(/hidden/);
 });
@@ -143,16 +167,16 @@ test('the last stage has a Finish button that returns to the lesson picker', asy
 test('the gallery leads to the practice questions, and they lead to Balloon Pop', async ({ page }) => {
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(11).evaluate((el) => el.click());
+  await page.locator('.step').nth(12).evaluate((el) => el.click());
   await expect(page.locator('#galleryNextBtn')).toContainText('Practice questions');
   await page.click('#galleryNextBtn');
-  await expect(page.locator('#stage13')).toBeVisible();
-  await expect(page.locator('#stage13 h2')).toContainText(/question/i);
+  await expect(page.locator('#stage14')).toBeVisible();
+  await expect(page.locator('#stage14 h2')).toContainText(/question/i);
   await page.click('#qsBackBtn');
-  await expect(page.locator('#stage12')).toBeVisible();
+  await expect(page.locator('#stage13')).toBeVisible();
   await page.click('#galleryNextBtn');
   await page.click('#qsNextStageBtn');
-  await expect(page.locator('#stage14')).toBeVisible();
+  await expect(page.locator('#stage15')).toBeVisible();
   await expect(page.locator('#popSetup')).toBeVisible();
   // The guided practice leads straight on to the running dictation.
   await page.locator('.step').nth(3).evaluate((el) => el.click());
@@ -237,10 +261,10 @@ test('opening the lesson picker stops a running stage 3 countdown', async ({ pag
 test('the stage 10 worksheet keeps revealed answers when you leave and come back', async ({ page }) => {
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(12).evaluate((el) => el.click());
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
   await page.locator('.ws-item').nth(2).click();
-  await page.locator('.step').nth(11).evaluate((el) => el.click());
   await page.locator('.step').nth(12).evaluate((el) => el.click());
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
   await expect(page.locator('.ws-item').nth(2)).toHaveClass(/revealed/);
 });
 
@@ -316,7 +340,7 @@ test('speaking dice: a roll opens its question with help; the same number twice 
   await expect(page.locator('.dq.done')).toHaveAttribute('data-n', '4');
   // Leaving mid-roll stops it (no landing over the next stage).
   await page.click('#diceRollBtn');
-  await page.locator('.step').nth(13).evaluate((el) => el.click());
+  await page.locator('.step').nth(14).evaluate((el) => el.click());
   const rolling = await page.evaluate(async () => (await import('/js/stages/dice.js')).debugDice().rolling);
   expect(rolling).toBe(false);
 });
@@ -439,94 +463,81 @@ test('word search: drag across a word or tap its ends; the printout is the same 
   await expect(page.locator('#stage9')).toBeVisible();
 });
 
-test('bingo: clues come one at a time; any card can be checked; 32 cards print', async ({ page }) => {
+test('bingo: a word list to copy onto a blank 3 x 3 card, then the clues cross words off', async ({ page }) => {
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
   await page.locator('.step').nth(10).evaluate((el) => el.click());
-  await expect(page.locator('#bingoHead')).toHaveText('Ready to play?');
-  await expect(page.locator('#bingoAnswerBtn')).toBeDisabled();
-  await expect(page.locator('#bingoCalled .bn-none')).toBeVisible();
+  // It opens on the word list: twelve words for the class to choose nine from.
+  await expect(page.locator('#bingoPanel')).toHaveAttribute('data-view', 'words');
+  await expect(page.locator('#bingoHead')).toHaveText('Choose 9 words and write them on your card');
+  await expect(page.locator('#bingoWords .bn-word')).toHaveCount(12);
+  await expect(page.locator('#bingoWords .bn-word.crossed')).toHaveCount(0);
   const game = () => page.evaluate(async () => {
     const { state } = await import('/js/state.js');
     const { BINGO_CALLS } = await import('/js/content/bingo.js');
-    const { bingoCard } = await import('/js/stages/bingo.js');
     return {
-      called: state.bingoOrder.slice(0, state.bingoCalled).map(i => BINGO_CALLS[i].answer),
-      cards: [1, 2, 5, 32].map(n => bingoCard(n).map(i => BINGO_CALLS[i].answer))
+      words: state.bingoWords.map(i => BINGO_CALLS[i].answer),
+      called: state.bingoOrder.slice(0, state.bingoCalled).map(i => BINGO_CALLS[i].answer)
     };
   });
-
-  // A clue: its answer stays hidden until Show answer, then joins the list.
-  await page.click('#bingoCallBtn');
-  await expect(page.locator('#bingoHead')).toHaveText('Clue 1 of 20');
-  await expect(page.locator('.bn-ball')).toHaveText('1');
-  await expect(page.locator('.bn-answer')).toHaveText('?');
-  await expect(page.locator('#bingoCalled .bn-chip')).toHaveCount(0);
   let g = await game();
+  expect(new Set(g.words).size).toBe(12);
+
+  // Everyone ready: the caller, with the same list beside it.
+  await page.click('#bingoStartCallingBtn');
+  await expect(page.locator('#bingoPanel')).toHaveAttribute('data-view', 'play');
+  await expect(page.locator('#bingoHead')).toHaveText('Ready to play?');
+  await expect(page.locator('#bingoAnswerBtn')).toBeDisabled();
+
+  // A clue: its answer stays hidden until Show answer, which crosses it off.
+  await page.click('#bingoCallBtn');
+  await expect(page.locator('#bingoHead')).toHaveText('Clue 1 of 12');
+  await expect(page.locator('.bn-ball').first()).toHaveText('1');
+  await expect(page.locator('.bn-answer')).toHaveText('?');
+  await expect(page.locator('#bingoWords .bn-word.crossed')).toHaveCount(0);
+  g = await game();
   await expect(page.locator('.bn-clue')).not.toContainText(g.called[0]);
   await page.click('#bingoAnswerBtn');
   await expect(page.locator('.bn-answer')).toHaveText(g.called[0]);
-  await expect(page.locator('#bingoCalled .bn-chip')).toHaveCount(1);
+  await expect(page.locator('#bingoWords .bn-word.crossed')).toHaveCount(1);
+  await expect(page.locator('#bingoWords .bn-word.crossed')).toContainText(g.called[0]);
+  // The next clue crosses off the one before it.
   await page.click('#bingoCallBtn');
   await page.click('#bingoCallBtn');
-  await expect(page.locator('#bingoHead')).toHaveText('Clue 3 of 20');
-  await expect(page.locator('.bn-answer')).toHaveText('?');
-  await expect(page.locator('#bingoCalled .bn-chip')).toHaveCount(2);
+  await expect(page.locator('#bingoHead')).toHaveText('Clue 3 of 12');
+  await expect(page.locator('#bingoWords .bn-word.crossed')).toHaveCount(2);
 
-  // Check card 1: the called answers on it are stamped; three can't make a line.
-  g = await game();
-  await page.fill('#bingoCardNum', '1');
-  await page.click('#bingoCheckBtn');
-  await expect(page.locator('#bingoCardView')).toBeVisible();
-  await expect(page.locator('.bn-mini-cell')).toHaveCount(16);
-  await expect(page.locator('.bn-mini-cell.hit')).toHaveCount(g.cards[0].filter(a => g.called.includes(a)).length);
-  await expect(page.locator('.bn-verdict')).toContainText('Not yet');
-  await page.click('#bingoCardCloseBtn');
-  await expect(page.locator('#bingoCardView')).toBeHidden();
-  await page.fill('#bingoCardNum', '33'); // there's no card 33
-  await page.click('#bingoCheckBtn');
-  await expect(page.locator('#bingoCardView')).toBeHidden();
+  // The tabs go back to the list without losing the game.
+  await page.click('#bingoViewTabs [data-view="words"]');
+  await expect(page.locator('#bingoPanel')).toHaveAttribute('data-view', 'words');
+  await page.click('#bingoViewTabs [data-view="play"]');
+  await expect(page.locator('#bingoHead')).toHaveText('Clue 3 of 12');
 
-  // A line of four: call card 2's top row first.
-  await page.evaluate(async () => {
-    const { state } = await import('/js/state.js');
-    const { bingoCard } = await import('/js/stages/bingo.js');
-    const top = bingoCard(2).slice(0, 4);
-    state.bingoOrder = [...top, ...state.bingoOrder.filter(i => !top.includes(i))];
-    state.bingoCalled = 4;
-  });
-  await page.fill('#bingoCardNum', '2');
-  await page.press('#bingoCardNum', 'Enter');
-  await expect(page.locator('.bn-verdict')).toContainText('BINGO!');
-  await expect(page.locator('.bn-mini-cell.line')).toHaveCount(4);
-  await page.click('#bingoCardCloseBtn');
-
-  // Call them all: every card is a full house, and there's nothing left to call.
-  for (let k = 4; k < 20; k++) await page.click('#bingoCallBtn');
+  // Call them all: nothing left to call; then a new game needs no warning.
+  for (let k = 3; k < 12; k++) await page.click('#bingoCallBtn');
   await expect(page.locator('#bingoCallBtn')).toBeDisabled();
   await expect(page.locator('#bingoCallBtn')).toHaveText('All called!');
-  await page.fill('#bingoCardNum', '32');
-  await page.click('#bingoCheckBtn');
-  await expect(page.locator('.bn-verdict')).toContainText('FULL HOUSE');
-  await expect(page.locator('.bn-mini-cell.line')).toHaveCount(16);
-  await page.click('#bingoNewBtn'); // the game's over: no need to ask
-  await expect(page.locator('#bingoHead')).toHaveText('Ready to play?');
-  await expect(page.locator('#bingoCardView')).toBeHidden();
+  await page.click('#bingoNewBtn');
+  await expect(page.locator('#bingoPanel')).toHaveAttribute('data-view', 'words');
+  await expect(page.locator('#bingoWords .bn-word.crossed')).toHaveCount(0);
 
-  // 32 cards, four to a page; card 5 on paper is card 5 on the board.
-  g = await game();
+  // Blank cards to print: four empty 3 x 3 cards on one page.
   await page.evaluate(() => { window.print = () => {}; });
   await page.click('#bingoPrintBtn');
-  await expect(page.locator('#printableActivity .pa-bn-page')).toHaveCount(8);
+  await expect(page.locator('#printableActivity .pa-bn-page')).toHaveCount(1);
   const cards = page.locator('#printableActivity .pa-bn-card');
-  await expect(cards).toHaveCount(32);
-  await expect(cards.nth(4).locator('.pa-bn-num')).toHaveText('Card 5');
-  const card5 = await cards.nth(4).locator('.pa-bn-grid span').allTextContents();
-  expect(card5).toEqual(g.cards[2]);
-  expect(new Set(card5).size).toBe(16);
-  expect(g.cards[0]).not.toEqual(g.cards[1]);
+  await expect(cards).toHaveCount(4);
+  await expect(cards.nth(0).locator('.pa-bn-grid span')).toHaveCount(9);
+  expect((await cards.nth(0).locator('.pa-bn-grid').textContent()).trim()).toBe('');
 
-  // In the lesson's order: Word search <- Bingo -> Gallery walk.
+  // In the lesson's order: Word search <- Bingo -> Picture Spinner
+  // (2026-12-06) -> Gallery walk.
   await page.click('#bingoNextBtn');
   await expect(page.locator('#stage12')).toBeVisible();
+  await page.locator('#spinNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage13')).toBeVisible();
+  await page.locator('#galleryBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage12')).toBeVisible();
+  await page.locator('#spinBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage11')).toBeVisible();
 });

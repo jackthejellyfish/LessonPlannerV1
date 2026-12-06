@@ -56,6 +56,16 @@ import * as S from '../synth.js';
    150ms. A press with no bubble near breaks the combo (mashing every
    arrow is not a strategy).
 
+   PLAYERS (2026-12-06: "we need a player count selector, as multiple
+   people can play this"). The teacher picks 1-4 players between turns,
+   like Whack-a-Jelly's lanes. One player is the original game. With
+   more, each player answers a question, then gets a highway of their
+   own side by side (the same bubbles on each, the same song), their
+   own dancer at the top of it (Jack is player 1) and their own keys:
+   A S D F, the arrows, U I O P and 7 8 9 0, or tap their own pads.
+   Every player keeps their own combo and FEVER; the team scores the
+   lot. "Get ready!" then Go starts the song, as in Whack.
+
    Performance: each song's backdrop (gradient, light beams, the highway
    and the stage) is drawn once per canvas size. Per frame: the notes,
    four pads, Jack, three backup dancers, a disco ball, particles. One
@@ -64,6 +74,11 @@ import * as S from '../synth.js';
 const LANES = 4;
 const LANE_COLORS = ['#FF6FB5', '#4DE1FF', '#FFD84D', '#7CFF8A'];
 const LANE_KEYS = [['arrowleft', 'd'], ['arrowdown', 'f'], ['arrowup', 'j'], ['arrowright', 'k']];
+// Two players or more: a highway and keys each (see PLAYERS above).
+const DANCE_MAX_PLAYERS = 4;
+const PLAYER_KEYS = [['a', 's', 'd', 'f'], ['arrowleft', 'arrowdown', 'arrowup', 'arrowright'], ['u', 'i', 'o', 'p'], ['7', '8', '9', '0']];
+const PLAYER_KEY_LABELS = ['A S D F', '\u2190 \u2193 \u2191 \u2192', 'U I O P', '7 8 9 0'];
+const PLAYER_LOOKS = [['#B7A4E6', '#D6CAF6'], ['#FF8FD8', '#FFC4EC'], ['#7FE8FF', '#C8F6FF'], ['#FFD45E', '#FFECAA']];
 const ARROW_ANGLE = [Math.PI, Math.PI / 2, -Math.PI / 2, 0];   // ← ↓ ↑ → (the arrow shape points right)
 const PERFECT_S = 0.075;
 const GOOD_S = 0.15;
@@ -331,9 +346,9 @@ renderGameIntro('danceSetup', {
   prefix: 'dance',
   title: 'Jelly Dance',
   steps: [
-    'One team answers a question.',
-    'Then the song starts! Hit each bubble just as it lands on its arrow: arrow keys or D F J K, or tap the arrow on the board. Up to four players, one per arrow.',
-    'Every hit makes Jack dance. Each lap of turns is a new song.'
+    'The teacher picks 1 to 4 players. Each player answers a question.',
+    'Then the song starts! Hit each bubble just as it lands on its arrow: tap the arrow on the board, or use the keys. With two or more players, everyone gets a highway and a dancer of their own.',
+    'Every hit makes your jellyfish dance. Each lap of turns is a new song.'
   ],
   scoring: [
     { swatch: '<span class="dance-legend-swatch perfect"></span>', label: 'Perfect timing', points: '+2' },
@@ -355,7 +370,10 @@ document.getElementById('danceStartBtn').addEventListener('click', () => {
   state.danceCurrentTeam = 0;
   state.danceTurnsPlayed = 0;
   state.danceQuestionOrder = pickQuestions(ZOMBIE_QUESTIONS, beginRounds('dance', state.danceTeams.length));
+  state.danceQuestionsAsked = 0;
   state.danceSong = 0;
+  showDanceReady(false);
+  syncPlayerPicker();
   showGameScreen('dance');
   renderDanceScoreboard();
   renderDanceTurnBanner();
@@ -393,10 +411,55 @@ songPicker.addEventListener('click', (e) => {
 /* =========================================================
    QUESTION + TURN FLOW
 ========================================================= */
+/* ---- The teacher's player picker (shown between turns) ---- */
+function players(){ return Math.max(1, Math.min(DANCE_MAX_PLAYERS, state.dancePlayers || 1)); }
+function syncPlayerPicker(){
+  document.querySelectorAll('#dancePlayers [data-players]').forEach(btn => {
+    const on = Number(btn.dataset.players) === players();
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+document.getElementById('dancePlayers').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-players]');
+  if(!btn || state.danceRoundActive) return;
+  state.dancePlayers = Number(btn.dataset.players);
+  syncPlayerPicker();
+  renderDanceIdle();
+});
+
+// One question per player (like Whack's lanes), running on through the
+// deck's picks and picking more once they're used up.
+function nextDanceQuestion(){
+  if(state.danceQuestionsAsked >= state.danceQuestionOrder.length){
+    state.danceQuestionOrder = state.danceQuestionOrder.concat(pickQuestions(ZOMBIE_QUESTIONS));
+  }
+  const n = state.danceQuestionsAsked++;
+  return { q: state.danceQuestionOrder[n], n };
+}
+function showDanceReady(on){
+  document.getElementById('danceReady').classList.toggle('hidden', !on);
+  document.getElementById('dancePlayArea').classList.toggle('ready', on);
+  if(on){
+    document.getElementById('danceReadySub').textContent = `${players()} players: one highway each.`;
+    document.getElementById('danceGoBtn').focus({ preventScroll: true });
+  }
+}
 document.getElementById('danceBeginTurnBtn').addEventListener('click', async () => {
   document.getElementById('danceBeginTurnBtn').disabled = true;
-  const q = state.danceQuestionOrder[state.danceTurnsPlayed];
-  await askTeamQuestion(q, bankOf(q), state.danceTurnsPlayed);
+  const count = players();
+  for(let i = 0; i < count; i++){
+    const { q, n } = nextDanceQuestion();
+    await askTeamQuestion(q, bankOf(q), n, { label: count > 1 ? `Player ${i + 1} of ${count}` : '' });
+  }
+  // One player goes straight into the song, as it always did; a group
+  // gets a moment to come to the board.
+  if(count > 1) showDanceReady(true);
+  else startDanceRound();
+});
+document.getElementById('danceGoBtn').addEventListener('click', () => {
+  if(state.danceRoundActive) return;
+  showDanceReady(false);
   startDanceRound();
 });
 
@@ -425,6 +488,24 @@ function layoutOf(w, h){
   };
 }
 const laneX = (L, lane) => L.x0 + L.laneW * (lane + 0.5);
+// One layout per player: the single-player stage, or `n` highways side
+// by side with each player's dancer above their own highway.
+function layoutsOf(w, h, n){
+  if(n <= 1) return [layoutOf(w, h)];
+  const margin = w * 0.03, gap = w * 0.025;
+  const hw = Math.min((w - margin * 2 - gap * (n - 1)) / n, h * 0.8);
+  const start = (w - (hw * n + gap * (n - 1))) / 2;
+  return Array.from({ length: n }, (_, i) => {
+    const x0 = start + i * (hw + gap);
+    const laneW = hw / LANES;
+    return {
+      w, h, hw, x0, laneW, multi: true,
+      topY: h * 0.3, padY: h * 0.82, noteR: Math.min(laneW * 0.33, h * 0.05),
+      jack: { x: x0 + hw / 2, y: h * 0.12, r: Math.min(hw * 0.15, h * 0.075) }
+    };
+  });
+}
+const roundLayouts = (canvas) => layoutsOf(canvas.width, canvas.height, round && round.players ? round.players.length : players());
 
 /* =========================================================
    THE ROUND
@@ -446,19 +527,18 @@ function startDanceRound(){
     audioStart: ctx.currentTime + LEAD_IN_S,
     perfStart: performance.now() + LEAD_IN_S * 1000,
     nextStep: 0,
-    score: 0, combo: 0, best: 0, perfect: 0, good: 0, missed: 0,
-    fever: false,
-    padFlash: [-9, -9, -9, -9], padPress: [-9, -9, -9, -9], padWhiff: [-9, -9, -9, -9],
-    move: { lane: -1, at: -9, name: '' }, missAt: -9, spinAt: -9, flip: false,
-    movesSeen: new Set(),
-    judge: null,       // { text, color, at }
-    bonus: null        // { text, at }
+    score: 0,
+    players: Array.from({ length: players() }, () => newDancer(plan)),
+    movesSeen: new Set()
   };
   particles = [];
   state.danceRoundActive = true;
   state.danceScore = 0;
   document.getElementById('danceScoreDisplay').textContent = '0';
   document.getElementById('dancePlayArea').classList.remove('idle');
+  document.getElementById('danceHint').textContent = round.players.length > 1
+    ? round.players.map((_, i) => `P${i + 1}: ${PLAYER_KEY_LABELS[i]}`).join('  \u00b7  ') + '  \u00b7  or tap your own arrows'
+    : 'Arrow keys or D F J K \u00b7 or tap the arrows when the bubbles land on them';
   document.getElementById('danceHint').classList.remove('hidden');
   resizeDanceCanvas();
 
@@ -490,19 +570,36 @@ function songTime(now = performance.now()){
   return round ? (now - round.perfStart) / 1000 - round.latency : 0;
 }
 
-function addScore(n){
+// One player's side of the round: their own copy of the bubbles (each
+// is hit or missed per player), combo, FEVER, pads and dance move.
+function newDancer(plan){
+  return {
+    chart: plan.chart.map(n => ({ ...n })),
+    score: 0, combo: 0, best: 0, perfect: 0, good: 0, missed: 0,
+    fever: false,
+    padFlash: [-9, -9, -9, -9], padPress: [-9, -9, -9, -9], padWhiff: [-9, -9, -9, -9],
+    move: { lane: -1, at: -9, name: '' }, missAt: -9, spinAt: -9, flip: false,
+    judge: null,       // { text, color, at }
+    bonus: null        // { text, at }
+  };
+}
+
+function addScore(p, n){
+  p.score += n;
   round.score += n;
   state.danceScore = round.score;
   document.getElementById('danceScoreDisplay').textContent = String(round.score);
 }
 
-function hitLane(lane){
+function hitLane(pi, lane){
   if(!state.danceRoundActive || !round) return;
+  const p = round.players[pi];
+  if(!p) return;
   const t = songTime();
-  round.padPress[lane] = t;
+  p.padPress[lane] = t;
   // The closest bubble in this lane that's still waiting.
   let best = null, bestD = Infinity;
-  for(const n of round.plan.chart){
+  for(const n of p.chart){
     if(n.judged || n.lane !== lane) continue;
     const d = Math.abs(n.t - t);
     if(d < bestD){ best = n; bestD = d; }
@@ -510,55 +607,57 @@ function hitLane(lane){
   }
   if(!best || bestD > WINDOW_S){
     // Nothing there: a whiff breaks the combo (no points lost).
-    round.padWhiff[lane] = t;
-    if(round.combo > 0){ round.combo = 0; round.fever = false; }
+    p.padWhiff[lane] = t;
+    if(p.combo > 0){ p.combo = 0; p.fever = false; }
     return;
   }
   best.judged = true;
-  if(bestD > GOOD_S){ missNote(t, best); return; }
+  if(bestD > GOOD_S){ missNote(p, t, best); return; }
   const perfect = bestD <= PERFECT_S;
   best.hit = true;
-  round.combo++;
-  round.best = Math.max(round.best, round.combo);
-  if(perfect) round.perfect++; else round.good++;
-  const wasFever = round.fever;
-  round.fever = round.combo >= FEVER_AT;
-  if(round.fever && !wasFever){ round.bonus = { text: 'FEVER!', at: t }; sfxRisingChime([660, 880, 1100, 1320, 1760], { duration: 0.1, volume: 0.1, stagger: 0.04 }); }
-  addScore((perfect ? POINTS_PERFECT : POINTS_GOOD) * (round.fever ? 2 : 1));
-  if(round.combo % COMBO_BONUS_EVERY === 0){
-    addScore(COMBO_BONUS);
-    if(!(round.fever && !wasFever)) round.bonus = { text: `${round.combo} in a row! +${COMBO_BONUS}`, at: t };
-    round.spinAt = t;
+  p.combo++;
+  p.best = Math.max(p.best, p.combo);
+  if(perfect) p.perfect++; else p.good++;
+  const wasFever = p.fever;
+  p.fever = p.combo >= FEVER_AT;
+  if(p.fever && !wasFever){ p.bonus = { text: 'FEVER!', at: t }; sfxRisingChime([660, 880, 1100, 1320, 1760], { duration: 0.1, volume: 0.1, stagger: 0.04 }); }
+  addScore(p, (perfect ? POINTS_PERFECT : POINTS_GOOD) * (p.fever ? 2 : 1));
+  if(p.combo % COMBO_BONUS_EVERY === 0){
+    addScore(p, COMBO_BONUS);
+    if(!(p.fever && !wasFever)) p.bonus = { text: `${p.combo} in a row! +${COMBO_BONUS}`, at: t };
+    p.spinAt = t;
     // Every 10 a spin; every 20 a backflip instead.
-    round.flip = round.combo % 20 === 0;
+    p.flip = p.combo % 20 === 0;
   }
-  round.judge = perfect ? { text: 'PERFECT!', color: '#FFF27A', at: t } : { text: 'GOOD', color: '#9CF6FF', at: t };
-  round.padFlash[lane] = t;
-  round.move = nextMove(round.move, lane, t, round.combo, round.fever);
-  round.movesSeen.add(round.move.name);
+  p.judge = perfect ? { text: 'PERFECT!', color: '#FFF27A', at: t } : { text: 'GOOD', color: '#9CF6FF', at: t };
+  p.padFlash[lane] = t;
+  p.move = nextMove(p.move, lane, t, p.combo, p.fever);
+  round.movesSeen.add(p.move.name);
   sfxHit(lane, perfect);
-  burst(lane, perfect);
+  burst(pi, lane, perfect);
 }
 
-function missNote(t, n){
+function missNote(p, t, n){
   n.judged = true;
-  round.missed++;
-  round.combo = 0;
-  round.fever = false;
-  round.missAt = t;
-  round.judge = { text: 'MISS', color: '#FF8A8A', at: t };
+  p.missed++;
+  p.combo = 0;
+  p.fever = false;
+  p.missAt = t;
+  p.judge = { text: 'MISS', color: '#FF8A8A', at: t };
   sfxMiss();
 }
 function judgeMisses(t){
-  for(const n of round.plan.chart){
-    if(n.t > t) break;
-    if(!n.judged && t - n.t > GOOD_S) missNote(t, n);
+  for(const p of round.players){
+    for(const n of p.chart){
+      if(n.t > t) break;
+      if(!n.judged && t - n.t > GOOD_S) missNote(p, t, n);
+    }
   }
 }
 
-function burst(lane, perfect){
+function burst(pi, lane, perfect){
   const canvas = danceCanvasResizer.getCanvas();
-  const L = layoutOf(canvas.width, canvas.height);
+  const L = roundLayouts(canvas)[pi] || layoutOf(canvas.width, canvas.height);
   const x = laneX(L, lane), y = L.padY;
   const n = particleCount(perfect ? 14 : 8);
   const s = canvas.height / 500;
@@ -570,35 +669,54 @@ function burst(lane, perfect){
 }
 
 /* ---- Input: arrow keys / D F J K, and taps on the lanes ---- */
+// One player: the arrows or D F J K. Two or more: a set of keys each.
 const keyLane = new Map();
 LANE_KEYS.forEach((keys, lane) => keys.forEach(k => keyLane.set(k, lane)));
+const playerKey = new Map();
+PLAYER_KEYS.forEach((keys, pi) => keys.forEach((k, lane) => playerKey.set(k, [pi, lane])));
 window.addEventListener('keydown', (e) => {
-  if(!state.danceRoundActive) return;
+  if(!state.danceRoundActive || !round) return;
   const tag = e.target.tagName;
   if(tag === 'INPUT' || tag === 'TEXTAREA') return;
-  const lane = keyLane.get(e.key.toLowerCase());
-  if(lane == null) return;
+  const key = e.key.toLowerCase();
+  let hit = null;
+  if(round.players.length === 1){
+    const lane = keyLane.get(key);
+    if(lane != null) hit = [0, lane];
+  } else {
+    const pl = playerKey.get(key);
+    if(pl && pl[0] < round.players.length) hit = pl;
+  }
+  if(!hit) return;
   e.preventDefault();
-  if(!e.repeat) hitLane(lane);
+  if(!e.repeat) hitLane(hit[0], hit[1]);
 });
 const danceCanvasEl = danceCanvasResizer.getCanvas();
 danceCanvasEl.addEventListener('pointerdown', (e) => {
-  if(!state.danceRoundActive) return;
+  if(!state.danceRoundActive || !round) return;
   e.preventDefault();
   const rect = danceCanvasEl.getBoundingClientRect();
-  const L = layoutOf(rect.width, rect.height);
   const x = e.clientX - rect.left;
-  // The lanes, with a little give either side of the highway.
-  const lane = Math.floor((x - L.x0) / L.laneW);
-  if(x < L.x0 - L.laneW * 0.5 || x > L.x0 + L.hw + L.laneW * 0.5) return;
-  hitLane(Math.max(0, Math.min(LANES - 1, lane)));
+  // Whose highway, with a little give either side of it.
+  const Ls = layoutsOf(rect.width, rect.height, round.players.length);
+  const give = Ls.length > 1 ? 0.2 : 0.5;
+  const pi = Ls.findIndex(L => x >= L.x0 - L.laneW * give && x <= L.x0 + L.hw + L.laneW * give);
+  if(pi < 0) return;
+  const L = Ls[pi];
+  hitLane(pi, Math.max(0, Math.min(LANES - 1, Math.floor((x - L.x0) / L.laneW))));
 });
 
 /* =========================================================
    DRAWING
 ========================================================= */
-const BACKDROPS = SONGS.map((song) => createBackdrop((ctx, w, h) => paintStage(ctx, w, h, song)));
-function paintStage(ctx, w, h, song){
+// One cached backdrop per song and number of highways.
+const backdrops = new Map();
+function backdropFor(song, n){
+  const key = `${SONGS.indexOf(song)}:${n}`;
+  if(!backdrops.has(key)) backdrops.set(key, createBackdrop((ctx, w, h) => paintStage(ctx, w, h, song, n)));
+  return backdrops.get(key);
+}
+function paintStage(ctx, w, h, song, n = 1){
   const [c1, c2, c3] = song.colors;
   const g = ctx.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, c2);
@@ -639,22 +757,26 @@ function paintStage(ctx, w, h, song){
     ctx.quadraticCurveTo(w * fx + h * 0.01, h * 0.72, w * fx + h * 0.015, floorY);
     ctx.fill();
   }
-  // The highway: a dark panel, a glow line in each lane, and the pad line.
-  const L = layoutOf(w, h);
-  ctx.fillStyle = 'rgba(3,8,24,0.55)';
-  ctx.fillRect(L.x0, 0, L.hw, h);
-  for(let i = 0; i < LANES; i++){
-    ctx.globalAlpha = 0.09;
-    ctx.fillStyle = LANE_COLORS[i];
-    ctx.fillRect(L.x0 + i * L.laneW + L.laneW * 0.08, 0, L.laneW * 0.84, h);
+  // The highways: a dark panel, a glow line in each lane, and the pad
+  // line (with several players each highway starts under its dancer).
+  for(const L of layoutsOf(w, h, n)){
+    const top = L.multi ? L.topY - L.noteR * 1.2 : 0;
+    const bottom = L.multi ? Math.min(h, L.padY + L.noteR * 2.4) : h;
+    ctx.fillStyle = 'rgba(3,8,24,0.55)';
+    ctx.fillRect(L.x0, top, L.hw, bottom - top);
+    for(let i = 0; i < LANES; i++){
+      ctx.globalAlpha = 0.09;
+      ctx.fillStyle = LANE_COLORS[i];
+      ctx.fillRect(L.x0 + i * L.laneW + L.laneW * 0.08, top, L.laneW * 0.84, bottom - top);
+    }
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = Math.max(1, h / 500);
+    ctx.beginPath();
+    for(let i = 0; i <= LANES; i++){ ctx.moveTo(L.x0 + i * L.laneW, top); ctx.lineTo(L.x0 + i * L.laneW, bottom); }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
-  ctx.globalAlpha = 0.35;
-  ctx.strokeStyle = '#FFFFFF';
-  ctx.lineWidth = Math.max(1, h / 500);
-  ctx.beginPath();
-  for(let i = 0; i <= LANES; i++){ ctx.moveTo(L.x0 + i * L.laneW, 0); ctx.lineTo(L.x0 + i * L.laneW, h); }
-  ctx.stroke();
-  ctx.globalAlpha = 1;
 }
 
 // An arrow pointing right, centred on (0,0), size r: drawn into the
@@ -670,12 +792,12 @@ function arrowPath(ctx, r){
   ctx.closePath();
 }
 
-function drawPads(ctx, L, t, beatPulse){
+function drawPads(ctx, L, p, t, beatPulse){
   for(let lane = 0; lane < LANES; lane++){
     const x = laneX(L, lane), y = L.padY;
-    const since = t - round.padFlash[lane];
-    const press = t - round.padPress[lane];
-    const whiff = t - round.padWhiff[lane];
+    const since = t - p.padFlash[lane];
+    const press = t - p.padPress[lane];
+    const whiff = t - p.padWhiff[lane];
     const r = L.noteR * (1.08 + 0.05 * beatPulse + (press < 0.1 ? 0.08 * (1 - press / 0.1) : 0));
     if(since < 0.25) drawGlow(ctx, x, y, r * 2.6, LANE_COLORS[lane], 0.8 * (1 - since / 0.25), 1.6);
     ctx.save();
@@ -703,12 +825,12 @@ function drawPads(ctx, L, t, beatPulse){
 
 // The bubbles on screen: a few batched fills (body by lane, the rims,
 // the shines, the arrows) rather than five per bubble.
-function drawNotes(ctx, L, t){
+function drawNotes(ctx, L, p, t){
   const song = round.song;
   const span = L.padY - L.topY;
   const r = L.noteR;
   const live = [], missed = [];
-  for(const n of round.plan.chart){
+  for(const n of p.chart){
     const ahead = n.t - t;
     if(ahead > song.scroll) break;
     if(n.hit || (n.judged && ahead < -0.25)) continue;
@@ -880,34 +1002,34 @@ function applyMove(pose, m, since, r){
 // Jack's pose: a bob on every beat, the move for the last arrow hit,
 // a wobble on a miss and, every 10 in a row, a spin (every 20 a
 // backflip).
-function jackPose(t, r, beatPhase){
+function jackPose(p, t, r, beatPhase){
   const pose = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, arms: 0 };
   const bob = beatPhase < 0.18 ? 1 - beatPhase / 0.18 : 0;
   pose.sy *= 1 - 0.07 * bob; pose.sx *= 1 + 0.05 * bob; pose.dy += r * 0.06 * bob;
-  applyMove(pose, round.move, t - round.move.at, r);
-  const miss = t - round.missAt;
+  applyMove(pose, p.move, t - p.move.at, r);
+  const miss = t - p.missAt;
   if(miss < 0.45) pose.rot += Math.sin(miss * 45) * 0.14 * (1 - miss / 0.45);
-  const spin = t - round.spinAt;
+  const spin = t - p.spinAt;
   if(spin < 0.6){
     const k = ease(spin / 0.6);
-    if(round.flip){ pose.rot -= Math.PI * 2 * k; pose.dy -= r * 1.1 * Math.sin(Math.PI * spin / 0.6); pose.arms = 0.8; }
+    if(p.flip){ pose.rot -= Math.PI * 2 * k; pose.dy -= r * 1.1 * Math.sin(Math.PI * spin / 0.6); pose.arms = 0.8; }
     else pose.rot += Math.PI * 2 * k;
   }
-  if(round.fever) pose.arms = Math.max(pose.arms, 0.35 + 0.25 * bob);   // tentacles splayed out, not flipped over the bell
+  if(p.fever) pose.arms = Math.max(pose.arms, 0.35 + 0.25 * bob);   // tentacles splayed out, not flipped over the bell
   return pose;
 }
 
 const DANCERS = [['#FF8FD8', '#FFC4EC'], ['#7FE8FF', '#C8F6FF'], ['#FFD45E', '#FFECAA']];
-function drawCrowd(ctx, L, t, now, beatIndex, beatPhase){
+function drawCrowd(ctx, L, p, t, now, beatIndex, beatPhase){
   DANCERS.forEach(([c, light], i) => {
     const x = L.crowdX + (i - 1) * L.crowdR * 2.6;
     const y = L.crowdY + (i === 1 ? -L.crowdR * 0.6 : 0);
-    const on = round.fever || ((beatIndex + i) % 3 === 0);
+    const on = p.fever || ((beatIndex + i) % 3 === 0);
     const hop = on && beatPhase < 0.5 ? Math.sin(beatPhase * Math.PI * 2) : 0;
-    const pose = { dx: 0, dy: -hop * L.crowdR * (round.fever ? 0.9 : 0.5), rot: Math.sin(now / 300 + i * 2) * 0.12, sx: 1, sy: 1 + hop * 0.08, arms: round.fever ? 0.35 + 0.2 * hop : hop * 0.5 };
+    const pose = { dx: 0, dy: -hop * L.crowdR * (p.fever ? 0.9 : 0.5), rot: Math.sin(now / 300 + i * 2) * 0.12, sx: 1, sy: 1 + hop * 0.08, arms: p.fever ? 0.35 + 0.2 * hop : hop * 0.5 };
     // Once the combo is going they copy Jack's move, one after another.
-    if(round.combo >= 10) applyMove(pose, round.move, t - round.move.at - (i + 1) * 0.09, L.crowdR);
-    drawJelly(ctx, x, y, L.crowdR, c, light, pose, now, round.fever ? 'joy' : 'happy');
+    if(p.combo >= 10) applyMove(pose, p.move, t - p.move.at - (i + 1) * 0.09, L.crowdR);
+    drawJelly(ctx, x, y, L.crowdR, c, light, pose, now, p.fever ? 'joy' : 'happy');
   });
 }
 
@@ -937,12 +1059,15 @@ function drawDiscoBall(ctx, L, now, fever){
   }
 }
 
-function drawHud(ctx, L, t, scale){
+function drawHud(ctx, Ls, t, scale){
+  // The count-in, once, in the middle of the stage.
+  drawCountIn(ctx, Ls[0].multi ? Ls[0].w / 2 : Ls[0].x0 + Ls[0].hw / 2, Ls[0].h * (Ls[0].multi ? 0.5 : 0.42), t, scale);
+  round.players.forEach((p, i) => drawPlayerHud(ctx, Ls[i], p, i, t, Ls[0].multi ? scale * 0.8 : scale));
+}
+function drawCountIn(ctx, cx, cy, t, scale){
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const cx = L.x0 + L.hw / 2;
-  // The count-in.
   if(t < round.plan.bar && t > -LEAD_IN_S){
     const beat = Math.floor(t / round.plan.beat);
     const word = beat <= 0 ? '3' : beat === 1 ? '2' : beat === 2 ? '1' : 'DANCE!';
@@ -950,45 +1075,62 @@ function drawHud(ctx, L, t, scale){
     ctx.globalAlpha = 1 - k * 0.6;
     ctx.fillStyle = '#FFFFFF';
     ctx.font = `900 ${Math.round((word.length > 1 ? 48 : 72) * scale * (1.15 - k * 0.15))}px sans-serif`;
-    ctx.fillText(word, cx, L.h * 0.42);
+    ctx.fillText(word, cx, cy);
   }
-  ctx.globalAlpha = 1;
-  if(round.combo >= 3){
-    ctx.fillStyle = round.fever ? '#FF9CF2' : '#FFFFFF';
+  ctx.restore();
+}
+function drawPlayerHud(ctx, L, p, pi, t, scale){
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const cx = L.x0 + L.hw / 2;
+  const comboY = L.multi ? L.topY + (L.padY - L.topY) * 0.3 : L.h * 0.3;
+  if(p.combo >= 3){
+    ctx.fillStyle = p.fever ? '#FF9CF2' : '#FFFFFF';
     ctx.font = `900 ${Math.round(40 * scale)}px sans-serif`;
-    ctx.fillText(String(round.combo), cx, L.h * 0.3);
+    ctx.fillText(String(p.combo), cx, comboY);
     ctx.font = `800 ${Math.round(14 * scale)}px sans-serif`;
-    ctx.fillText(round.fever ? 'FEVER COMBO x2' : 'COMBO', cx, L.h * 0.3 + 30 * scale);
+    ctx.fillText(p.fever ? 'FEVER COMBO x2' : 'COMBO', cx, comboY + 30 * scale);
   }
-  if(round.judge && t - round.judge.at < 0.5){
-    const k = (t - round.judge.at) / 0.5;
+  if(p.judge && t - p.judge.at < 0.5){
+    const k = (t - p.judge.at) / 0.5;
     ctx.globalAlpha = 1 - k;
-    ctx.fillStyle = round.judge.color;
+    ctx.fillStyle = p.judge.color;
     ctx.font = `900 ${Math.round(30 * scale * (1.2 - k * 0.2))}px sans-serif`;
-    ctx.fillText(round.judge.text, cx, L.padY - L.noteR * 2.2 - k * 12 * scale);
+    ctx.fillText(p.judge.text, cx, L.padY - L.noteR * 2.2 - k * 12 * scale);
   }
-  // The move's name, under Jack.
-  if(round.move && round.move.name && t - round.move.at < 0.6){
-    const k = (t - round.move.at) / 0.6;
+  // The move's name, under the dancer (beside it with several players).
+  if(p.move && p.move.name && t - p.move.at < 0.6){
+    const k = (t - p.move.at) / 0.6;
     ctx.globalAlpha = 1 - k * k;
-    ctx.fillStyle = round.move.double ? '#FFF27A' : '#FFFFFF';
-    ctx.font = `900 ${Math.round((round.move.double ? 24 : 19) * scale)}px sans-serif`;
-    ctx.fillText(round.move.name.toUpperCase() + '!', L.jack.x, Math.min(L.h * 0.86, L.jack.y + L.jack.r * 2.5));
+    ctx.fillStyle = p.move.double ? '#FFF27A' : '#FFFFFF';
+    ctx.font = `900 ${Math.round((p.move.double ? 24 : 19) * scale)}px sans-serif`;
+    ctx.fillText(p.move.name.toUpperCase() + '!', L.jack.x, L.multi ? L.topY - L.noteR * 0.2 : Math.min(L.h * 0.86, L.jack.y + L.jack.r * 2.5));
   }
-  if(round.bonus && t - round.bonus.at < 1.1){
-    const k = (t - round.bonus.at) / 1.1;
+  if(p.bonus && t - p.bonus.at < 1.1){
+    const k = (t - p.bonus.at) / 1.1;
     ctx.globalAlpha = 1 - k * k;
     ctx.fillStyle = '#FFF27A';
     ctx.font = `900 ${Math.round(26 * scale)}px sans-serif`;
-    ctx.fillText(round.bonus.text, L.jack.x, L.jack.y - L.jack.r * 2.4 - k * 20 * scale);
+    ctx.fillText(p.bonus.text, cx, L.multi ? comboY - 40 * scale - k * 20 * scale : L.jack.y - L.jack.r * 2.4 - k * 20 * scale);
+  }
+  ctx.globalAlpha = 1;
+  if(L.multi){
+    // Whose highway: the player, their keys and their points, under the pads.
+    ctx.fillStyle = PLAYER_LOOKS[pi][0];
+    ctx.font = `900 ${Math.round(18 * scale)}px sans-serif`;
+    ctx.fillText(`P${pi + 1}  ${p.score}`, cx, Math.min(L.h - 12 * scale, L.padY + L.noteR * 1.75));
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = `800 ${Math.round(12 * scale)}px sans-serif`;
+    ctx.fillText(PLAYER_KEY_LABELS[pi], cx, Math.min(L.h - 2 * scale, L.padY + L.noteR * 1.75 + 17 * scale));
   }
   // Song progress: a thin bar along the top of the highway.
-  ctx.globalAlpha = 1;
-  const p = Math.max(0, Math.min(1, t / round.plan.end));
+  const prog = Math.max(0, Math.min(1, t / round.plan.end));
+  const y = L.multi ? L.topY - L.noteR * 1.2 : 0;
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  ctx.fillRect(L.x0, 0, L.hw, 5 * scale);
+  ctx.fillRect(L.x0, y, L.hw, 5 * scale);
   ctx.fillStyle = round.song.colors[0];
-  ctx.fillRect(L.x0, 0, L.hw * p, 5 * scale);
+  ctx.fillRect(L.x0, y, L.hw * prog, 5 * scale);
   ctx.restore();
 }
 
@@ -996,43 +1138,51 @@ function renderDanceCanvas(now = performance.now()){
   const canvas = danceCanvasResizer.getCanvas();
   if(!canvas || canvas.width === 0 || !round) return;
   const ctx = danceCanvasResizer.getContext();
-  const L = layoutOf(canvas.width, canvas.height);
+  const Ls = roundLayouts(canvas);
+  const L = Ls[0];
   const scale = canvas.height / 500;
   const t = songTime(now);
   const beatPos = Math.max(0, t / round.plan.beat);
   const beatIndex = Math.floor(beatPos), beatPhase = beatPos % 1;
   const beatPulse = t > 0 && beatPhase < 0.2 ? 1 - beatPhase / 0.2 : 0;
+  const fever = round.players.some(p => p.fever);
 
-  BACKDROPS[SONGS.indexOf(round.song)](ctx, canvas);
+  backdropFor(round.song, Ls.length)(ctx, canvas);
   // Disco lights sweep over the stage in FEVER only (sprites; none in
   // lite mode). Measured at 1440p, CPU 6x: three big moving lights all
   // song long took Jelly Dance to 45fps; without them it holds ~60.
   // The stage's own light beams (in the backdrop) colour it otherwise.
   const [c1, , c3] = round.song.colors;
-  if(round.fever){
+  if(fever){
     for(let i = 0; i < 2; i++){
       const a = now / (1400 + i * 300) + i * 2.1;
       drawGlow(ctx, canvas.width * (0.5 + Math.sin(a) * 0.45), canvas.height * (0.35 + Math.cos(a * 1.3) * 0.25),
         canvas.height * 0.3, i % 2 ? c1 : c3, 0.25 + 0.1 * beatPulse, 1.4);
     }
   }
-  if(round.fever && beatPulse > 0){
+  if(fever && beatPulse > 0){
     ctx.globalAlpha = 0.07 * beatPulse;
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.globalAlpha = 1;
   }
 
-  drawDiscoBall(ctx, L, now, round.fever);
-  drawPads(ctx, L, t, beatPulse);
-  drawNotes(ctx, L, t);   // over the pads: a bubble lands ON its arrow
+  if(!L.multi) drawDiscoBall(ctx, L, now, fever);
+  round.players.forEach((p, i) => {
+    drawPads(ctx, Ls[i], p, t, beatPulse);
+    drawNotes(ctx, Ls[i], p, t);   // over the pads: a bubble lands ON its arrow
+  });
 
-  // Jack, on his spotlight.
-  const jr = L.jack.r;
-  drawGlow(ctx, L.jack.x, L.jack.y + jr * 1.5, jr * 1.6, round.song.colors[0], 0.45 + 0.2 * beatPulse, 1.5);
-  const face = t - round.missAt < 0.45 ? 'oops' : (t - round.move.at < 0.4 || round.fever) ? 'joy' : 'happy';
-  drawJelly(ctx, L.jack.x, L.jack.y, jr, '#B7A4E6', '#D6CAF6', jackPose(t, jr, t > 0 ? beatPhase : 1), now, face);
-  drawCrowd(ctx, L, t, now, beatIndex, t > 0 ? beatPhase : 1);
+  // Jack on his spotlight (and with several players, each player's
+  // dancer above their own highway).
+  round.players.forEach((p, i) => {
+    const Lp = Ls[i], jr = Lp.jack.r;
+    if(!Lp.multi) drawGlow(ctx, Lp.jack.x, Lp.jack.y + jr * 1.5, jr * 1.6, round.song.colors[0], 0.45 + 0.2 * beatPulse, 1.5);
+    const face = t - p.missAt < 0.45 ? 'oops' : (t - p.move.at < 0.4 || p.fever) ? 'joy' : 'happy';
+    const [c, light] = PLAYER_LOOKS[i];
+    drawJelly(ctx, Lp.jack.x, Lp.jack.y, jr, c, light, jackPose(p, t, jr, t > 0 ? beatPhase : 1), now, face);
+  });
+  if(!L.multi) drawCrowd(ctx, L, round.players[0], t, now, beatIndex, t > 0 ? beatPhase : 1);
 
   // Particles, batched and additive.
   ctx.save();
@@ -1043,7 +1193,7 @@ function renderDanceCanvas(now = performance.now()){
     ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
   }
   ctx.restore();
-  drawHud(ctx, L, t, scale);
+  drawHud(ctx, Ls, t, scale);
 }
 
 // Between turns: the next song's stage, Jack waiting, and the song's
@@ -1053,29 +1203,45 @@ function renderDanceIdle(){
   if(!canvas || canvas.width === 0 || state.danceRoundActive) return;
   const ctx = danceCanvasResizer.getContext();
   const song = currentSong();
-  const L = layoutOf(canvas.width, canvas.height);
+  const n = players();
+  const Ls = layoutsOf(canvas.width, canvas.height, n);
+  const L = Ls[0];
   const scale = canvas.height / 500;
   const now = performance.now();
-  BACKDROPS[SONGS.indexOf(song)](ctx, canvas);
-  const still = { padFlash: [-9, -9, -9, -9], padPress: [-9, -9, -9, -9], padWhiff: [-9, -9, -9, -9], fever: false };
-  const saved = round;
-  round = Object.assign({ song, plan: buildSong(song), combo: 0, move: { lane: -1, at: -9 }, missAt: -9, spinAt: -9 }, still);
-  drawDiscoBall(ctx, L, now, false);
-  drawPads(ctx, L, 5, 0);
-  drawJelly(ctx, L.jack.x, L.jack.y, L.jack.r, '#B7A4E6', '#D6CAF6', { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, arms: 0.4 }, now, 'happy');
-  drawCrowd(ctx, L, 5, now, 0, 0.9);
-  round = saved;
+  backdropFor(song, n)(ctx, canvas);
+  const still = { padFlash: [-9, -9, -9, -9], padPress: [-9, -9, -9, -9], padWhiff: [-9, -9, -9, -9], fever: false,
+    combo: 0, move: { lane: -1, at: -9 }, missAt: -9, spinAt: -9 };
+  if(!L.multi) drawDiscoBall(ctx, L, now, false);
+  Ls.forEach((Lp, i) => {
+    drawPads(ctx, Lp, still, 5, 0);
+    const [c, light] = PLAYER_LOOKS[i];
+    drawJelly(ctx, Lp.jack.x, Lp.jack.y, Lp.jack.r, c, light, { dx: 0, dy: 0, rot: (i % 2 ? 0.08 : -0.08), sx: 1, sy: 1, arms: 0.4 }, now, 'happy');
+    if(Lp.multi){
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = c;
+      ctx.font = `900 ${Math.round(16 * scale)}px sans-serif`;
+      ctx.fillText(`Player ${i + 1}`, Lp.x0 + Lp.hw / 2, Math.min(Lp.h - 12 * scale, Lp.padY + Lp.noteR * 1.75));
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.font = `800 ${Math.round(11 * scale)}px sans-serif`;
+      ctx.fillText(PLAYER_KEY_LABELS[i], Lp.x0 + Lp.hw / 2, Math.min(Lp.h - 2 * scale, Lp.padY + Lp.noteR * 1.75 + 15 * scale));
+      ctx.restore();
+    }
+  });
+  if(!L.multi) drawCrowd(ctx, L, still, 5, now, 0, 0.9);
   if(!state.danceTeams.length) return;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const cx = L.x0 + L.hw / 2;
+  const cx = L.multi ? canvas.width / 2 : L.x0 + L.hw / 2;
+  const ty = canvas.height * (L.multi ? 0.36 : 0.2);
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `900 ${Math.round(28 * scale)}px sans-serif`;
-  ctx.fillText(`Song ${SONGS.indexOf(song) + 1}: ${song.name}`, cx, canvas.height * 0.2);
+  ctx.fillText(`Song ${SONGS.indexOf(song) + 1}: ${song.name}`, cx, ty);
   ctx.fillStyle = song.colors[0];
   ctx.font = `800 ${Math.round(15 * scale)}px sans-serif`;
-  ctx.fillText(`${DIFF_NAMES[song.diff]} · ${STYLE_NAMES[song.style]} · ${song.bpm} beats a minute`, cx, canvas.height * 0.2 + 30 * scale);
+  ctx.fillText(`${DIFF_NAMES[song.diff]} · ${STYLE_NAMES[song.style]} · ${song.bpm} beats a minute`, cx, ty + 30 * scale);
   ctx.restore();
 }
 
@@ -1093,6 +1259,14 @@ export function cancelDanceRound(){
   if(state.danceRoundRAF) cancelAnimationFrame(state.danceRoundRAF);
   state.danceRoundRAF = null;
   stopMusic();
+  // Leaving at "Get ready!": the questions were answered, so the same
+  // team starts again from Begin turn.
+  const ready = document.getElementById('danceReady');
+  if(ready && !ready.classList.contains('hidden')){
+    showDanceReady(false);
+    const begin = document.getElementById('danceBeginTurnBtn');
+    if(begin) begin.disabled = false;
+  }
   if(state.danceRoundActive){
     state.danceRoundActive = false;
     const playArea = document.getElementById('dancePlayArea');
@@ -1151,19 +1325,25 @@ let autoplay = false;
 // round without a person.
 export function debugDanceAutoplay(on){ autoplay = !!on; }
 function autoHit(t){
-  for(const n of round.plan.chart){
-    if(n.t > t) break;
-    if(!n.judged && t - n.t >= 0) hitLane(n.lane);
-  }
+  round.players.forEach((p, pi) => {
+    for(const n of p.chart){
+      if(n.t > t) break;
+      if(!n.judged && t - n.t >= 0) hitLane(pi, n.lane);
+    }
+  });
 }
+// Player 1's numbers (the whole game, with one player); `players` has
+// everyone's.
 export function debugDanceInternals(){
+  const p = round && round.players ? round.players[0] : null;
   return {
     song: state.danceSong, songs: SONGS.length, active: state.danceRoundActive,
     notes: round ? round.plan.chart.length : 0, songTime: round ? songTime() : 0,
-    score: round ? round.score : 0, combo: round ? round.combo : 0, best: round ? round.best : 0,
-    perfect: round ? round.perfect : 0, good: round ? round.good : 0, missed: round ? round.missed : 0,
-    next: round ? (round.plan.chart.find(n => !n.judged) || null) : null,
-    move: round && round.move ? round.move.name : '',
+    score: round ? round.score : 0, combo: p ? p.combo : 0, best: p ? p.best : 0,
+    perfect: p ? p.perfect : 0, good: p ? p.good : 0, missed: p ? p.missed : 0,
+    next: p ? (p.chart.find(n => !n.judged) || null) : null,
+    move: p && p.move ? p.move.name : '',
+    players: round && round.players ? round.players.map(x => ({ score: x.score, combo: x.combo, missed: x.missed, perfect: x.perfect })) : [],
     movesSeen: round && round.movesSeen ? [...round.movesSeen] : [],
     styles: SONGS.map(sg => sg.style), diffs: SONGS.map(sg => sg.diff),
     bus: !!songBus
@@ -1181,6 +1361,6 @@ wireTeamManagementButtons({
   cancelRound: cancelDanceRound
 });
 
-document.getElementById('danceBackBtn').addEventListener('click', () => goToStage(23));
+document.getElementById('danceBackBtn').addEventListener('click', () => goToStage(24));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('zombieNextStageBtn').addEventListener('click', () => goToStage(24));
+document.getElementById('zombieNextStageBtn').addEventListener('click', () => goToStage(25));

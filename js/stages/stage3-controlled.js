@@ -6,6 +6,7 @@ import { burstFromElement } from '../particles.js';
 import { setTimerRing, TIMER_RING_CIRCUMFERENCE } from '../timerRing.js';
 import { getCurrentLesson } from '../lessons.js';
 import { MC_QUESTIONS } from '../content/stage3-controlled.js';
+import { showPracticeResults, hidePracticeResults } from '../practiceResults.js';
 
 /* =========================================================
    STAGE 3 — CONTROLLED PRACTICE (multiple choice)
@@ -22,6 +23,7 @@ export function startMcTimer(){
   setTimerRing(arc, num, MC_TIME_LIMIT, MC_TIME_LIMIT);
 
   const start = performance.now();
+  state.mcQStart = start;
   let lastWhole = MC_TIME_LIMIT;
 
   function tick(now){
@@ -68,6 +70,7 @@ export function resumeMc(){
 }
 
 export function renderMcQuestion(){
+  hidePracticeResults(document.querySelector('#stage3 .stage-body'));
   state.mcAnswered = false;
   const q = MC_QUESTIONS[state.mcIndex];
   document.getElementById('mcCounter').textContent = `Question ${state.mcIndex + 1} of ${MC_QUESTIONS.length}`;
@@ -101,6 +104,7 @@ function handleMcAnswer(btn, q){
 
   const chosen = btn.dataset.opt;
   const isCorrect = chosen === q.correct;
+  logMc(q, isCorrect, false);
 
   if(isCorrect){
     state.mcScore += 10;
@@ -133,6 +137,7 @@ function handleMcTimeout(){
   if(state.mcAnswered) return;
   state.mcAnswered = true;
   const q = MC_QUESTIONS[state.mcIndex];
+  logMc(q, false, true);
 
   document.querySelectorAll('.mc-option').forEach(el => {
     el.disabled = true;
@@ -148,6 +153,39 @@ function handleMcTimeout(){
   sfxTimeUp();
 
   finishMcQuestion();
+}
+
+function logMc(q, right, timedOut){
+  state.mcLog[state.mcIndex] = {
+    right, timedOut,
+    ms: timedOut ? MC_TIME_LIMIT * 1000 : performance.now() - state.mcQStart,
+    q: getCurrentLesson().mcQuestionTemplate(q.word), a: q.correct
+  };
+}
+
+// The end of the questions: the results screen (js/practiceResults.js).
+function showMcResults(){
+  const total = MC_QUESTIONS.length;
+  showPracticeResults(document.querySelector('#stage3 .stage-body'), {
+    title: 'Controlled practice',
+    score: state.mcScore,
+    log: state.mcLog.filter(Boolean),
+    nextLabel: 'Next: Guided practice →',
+    tiles: (s, score) => [
+      { value: score, label: 'Points', big: true },
+      { value: s.right, unit: `/${total}`, label: 'Correct' },
+      { value: s.pct, unit: '%', label: 'Accuracy' },
+      { value: s.avgMs / 1000, dec: 1, unit: 's', label: 'Average answer' },
+      { value: s.best, label: 'Best streak' }
+    ],
+    onRetry: () => {
+      state.mcIndex = 0;
+      state.mcScore = 0;
+      state.mcLog = [];
+      renderMcQuestion();
+    },
+    onNext: () => goToStage(4)
+  });
 }
 
 function finishMcQuestion(){
@@ -169,6 +207,7 @@ function advanceMc(){
     document.getElementById('mcQuestion').textContent = `All done! Final score: ${state.mcScore} points`;
     document.getElementById('mcOptions').innerHTML = '';
     document.getElementById('mcFeedback').style.color = 'var(--muted)';
+    showMcResults();
     document.getElementById('mcFeedback').textContent = 'Click "Next: Guided practice" when you\'re ready.';
   }
 }

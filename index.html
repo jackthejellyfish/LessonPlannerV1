@@ -23,6 +23,7 @@
          downloaded: about four network round trips before the app can
          start. A test keeps this list in step with the files in js/. -->
     <link rel="modulepreload" href="js/audio.js" />
+    <link rel="modulepreload" href="js/practiceResults.js" />
     <link rel="modulepreload" href="js/questionChoices.js" />
     <link rel="modulepreload" href="js/questionDeck.js" />
     <link rel="modulepreload" href="js/canvasEffects.js" />
@@ -39,6 +40,7 @@
     <link rel="modulepreload" href="js/content/stage16-ninjajump.js" />
     <link rel="modulepreload" href="js/content/stage17-zombies.js" />
     <link rel="modulepreload" href="js/content/stage2-rules.js" />
+    <link rel="modulepreload" href="js/content/learnPictures.js" />
     <link rel="modulepreload" href="js/content/stage3-controlled.js" />
     <link rel="modulepreload" href="js/content/stage4-guided.js" />
     <link rel="modulepreload" href="js/content/stage6-ballpop.js" />
@@ -79,6 +81,14 @@
     <link rel="modulepreload" href="js/stages/road.js" />
     <link rel="modulepreload" href="js/sledgeSim.js" />
     <link rel="modulepreload" href="js/stages/sledge.js" />
+    <link rel="modulepreload" href="js/stages/frogfeast.js" />
+    <link rel="modulepreload" href="js/stages/caketower.js" />
+    <link rel="modulepreload" href="js/stages/quizshow.js" />
+    <link rel="modulepreload" href="js/stages/spinner.js" />
+    <link rel="modulepreload" href="js/stages/sealsumo.js" />
+    <link rel="modulepreload" href="js/stages/sealadders.js" />
+    <link rel="modulepreload" href="js/seaCharacters.js" />
+    <link rel="modulepreload" href="js/content/spinner.js" />
     <link rel="modulepreload" href="js/stages/stage2-rules.js" />
     <link rel="modulepreload" href="js/stages/stage3-controlled.js" />
     <link rel="modulepreload" href="js/stages/stage4-guided.js" />
@@ -131,7 +141,15 @@
     <link rel="stylesheet" href="css/jellydance.css" />
     <link rel="stylesheet" href="css/road.css" />
     <link rel="stylesheet" href="css/sledge.css" />
+    <link rel="stylesheet" href="css/frogfeast.css" />
+    <link rel="stylesheet" href="css/caketower.css" />
+    <link rel="stylesheet" href="css/quizshow.css" />
+    <link rel="stylesheet" href="css/spinner.css" />
+    <link rel="stylesheet" href="css/sealsumo.css" />
+    <link rel="stylesheet" href="css/sealadders.css" />
     <link rel="stylesheet" href="css/victory.css" />
+    <link rel="stylesheet" href="css/practice-results.css" />
+    <link rel="stylesheet" href="css/big-screen.css" />
     <link rel="stylesheet" href="css/fullscreen-game.css" />
     <link rel="stylesheet" href="css/print.css" />
   </head>
@@ -534,47 +552,111 @@
             <div class="act-how">
               <p class="act-eyebrow">How to play</p>
               <ol class="act-steps">
-                <li><strong>Take a bingo card</strong> and a pencil.</li>
-                <li><strong>Listen to the clue.</strong> Is the answer on your card?</li>
-                <li>Yes? <strong>Cross it out!</strong></li>
-                <li>Four in a row? Shout <strong>BINGO!</strong></li>
+                <li><strong>Take a blank card</strong> and a pencil.</li>
+                <li><strong>Choose 9 words</strong> from the list. Write one in each square.</li>
+                <li><strong>Listen to the clue.</strong> Is the answer on your card? <strong>Cross it out!</strong></li>
+                <li>Three in a row? Shout <strong>BINGO!</strong></li>
               </ol>
-              <div class="bn-check">
-                <label class="act-eyebrow" for="bingoCardNum">Check a card</label>
-                <div class="bn-check-row">
-                  <input class="bn-check-input" id="bingoCardNum" type="number" min="1" max="32" inputmode="numeric" placeholder="Card no." />
-                  <button class="btn btn-ghost" id="bingoCheckBtn" type="button">Check</button>
-                </div>
-              </div>
+              <p class="act-tip">All nine crossed out is a FULL HOUSE!</p>
             </div>
-            <div class="act-panel bn-panel">
+            <div class="act-panel bn-panel" id="bingoPanel" data-view="words">
               <div class="act-panel-head">
                 <h3 id="bingoHead"></h3>
-                <button class="btn btn-ghost" id="bingoNewBtn" type="button">New game</button>
+                <div class="bn-tabs" id="bingoViewTabs" role="group" aria-label="Show">
+                  <button type="button" data-view="words">Word list</button>
+                  <button type="button" data-view="play">Play</button>
+                </div>
               </div>
-              <div class="bn-caller" id="bingoCaller"></div>
-              <div class="bn-controls">
-                <button class="btn btn-ghost" id="bingoAnswerBtn" type="button">Show answer</button>
-                <button class="btn btn-primary bn-call-btn" id="bingoCallBtn" type="button">First clue →</button>
+              <div class="bn-play">
+                <div class="bn-caller" id="bingoCaller"></div>
+                <div class="bn-controls">
+                  <button class="btn btn-ghost" id="bingoNewBtn" type="button">New game</button>
+                  <button class="btn btn-ghost" id="bingoAnswerBtn" type="button">Show answer</button>
+                  <button class="btn btn-primary bn-call-btn" id="bingoCallBtn" type="button">First clue →</button>
+                </div>
               </div>
-              <p class="rp-label">Called so far</p>
-              <ol class="bn-called" id="bingoCalled"></ol>
-              <div class="bn-cardview hidden" id="bingoCardView"></div>
+              <ul class="bn-words" id="bingoWords"></ul>
+              <div class="bn-words-actions">
+                <button class="btn btn-primary bn-call-btn" id="bingoStartCallingBtn" type="button">Everyone ready? Start the game →</button>
+              </div>
             </div>
           </div>
         </div>
         <div class="stage-footer">
           <button class="btn btn-ghost" id="bingoBackBtn">← Back</button>
           <div class="footer-actions">
-            <button class="btn btn-ghost" id="bingoPrintBtn" type="button">Print bingo cards</button>
+            <button class="btn btn-ghost" id="bingoPrintBtn" type="button">Print blank cards</button>
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="bingoNextBtn" type="button">Next: Gallery walk →</button>
+            <button class="btn btn-primary" id="bingoNextBtn" type="button">Next: Picture Spinner →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 12: GALLERY WALK (js/stages/gallery.js) -->
+      <!-- STAGE 12: PICTURE SPINNER (js/stages/spinner.js, css/spinner.css) -->
       <section class="stage hidden" id="stage12">
+        <h2>Picture Spinner</h2>
+        <div class="stage-body">
+          <div id="spinSetup"></div>
+
+          <div id="spinGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="spinTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="spinTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="spinResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="spinChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div id="spinPlayArea" class="spin-play-area idle">
+                <div class="spin-layout">
+                  <div class="spin-wheel-col" id="spinWheelCol">
+                    <div class="spin-wheel-box" id="spinWheelBox">
+                      <div class="spin-wheel" id="spinWheel"></div>
+                      <div class="spin-glow" id="spinGlow"></div>
+                      <div class="spin-clip" id="spinClip">
+                        <svg class="spin-clip-svg" viewBox="0 0 1000 1000" aria-hidden="true">
+                          <path class="spin-clip-shadow" d="M520 506 L520 262 A20 20 0 0 0 480 262 L480 530 A30 30 0 0 0 540 530 L540 232 A40 40 0 0 0 460 232 L460 470" transform="translate(6 8)"/>
+                          <path class="spin-clip-wire" d="M520 506 L520 262 A20 20 0 0 0 480 262 L480 530 A30 30 0 0 0 540 530 L540 232 A40 40 0 0 0 460 232 L460 470"/>
+                          <path class="spin-clip-shine" d="M520 506 L520 262 A20 20 0 0 0 480 262 L480 530 A30 30 0 0 0 540 530 L540 232 A40 40 0 0 0 460 232 L460 470"/>
+                          <polygon class="spin-clip-tip" points="500,150 528,196 472,196"/>
+                        </svg>
+                      </div>
+                      <svg class="spin-pencil-svg" viewBox="0 0 1000 1000" aria-hidden="true"><g class="spin-pencil"><polygon points="500,452 541.6,476 541.6,524 500,548 458.4,524 458.4,476"/><circle cx="500" cy="500" r="27" fill="#F3D4A0"/><circle cx="500" cy="500" r="11" fill="#3A3A46"/></g></svg>
+                    </div>
+                  </div>
+                  <div class="spin-side">
+                    <div class="spin-panel" id="spinPanel" aria-live="polite"></div>
+                    <button class="btn spin-go" id="spinBeginTurnBtn" type="button">SPIN!</button>
+                    <button class="btn btn-primary spin-next hidden" id="spinNextBtn" type="button">Next →</button>
+                  </div>
+                </div>
+                <div class="spin-banner" id="spinBanner" aria-live="assertive"></div>
+                <div class="game-over-banner hidden" id="spinGameOverBanner">
+                  <div class="game-over-title">Game over!</div>
+                  <div class="game-over-winner" id="spinGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="spinPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="spinBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="spinPrintBtn" type="button">Print the spinner</button>
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="spinNextStageBtn" type="button">Next: Gallery walk →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 13: GALLERY WALK (js/stages/gallery.js) -->
+      <section class="stage hidden" id="stage13">
         <h2>Gallery walk</h2>
         <div class="stage-body">
           <div class="gw-layout" id="galleryOverview">
@@ -628,8 +710,8 @@
         </div>
       </section>
 
-      <!-- STAGE 13: PRACTICE QUESTIONS (the worksheet, on the board) -->
-      <section class="stage hidden" id="stage13">
+      <!-- STAGE 14: PRACTICE QUESTIONS (the worksheet, on the board) -->
+      <section class="stage hidden" id="stage14">
         <h2>Practice questions</h2>
         <div class="stage-body">
           <!-- The printed worksheet's sections side by side on one screen.
@@ -654,8 +736,8 @@
         </div>
       </section>
 
-      <!-- STAGE 14: BALLOON POP -->
-      <section class="stage hidden" id="stage14">
+      <!-- STAGE 15: BALLOON POP -->
+      <section class="stage hidden" id="stage15">
         <h2>Balloon Pop</h2>
         <div class="stage-body">
           <div id="popSetup"></div>
@@ -755,8 +837,8 @@
         </div>
       </section>
 
-      <!-- STAGE 15: STAR DEFENDER -->
-      <section class="stage hidden" id="stage15">
+      <!-- STAGE 16: STAR DEFENDER -->
+      <section class="stage hidden" id="stage16">
         <h2>Star Defender</h2>
         <div class="stage-body">
           <div id="invSetup"></div>
@@ -839,8 +921,8 @@
         </div>
       </section>
 
-      <!-- STAGE 16: SPIN THE WHEEL -->
-      <section class="stage hidden" id="stage16">
+      <!-- STAGE 17: SPIN THE WHEEL -->
+      <section class="stage hidden" id="stage17">
         <h2>Spin the Wheel</h2>
         <div class="stage-body">
           <div id="wheelSetup"></div>
@@ -919,8 +1001,8 @@
         </div>
       </section>
 
-      <!-- STAGE 17: BILLIARDS -->
-      <section class="stage hidden" id="stage17">
+      <!-- STAGE 18: BILLIARDS -->
+      <section class="stage hidden" id="stage18">
         <h2>Billiards</h2>
         <div class="stage-body">
           <div id="billiardsSetup"></div>
@@ -1016,8 +1098,8 @@
         </div>
       </section>
 
-      <!-- STAGE 18: NEON ARENA -->
-      <section class="stage hidden" id="stage18">
+      <!-- STAGE 19: NEON ARENA -->
+      <section class="stage hidden" id="stage19">
         <h2>Jelly Blaster</h2>
         <div class="stage-body">
           <div id="neonSetup"></div>
@@ -1112,8 +1194,8 @@
         </div>
       </section>
 
-      <!-- STAGE 19: FRUIT NINJA -->
-      <section class="stage hidden" id="stage19">
+      <!-- STAGE 20: FRUIT NINJA -->
+      <section class="stage hidden" id="stage20">
         <h2>Fruit Ninja</h2>
         <div class="stage-body">
           <div id="fruitSetup"></div>
@@ -1196,8 +1278,8 @@
         </div>
       </section>
 
-      <!-- STAGE 20: FOOTBALL (rebuilt from Hoop Shot; ids keep the hoop prefix) -->
-      <section class="stage hidden" id="stage20">
+      <!-- STAGE 21: FOOTBALL (rebuilt from Hoop Shot; ids keep the hoop prefix) -->
+      <section class="stage hidden" id="stage21">
         <h2>Football</h2>
         <div class="stage-body">
           <div id="hoopSetup"></div>
@@ -1276,8 +1358,8 @@
         </div>
       </section>
 
-      <!-- STAGE 21: WHACK-A-MONSTER -->
-      <section class="stage hidden" id="stage21">
+      <!-- STAGE 22: WHACK-A-MONSTER -->
+      <section class="stage hidden" id="stage22">
         <h2>Whack-a-Jelly</h2>
         <div class="stage-body">
           <div id="whackSetup"></div>
@@ -1357,8 +1439,8 @@
         </div>
       </section>
 
-      <!-- STAGE 22: NINJA JUMP -->
-      <section class="stage hidden" id="stage22">
+      <!-- STAGE 23: NINJA JUMP -->
+      <section class="stage hidden" id="stage23">
         <h2>Ninja Jump</h2>
         <div class="stage-body">
           <div id="jumpSetup"></div>
@@ -1435,8 +1517,8 @@
         </div>
       </section>
 
-      <!-- STAGE 23: ZOMBIE DASH -->
-      <section class="stage hidden" id="stage23">
+      <!-- STAGE 24: ZOMBIE DASH -->
+      <section class="stage hidden" id="stage24">
         <h2>Zombie Dash</h2>
         <div class="stage-body">
           <div id="zombieSetup"></div>
@@ -1497,7 +1579,7 @@
           </div>
         </div>
       </section>
-      <section class="stage hidden" id="stage24">
+      <section class="stage hidden" id="stage25">
         <h2>Jelly Dance</h2>
         <div class="stage-body">
           <div id="danceSetup"></div>
@@ -1540,6 +1622,19 @@
                 <div class="game-picker dance-song-picker" id="danceSongs" role="group" aria-label="Song">
                   <span class="game-picker-label">Song</span>
                 </div>
+                <!-- How many dance at once (2026-12-06), shown between turns only. -->
+                <div class="game-picker dance-player-picker" id="dancePlayers" role="group" aria-label="How many players">
+                  <span class="game-picker-label">Players</span>
+                  <button type="button" data-players="1">1</button>
+                  <button type="button" data-players="2">2</button>
+                  <button type="button" data-players="3">3</button>
+                  <button type="button" data-players="4">4</button>
+                </div>
+                <div class="game-ready hidden" id="danceReady" role="dialog" aria-label="Get ready">
+                  <p class="game-ready-title">Get ready!</p>
+                  <p class="game-ready-sub" id="danceReadySub"></p>
+                  <button class="btn btn-primary game-go-btn" id="danceGoBtn" type="button">Go!</button>
+                </div>
                 <div class="game-over-banner hidden" id="danceGameOverBanner">
                   <div class="game-over-title">Game over</div>
                   <div class="game-over-winner" id="danceGameOverWinner"></div>
@@ -1558,7 +1653,7 @@
           </div>
         </div>
       </section>
-      <section class="stage hidden" id="stage25">
+      <section class="stage hidden" id="stage26">
         <h2>Rocket Road</h2>
         <div class="stage-body">
           <div id="roadSetup"></div>
@@ -1628,7 +1723,7 @@
         </div>
       </section>
 
-      <section class="stage hidden" id="stage26">
+      <section class="stage hidden" id="stage27">
         <h2>Jelly Sledge</h2>
         <div class="stage-body">
           <div id="sledSetup"></div>
@@ -1693,11 +1788,345 @@
           <button class="btn btn-ghost" id="sledBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="sledFinishBtn" type="button">Finish: choose a lesson ✓</button>
+            <button class="btn btn-primary" id="sledNextStageBtn" type="button">Next: Frog Feast &rarr;</button>
           </div>
         </div>
       </section>
 
+      <section class="stage hidden" id="stage28">
+        <h2>Frog Feast</h2>
+        <div class="stage-body">
+          <div id="frogSetup"></div>
+
+          <div id="frogGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="frogTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="frogTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="frogResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="frogChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="frogTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Bugs eaten</span
+                    ><span class="pop-hud-num" id="frogScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="frogTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="frogPlayArea" class="inv-play-area frog-play-area idle">
+                <canvas id="frogCanvas" class="inv-canvas"></canvas>
+                <p class="game-hint frog-hint hidden" id="frogHint">Space (or tap the board) flicks the tongue</p>
+                <button class="btn btn-primary" id="frogBeginTurnBtn" type="button">Begin turn</button>
+                <!-- How many frogs (players) at once, shown between turns only. -->
+                <div class="game-picker" id="frogPlayers" role="group" aria-label="How many players">
+                  <span class="game-picker-label">Players</span>
+                  <button type="button" data-players="1">1</button>
+                  <button type="button" data-players="2">2</button>
+                  <button type="button" data-players="3">3</button>
+                  <button type="button" data-players="4">4</button>
+                </div>
+                <div class="game-ready hidden" id="frogReady" role="dialog" aria-label="Get ready">
+                  <p class="game-ready-title">Get ready!</p>
+                  <p class="game-ready-sub" id="frogReadySub"></p>
+                  <button class="btn btn-primary game-go-btn" id="frogGoBtn" type="button">Go!</button>
+                </div>
+                <div class="game-over-banner hidden" id="frogGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="frogGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="frogPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="frogBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="frogNextStageBtn" type="button">Next: Cake Tower →</button>
+          </div>
+        </div>
+      </section>
+      <section class="stage hidden" id="stage29">
+        <h2>Cake Tower</h2>
+        <div class="stage-body">
+          <div id="cakeSetup"></div>
+
+          <div id="cakeGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="cakeTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="cakeTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="cakeResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="cakeChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="cakeTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Score</span
+                    ><span class="pop-hud-num" id="cakeScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="cakeTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="cakePlayArea" class="inv-play-area cake-play-area idle">
+                <canvas id="cakeCanvas" class="inv-canvas"></canvas>
+                <p class="game-hint cake-hint hidden" id="cakeHint">Space (or tap the board) drops the layer</p>
+                <button class="btn btn-primary" id="cakeBeginTurnBtn" type="button">Begin turn</button>
+                <!-- How many cakes (players) at once, shown between turns only. -->
+                <div class="game-picker" id="cakePlayers" role="group" aria-label="How many players">
+                  <span class="game-picker-label">Players</span>
+                  <button type="button" data-players="1">1</button>
+                  <button type="button" data-players="2">2</button>
+                  <button type="button" data-players="3">3</button>
+                  <button type="button" data-players="4">4</button>
+                </div>
+                <div class="game-ready hidden" id="cakeReady" role="dialog" aria-label="Get ready">
+                  <p class="game-ready-title">Get ready!</p>
+                  <p class="game-ready-sub" id="cakeReadySub"></p>
+                  <button class="btn btn-primary game-go-btn" id="cakeGoBtn" type="button">Go!</button>
+                </div>
+                <div class="game-over-banner hidden" id="cakeGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="cakeGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="cakePlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="cakeBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="cakeNextStageBtn" type="button">Next: Seal Sumo →</button>
+          </div>
+        </div>
+      </section>
+      <!-- STAGE 30: SEAL SUMO (js/stages/sealsumo.js, css/sealsumo.css) -->
+      <section class="stage hidden" id="stage30">
+        <h2>Seal Sumo</h2>
+        <div class="stage-body">
+          <div id="sealSetup"></div>
+
+          <div id="sealGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="sealTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="sealTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="sealResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="sealChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="sealTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Points</span
+                    ><span class="pop-hud-num" id="sealScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="sealTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="sealPlayArea" class="inv-play-area seal-play-area idle">
+                <canvas id="sealCanvas" class="inv-canvas"></canvas>
+                <p class="game-hint seal-hint hidden" id="sealHint">Space (or tap the board) to dash</p>
+                <button class="btn btn-primary" id="sealBeginTurnBtn" type="button">Begin turn</button>
+                <!-- How many seals (players) at once, shown between turns only. -->
+                <div class="game-picker" id="sealPlayers" role="group" aria-label="How many players">
+                  <span class="game-picker-label">Players</span>
+                  <button type="button" data-players="1">1</button>
+                  <button type="button" data-players="2">2</button>
+                  <button type="button" data-players="3">3</button>
+                  <button type="button" data-players="4">4</button>
+                </div>
+                <div class="game-ready hidden" id="sealReady" role="dialog" aria-label="Get ready">
+                  <p class="game-ready-title">Get ready!</p>
+                  <p class="game-ready-sub" id="sealReadySub"></p>
+                  <button class="btn btn-primary game-go-btn" id="sealGoBtn" type="button">Go!</button>
+                </div>
+                <div class="game-over-banner hidden" id="sealGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="sealGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="sealPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="sealBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="sealNextStageBtn" type="button">Next: Sea Ladders →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 31: SEA LADDERS (js/stages/sealadders.js, css/sealadders.css) -->
+      <section class="stage hidden" id="stage31">
+        <h2>Sea Ladders</h2>
+        <div class="stage-body">
+          <div id="seaSetup"></div>
+
+          <div id="seaGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="seaTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="seaTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="seaResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="seaChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div id="seaPlayArea" class="sea-play-area idle">
+                <div class="sea-ambient" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="sea-layout">
+                  <div class="sea-board-col" id="seaBoardCol">
+                    <div class="sea-board-box" id="seaBoardBox">
+                      <div class="sea-board" id="seaBoard"></div>
+                      <div class="sea-tokens" id="seaTokens"></div>
+                    </div>
+                  </div>
+                  <div class="sea-side">
+                    <div class="sea-card" id="seaCard" aria-live="polite">
+                      <div class="sea-card-char" id="seaCardChar"></div>
+                      <p class="sea-card-name" id="seaCardName"></p>
+                      <p class="sea-card-square" id="seaCardSquare"></p>
+                      <p class="sea-card-line" id="seaCardLine"></p>
+                      <div class="sea-die hidden" id="seaDie" aria-label="The dice"></div>
+                    </div>
+                    <button class="btn btn-primary sea-btn" id="seaBeginTurnBtn" type="button">Answer a question ▶</button>
+                    <button class="btn sea-btn sea-roll hidden" id="seaRollBtn" type="button">Roll the dice!</button>
+                    <button class="btn btn-primary sea-btn hidden" id="seaNextBtn" type="button">Next →</button>
+                  </div>
+                </div>
+                <div class="game-over-banner hidden" id="seaGameOverBanner">
+                  <div class="game-over-title">Game over!</div>
+                  <div class="game-over-winner" id="seaGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="seaPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="seaBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="seaNextStageBtn" type="button">Next: Quiz Show →</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage hidden" id="stage32">
+        <h2>Quiz Show</h2>
+        <div class="stage-body">
+          <div id="quizSetup"></div>
+
+          <div id="quizGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="quizTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="quizTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="quizResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="quizChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <!-- The show (js/stages/quizshow.js, css/quizshow.css). -->
+              <div id="quizPlayArea" class="quiz-play-area idle">
+                <div class="quiz-stage" id="quizStage">
+                  <div class="quiz-lights" aria-hidden="true"><i></i><i></i></div>
+                  <div class="quiz-top">
+                    <div class="quiz-host">
+                      <img class="quiz-host-jack" src="img/jellyfish.svg" alt="" width="80" height="80">
+                      <span class="quiz-host-tie" aria-hidden="true"></span>
+                      <p class="quiz-host-line" id="quizHostLine" aria-live="polite"></p>
+                    </div>
+                    <div class="quiz-card waiting" id="quizCard">
+                      <p class="quiz-qnum" id="quizQNum"></p>
+                      <p class="quiz-kind" id="quizKind"></p>
+                      <p class="quiz-q" id="quizQ"></p>
+                      <button class="btn quiz-begin" id="quizBeginTurnBtn" type="button">Start the show! ▶</button>
+                    </div>
+                    <div class="quiz-clock" id="quizClock" aria-label="Time left">
+                      <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <circle class="quiz-clock-track" cx="50" cy="50" r="44"/>
+                        <circle class="quiz-clock-arc" id="quizClockArc" cx="50" cy="50" r="44" pathLength="276.46" stroke-dasharray="276.46"/>
+                      </svg>
+                      <span class="quiz-clock-num" id="quizClockNum">20</span>
+                    </div>
+                  </div>
+                  <div class="quiz-options" id="quizOptions"></div>
+                  <div class="quiz-podiums" id="quizPodiums"></div>
+                </div>
+                <button class="btn btn-primary quiz-next hidden" id="quizNextBtn" type="button">Next question →</button>
+                <div class="quiz-banner" id="quizBanner" aria-live="assertive"></div>
+                <div class="game-over-banner hidden" id="quizGameOverBanner">
+                  <div class="game-over-title">That's the show!</div>
+                  <div class="game-over-winner" id="quizGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="quizPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="quizBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="quizFinishBtn" type="button">Finish: choose a lesson ✓</button>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- BALL POP: QUESTION MODAL -->

@@ -1,7 +1,7 @@
 import { escapeHtml } from './utils.js';
-import { sfxFanfare } from './audio.js';
+import { sfxFanfare, beep } from './audio.js';
 import { confirmDialog } from './confirmDialog.js';
-import { renderResultStandings, teamColorVars } from './teamColorPicker.js';
+import { renderResultStandings, teamColorVars, renderTeamScoreboard, scoreboardOf } from './teamColorPicker.js';
 import { showGameIntroMenu } from './gameIntro.js';
 import { burstFromElement } from './particles.js';
 import { setTimerFill } from './hud.js';
@@ -114,6 +114,98 @@ export function showTurnResultModal(nextBtnId, { teams, currentTeamIndex } = {})
     });
   });
 }
+
+/* ---- Penalty points (2026-12-06: "option to minus points for a team
+   (bad behaviour) so the teacher can penalise") ----
+   Every team pill in a game's footer has a small "−" button
+   (renderTeamScoreboard). It opens a little picker above the pill:
+   take 1, 2, 3 or 5 points. The total can go below zero. A penalty in
+   the middle of a turn doesn't change what the result screen says the
+   team scored THIS turn (lastShownTotal moves down with it). */
+export const PENALTY_CHOICES = [1, 2, 3, 5];
+let penaltyPop = null;
+
+function closePenaltyPop(){
+  if(!penaltyPop) return;
+  penaltyPop.remove();
+  penaltyPop = null;
+  document.removeEventListener('pointerdown', onPenaltyOutside, true);
+  document.removeEventListener('keydown', onPenaltyKey, true);
+}
+function onPenaltyOutside(e){
+  if(penaltyPop && !penaltyPop.contains(e.target) && !e.target.closest('.team-penalty-btn')) closePenaltyPop();
+}
+function onPenaltyKey(e){ if(e.key === 'Escape') closePenaltyPop(); }
+
+export function applyPenalty(boardId, teamIndex, points){
+  const board = scoreboardOf(boardId);
+  const team = board && board.teams[teamIndex];
+  if(!team) return;
+  team.total -= points;
+  if(lastShownTotal.has(team)) lastShownTotal.set(team, lastShownTotal.get(team) - points);
+  renderTeamScoreboard(boardId, board.teams, board.currentIndex);
+  // A low "uh-oh" and a red "−N" rising off the team's pill.
+  beep(220, 0.16, 'square', 0.07);
+  beep(165, 0.22, 'square', 0.07, 0.12);
+  const pill = document.querySelector(`#${boardId} > li:nth-child(${teamIndex + 1})`);
+  if(pill){
+    pill.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' },
+      { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' });
+    const r = pill.getBoundingClientRect();
+    const tag = document.createElement('span');
+    tag.className = 'penalty-float';
+    tag.textContent = `−${points}`;
+    tag.style.left = `${r.left + r.width / 2}px`;
+    tag.style.top = `${r.top}px`;
+    document.body.appendChild(tag);
+    tag.animate([{ transform: 'translate(-50%, 0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%, -26px) scale(1.25)', opacity: 1, offset: 0.25 },
+      { transform: 'translate(-50%, -70px) scale(1)', opacity: 0 }], { duration: 1300, easing: 'ease-out' }).onfinish = () => tag.remove();
+  }
+}
+
+function openPenaltyPop(btn){
+  closePenaltyPop();
+  const boardId = btn.dataset.board, teamIndex = Number(btn.dataset.team);
+  const board = scoreboardOf(boardId);
+  const team = board && board.teams[teamIndex];
+  if(!team) return;
+  penaltyPop = document.createElement('div');
+  penaltyPop.className = 'penalty-pop';
+  penaltyPop.setAttribute('role', 'dialog');
+  penaltyPop.setAttribute('aria-label', `Take points from ${team.name}`);
+  penaltyPop.style.cssText = teamColorVars(team.color);
+  penaltyPop.innerHTML = `
+    <p class="penalty-pop-title">Take points from <b>${escapeHtml(team.name)}</b></p>
+    <div class="penalty-pop-choices">
+      ${PENALTY_CHOICES.map(n => `<button type="button" class="penalty-choice" data-points="${n}">&minus;${n}</button>`).join('')}
+    </div>
+    <button type="button" class="penalty-cancel">Cancel</button>`;
+  document.body.appendChild(penaltyPop);
+  const r = btn.getBoundingClientRect();
+  const w = penaltyPop.offsetWidth, h = penaltyPop.offsetHeight;
+  penaltyPop.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+  // Above the footer when there's room, else below the button.
+  penaltyPop.style.top = `${r.top - h - 10 >= 8 ? r.top - h - 10 : r.bottom + 10}px`;
+  penaltyPop.addEventListener('click', (e) => {
+    const choice = e.target.closest('.penalty-choice');
+    if(choice){ const n = Number(choice.dataset.points); closePenaltyPop(); applyPenalty(boardId, teamIndex, n); return; }
+    if(e.target.closest('.penalty-cancel')) closePenaltyPop();
+  });
+  setTimeout(() => {
+    document.addEventListener('pointerdown', onPenaltyOutside, true);
+    document.addEventListener('keydown', onPenaltyKey, true);
+  }, 0);
+  penaltyPop.querySelector('.penalty-choice').focus({ preventScroll: true });
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.team-penalty-btn');
+  if(!btn) return;
+  e.stopPropagation();
+  if(penaltyPop && penaltyPop.dataset.for === `${btn.dataset.board}:${btn.dataset.team}`){ closePenaltyPop(); return; }
+  openPenaltyPop(btn);
+  if(penaltyPop) penaltyPop.dataset.for = `${btn.dataset.board}:${btn.dataset.team}`;
+});
 
 export function computeWinnerText(teams){
   const maxScore = Math.max(...teams.map(t => t.total));

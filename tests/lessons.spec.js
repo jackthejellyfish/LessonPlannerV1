@@ -15,7 +15,7 @@ const { test, expect } = require('@playwright/test');
    {prompt, answer} banks and are covered by the error check alone.
 ========================================================= */
 
-const STAGE_COUNT = 26;
+const STAGE_COUNT = 32;
 
 test('every lesson renders every stage with no console errors', async ({ page }) => {
   // About 2.5s a lesson: past the 30s default once there were 12 lessons.
@@ -64,19 +64,25 @@ test('every lesson renders every stage with no console errors', async ({ page })
     // once — a bad icon name or malformed rule only shows on its own
     // slide, so a first-slide-only check would miss it.
     // The picture examples come first (2026-12-02), then the rules.
-    expect(await page.locator('.learn-card-demo .compare-icon-frame svg').count(),
-      `${title}: stage 2 opens on a picture example`).toBe(2);
-    for (let d = 1; d < deck; d++) await page.click('#learnNextSlideBtn');
+    // Since 2026-12-06 each is a flashcard picture (js/content/learnPictures.js).
+    expect(await page.locator('.learn-card-pic .learn-pic svg').count(),
+      `${title}: stage 2 opens on a picture example`).toBe(1);
+    let pics = 1;
+    for (let d = 1; d < deck; d++) {
+      await page.click('#learnNextSlideBtn');
+      pics += await page.locator('.learn-card-pic .learn-pic svg').count();
+    }
+    expect(pics, `${title}: stage 2 has four flashcard pictures`).toBe(4);
     expect(await page.locator('.learn-card-rule').count(),
       `${title}: stage 2 ends on a rule`).toBe(1);
 
-    await steps.nth(12).evaluate((el) => el.click());
+    await steps.nth(13).evaluate((el) => el.click());
     expect(await page.locator('.ws-col').count(), `${title}: stage 13 sections`).toBe(3);
     expect(await page.locator('.ws-item').count(), `${title}: stage 13 questions`).toBe(15);
 
     // Gallery walk: six stations, each drawn (an unknown picture part
     // logs a console error, caught by the check at the end).
-    await steps.nth(11).evaluate((el) => el.click());
+    await steps.nth(12).evaluate((el) => el.click());
     expect(await page.locator('.gw-card').count(), `${title}: gallery stations`).toBe(6);
     expect(await page.locator('.gw-card .gw-svg').count(), `${title}: gallery pictures`).toBe(6);
 
@@ -88,6 +94,7 @@ test('every lesson renders every stage with no console errors', async ({ page })
     expect(await page.locator('.fd-cell').count(), `${title}: word search grid`).toBe(144);
     expect(await page.locator('.fd-word').count(), `${title}: word search words`).toBe(10);
     await steps.nth(10).evaluate((el) => el.click());
+    await page.click('#bingoStartCallingBtn');
     await page.click('#bingoCallBtn');
     expect((await page.locator('.bn-clue').textContent()).trim().length, `${title}: bingo clue`).toBeGreaterThan(5);
   }

@@ -72,8 +72,8 @@ export function goToStage(num){
   if(num === 9) renderRoleplay();
   if(num === 10) renderWordsearch();
   if(num === 11) renderBingo();
-  if(num === 12) renderGallery();
-  if(num === 13 && !state.qsStarted){ state.qsStarted = true; initQs(); }
+  if(num === 13) renderGallery();
+  if(num === 14 && !state.qsStarted){ state.qsStarted = true; initQs(); }
   const game = gameForStage(num);
   if(game) game.ensureLayout();
 }

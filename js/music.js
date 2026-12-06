@@ -141,6 +141,59 @@ export const TUNES = {
     leadInst: 'pluck', leadWave: 'sine', leadOct: 1, leadPeak: 0.13, leadDur: 0.4,
     bass: 'r . f . r . f .', bassWave: 'triangle', bassPeak: 0.22,
     drums: { kick: [0, 8], hat: EVERY_8TH }, hatV: 0.8
+  },
+  // Frog Feast (2026-12-06): a boingy pond hop, woodblock croaks and a
+  // plucky tune that jumps like a frog.
+  frog: {
+    bpm: 128, root: 62, scale: MAJOR, chords: [1, 4, 5, 1],
+    lead: ['1 . 5 . 1 . 5 3', '4 . 6 . 4 . . .', '5 . 7 . 5 . 2 .', '3 . 1 . 5 . . .'],
+    leadInst: 'pluck', leadWave: 'square', leadPeak: 0.06, leadDur: 0.12,
+    bass: 'r . o . r . o .', bassWave: 'sine', bassPeak: 0.3,
+    drums: { kick: [0, 8], block: [3, 6, 11, 14], hat: OFFBEATS }, hatV: 0.5
+  },
+  // Cake Tower (2026-12-06): a sweet bakery bounce, music-box on top.
+  cake: {
+    bpm: 132, root: 67, scale: MAJOR, chords: [1, 6, 4, 5],
+    lead: ['3 . 5 . 8 . 5 .', '6 . 8 . 6 . 3 .', '4 . 6 . 8 . 6 .', '5 . 7 . 5 . . .'],
+    leadInst: 'pluck', leadWave: 'sine', leadOct: 1, leadPeak: 0.13, leadDur: 0.3,
+    bass: 'r . f . o . f .', bassWave: 'triangle', bassPeak: 0.22,
+    drums: { kick: [0, 8], clap: [4, 12], hat: EVERY_8TH }, clapV: 0.45, hatV: 0.5
+  },
+  // Picture Spinner (2026-12-06): a quick carnival whirl while the clip
+  // spins (it stops when it lands, so the class can hear the sentence).
+  spin: {
+    bpm: 150, root: 65, scale: MAJOR, chords: [1, 4, 5, 1],
+    lead: ['1 3 5 8 5 3 1 3', '4 6 8 6 4 6 8 .', '5 7 9 7 5 7 9 7', '8 5 3 5 8 . . .'],
+    leadInst: 'pluck', leadWave: 'square', leadPeak: 0.05, leadDur: 0.1,
+    bass: 'r . o . r . o .', bassWave: 'triangle', bassPeak: 0.22,
+    drums: { kick: [0, 8], hat: EVERY_8TH, block: [4, 12] }, hatV: 0.5
+  },
+  // Seal Sumo (2026-12-06): a stompy sumo march, big drums and a
+  // honking tuba-ish bass.
+  seal: {
+    bpm: 124, root: 57, scale: MINOR, chords: [1, 1, 6, 5],
+    lead: ['1 . 3 . 5 . 3 .', '1 . 3 . 6 . 5 .', '4 . 6 . 4 . 3 .', '2 . 5 . 7 . . .'],
+    leadInst: 'lead', leadWave: 'square', leadPeak: 0.045,
+    bass: 'r . . r o . r .', bassWave: 'sawtooth', bassPeak: 0.16,
+    drums: { kick: [0, 3, 8, 11], snare: [4, 12], hat: OFFBEATS }, hatV: 0.45
+  },
+  // Sea Ladders (2026-12-06): a bubbly underwater calypso while a
+  // character swims.
+  sea: {
+    bpm: 116, root: 65, scale: MAJOR, chords: [1, 4, 5, 4],
+    lead: ['3 . 5 . 6 5 3 .', '4 . 6 . 8 . 6 .', '5 . 7 . 5 4 2 .', '3 . 1 . . . . .'],
+    leadInst: 'pluck', leadWave: 'sine', leadOct: 1, leadPeak: 0.13, leadDur: 0.25,
+    bass: 'r . o r . r o .', bassWave: 'triangle', bassPeak: 0.24,
+    drums: { kick: [0, 6, 8], block: [3, 11], hat: OFFBEATS }, hatV: 0.4
+  },
+  // Quiz Show (2026-12-06): the thinking music, a tick-tock clock under
+  // a sly minor tune, while the clock runs.
+  quiz: {
+    bpm: 112, root: 62, scale: MINOR, chords: [1, 4, 1, 5],
+    lead: ['5 . . . 3 . . .', '4 . . . 6 . . .', '5 . . . 3 . 1 .', '2 . . . 7 . . .'],
+    leadInst: 'pluck', leadWave: 'triangle', leadPeak: 0.11, leadDur: 0.5,
+    bass: 'r . f . r . f .', bassWave: 'triangle', bassPeak: 0.22,
+    drums: { block: [0, 4, 8, 12], hat: OFFBEATS }, hatV: 0.4
   }
 };
 

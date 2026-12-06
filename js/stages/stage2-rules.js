@@ -2,6 +2,7 @@ import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { getCurrentLesson } from '../lessons.js';
 import { RULES, COMPARE_DEMOS, COMPARE_ICON_COLORS } from '../content/stage2-rules.js';
+import { galleryPicture } from '../galleryArt.js';
 
 // One small function that draws four different themed icons, each
 // sized by `valuePct` (0-100) — the same data that used to drive a
@@ -504,6 +505,16 @@ function renderRuleSlide(rule){
 }
 
 function renderDemoSlide(demo){
+  // A whole picture, drawn like a Gallery walk card (2026-12-06), with
+  // the example sentence under it.
+  if(demo.scene){
+    return `
+    <article class="learn-card learn-card-demo learn-card-pic">
+      <div class="learn-pic">${galleryPicture(demo.scene, demo.alt || '')}</div>
+      <p class="compare-caption">${demo.caption}</p>
+    </article>
+  `;
+  }
   // iconA/iconB let each side show a different icon type (a symptom
   // paired with its advice); demos that only set `icon` (the original
   // magnitude comparisons — two towers, one taller) fall back to using

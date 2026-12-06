@@ -1,0 +1,136 @@
+/* =========================================================
+   LESSON PAGES FILL THE SCREEN (2026-12-06)
+   Feedback: "the first set of screens don't use the full screen
+   whereas the games do ... lots of wasted space". The page used to be
+   capped at 1500px, so on a 1920px classroom board every teaching and
+   activity page sat in a narrow column with wide empty margins.
+
+   The page is full width now (css/base.css: .wrap and the step bar).
+   This file lets each page's content GROW into that room: the column
+   caps go up to about 1800px, and the text and rows, which already
+   scale with the screen height, get higher ceilings so a 1080p board
+   isn't capped at laptop sizes. Loaded after every stage's own CSS so
+   these win; the games are not touched (they were full screen already).
+   Sizes only: nothing here animates.
+========================================================= */
+
+/* Wider columns: every screen. */
+.lesson-header .objective{ max-width:min(1300px, 90%); }
+.aim-examples{ max-width:min(1700px, 100%); }
+.aim-example{ max-width:520px; }
+.learn-card{ max-width:min(1640px, 100%); }
+.practice-bar{ max-width:min(1200px, 100%); }
+.mc-question{ max-width:min(1640px, 100%); }
+.mc-options{ max-width:min(1500px, 100%); }
+.sentence-strip, .chip-bank{ max-width:min(1500px, 100%); }
+.act-layout{ max-width:min(1800px, 100%); }
+.rd-layout{ max-width:min(1800px, 100%); }
+.dice-layout{ max-width:min(1840px, 100%); }
+.fd-layout{ max-width:min(1800px, 100%); }
+.gw-layout{ max-width:min(1840px, 100%); }
+
+/* Bigger text, rows and pictures: only on a tall, wide board (a 1080p
+   classroom screen). Below that the pages keep the sizes they were
+   tested at, where these would push the last rows off the bottom. */
+@media (min-width: 1500px) and (min-height: 900px){
+  .stage h2{ font-size:clamp(20px, 3.4vh, 40px); }
+
+  /* ---- 1 Aim ---- */
+  .lesson-header h1{ font-size:clamp(32px, 7vh, 80px); }
+  .lesson-header .objective{ font-size:clamp(17px, 3vh, 36px); }
+  .aim-examples{ gap:clamp(16px, 3vw, 48px); }
+  .aim-example{ padding:clamp(18px, 3.4vh, 44px); }
+  .aim-example-svg{ height:clamp(64px, 17vh, 230px); }
+  .example-sentence{ font-size:clamp(17px, 3vh, 36px); }
+
+  /* ---- 2 Learn ---- */
+  .learn-rule-name{ font-size:clamp(26px, 6vh, 68px); }
+  .learn-rule-formula{ font-size:clamp(15px, 2.8vh, 32px); }
+  .rule-example{ font-size:clamp(19px, 4vh, 48px); }
+  .compare-icon-frame{ height:clamp(80px, 21vh, 240px); }
+  .compare-caption{ font-size:clamp(19px, 3.6vh, 42px); }
+  .learn-card-pic .compare-caption{ max-width:46ch; }
+
+  /* ---- 3 Controlled and 4 Guided ---- */
+  .mc-question{ font-size:clamp(28px, min(7vh, 4.4vw), 86px); }
+  .mc-option{ font-size:clamp(18px, 3.4vh, 42px); padding:clamp(14px, 3vh, 36px); border-radius:18px; }
+  .mc-feedback{ font-size:clamp(15px, 2.5vh, 28px); }
+  .sentence-strip{ height:clamp(96px, 16vh, 200px); }
+  .chip{ font-size:clamp(18px, 3.6vh, 44px); padding:clamp(9px, 1.8vh, 20px) clamp(18px, 1.6vw, 30px); border-radius:14px; }
+  .semi-feedback{ font-size:clamp(15px, 2.4vh, 28px); }
+
+  /* ---- 5-14 the class activities (how-to on the left, a panel on the
+     right: Dictation, Survey, Role-play, Bingo, Gallery) ---- */
+  .act-layout{ gap:clamp(18px, 3.4vw, 64px); }
+  .act-eyebrow{ font-size:clamp(12px, 1.8vh, 20px); }
+  .act-steps{ gap:clamp(10px, 2.2vh, 30px); }
+  .act-steps li{ font-size:clamp(16px, 2.8vh, 34px); padding-left:clamp(44px, 6.4vh, 72px); min-height:clamp(30px, 4.8vh, 54px); }
+  .act-steps li::before{ width:clamp(30px, 4.8vh, 54px); height:clamp(30px, 4.8vh, 54px); font-size:clamp(15px, 2.4vh, 28px); }
+  .act-tip{ font-size:clamp(14px, 2.3vh, 26px); }
+  .act-panel{ padding:clamp(12px, 2.4vh, 34px) clamp(14px, 1.8vw, 36px); border-radius:22px; }
+  .act-panel-head h3{ font-size:clamp(16px, 2.8vh, 34px); }
+
+  /* Dictation */
+  .dict-list{ gap:clamp(6px, 1.3vh, 16px); }
+  .dict-item{ min-height:clamp(40px, 8vh, 104px); border-radius:14px; }
+  .dict-num{ width:clamp(26px, 4.2vh, 48px); height:clamp(26px, 4.2vh, 48px); font-size:clamp(13px, 2.2vh, 24px); }
+  .dict-text{ font-size:clamp(16px, 3vh, 38px); }
+  .dict-hidden{ font-size:clamp(13px, 2.1vh, 24px); left:clamp(52px, 7vh, 86px); }
+
+  /* Survey */
+  .sv-table th, .sv-table td{ font-size:clamp(14px, 2.5vh, 30px); padding:clamp(6px, 1.4vh, 18px) clamp(8px, 1vw, 20px); }
+  .sv-table .sv-example td{ height:clamp(70px, 16vh, 190px); }
+  .sv-table .sv-empty td{ height:clamp(40px, 8.5vh, 110px); }
+
+  /* Role-play */
+  #stage9 .act-steps li{ font-size:clamp(15px, min(2.7vh, 1.75vw), 32px); }
+  .rp-scene{ font-size:clamp(15px, 2.6vh, 32px); }
+  .rp-role{ font-size:clamp(13px, 2.2vh, 26px); }
+  .rp-who{ width:clamp(26px, 4.2vh, 46px); height:clamp(26px, 4.2vh, 46px); font-size:clamp(14px, 2.2vh, 24px); }
+  .rp-label{ font-size:clamp(12px, 1.8vh, 19px); }
+  .rp-dialogue{ gap:clamp(4px, 0.9vh, 14px); }
+  .rp-bubble{ padding:clamp(3px, 0.8vh, 12px) clamp(10px, 1.1vw, 20px); border-radius:16px; }
+  .rp-text{ font-size:clamp(14px, min(2.7vh, 1.75vw), 31px); }
+  .rp-hidden{ font-size:clamp(13px, 2.1vh, 24px); }
+  .rp-phrase{ font-size:clamp(12px, min(2.2vh, 1.4vw), 24px); padding:2px 12px; }
+
+  /* 7 Reading */
+  .rd-layout{ gap:clamp(16px, 3vw, 60px); }
+  .rd-text{ padding:clamp(14px, 3vh, 44px) clamp(18px, 2.4vw, 48px); }
+  .rd-title{ font-size:clamp(20px, 4vh, 48px); }
+  .rd-text p{ font-size:clamp(15px, 2.8vh, 34px); }
+  .rd-questions{ gap:clamp(5px, 1.1vh, 14px); }
+  .rd-q{ min-height:clamp(38px, 7.2vh, 92px); }
+  .rd-q-num{ width:clamp(26px, 4.2vh, 48px); height:clamp(26px, 4.2vh, 48px); font-size:clamp(13px, 2.2vh, 24px); }
+  .rd-q-hidden{ font-size:clamp(13px, 2.1vh, 24px); }
+  .rd-q-text{ font-size:clamp(14px, 2.6vh, 31px); }
+  .rd-q-answer{ font-size:clamp(13px, 2.4vh, 28px); }
+  .rd-hint{ font-size:clamp(12px, 1.8vh, 19px); }
+
+  /* 8 Dice */
+
+  /* 10 Word search */
+  .fd-layout{ gap:clamp(18px, 3.4vw, 70px); }
+  .fd-side{ flex:0 1 600px; gap:clamp(8px, 1.8vh, 22px); }
+  .fd-how{ font-size:clamp(15px, 2.6vh, 31px); }
+  .fd-progress{ font-size:clamp(14px, 2.3vh, 26px); }
+  .fd-words{ gap:clamp(5px, 1.2vh, 14px) clamp(8px, 1vw, 18px); }
+  .fd-word{ font-size:clamp(14px, 2.7vh, 32px); padding:clamp(4px, 1.1vh, 14px) 14px; border-radius:12px; }
+  .fd-done{ font-size:clamp(16px, 2.8vh, 32px); }
+
+  /* 11 Bingo */
+  .bn-caller{ min-height:clamp(120px, 24vh, 260px); }
+  .bn-idle p{ font-size:clamp(15px, 2.6vh, 30px); }
+  .bn-clue{ font-size:clamp(18px, 3.6vh, 44px); }
+  .bn-answer{ font-size:clamp(17px, 3.2vh, 38px); }
+  .bn-call-btn{ font-size:clamp(15px, 2.4vh, 26px); }
+  .bn-tabs button{ font-size:clamp(13px, 2vh, 22px); }
+  .bn-word{ min-height:clamp(44px, 8vh, 96px); font-size:clamp(17px, 3.4vh, 42px); }
+  .bn-panel[data-view="play"] .bn-word{ min-height:clamp(30px, 5vh, 64px); font-size:clamp(13px, 2.3vh, 28px); }
+
+  /* 13 Gallery */
+
+  /* Buttons grow a little on a big board too (the games' own footer bar
+     has its own sizes in css/fullscreen-game.css). */
+  body:not(.fullscreen-game) .btn{ font-size:clamp(13px, 1.9vh, 21px); padding:clamp(8px, 1.4vh, 15px) clamp(14px, 1.6vw, 28px); border-radius:10px; }
+}

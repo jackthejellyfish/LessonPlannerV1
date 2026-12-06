@@ -34,7 +34,7 @@
    so no stage logic and no test selector had to change.
 ========================================================= */
 
-import { roundPickerHtml, wireRoundPicker } from './gameRounds.js';
+import { roundPickerHtml, wireRoundPicker, chosenRounds } from './gameRounds.js';
 
 // `scoring` entries are { swatch, label, points, tone } where `swatch`
 // is the existing per-game legend markup (those CSS classes are already
@@ -82,7 +82,10 @@ function scoringSlide(scoring, tip){
   `;
 }
 
-export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], tip = '' }){
+// `extraMenu` adds more cards to the menu after New game and How to
+// play, as [{ id, label, sub }]: the stage wires each card's click itself
+// (the Picture Spinner's "Print the spinner", 2026-12-06).
+export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], tip = '', extraMenu = [] }){
   const host = document.getElementById(setupId);
   if(!host) return;
 
@@ -106,6 +109,11 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
           <span class="gi-menu-btn-label">How to play</span>
           <span class="gi-menu-btn-sub">Rules and points</span>
         </button>
+        ${extraMenu.map(m => `
+        <button class="gi-menu-btn" id="${m.id}" type="button">
+          <span class="gi-menu-btn-label">${m.label}</span>
+          <span class="gi-menu-btn-sub">${m.sub || ''}</span>
+        </button>`).join('')}
       </div>
     </section>
 
@@ -119,20 +127,50 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
     </section>
 
     <section class="gi-view gi-teams" aria-label="Team setup">
-      <h3 class="gi-slide-title">Who is playing?</h3>
-      <div class="pop-team-inputs" id="${prefix}TeamInputs"></div>
-      ${roundPickerHtml(prefix)}
-      <div class="pop-setup-actions">
-        <button class="btn btn-ghost" id="${prefix}AddTeamBtn" type="button">+ Add team</button>
-        <button class="btn btn-primary gi-start" id="${prefix}StartBtn" type="button">Start game</button>
+      <header class="gi-teams-head">
+        <span class="gi-eyebrow">${title}</span>
+        <h3 class="gi-slide-title">Who is playing?</h3>
+      </header>
+      <div class="gi-setup">
+        <div class="gi-setup-panel gi-setup-teams">
+          <p class="gi-panel-label"><span class="gi-panel-num">1</span>Teams <span class="gi-panel-hint">tap a colour to change it</span></p>
+          <div class="gi-team-grid">
+            <div class="pop-team-inputs" id="${prefix}TeamInputs"></div>
+            <button class="gi-add-team" id="${prefix}AddTeamBtn" type="button"><span class="gi-add-plus">+</span>Add team</button>
+          </div>
+        </div>
+        <div class="gi-setup-panel gi-setup-side">
+          <p class="gi-panel-label"><span class="gi-panel-num">2</span>Rounds</p>
+          ${roundPickerHtml(prefix)}
+          <div class="gi-summary" id="${prefix}SetupSummary" aria-live="polite"></div>
+          <button class="btn btn-primary gi-start" id="${prefix}StartBtn" type="button">Start game <span aria-hidden="true">&#9654;</span></button>
+          <button class="gi-back-link" id="${prefix}TeamsBackBtn" type="button">← Back</button>
+        </div>
       </div>
-      <button class="gi-back-link" id="${prefix}TeamsBackBtn" type="button">← Back</button>
     </section>
   `;
 
+  /* ---- the live summary: teams x rounds = turns, and the turn order ---- */
+  const summaryEl = document.getElementById(`${prefix}SetupSummary`);
+  const inputsEl = document.getElementById(`${prefix}TeamInputs`);
+  function renderSummary(){
+    const rows = Array.from(inputsEl.querySelectorAll('.pop-team-row'));
+    const teams = rows.length, rounds = chosenRounds();
+    const dots = rows.map(row => `<i style="background:${row.querySelector('.team-color-swatch')?.dataset.color || '#888'}"></i>`).join('');
+    summaryEl.innerHTML = `
+      <div class="gi-sum-maths">
+        <span class="gi-sum-n"><b>${teams}</b>teams</span><span class="gi-sum-op">&times;</span>
+        <span class="gi-sum-n"><b>${rounds}</b>${rounds === 1 ? 'round' : 'rounds'}</span><span class="gi-sum-op">=</span>
+        <span class="gi-sum-n gi-sum-total"><b>${teams * rounds}</b>turns</span>
+      </div>
+      <p class="gi-sum-order"><span class="gi-sum-dots">${dots}</span>Every team plays ${rounds === 1 ? 'once' : `${rounds} times`}</p>`;
+  }
+  new MutationObserver(renderSummary).observe(inputsEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-color'] });
+  document.getElementById(`${prefix}Rounds`).addEventListener('click', () => setTimeout(renderSummary, 0));
+
   /* ---- view switching ---- */
   const setView = (view) => { host.dataset.view = view; };
-  document.getElementById(`${prefix}NewGameBtn`).addEventListener('click', () => setView('teams'));
+  document.getElementById(`${prefix}NewGameBtn`).addEventListener('click', () => { renderSummary(); setView('teams'); });
   document.getElementById(`${prefix}TeamsBackBtn`).addEventListener('click', () => setView('menu'));
   wireRoundPicker(prefix);
 

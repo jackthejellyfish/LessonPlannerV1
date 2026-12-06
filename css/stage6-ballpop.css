@@ -44,7 +44,7 @@
      narrowing to a knot, with a shine. */
   .pop-legend-swatch.balloon, .pop-legend-swatch.gold, .pop-legend-swatch.rainbow,
   .pop-legend-swatch.multi,
-  .pop-legend-swatch.clock, .pop-legend-swatch.ice, .pop-legend-swatch.giant{
+  .pop-legend-swatch.clock, .pop-legend-swatch.giant{
     width:28px; height:33px; position:relative;
     border-radius:50% 50% 48% 48% / 56% 56% 44% 44%;
     box-shadow:inset -5px -5px 0 rgba(0,0,0,0.12), inset 5px 6px 0 -2px rgba(255,255,255,0.35);
@@ -84,8 +84,6 @@
       linear-gradient(#0F5E57, #0F5E57) 72% 50% / 5px 2px no-repeat,
       #fff;
   }
-  .pop-legend-swatch.ice{ background:#7DD3FC; }
-  .pop-legend-swatch.ice::before{ content:'*'; font-size:24px; line-height:1; margin-top:9px; color:#fff; }
   .pop-legend-swatch.giant{
     width:32px; height:37px;
     background:
@@ -96,7 +94,7 @@
   }
   .pop-legend-swatch.balloon::after, .pop-legend-swatch.gold::after, .pop-legend-swatch.rainbow::after,
   .pop-legend-swatch.multi::after,
-  .pop-legend-swatch.clock::after, .pop-legend-swatch.ice::after, .pop-legend-swatch.giant::after{
+  .pop-legend-swatch.clock::after, .pop-legend-swatch.giant::after{
     content:''; position:absolute; left:50%; bottom:-4px; margin-left:-4px;
     border-left:4px solid transparent; border-right:4px solid transparent;
     border-bottom:5px solid #6B6F80;
@@ -273,8 +271,6 @@
     box-shadow: inset 0 0 60px 12px rgba(255,210,63,0.55);
   }
   .pop-play-area.multi-flash::after{ box-shadow: inset 0 0 70px 14px rgba(168,85,247,0.6); }
-  /* Ice balloon: a frosty edge for as long as everything is slowed. */
-  .pop-play-area.ice-active::after{ box-shadow: inset 0 0 80px 18px rgba(125,211,252,0.75); opacity:1; transition:opacity .2s ease; }
   .pop-play-area.mega-flash::after{ animation: popFlash 0.38s ease; }
   /* A bomb: a red flash round the edge. */
   .pop-play-area.bomb-flash::after{ box-shadow: inset 0 0 90px 20px rgba(228,60,48,0.7); animation: popFlash 0.42s ease; }
