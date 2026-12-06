@@ -159,15 +159,6 @@ export const TUNES = {
     bass: 'r . f . o . f .', bassWave: 'triangle', bassPeak: 0.22,
     drums: { kick: [0, 8], clap: [4, 12], hat: EVERY_8TH }, clapV: 0.45, hatV: 0.5
   },
-  // Picture Spinner (2026-12-06): a quick carnival whirl while the clip
-  // spins (it stops when it lands, so the class can hear the sentence).
-  spin: {
-    bpm: 150, root: 65, scale: MAJOR, chords: [1, 4, 5, 1],
-    lead: ['1 3 5 8 5 3 1 3', '4 6 8 6 4 6 8 .', '5 7 9 7 5 7 9 7', '8 5 3 5 8 . . .'],
-    leadInst: 'pluck', leadWave: 'square', leadPeak: 0.05, leadDur: 0.1,
-    bass: 'r . o . r . o .', bassWave: 'triangle', bassPeak: 0.22,
-    drums: { kick: [0, 8], hat: EVERY_8TH, block: [4, 12] }, hatV: 0.5
-  },
   // Seal Sumo (2026-12-06): a stompy sumo march, big drums and a
   // honking tuba-ish bass.
   seal: {
@@ -176,6 +167,14 @@ export const TUNES = {
     leadInst: 'lead', leadWave: 'square', leadPeak: 0.045,
     bass: 'r . . r o . r .', bassWave: 'sawtooth', bassPeak: 0.16,
     drums: { kick: [0, 3, 8, 11], snare: [4, 12], hat: OFFBEATS }, hatV: 0.45
+  },
+  // Busy Bees (2026-12-06): a bouncy garden polka, buzzy bass.
+  bee: {
+    bpm: 132, root: 67, scale: MAJOR, chords: [1, 4, 1, 5],
+    lead: ['5 . 3 . 5 . 8 .', '6 . 4 . 6 . 8 .', '5 . 3 . 5 6 5 3', '2 . 4 . 5 . . .'],
+    leadInst: 'pluck', leadWave: 'triangle', leadOct: 1, leadPeak: 0.12, leadDur: 0.22,
+    bass: 'r . o . r . o .', bassWave: 'sawtooth', bassPeak: 0.12,
+    drums: { kick: [0, 8], clap: [4, 12], hat: OFFBEATS }, clapV: 0.4, hatV: 0.45
   },
   // Sea Ladders (2026-12-06): a bubbly underwater calypso while a
   // character swims.

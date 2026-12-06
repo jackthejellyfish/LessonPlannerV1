@@ -11,8 +11,10 @@ import { renderGallery } from './stages/gallery.js';
 import { renderRoleplay } from './stages/roleplay.js';
 import { renderWordsearch } from './stages/wordsearch.js';
 import { renderBingo } from './stages/bingo.js';
+import { renderSpinnerPage } from './stages/spinner.js';
 import { gameForStage, cancelAllRounds } from './games.js';
 import { enterFooterLayout, exitFooterLayout } from './fullscreenLayout.js';
+import { fitStagePage } from './pageFit.js';
 
 // The team-game stages take over the full viewport while active — the
 // team scoreboard and HUD relocate into that stage's footer bar (see
@@ -72,8 +74,10 @@ export function goToStage(num){
   if(num === 9) renderRoleplay();
   if(num === 10) renderWordsearch();
   if(num === 11) renderBingo();
+  if(num === 12) renderSpinnerPage();
   if(num === 13) renderGallery();
   if(num === 14 && !state.qsStarted){ state.qsStarted = true; initQs(); }
   const game = gameForStage(num);
   if(game) game.ensureLayout();
+  fitStagePage(num);
 }

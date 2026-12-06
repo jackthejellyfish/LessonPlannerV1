@@ -16,6 +16,7 @@ import { confirmDialog } from './confirmDialog.js';
 import { getLesson, renderLessonCards } from './lessons.js';
 import { showGameIntroMenu } from './gameIntro.js';
 import { initFpsMeter } from './fpsMeter.js';
+import { initClassroomGuard } from './classroomGuard.js';
 import { isLowQuality, setLiteMode, onQualityChange } from './quality.js';
 
 import { renderAimHeader, renderAimExamples } from './stages/stage1-aim.js';
@@ -261,6 +262,7 @@ document.getElementById('quizFinishBtn').addEventListener('click', showLessonSel
    only path that ever populates the page.
 ========================================================= */
 initFpsMeter(); // only when ?fps is in the URL
+initClassroomGuard(); // no right-click menu, dev-tools keys or accidental Back (?dev turns it off)
 renderStepper();
 watchStepperFit();
 renderAimHeader();

@@ -96,7 +96,7 @@ async function beginTurn(page, prefix) {
   }
   // Whack-a-Jelly (and Balloon Pop with two or more players) waits on
   // "Get ready!" for the teacher's Go.
-  if (prefix === 'whack' || prefix === 'frog' || prefix === 'cake' || prefix === 'seal') await page.click(`#${prefix}GoBtn`);
+  if (prefix === 'whack' || prefix === 'frog' || prefix === 'cake' || prefix === 'seal' || prefix === 'bee') await page.click(`#${prefix}GoBtn`);
   if (prefix === 'pop' && await page.locator('#popGoBtn').isVisible()) await page.click('#popGoBtn');
   // Star Defender asks "play now or bank the time?" before its round.
   if (prefix === 'inv') await page.click('#confirmOkBtn');
@@ -134,6 +134,7 @@ const GAMES = [
   { name: 'Frog Feast x4', step: 27, prefix: 'frog', setup: (page) => page.click('#frogPlayers [data-players="4"]') },
   { name: 'Cake Tower x4', step: 28, prefix: 'cake', setup: (page) => page.click('#cakePlayers [data-players="4"]') },
   { name: 'Seal Sumo x4',  step: 29, prefix: 'seal', setup: (page) => page.click('#sealPlayers [data-players="4"]') },
+  { name: 'Busy Bees x4',  step: 31, prefix: 'bee', setup: (page) => page.click('#beePlayers [data-players="4"]') },
 ];
 
 test.describe('at a 4K classroom-panel resolution', () => {

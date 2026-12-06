@@ -82,10 +82,7 @@ function scoringSlide(scoring, tip){
   `;
 }
 
-// `extraMenu` adds more cards to the menu after New game and How to
-// play, as [{ id, label, sub }]: the stage wires each card's click itself
-// (the Picture Spinner's "Print the spinner", 2026-12-06).
-export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], tip = '', extraMenu = [] }){
+export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], tip = '' }){
   const host = document.getElementById(setupId);
   if(!host) return;
 
@@ -109,11 +106,6 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
           <span class="gi-menu-btn-label">How to play</span>
           <span class="gi-menu-btn-sub">Rules and points</span>
         </button>
-        ${extraMenu.map(m => `
-        <button class="gi-menu-btn" id="${m.id}" type="button">
-          <span class="gi-menu-btn-label">${m.label}</span>
-          <span class="gi-menu-btn-sub">${m.sub || ''}</span>
-        </button>`).join('')}
       </div>
     </section>
 

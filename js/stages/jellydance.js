@@ -14,6 +14,7 @@ import { showTurnResultModal, finishTeamGame, wireTeamManagementButtons, readTea
 import { createTimerHud, setTimerFill } from '../hud.js';
 import { particleCount, noteFrame } from '../quality.js';
 import * as S from '../synth.js';
+import { DANCE_CHARS, drawOutfit } from '../danceCharacters.js';
 
 /* =========================================================
    STAGE 22 — JELLY DANCE (added 2026-12-02)
@@ -66,6 +67,11 @@ import * as S from '../synth.js';
    Every player keeps their own combo and FEVER; the team scores the
    lot. "Get ready!" then Go starts the song, as in Whack.
 
+   CHARACTERS (2026-12-06: "character selection would be great"). Each
+   player picks a dancer between turns (the Dancers picker over the song
+   picker): eight jellyfish with outfits, js/danceCharacters.js. The
+   backup dancers are three of the characters nobody picked.
+
    Performance: each song's backdrop (gradient, light beams, the highway
    and the stage) is drawn once per canvas size. Per frame: the notes,
    four pads, Jack, three backup dancers, a disco ball, particles. One
@@ -78,7 +84,11 @@ const LANE_KEYS = [['arrowleft', 'd'], ['arrowdown', 'f'], ['arrowup', 'j'], ['a
 const DANCE_MAX_PLAYERS = 4;
 const PLAYER_KEYS = [['a', 's', 'd', 'f'], ['arrowleft', 'arrowdown', 'arrowup', 'arrowright'], ['u', 'i', 'o', 'p'], ['7', '8', '9', '0']];
 const PLAYER_KEY_LABELS = ['A S D F', '\u2190 \u2193 \u2191 \u2192', 'U I O P', '7 8 9 0'];
-const PLAYER_LOOKS = [['#B7A4E6', '#D6CAF6'], ['#FF8FD8', '#FFC4EC'], ['#7FE8FF', '#C8F6FF'], ['#FFD45E', '#FFECAA']];
+// Player i's dancer (the Dancers picker; one each, all different).
+function charOf(i){
+  const k = state.danceChars && state.danceChars[i];
+  return DANCE_CHARS[Number.isInteger(k) ? k : i] || DANCE_CHARS[0];
+}
 const ARROW_ANGLE = [Math.PI, Math.PI / 2, -Math.PI / 2, 0];   // ← ↓ ↑ → (the arrow shape points right)
 const PERFECT_S = 0.075;
 const GOOD_S = 0.15;
@@ -378,6 +388,7 @@ document.getElementById('danceStartBtn').addEventListener('click', () => {
   renderDanceScoreboard();
   renderDanceTurnBanner();
   syncSongPicker();
+  renderCharPicker();
   resizeDanceCanvas();
   renderDanceIdle();
 });
@@ -425,7 +436,78 @@ document.getElementById('dancePlayers').addEventListener('click', (e) => {
   if(!btn || state.danceRoundActive) return;
   state.dancePlayers = Number(btn.dataset.players);
   syncPlayerPicker();
+  renderCharPicker();
   renderDanceIdle();
+});
+
+/* ---- The dancers (2026-12-06): each player picks a character ----
+   A button per player (the dancer and its name); tapping one opens a
+   card of all eight, with the ones other players have taken greyed. */
+const charPicker = document.getElementById('danceChars');
+const charPop = document.getElementById('danceCharPop');
+function drawThumb(canvas, ch){
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const size = canvas.clientWidth || 44;
+  canvas.width = canvas.height = Math.round(size * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+  drawJelly(ctx, size / 2, size * 0.6, size * 0.31, ch.color, ch.light, { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, arms: 0.2 }, 0, 'happy', ch.outfit);
+}
+// Every player's dancer different: a clash (after a change of player
+// count) moves the later player on to the first free one.
+function tidyChars(){
+  if(!Array.isArray(state.danceChars)) state.danceChars = [0, 1, 2, 3];
+  const used = new Set();
+  for(let i = 0; i < DANCE_MAX_PLAYERS; i++){
+    let k = state.danceChars[i];
+    if(!Number.isInteger(k) || used.has(k)) k = DANCE_CHARS.findIndex((_, j) => !used.has(j));
+    state.danceChars[i] = k;
+    used.add(k);
+  }
+}
+function renderCharPicker(){
+  tidyChars();
+  const n = players();
+  charPicker.querySelectorAll('[data-slot]').forEach(b => b.remove());
+  charPicker.insertAdjacentHTML('beforeend', Array.from({ length: n }, (_, i) => {
+    const ch = charOf(i);
+    return `<button type="button" class="dance-char-slot" data-slot="${i}" style="--c:${ch.color}" aria-label="Player ${i + 1}: ${ch.name}. Change dancer">
+      <canvas aria-hidden="true"></canvas><span>${n > 1 ? `<b>P${i + 1}</b> ` : ''}${ch.name}</span></button>`;
+  }).join(''));
+  charPicker.querySelectorAll('[data-slot]').forEach(b => drawThumb(b.querySelector('canvas'), charOf(Number(b.dataset.slot))));
+}
+function openCharPop(slot){
+  const n = players();
+  const takenBy = new Map(Array.from({ length: n }, (_, i) => [state.danceChars[i], i]));
+  charPop.innerHTML = `
+    <p class="dance-char-pop-title">${n > 1 ? `Player ${slot + 1}: pick` : 'Pick'} your dancer!</p>
+    <div class="dance-char-grid">${DANCE_CHARS.map((ch, k) => {
+      const owner = takenBy.get(k);
+      const mine = owner === slot, taken = owner !== undefined && !mine;
+      return `<button type="button" class="dance-char-card${mine ? ' active' : ''}" data-char="${k}" style="--c:${ch.color}" ${taken ? 'disabled' : ''}>
+        <canvas aria-hidden="true"></canvas><span>${ch.name}</span>${taken ? `<small>Player ${owner + 1}</small>` : ''}</button>`;
+    }).join('')}</div>
+    <button type="button" class="dance-char-close" aria-label="Close">&times;</button>`;
+  charPop.dataset.slot = String(slot);
+  charPop.classList.remove('hidden');
+  charPop.querySelectorAll('[data-char]').forEach(b => drawThumb(b.querySelector('canvas'), DANCE_CHARS[Number(b.dataset.char)]));
+}
+function closeCharPop(){ charPop.classList.add('hidden'); }
+charPicker.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-slot]');
+  if(!btn || state.danceRoundActive) return;
+  openCharPop(Number(btn.dataset.slot));
+});
+charPop.addEventListener('click', (e) => {
+  if(e.target.closest('.dance-char-close')){ closeCharPop(); return; }
+  const card = e.target.closest('[data-char]');
+  if(!card || card.disabled) return;
+  state.danceChars[Number(charPop.dataset.slot)] = Number(card.dataset.char);
+  closeCharPop();
+  renderCharPicker();
+  renderDanceIdle();
+  sfxRisingChime([659, 880]);
 });
 
 // One question per player (like Whack's lanes), running on through the
@@ -446,6 +528,7 @@ function showDanceReady(on){
   }
 }
 document.getElementById('danceBeginTurnBtn').addEventListener('click', async () => {
+  closeCharPop();
   document.getElementById('danceBeginTurnBtn').disabled = true;
   const count = players();
   for(let i = 0; i < count; i++){
@@ -872,7 +955,7 @@ function drawNotes(ctx, L, p, t){
 }
 
 // A jellyfish dancer. `pose` = { dx, dy, rot, sx, sy, arms (0-1, tentacles up) }.
-function drawJelly(ctx, x, y, r, color, light, pose, now, face = 'happy'){
+function drawJelly(ctx, x, y, r, color, light, pose, now, face = 'happy', outfit = 'none'){
   ctx.save();
   ctx.translate(x + pose.dx, y + pose.dy);
   ctx.rotate(pose.rot);
@@ -936,6 +1019,7 @@ function drawJelly(ctx, x, y, r, color, light, pose, now, face = 'happy'){
     ctx.fill();
     ctx.beginPath(); ctx.arc(0, -r * 0.08, r * 0.15, 0.3, Math.PI - 0.3); ctx.stroke();
   }
+  drawOutfit(ctx, r, outfit, pose, now);
   ctx.restore();
 }
 
@@ -1019,9 +1103,13 @@ function jackPose(p, t, r, beatPhase){
   return pose;
 }
 
-const DANCERS = [['#FF8FD8', '#FFC4EC'], ['#7FE8FF', '#C8F6FF'], ['#FFD45E', '#FFECAA']];
+// The backup dancers: three of the characters nobody picked.
+function crowdChars(){
+  const taken = new Set(Array.from({ length: players() }, (_, i) => charOf(i).id));
+  return DANCE_CHARS.filter(c => !taken.has(c.id)).slice(0, 3);
+}
 function drawCrowd(ctx, L, p, t, now, beatIndex, beatPhase){
-  DANCERS.forEach(([c, light], i) => {
+  crowdChars().forEach(({ color: c, light, outfit }, i) => {
     const x = L.crowdX + (i - 1) * L.crowdR * 2.6;
     const y = L.crowdY + (i === 1 ? -L.crowdR * 0.6 : 0);
     const on = p.fever || ((beatIndex + i) % 3 === 0);
@@ -1029,7 +1117,7 @@ function drawCrowd(ctx, L, p, t, now, beatIndex, beatPhase){
     const pose = { dx: 0, dy: -hop * L.crowdR * (p.fever ? 0.9 : 0.5), rot: Math.sin(now / 300 + i * 2) * 0.12, sx: 1, sy: 1 + hop * 0.08, arms: p.fever ? 0.35 + 0.2 * hop : hop * 0.5 };
     // Once the combo is going they copy Jack's move, one after another.
     if(p.combo >= 10) applyMove(pose, p.move, t - p.move.at - (i + 1) * 0.09, L.crowdR);
-    drawJelly(ctx, x, y, L.crowdR, c, light, pose, now, p.fever ? 'joy' : 'happy');
+    drawJelly(ctx, x, y, L.crowdR, c, light, pose, now, p.fever ? 'joy' : 'happy', outfit);
   });
 }
 
@@ -1117,7 +1205,7 @@ function drawPlayerHud(ctx, L, p, pi, t, scale){
   ctx.globalAlpha = 1;
   if(L.multi){
     // Whose highway: the player, their keys and their points, under the pads.
-    ctx.fillStyle = PLAYER_LOOKS[pi][0];
+    ctx.fillStyle = charOf(pi).color;
     ctx.font = `900 ${Math.round(18 * scale)}px sans-serif`;
     ctx.fillText(`P${pi + 1}  ${p.score}`, cx, Math.min(L.h - 12 * scale, L.padY + L.noteR * 1.75));
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
@@ -1179,8 +1267,8 @@ function renderDanceCanvas(now = performance.now()){
     const Lp = Ls[i], jr = Lp.jack.r;
     if(!Lp.multi) drawGlow(ctx, Lp.jack.x, Lp.jack.y + jr * 1.5, jr * 1.6, round.song.colors[0], 0.45 + 0.2 * beatPulse, 1.5);
     const face = t - p.missAt < 0.45 ? 'oops' : (t - p.move.at < 0.4 || p.fever) ? 'joy' : 'happy';
-    const [c, light] = PLAYER_LOOKS[i];
-    drawJelly(ctx, Lp.jack.x, Lp.jack.y, jr, c, light, jackPose(p, t, jr, t > 0 ? beatPhase : 1), now, face);
+    const ch = charOf(i);
+    drawJelly(ctx, Lp.jack.x, Lp.jack.y, jr, ch.color, ch.light, jackPose(p, t, jr, t > 0 ? beatPhase : 1), now, face, ch.outfit);
   });
   if(!L.multi) drawCrowd(ctx, L, round.players[0], t, now, beatIndex, t > 0 ? beatPhase : 1);
 
@@ -1214,8 +1302,8 @@ function renderDanceIdle(){
   if(!L.multi) drawDiscoBall(ctx, L, now, false);
   Ls.forEach((Lp, i) => {
     drawPads(ctx, Lp, still, 5, 0);
-    const [c, light] = PLAYER_LOOKS[i];
-    drawJelly(ctx, Lp.jack.x, Lp.jack.y, Lp.jack.r, c, light, { dx: 0, dy: 0, rot: (i % 2 ? 0.08 : -0.08), sx: 1, sy: 1, arms: 0.4 }, now, 'happy');
+    const ch = charOf(i), c = ch.color;
+    drawJelly(ctx, Lp.jack.x, Lp.jack.y, Lp.jack.r, c, ch.light, { dx: 0, dy: 0, rot: (i % 2 ? 0.08 : -0.08), sx: 1, sy: 1, arms: 0.4 }, now, 'happy', ch.outfit);
     if(Lp.multi){
       ctx.save();
       ctx.textAlign = 'center';
@@ -1346,7 +1434,9 @@ export function debugDanceInternals(){
     players: round && round.players ? round.players.map(x => ({ score: x.score, combo: x.combo, missed: x.missed, perfect: x.perfect })) : [],
     movesSeen: round && round.movesSeen ? [...round.movesSeen] : [],
     styles: SONGS.map(sg => sg.style), diffs: SONGS.map(sg => sg.diff),
-    bus: !!songBus
+    bus: !!songBus,
+    dancers: Array.from({ length: players() }, (_, i) => charOf(i).id),
+    crowd: crowdChars().map(c => c.id)
   };
 }
 

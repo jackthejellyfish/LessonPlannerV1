@@ -21,18 +21,28 @@ import { startGameMusic } from '../music.js';
 
    Sumo on an ice floe. 1 to 4 players at once, a seal each (in a woolly
    hat in their colour), and some cheeky penguins who join in so one
-   player still has someone to push. Each seal's aim arrow sweeps round
-   it on its own; a player has ONE button (their key, or a tap in their
-   part of the board): press it and the seal DASHES along the arrow,
+   player still has someone to push. A player has ONE button (their key,
+   or a tap in their part of the board): press it and the seal DASHES,
    belly-sliding across the ice. Crash into someone and they fly.
-     Knock anyone into the sea      +2  (the last one to touch them)
+     Knock anyone into the sea      +2  (the one who bumped them)
      Fish on the ice                +1
      Golden fish                    +3
-     Slide off by yourself          -1
-   After a dash the arrow turns the other way. A seal that falls in
-   bobs back up on the ice after a moment. The floe melts as the round
-   goes, and the last 8 seconds are the MELTDOWN: it shrinks fast and
-   every fish counts double.
+   A seal that falls in bobs back up on the ice after a moment. The floe
+   melts a little as the round goes, and the last 8 seconds are the
+   MELTDOWN: it shrinks faster and every fish counts double.
+
+   MADE EASIER the same day ("concept is fun but super hard"). It began
+   with an aim arrow that swept round each seal on its own, so a dash
+   only went where you meant if you pressed at the right moment, and
+   sliding off the edge by yourself cost a point. Now:
+   - the arrow AIMS ITSELF at the nearest animal or fish (a dotted line
+     shows what each seal is going for), so the only skill is WHEN;
+   - the edge is a snowbank: a seal that slides there on its own bounces
+     back. Only a seal that has just been bumped goes in, so nobody
+     falls off by accident and there is no minus;
+   - a dashing seal is heavy, so a good bump really sends the other one
+     flying; the penguins dash less often and less hard, and the floe
+     melts less.
 
    The turn: as Frog Feast. The teacher picks how many players (between
    turns), each player answers a question (the review mix), "Get ready!",
@@ -62,12 +72,15 @@ const HATS = ['#FF5A5F', '#3D7BFF', '#2EC27E', '#FFB020'];
 const SEAL_NAMES = ['Blubber', 'Sploosh', 'Wobbles', 'Flippy'];
 
 const FLOE_R0 = 38;          // floor units
-const FLOE_END = 0.72;       // of FLOE_R0, by the meltdown
-const FLOE_MIN = 0.5;        // of FLOE_R0, at the end
+const FLOE_END = 0.86;       // of FLOE_R0, by the meltdown
+const FLOE_MIN = 0.7;        // of FLOE_R0, at the end
 const BODY_R = 5.2;
-const SPIN_RATE = 3.1;       // the aim arrow, radians a second
+const AIM_TURN = 9;          // how fast the arrow turns to its target, radians a second
 const DASH_SPEED = 50;
-const DASH_COOLDOWN = 0.55;  // seconds
+const DASH_COOLDOWN = 0.45;  // seconds
+const DASH_MASS = 2.2;       // a dashing animal is this much heavier in a bump
+const KNOCK_S = 1.2;         // after a bump, this long the edge can't save you
+const RIM_BOUNCE = 0.55;     // the snowbank's bounce
 const FRICTION = 1.9;        // speed lost: v *= exp(-FRICTION * dt)
 const BOUNCE = 1.25;         // > 1: every bump is a BONK
 const CREDIT_S = 3;          // how long a push counts as the knock-off
@@ -89,16 +102,15 @@ renderGameIntro('sealSetup', {
   title: 'Seal Sumo',
   steps: [
     'The teacher picks 1 to 4 players: a seal each, on a slippery ice floe (with some cheeky penguins). Each player answers a question.',
-    'Your seal’s arrow spins round. Press your key (or tap your part of the board) and your seal DASHES that way.',
-    'Bump the others into the sea, grab the fish, and don’t slide off! The ice melts as you play.'
+    'Your seal’s arrow points at the nearest animal or fish. Press your key (or tap your part of the board) and your seal DASHES that way.',
+    'Bump the others into the sea and grab the fish! Don’t worry: the snowy edge stops you falling in by yourself.'
   ],
   scoring: [
     { swatch: '<span class="seal-legend-swatch bonk"></span>', label: 'Bump someone into the sea', points: '+2' },
     { swatch: '<span class="seal-legend-swatch fish"></span>', label: 'A fish', points: '+1' },
-    { swatch: '<span class="seal-legend-swatch gold"></span>', label: 'A golden fish', points: '+3', tone: 'bonus' },
-    { swatch: '<span class="seal-legend-swatch splash"></span>', label: 'Slide off by yourself', points: '−1', tone: 'bad' }
+    { swatch: '<span class="seal-legend-swatch gold"></span>', label: 'A golden fish', points: '+3', tone: 'bonus' }
   ],
-  tip: 'Wait for the arrow to point at someone, THEN press. The last 8 seconds are the MELTDOWN: the fish count double!'
+  tip: 'Bump them when they are near the edge! The last 8 seconds are the MELTDOWN: the fish count double!'
 });
 
 export function renderSealTeamInputs(count){
@@ -219,8 +231,8 @@ function makeAnimals(n){
       keys: bot ? [] : KEYSETS[n][i],
       x: Math.cos(a) * FLOE_R0 * 0.5, z: Math.sin(a) * FLOE_R0 * 0.5,
       vx: 0, vz: 0,
-      aim: a + Math.PI, spin: (i % 2 ? -1 : 1) * SPIN_RATE * (bot ? 0.85 : 1),
-      cool: 0, squash: 0, face: Math.cos(a) > 0 ? -1 : 1,
+      aim: a + Math.PI, target: null,
+      cool: 0, squash: 0, face: Math.cos(a) > 0 ? -1 : 1, rimAt: -9,
       lastHit: null, lastHitAt: -99, fall: 0, down: 0, ghost: 0,
       botThink: rand(0.6, 1.4), score: 0, dashT: 0, blinkAt: rand(1, 3)
     };
@@ -255,7 +267,7 @@ function startSealRound(){
   const hint = document.getElementById('sealHint');
   hint.textContent = n > 1
     ? round.animals.filter(a => !a.bot).map(a => `P${a.i + 1}: ${keyLabel(a.keys[0])}`).join('  ·  ') + '  ·  or tap your part of the board'
-    : 'Space (or tap the board) to dash · bump the penguins into the sea!';
+    : 'Space (or tap the board) to dash at what your arrow points at · bump the penguins into the sea!';
   hint.classList.remove('hidden');
   startGameMusic('seal');
   sfxRisingChime([523, 659, 784, 1047]);
@@ -333,7 +345,7 @@ function stepSealRound(r, dt){
     a.ghost = Math.max(0, a.ghost - s);
     a.squash = Math.max(0, a.squash - s * 3);
     a.dashT = Math.max(0, a.dashT - s);
-    a.aim += a.spin * s;
+    steerAim(r, a, s);
     if(a.bot) thinkBot(r, a, s);
     const fr = Math.exp(-FRICTION * s);
     a.vx *= fr; a.vz *= fr;
@@ -369,11 +381,15 @@ function stepSealRound(r, dt){
       b.x += nx * push; b.z += nz * push;
       const vn = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
       if(vn >= 0) continue;
-      const jImp = -(1 + BOUNCE) * vn / 2;
-      a.vx -= jImp * nx; a.vz -= jImp * nz;
-      b.vx += jImp * nx; b.vz += jImp * nz;
-      a.lastHit = b; a.lastHitAt = r.t;
-      b.lastHit = a; b.lastHitAt = r.t;
+      // A dashing animal is heavy: it keeps going, the other one flies.
+      const ma = a.dashT > 0 ? DASH_MASS : 1, mb = b.dashT > 0 ? DASH_MASS : 1;
+      const jImp = -(1 + BOUNCE) * vn / (1 / ma + 1 / mb);
+      a.vx -= jImp * nx / ma; a.vz -= jImp * nz / ma;
+      b.vx += jImp * nx / mb; b.vz += jImp * nz / mb;
+      // Only the one that was hit is "knocked" (the edge can't save it).
+      // Two dashers, or two drifters: both are.
+      if(ma <= mb){ a.lastHit = b; a.lastHitAt = r.t; }
+      if(mb <= ma){ b.lastHit = a; b.lastHitAt = r.t; }
       const hard = Math.min(1, -vn / 50);
       a.squash = b.squash = 0.6 + 0.4 * hard;
       const p = toScreen(r, (a.x + b.x) / 2, (a.z + b.z) / 2);
@@ -384,33 +400,63 @@ function stepSealRound(r, dt){
     }
   }
 
-  // Off the edge: SPLASH.
+  // The edge. Just bumped: over it, SPLASH. Otherwise the snowbank
+  // bounces you back, so nobody falls in by themselves.
   for(const a of live){
-    if(Math.hypot(a.x, a.z) > r.floeR + BODY_R * 0.3) splash(r, a);
+    const d = Math.hypot(a.x, a.z), edge = r.floeR - BODY_R * 0.2;
+    if(d <= edge) continue;
+    if(r.t - a.lastHitAt < KNOCK_S){
+      if(d > r.floeR + BODY_R * 0.3) splash(r, a);
+      continue;
+    }
+    const nx = a.x / d, nz = a.z / d;
+    a.x = nx * edge; a.z = nz * edge;
+    const vn = a.vx * nx + a.vz * nz;
+    if(vn > 0){
+      a.vx -= (1 + RIM_BOUNCE) * vn * nx;
+      a.vz -= (1 + RIM_BOUNCE) * vn * nz;
+      if(vn > 12 && r.t - a.rimAt > 0.5){
+        a.rimAt = r.t;
+        a.squash = 0.8;
+        const p = toScreen(r, a.x, a.z);
+        burst(p.x, p.y - 1, ['#FFFFFF', '#E8F7FF'], 5);
+        if(!a.bot){
+          floatText(r, p.x, p.y - 7, ['WHOA!', 'PHEW!', 'BOING!'][Math.floor(Math.random() * 3)], '#FFFFFF', 3.8);
+          beep(300, 0.08, 'sine', 0.07);
+        }
+      }
+    }
   }
+}
+
+// The arrow turns to the nearest animal or fish (a fish counts as a
+// little nearer, so a seal goes for food when it is about as close).
+function steerAim(r, a, s){
+  let best = null, bd = Infinity;
+  for(const o of r.animals){
+    if(o === a || o.fall > 0 || o.ghost > 0) continue;
+    const d = Math.hypot(o.x - a.x, o.z - a.z);
+    if(d < bd){ bd = d; best = o; }
+  }
+  for(const f of r.fish){
+    const d = Math.hypot(f.x - a.x, f.z - a.z) * 0.85;
+    if(d < bd){ bd = d; best = f; }
+  }
+  a.target = best;
+  if(!best) return;
+  const want = Math.atan2(best.z - a.z, best.x - a.x);
+  const diff = ((want - a.aim) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+  const step = AIM_TURN * s;
+  a.aim += Math.abs(diff) <= step ? diff : Math.sign(diff) * step;
 }
 
 function thinkBot(r, a, s){
   a.botThink -= s;
   if(a.botThink > 0 || a.cool > 0) return;
-  // Near the edge: head for the middle. Otherwise go for the nearest.
-  const d0 = Math.hypot(a.x, a.z);
-  let tx = 0, tz = 0;
-  if(d0 < r.floeR * 0.62){
-    let best = null, bd = Infinity;
-    for(const o of r.animals){
-      if(o === a || o.fall > 0) continue;
-      const d = Math.hypot(o.x - a.x, o.z - a.z);
-      if(d < bd){ bd = d; best = o; }
-    }
-    if(best){ tx = best.x; tz = best.z; }
-  }
-  const want = Math.atan2(tz - a.z, tx - a.x);
-  let diff = ((want - a.aim) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
-  if(Math.abs(diff) < 0.3){
-    dash(r, a, 0.75);
-    a.botThink = rand(0.9, 1.9);
-  }
+  // Penguins aim the same way the seals do; they just dash now and then,
+  // and not as hard.
+  dash(r, a, 0.6);
+  a.botThink = rand(1.4, 2.6);
 }
 
 function dash(r, a, power = 1){
@@ -418,7 +464,6 @@ function dash(r, a, power = 1){
   a.vx += Math.cos(a.aim) * DASH_SPEED * power;
   a.vz += Math.sin(a.aim) * DASH_SPEED * power;
   a.cool = DASH_COOLDOWN;
-  a.spin = -a.spin;
   a.dashT = 0.35;
   a.squash = 0.5;
   const p = toScreen(r, a.x, a.z);
@@ -444,9 +489,6 @@ function splash(r, a){
     const q = toScreen(r, pusher.x, pusher.z);
     floatText(r, q.x, q.y - 9, `+2 ${a.bot ? 'BYE PENGUIN!' : 'SPLASH!'}`, '#7CFF8A', 4.8);
     sfxRisingChime([659, 784, 1047]);
-  } else if(!pusher && !a.bot){
-    addScore(r, a, -1);
-    floatText(r, p.x, p.y - 6, 'OOPS! −1', '#FF8A8A', 4.5);
   } else {
     floatText(r, p.x, p.y - 6, 'SPLASH!', '#CFF3FF', 4.5);
   }
@@ -466,6 +508,7 @@ function respawn(r, a){
   a.vx = a.vz = 0;
   a.fall = 0;
   a.ghost = GHOST_S;
+  a.lastHitAt = -99;
   a.squash = 1;
   a.cool = 0.3;
   const p = toScreen(r, a.x, a.z);
@@ -628,8 +671,28 @@ function drawFish(ctx, x, y, s, gold, t){
   ctx.restore();
 }
 
-function drawAim(ctx, a, p, rad, u){
+function drawAim(ctx, a, p, rad, u, r){
   if(a.fall > 0) return;
+  // A player's seal: a dotted line to what it is going for, in its
+  // hat's colour, and a ring round it.
+  if(!a.bot && a.target){
+    const q0 = toScreen(r, a.target.x, a.target.z);
+    const qx = q0.x * u, qy = q0.y * u;
+    ctx.strokeStyle = a.hat;
+    ctx.globalAlpha = a.cool <= 0 ? 0.75 : 0.3;
+    ctx.lineWidth = 0.5 * u;
+    ctx.setLineDash([1.2 * u, 1.4 * u]);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - rad * 0.4);
+    ctx.lineTo(qx, qy - rad * 0.3);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 0.6 * u;
+    ctx.beginPath();
+    ctx.ellipse(qx, qy, rad * 1.25, rad * 1.25 * SQUASH, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
   const dx = Math.cos(a.aim), dy = Math.sin(a.aim) * SQUASH;
   const len = Math.hypot(dx, dy);
   const ux = dx / len, uy = dy / len;
@@ -851,7 +914,7 @@ function drawScene(ctx, canvas, r, t){
   const order = r.animals.slice().sort((a, b) => a.z - b.z);
   for(const a of order){
     const p0 = toScreen(r, a.x, a.z);
-    drawAim(ctx, a, { x: p0.x * u, y: p0.y * u }, BODY_R * v.k * u * 0.95, u);
+    drawAim(ctx, a, { x: p0.x * u, y: p0.y * u }, BODY_R * v.k * u * 0.95, u, r);
   }
   for(const a of order) drawAnimal(ctx, r, a, u, t);
   drawLabels(ctx, r, u);
@@ -964,7 +1027,8 @@ export function debugSealSetUpKnock(pi){
   const a = round.animals[pi];
   const bot = round.animals.find(o => o.bot);
   const R = round.floeR;
-  a.x = R - 12; a.z = 0; a.vx = a.vz = 0; a.aim = 0; a.spin = 0; a.cool = 0; a.ghost = 0;
+  round.fish = [];
+  a.x = R - 12; a.z = 0; a.vx = a.vz = 0; a.aim = 0; a.cool = 0; a.ghost = 0;
   bot.x = R - 3.5; bot.z = 0; bot.vx = bot.vz = 0; bot.ghost = 0; bot.botThink = 99; bot.cool = 9;
   round.animals.forEach(o => { if(o !== a && o !== bot && o.fall === 0){ o.x = -R * 0.5; o.z = (o.i - 2) * 9; o.vx = o.vz = 0; o.botThink = 99; } });
 }
@@ -975,6 +1039,16 @@ export function debugSealFishUnder(pi, gold = false){
   round.fish.push({ x: a.x, z: a.z, gold, born: round.t });
 }
 export function debugSealSkip(ms){ if(round) round.elapsed += ms; }
+// Sends player pi's seal sliding hard at the edge on its own (nobody
+// bumped it): the snowbank should bounce it back.
+export function debugSealSlideOff(pi){
+  if(!round) return;
+  const a = round.animals[pi];
+  round.animals.forEach(o => { if(o !== a){ o.botThink = 99; o.cool = 9; o.x = -round.floeR * 0.4; o.z = (o.i - 2) * 9; o.vx = o.vz = 0; } });
+  round.fish = [];
+  round.fishIn = 999;   // and no new fish, so the score can't change by chance
+  a.x = round.floeR - 9; a.z = 0; a.vz = 0; a.vx = 70; a.lastHitAt = -99; a.ghost = 0;
+}
 
 /* =========================================================
    TEAM MANAGEMENT + NAVIGATION

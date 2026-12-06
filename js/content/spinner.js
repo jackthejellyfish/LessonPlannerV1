@@ -16,8 +16,9 @@
      task   what to do with the picture (the board says it)
      slices six pictures: { word, say, scene }
               word   under the picture (on the board and the paper)
-              say    a model sentence: the board shows it only when
-                     the teacher asks ("Show an example")
+              say    a model sentence (shown by the board game this
+                     stage began as; kept as a teacher's example, not
+                     shown since the page became the handout)
               scene  a picture in the Gallery walk's shorthand
                      (js/galleryArt.js, 400 x 300, parts stand at x, y)
    Pictures are simple on purpose: one or two big things on a plain

@@ -111,12 +111,16 @@
 
   /* 10 Word search */
   .fd-layout{ gap:clamp(18px, 3.4vw, 70px); }
-  .fd-side{ flex:0 1 600px; gap:clamp(8px, 1.8vh, 22px); }
-  .fd-how{ font-size:clamp(15px, 2.6vh, 31px); }
-  .fd-progress{ font-size:clamp(14px, 2.3vh, 26px); }
-  .fd-words{ gap:clamp(5px, 1.2vh, 14px) clamp(8px, 1vw, 18px); }
-  .fd-word{ font-size:clamp(14px, 2.7vh, 32px); padding:clamp(4px, 1.1vh, 14px) 14px; border-radius:12px; }
-  .fd-done{ font-size:clamp(16px, 2.8vh, 32px); }
+  /* Sized from the board's box (cqh: .fd-layout is a size container),
+     not the screen: with vh the panel ran past the title and footer on
+     a 1080p board (2026-12-06). */
+  .fd-side{ flex:0 1 600px; gap:clamp(8px, 2.2cqh, 22px); max-height:100%; }
+  .fd-side .act-eyebrow{ font-size:clamp(12px, 2.2cqh, 20px); }
+  .fd-how{ font-size:clamp(15px, 3.3cqh, 31px); }
+  .fd-progress{ font-size:clamp(14px, 3cqh, 26px); }
+  .fd-words{ gap:clamp(5px, 1.4cqh, 14px) clamp(8px, 1vw, 18px); }
+  .fd-word{ font-size:clamp(14px, 3.5cqh, 32px); padding:clamp(4px, 1.3cqh, 14px) 14px; border-radius:12px; }
+  .fd-done{ font-size:clamp(16px, 3.6cqh, 32px); }
 
   /* 11 Bingo */
   .bn-caller{ min-height:clamp(120px, 24vh, 260px); }

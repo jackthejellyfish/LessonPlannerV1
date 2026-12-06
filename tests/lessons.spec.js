@@ -15,7 +15,7 @@ const { test, expect } = require('@playwright/test');
    {prompt, answer} banks and are covered by the error check alone.
 ========================================================= */
 
-const STAGE_COUNT = 32;
+const STAGE_COUNT = 33;
 
 test('every lesson renders every stage with no console errors', async ({ page }) => {
   // About 2.5s a lesson: past the 30s default once there were 12 lessons.

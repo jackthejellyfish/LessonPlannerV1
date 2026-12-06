@@ -507,3 +507,9 @@
   }
   .game-ready-sub{ margin:0; color:#BDF2FF; font-weight:700; font-size:clamp(16px,2.6vh,24px); }
   .game-go-btn{ font-size:clamp(20px,3.4vh,32px); padding:clamp(12px,2vh,20px) clamp(40px,5vw,72px); margin-top:clamp(4px,0.8vh,8px); }
+
+  /* During a game fast clicking selects text and drags pictures, which
+     then swallow the next click (js/classroomGuard.js, 2026-12-06).
+     Team names stay editable. */
+  body.fullscreen-game .stage{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  body.fullscreen-game .stage :is(input, textarea){ user-select:text; -webkit-user-select:text; }

@@ -1280,7 +1280,7 @@ test('Quiz Show: a team buzzes, a wrong answer locks it out, another steals it, 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(31).evaluate((el) => el.click());
+  await page.locator('.step').nth(32).evaluate((el) => el.click());
   await page.click('#quizNewGameBtn');
   await page.click('#quizAddTeamBtn');
   await page.click('#quizStartBtn');
@@ -1322,71 +1322,61 @@ async function openSetup(page, step, prefix) {
   await page.click(`#${prefix}NewGameBtn`);
 }
 
-test('Picture Spinner: the clip spins and lands, a good sentence scores the slice, mystery cards work, and it prints', async ({ page }) => {
-  test.setTimeout(40000);
+test('Picture Spinner: the handout on the board (pictures, language box, steps) and it prints', async ({ page }) => {
   const errors = watchErrors(page);
-  await openSetup(page, 11, 'spin');
-  await page.click('#spinStartBtn');
-  const spin = (src) => page.evaluate(async (s) => { const m = await import('/js/stages/spinner.js'); return new Function('m', `return m.${s}`)(m); }, src);
-  // The lesson's six pictures and two "?" on the wheel.
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(11).evaluate((el) => el.click());
+  // The lesson's six pictures and two "?" on the wheel; nothing to set up.
   await expect(page.locator('#spinWheel .spin-word')).toHaveCount(6);
   await expect(page.locator('#spinWheel .spin-q')).toHaveCount(2);
-  expect((await spin('debugSpinInternals()')).total).toBe(10); // 2 teams x 5 rounds
-  // A real spin: it turns, slows and stops on a slice.
-  await page.click('#spinBeginTurnBtn');
-  await expect.poll(async () => (await spin('debugSpinInternals()')).phase, { timeout: 3000 }).toBe('spinning');
-  await expect.poll(async () => (await spin('debugSpinInternals()')).phase, { timeout: 15000 }).not.toBe('spinning');
-  const landed = await spin('debugSpinInternals()');
-  expect(landed.landed).toBeGreaterThanOrEqual(0);
-  expect(Math.abs(landed.angle)).toBeGreaterThan(300);
-  await page.locator('#spinMissBtn, #spinNextBtn').first().waitFor({ timeout: 4000 });
-  if (await page.locator('#spinMissBtn').isVisible()) await page.click('#spinMissBtn');
-  await expect(page.locator('#spinNextBtn')).toBeVisible({ timeout: 4000 });
-  if (landed.phase === 'mystery' && (await spin('debugSpinInternals()')).phase === 'again') {
-    await page.click('#spinNextBtn');
-  } else {
-    await page.click('#spinNextBtn');
-  }
-  // A picture slice: the card, the example on request, and the points.
-  let d = await spin('debugSpinInternals()');
-  const before = d.scores.slice();
-  const team = d.turns % 2;
-  await spin('debugSpinLand(2)');
-  await expect(page.locator('.spin-card-word')).toBeVisible();
-  await expect(page.locator('#spinSay')).toBeHidden();
-  await page.click('#spinExampleBtn');
-  await expect(page.locator('#spinSay')).toBeVisible();
-  await page.click('#spinGoodBtn');
-  d = await spin('debugSpinInternals()');
-  expect(d.scores[team] - before[team]).toBe(d.golden === 2 ? 10 : 5);
-  // A steal takes 2 from the leader.
-  await page.click('#spinNextBtn');
-  const other = 1 - team;
-  const leaderBefore = (await spin('debugSpinInternals()')).scores[team];
-  await spin("debugSpinLand(3, 'steal')");
-  await expect(page.locator('#spinMysteryCard')).toHaveClass(/flipped/, { timeout: 3000 });
-  d = await spin('debugSpinInternals()');
-  expect(d.scores[team]).toBe(leaderBefore - 2);
-  expect(d.scores[other]).toBe(before[other] + 2);
-  // Spin again keeps the same team.
-  await page.click('#spinNextBtn');
-  const turnsNow = (await spin('debugSpinInternals()')).turns;
-  await spin("debugSpinLand(7, 'again')");
-  await expect(page.locator('#spinNextBtn')).toBeVisible({ timeout: 3000 });
-  await page.click('#spinNextBtn');
-  expect((await spin('debugSpinInternals()')).turns).toBe(turnsNow);
-  expect((await spin('debugSpinInternals()')).phase).toBe('ready');
-  // The print sheet: the title, the wheel and a box per team.
-  const sheet = await spin('spinnerPrintHtml()');
-  expect(sheet).toContain('The Spinner Game');
-  expect((sheet.match(/pa-spin-team"/g) || []).length).toBe(2);
-  await page.click('#spinEndGameBtn');
-  await page.click('#confirmOkBtn');
-  await expect(page.locator('#spinGameOverBanner')).toBeVisible();
+  await expect(page.locator('#spinLanguage .spn-frame b').first()).toBeVisible();
+  await expect(page.locator('#stage12 .act-steps li')).toHaveCount(4);
+  await expect(page.locator('#spinSetup, #spinBeginTurnBtn')).toHaveCount(0);
+  // The wheel fits the page.
+  const fit = await page.evaluate(() => {
+    const w = document.getElementById('spinWheel').getBoundingClientRect();
+    const f = document.querySelector('#stage12 .stage-footer').getBoundingClientRect();
+    return { w: w.width, bottom: w.bottom, footer: f.top };
+  });
+  expect(fit.w).toBeGreaterThan(300);
+  expect(fit.bottom).toBeLessThanOrEqual(fit.footer + 1);
+  // The print sheet: the title, the wheel and a box per player.
+  await page.evaluate(() => { window.print = () => {}; });
+  await page.click('#spinPrintBtn');
+  await expect(page.locator('#printableActivity .pa-spinner')).toHaveCount(1);
+  await expect(page.locator('#printableActivity .pa-spin-team')).toHaveCount(2);
+  await expect(page.locator('#printableActivity .spin-word')).toHaveCount(6);
   expect(errors).toEqual([]);
 });
 
-test('Seal Sumo: each player dashes on their key, a bump into the sea scores 2, fish score, and the floe melts', async ({ page }) => {
+test('Jelly Dance: each player picks a different dancer, and the backup dancers are the others', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openSetup(page, 24, 'dance');
+  await page.click('#danceStartBtn');
+  const dance = () => page.evaluate(async () => (await import('/js/stages/jellydance.js')).debugDanceInternals());
+  await expect(page.locator('#danceChars [data-slot]')).toHaveCount(1);
+  expect((await dance()).dancers).toEqual(['jack']);
+  // Pick Cowboy Squish for player 1.
+  await page.click('#danceChars [data-slot="0"]');
+  await expect(page.locator('#danceCharPop [data-char]')).toHaveCount(8);
+  await page.click('#danceCharPop [data-char="4"]');
+  await expect(page.locator('#danceCharPop')).toBeHidden();
+  await expect(page.locator('#danceChars [data-slot="0"]')).toContainText('Cowboy Squish');
+  // Two players: player 2 can't take player 1's dancer.
+  await page.click('#dancePlayers [data-players="2"]');
+  await expect(page.locator('#danceChars [data-slot]')).toHaveCount(2);
+  await page.click('#danceChars [data-slot="1"]');
+  await expect(page.locator('#danceCharPop [data-char="4"]')).toBeDisabled();
+  await page.click('#danceCharPop [data-char="5"]');
+  const d = await dance();
+  expect(d.dancers).toEqual(['cowboy', 'sir']);
+  expect(d.crowd).toHaveLength(3);
+  for (const c of d.crowd) expect(['cowboy', 'sir']).not.toContain(c);
+  expect(errors).toEqual([]);
+});
+
+test('Seal Sumo: each player dashes on their key, a bump into the sea scores 2, fish score, the edge saves you, and the floe melts', async ({ page }) => {
   test.setTimeout(40000);
   const errors = watchErrors(page);
   await openMulti(page, 29, 'seal', 2);
@@ -1409,13 +1399,67 @@ test('Seal Sumo: each player dashes on their key, a bump into the sea scores 2, 
   // A fish under a seal: +1.
   await seal('debugSealFishUnder(1)');
   await expect.poll(async () => (await seal('debugSealInternals()')).score, { timeout: 3000 }).toBeGreaterThanOrEqual(s0 + 3);
+  // Sliding at the edge with nobody bumping you: the snowbank bounces
+  // you back (2026-12-06, "super hard": no falling in by yourself).
+  await page.waitForTimeout(300);
+  const s1 = (await seal('debugSealInternals()')).score;
+  await seal('debugSealSlideOff(1)');
+  await page.waitForTimeout(900);
+  d = await seal('debugSealInternals()');
+  expect(d.animals[1].falling).toBe(false);
+  expect(Math.hypot(d.animals[1].x, d.animals[1].z)).toBeLessThan(d.floeR);
+  expect(d.score).toBe(s1);
   // The meltdown, then the end of the round.
   await seal('debugSealSkip(23500)');
   await expect.poll(async () => (await seal('debugSealInternals()')).meltdown, { timeout: 3000 }).toBe(true);
-  expect((await seal('debugSealInternals()')).floeR).toBeLessThan(30);
+  expect((await seal('debugSealInternals()')).floeR).toBeLessThan(34);
   await seal('debugSealSkip(10000)');
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 5000 });
   await page.click('#sealNextTeamBtn');
+  expect(errors).toEqual([]);
+});
+
+test('Busy Bees: holding a key flies a bee up, pollen and flowers score, a wasp makes it dizzy, and the honey rush ends the round', async ({ page }) => {
+  test.setTimeout(40000);
+  const errors = watchErrors(page);
+  await openMulti(page, 31, 'bee', 2);
+  const bee = (src) => page.evaluate(async (s) => { const m = await import('/js/stages/bees.js'); return new Function('m', `return m.${s}`)(m); }, src);
+  await expect.poll(async () => (await bee('debugBeeInternals()')).active, { timeout: 4000 }).toBe(true);
+  await bee('debugBeeClear()');
+  let d = await bee('debugBeeInternals()');
+  expect(d.bees.length).toBe(2);
+  expect(d.bees.some((b) => b.bot)).toBe(false);
+  // Holding L flies player 2 up; letting go, it floats down.
+  await page.waitForTimeout(500);
+  const y0 = (await bee('debugBeeInternals()')).bees[1].y;
+  await page.keyboard.down('l');
+  await page.waitForTimeout(450);
+  d = await bee('debugBeeInternals()');
+  expect(d.bees[1].hold).toBe(true);
+  expect(d.bees[1].y).toBeLessThan(y0 - 4);
+  await page.keyboard.up('l');
+  await page.waitForTimeout(500);
+  d = await bee('debugBeeInternals()');
+  expect(d.bees[1].hold).toBe(false);
+  expect(d.bees[1].vy).toBeGreaterThan(0);
+  // Pollen +1, golden pollen +3, a flower +2.
+  const s0 = d.score;
+  await bee("debugBeeItemOn(0, 'pollen')");
+  await expect.poll(async () => (await bee('debugBeeInternals()')).score, { timeout: 2000 }).toBe(s0 + 1);
+  await bee("debugBeeItemOn(0, 'gold')");
+  await expect.poll(async () => (await bee('debugBeeInternals()')).score, { timeout: 2000 }).toBe(s0 + 4);
+  await bee("debugBeeItemOn(1, 'flower')");
+  await expect.poll(async () => (await bee('debugBeeInternals()')).score, { timeout: 2000 }).toBe(s0 + 6);
+  // A wasp: dizzy, and no points lost.
+  await bee("debugBeeItemOn(0, 'wasp')");
+  await expect.poll(async () => (await bee('debugBeeInternals()')).bees[0].dizzy, { timeout: 2000 }).toBeGreaterThan(0);
+  expect((await bee('debugBeeInternals()')).score).toBe(s0 + 6);
+  // The honey rush, then the end of the round.
+  await bee('debugBeeSkip(22500)');
+  await expect.poll(async () => (await bee('debugBeeInternals()')).rush, { timeout: 3000 }).toBe(true);
+  await bee('debugBeeSkip(10000)');
+  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 5000 });
+  await page.click('#beeNextTeamBtn');
   expect(errors).toEqual([]);
 });
 

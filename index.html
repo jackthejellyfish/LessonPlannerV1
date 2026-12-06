@@ -87,6 +87,10 @@
     <link rel="modulepreload" href="js/stages/spinner.js" />
     <link rel="modulepreload" href="js/stages/sealsumo.js" />
     <link rel="modulepreload" href="js/stages/sealadders.js" />
+    <link rel="modulepreload" href="js/stages/bees.js" />
+    <link rel="modulepreload" href="js/pageFit.js" />
+    <link rel="modulepreload" href="js/classroomGuard.js" />
+    <link rel="modulepreload" href="js/danceCharacters.js" />
     <link rel="modulepreload" href="js/seaCharacters.js" />
     <link rel="modulepreload" href="js/content/spinner.js" />
     <link rel="modulepreload" href="js/stages/stage2-rules.js" />
@@ -147,6 +151,7 @@
     <link rel="stylesheet" href="css/spinner.css" />
     <link rel="stylesheet" href="css/sealsumo.css" />
     <link rel="stylesheet" href="css/sealadders.css" />
+    <link rel="stylesheet" href="css/bees.css" />
     <link rel="stylesheet" href="css/victory.css" />
     <link rel="stylesheet" href="css/practice-results.css" />
     <link rel="stylesheet" href="css/big-screen.css" />
@@ -596,53 +601,21 @@
       <section class="stage hidden" id="stage12">
         <h2>Picture Spinner</h2>
         <div class="stage-body">
-          <div id="spinSetup"></div>
-
-          <div id="spinGame" class="hidden pop-game-layout">
-            <div class="pop-sidebar">
-              <ul class="pop-team-list" id="spinTeamList"></ul>
-              <div class="pop-turn-box">
-                <span id="spinTurnBanner"></span>
-                <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="spinResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="spinChangeTeamsBtn" type="button">Change teams</button>
-                </div>
+          <div class="spn-layout">
+            <div class="spn-side">
+              <div class="act-how">
+                <p class="act-eyebrow">How to play</p>
+                <ol class="act-steps">
+                  <li><strong>Work in pairs.</strong> Put a pencil through a paperclip in the middle of the spinner.</li>
+                  <li><strong>Flick</strong> the paperclip. Where does it stop?</li>
+                  <li><strong>Make a sentence</strong> about the picture. Use the words in the box.</li>
+                  <li>A good sentence? Write the <strong>points</strong> in your box. Then swap!</li>
+                </ol>
+                <p class="act-tip">&ldquo;?&rdquo; = free choice: pick any picture!</p>
               </div>
+              <div class="spn-language" id="spinLanguage"></div>
             </div>
-
-            <div class="pop-main">
-              <div id="spinPlayArea" class="spin-play-area idle">
-                <div class="spin-layout">
-                  <div class="spin-wheel-col" id="spinWheelCol">
-                    <div class="spin-wheel-box" id="spinWheelBox">
-                      <div class="spin-wheel" id="spinWheel"></div>
-                      <div class="spin-glow" id="spinGlow"></div>
-                      <div class="spin-clip" id="spinClip">
-                        <svg class="spin-clip-svg" viewBox="0 0 1000 1000" aria-hidden="true">
-                          <path class="spin-clip-shadow" d="M520 506 L520 262 A20 20 0 0 0 480 262 L480 530 A30 30 0 0 0 540 530 L540 232 A40 40 0 0 0 460 232 L460 470" transform="translate(6 8)"/>
-                          <path class="spin-clip-wire" d="M520 506 L520 262 A20 20 0 0 0 480 262 L480 530 A30 30 0 0 0 540 530 L540 232 A40 40 0 0 0 460 232 L460 470"/>
-                          <path class="spin-clip-shine" d="M520 506 L520 262 A20 20 0 0 0 480 262 L480 530 A30 30 0 0 0 540 530 L540 232 A40 40 0 0 0 460 232 L460 470"/>
-                          <polygon class="spin-clip-tip" points="500,150 528,196 472,196"/>
-                        </svg>
-                      </div>
-                      <svg class="spin-pencil-svg" viewBox="0 0 1000 1000" aria-hidden="true"><g class="spin-pencil"><polygon points="500,452 541.6,476 541.6,524 500,548 458.4,524 458.4,476"/><circle cx="500" cy="500" r="27" fill="#F3D4A0"/><circle cx="500" cy="500" r="11" fill="#3A3A46"/></g></svg>
-                    </div>
-                  </div>
-                  <div class="spin-side">
-                    <div class="spin-panel" id="spinPanel" aria-live="polite"></div>
-                    <button class="btn spin-go" id="spinBeginTurnBtn" type="button">SPIN!</button>
-                    <button class="btn btn-primary spin-next hidden" id="spinNextBtn" type="button">Next →</button>
-                  </div>
-                </div>
-                <div class="spin-banner" id="spinBanner" aria-live="assertive"></div>
-                <div class="game-over-banner hidden" id="spinGameOverBanner">
-                  <div class="game-over-title">Game over!</div>
-                  <div class="game-over-winner" id="spinGameOverWinner"></div>
-                </div>
-              </div>
-
-              <button class="btn btn-primary hidden" id="spinPlayAgainBtn" type="button">Play again</button>
-            </div>
+            <div class="spn-wheel" id="spinWheel"></div>
           </div>
         </div>
         <div class="stage-footer">
@@ -1630,6 +1603,12 @@
                   <button type="button" data-players="3">3</button>
                   <button type="button" data-players="4">4</button>
                 </div>
+                <!-- Each player's dancer (2026-12-06), shown between turns only:
+                     a button per player, added by the stage module. -->
+                <div class="game-picker dance-char-picker" id="danceChars" role="group" aria-label="Dancers">
+                  <span class="game-picker-label">Dancers</span>
+                </div>
+                <div class="dance-char-pop hidden" id="danceCharPop" role="dialog" aria-label="Pick a dancer"></div>
                 <div class="game-ready hidden" id="danceReady" role="dialog" aria-label="Get ready">
                   <p class="game-ready-title">Get ready!</p>
                   <p class="game-ready-sub" id="danceReadySub"></p>
@@ -2057,12 +2036,84 @@
           <button class="btn btn-ghost" id="seaBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="seaNextStageBtn" type="button">Next: Quiz Show →</button>
+            <button class="btn btn-primary" id="seaNextStageBtn" type="button">Next: Busy Bees →</button>
           </div>
         </div>
       </section>
 
+      <!-- STAGE 32: BUSY BEES (js/stages/bees.js, css/bees.css) -->
       <section class="stage hidden" id="stage32">
+        <h2>Busy Bees</h2>
+        <div class="stage-body">
+          <div id="beeSetup"></div>
+
+          <div id="beeGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="beeTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="beeTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="beeResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="beeChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="beeTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Points</span
+                    ><span class="pop-hud-num" id="beeScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="beeTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="beePlayArea" class="inv-play-area bee-play-area idle">
+                <canvas id="beeCanvas" class="inv-canvas"></canvas>
+                <p class="game-hint bee-hint hidden" id="beeHint">Hold Space (or hold the board) to fly up</p>
+                <button class="btn btn-primary" id="beeBeginTurnBtn" type="button">Begin turn</button>
+                <!-- How many bees (players) at once, shown between turns only. -->
+                <div class="game-picker" id="beePlayers" role="group" aria-label="How many players">
+                  <span class="game-picker-label">Players</span>
+                  <button type="button" data-players="1">1</button>
+                  <button type="button" data-players="2">2</button>
+                  <button type="button" data-players="3">3</button>
+                  <button type="button" data-players="4">4</button>
+                </div>
+                <div class="game-ready hidden" id="beeReady" role="dialog" aria-label="Get ready">
+                  <p class="game-ready-title">Get ready!</p>
+                  <p class="game-ready-sub" id="beeReadySub"></p>
+                  <button class="btn btn-primary game-go-btn" id="beeGoBtn" type="button">Go!</button>
+                </div>
+                <div class="game-over-banner hidden" id="beeGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="beeGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="beePlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="beeBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="beeNextStageBtn" type="button">Next: Quiz Show →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 33: QUIZ SHOW (js/stages/quizshow.js, css/quizshow.css) -->
+      <section class="stage hidden" id="stage33">
         <h2>Quiz Show</h2>
         <div class="stage-body">
           <div id="quizSetup"></div>

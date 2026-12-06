@@ -15,7 +15,6 @@ const { test, expect } = require('@playwright/test');
 ========================================================= */
 
 const GAMES = [
-  { step: 11, prefix: 'spin' },
   { step: 14, prefix: 'pop' },
   { step: 15, prefix: 'inv' },
   { step: 16, prefix: 'wheel' },
@@ -33,7 +32,8 @@ const GAMES = [
   { step: 28, prefix: 'cake' },
   { step: 29, prefix: 'seal' },
   { step: 30, prefix: 'sea' },
-  { step: 31, prefix: 'quiz' },
+  { step: 31, prefix: 'bee' },
+  { step: 32, prefix: 'quiz' },
 ];
 
 const VIEWPORTS = [
@@ -95,14 +95,14 @@ test('the game footer is slim in every game', async ({ page }) => {
   await expect(page.locator('#compactModeBtn')).toHaveCount(0);
 });
 
-// 32 steps (Frog Feast, Cake Tower, Quiz Show, Picture Spinner, Seal Sumo and Sea Ladders added 2026-12-06): on a normal (non-game) page the last step
+// 33 steps (Frog Feast, Cake Tower, Quiz Show, Picture Spinner, Seal Sumo, Sea Ladders and Busy Bees added 2026-12-06): on a normal (non-game) page the last step
 // must clear the corner buttons at laptop widths too.
 for (const vp of VIEWPORTS) {
   test(`every step is visible beside the corner buttons at ${vp.width}x${vp.height}`, async ({ page }) => {
     await page.setViewportSize(vp);
     await page.goto('/index.html');
     await page.locator('.lesson-card').nth(0).click();
-    for (const stage of [0, 8, 9, 10, 11, 22, 25, 28, 29, 30, 31]) {
+    for (const stage of [0, 8, 9, 10, 11, 22, 25, 28, 29, 30, 31, 32]) {
       await page.locator('.step').nth(stage).evaluate((el) => el.click());
       await page.waitForTimeout(150);
       const r = await page.evaluate(() => {
@@ -116,5 +116,43 @@ for (const vp of VIEWPORTS) {
       expect(r.right, `stage ${stage + 1}: the last step runs under a corner button`).toBeLessThanOrEqual(r.minLeft);
       expect(r.scroll, `stage ${stage + 1}: the step bar scrolls`).toBeLessThanOrEqual(1);
     }
+  });
+}
+
+// The lesson pages fit too (2026-12-06: "Running dictation has overlap on
+// the sentences, same with word search"): on a 1080p board the sixth
+// sentence ran under the footer. Nothing on pages 1-14 may stick out of
+// the page's body at classroom and laptop sizes (js/pageFit.js zooms a
+// page down when its content would; Word search sizes from its box).
+for (const vp of [{ width: 1920, height: 1080 }, { width: 1600, height: 900 }, { width: 1366, height: 768 }, { width: 1280, height: 720 }]) {
+  test(`lesson pages 1-14 fit without clipping at ${vp.width}x${vp.height}`, async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize(vp);
+    await page.goto('/index.html');
+    await page.locator('.lesson-card').nth(0).click();
+    const problems = [];
+    for (let s = 0; s < 14; s++) {
+      await page.locator('.step').nth(s).evaluate((el) => el.click());
+      await page.waitForTimeout(450);
+      const r = await page.evaluate(() => {
+        const st = [...document.querySelectorAll('.stage')].find((x) => !x.classList.contains('hidden'));
+        const body = st.querySelector('.stage-body');
+        const b = body.getBoundingClientRect();
+        let worst = 0, what = '';
+        for (const el of body.querySelectorAll('*')) {
+          if (el.closest('.hidden,[hidden]')) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const e = el.getBoundingClientRect();
+          if (!e.height) continue;
+          const over = Math.max(e.bottom - b.bottom, b.top - e.top);
+          if (over > worst) { worst = over; what = String(el.className || el.tagName).slice(0, 40); }
+        }
+        return { id: st.id, worst: Math.round(worst), what };
+      });
+      // Learn (2) scrolls on purpose; 4px of slack for a focus ring.
+      if (r.id !== 'stage2' && r.worst > 4) problems.push(`${r.id}: ${r.worst}px (${r.what})`);
+    }
+    expect(problems).toEqual([]);
   });
 }

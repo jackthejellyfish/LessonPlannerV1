@@ -179,6 +179,7 @@ function createState(lessonId, muted){
     danceRoundRAF: null,
     danceSong: 0,         // Jelly Dance song up next (0-based); laps move it on, the teacher can pick
     dancePlayers: 1,      // Jelly Dance: how many dance at once (1-4), the teacher's picker; a highway each
+    danceChars: [0, 1, 2, 3], // Jelly Dance: each player's dancer (js/danceCharacters.js), all different
     danceQuestionsAsked: 0, // how far through danceQuestionOrder (one question per player)
     roadTeams: [],
     roadCurrentTeam: 0,
@@ -214,16 +215,6 @@ function createState(lessonId, muted){
     cakeRoundActive: false,
     cakeRoundRAF: null,
     cakePlayers: 1,       // Cake Tower: how many cakes (players) at once, 1-4
-    spinTeams: [],        // Picture Spinner: each team also keeps a `streak` (good sentences in a row)
-    spinTurnsPlayed: 0,
-    spinPhase: 'intro',   // intro | ready | spinning | challenge | mystery | again | result | over
-    spinAngle: 0,         // the paperclip, degrees clockwise from the top
-    spinOmega: 0,         // its speed, degrees a second
-    spinRAF: null,
-    spinGolden: -1,       // this turn's gold (double points) slice
-    spinLanded: -1,
-    spinPending: 0,       // the points a good sentence wins this turn
-    spinMystery: null,
     sealTeams: [],
     sealCurrentTeam: 0,
     sealQuestionOrder: [],
@@ -233,6 +224,15 @@ function createState(lessonId, muted){
     sealRoundActive: false,
     sealRoundRAF: null,
     sealPlayers: 1,       // Seal Sumo: how many seals (players) at once, 1-4
+    beeTeams: [],
+    beeCurrentTeam: 0,
+    beeQuestionOrder: [],
+    beeQuestionsAsked: 0,
+    beeTurnsPlayed: 0,
+    beeScore: 0,
+    beeRoundActive: false,
+    beeRoundRAF: null,
+    beePlayers: 1,        // Busy Bees: how many bees (players) at once, 1-4
     seaTeams: [],         // Sea Ladders: each team also has `char` (its character) and `pos` (its square, 0 = the start)
     seaCurrentTeam: 0,
     seaQuestionOrder: [],

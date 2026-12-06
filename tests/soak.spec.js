@@ -23,7 +23,7 @@ const GAMES = [
   { step: 20, prefix: 'hoop' }, { step: 21, prefix: 'whack' },
   { step: 22, prefix: 'jump' }, { step: 23, prefix: 'zombie' }, { step: 24, prefix: 'dance' },
   { step: 25, prefix: 'road' }, { step: 26, prefix: 'sled' },
-  { step: 27, prefix: 'frog' }, { step: 28, prefix: 'cake' }, { step: 29, prefix: 'seal' }
+  { step: 27, prefix: 'frog' }, { step: 28, prefix: 'cake' }, { step: 29, prefix: 'seal' }, { step: 31, prefix: 'bee' }
 ];
 const TURNS = Number(process.env.SOAK_TURNS || 3);
 
@@ -62,7 +62,7 @@ async function playTurn(page, prefix, { abandon = false } = {}){
   await answerQuestion(page);
   // Whack-a-Jelly (and Balloon Pop with 2+ players) waits on "Get
   // ready!" for the teacher's Go.
-  if(prefix === 'whack' || prefix === 'frog' || prefix === 'cake' || prefix === 'seal') await page.click(`#${prefix}GoBtn`);
+  if(prefix === 'whack' || prefix === 'frog' || prefix === 'cake' || prefix === 'seal' || prefix === 'bee') await page.click(`#${prefix}GoBtn`);
   if(prefix === 'pop' && await page.locator('#popGoBtn').isVisible()) await page.click('#popGoBtn');
   // Star Defender asks "play now or bank it?" after the question.
   const playNow = page.locator('#confirmOverlay:not(.hidden) #confirmOkBtn');

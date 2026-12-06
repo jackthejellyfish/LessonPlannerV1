@@ -35,14 +35,13 @@ import { cancelRoadRound, renderRoadTeamInputs, ensureRoadLayout } from './stage
 import { cancelSledRound, renderSledTeamInputs, ensureSledLayout } from './stages/sledge.js';
 import { cancelFrogRound, renderFrogTeamInputs, ensureFrogLayout } from './stages/frogfeast.js';
 import { cancelCakeRound, renderCakeTeamInputs, ensureCakeLayout } from './stages/caketower.js';
-import { cancelSpinRound, renderSpinTeamInputs, ensureSpinLayout } from './stages/spinner.js';
 import { cancelSealRound, renderSealTeamInputs, ensureSealLayout } from './stages/sealsumo.js';
 import { cancelSeaRound, renderSeaTeamInputs, ensureSeaLayout } from './stages/sealadders.js';
+import { cancelBeeRound, renderBeeTeamInputs, ensureBeeLayout } from './stages/bees.js';
 import { cancelQuizRound, renderQuizTeamInputs, ensureQuizLayout } from './stages/quizshow.js';
 import { stopGameMusic } from './music.js';
 
 export const GAMES = [
-  { stage: 12, prefix: 'spin',      ensureLayout: ensureSpinLayout,      cancelRound: cancelSpinRound,      renderTeamInputs: renderSpinTeamInputs },
   { stage: 15,  prefix: 'pop',       ensureLayout: resizePopCanvas,       cancelRound: cancelPopRound,       renderTeamInputs: renderPopTeamInputs },
   { stage: 16,  prefix: 'inv',       ensureLayout: ensureInvLayout,       cancelRound: cancelInvRound,       renderTeamInputs: renderInvTeamInputs },
   { stage: 17, prefix: 'wheel',     ensureLayout: ensureWheelLayout,     cancelRound: cancelWheelRound,     renderTeamInputs: renderWheelTeamInputs },
@@ -60,7 +59,8 @@ export const GAMES = [
   { stage: 29, prefix: 'cake',      ensureLayout: ensureCakeLayout,      cancelRound: cancelCakeRound,      renderTeamInputs: renderCakeTeamInputs },
   { stage: 30, prefix: 'seal',      ensureLayout: ensureSealLayout,      cancelRound: cancelSealRound,      renderTeamInputs: renderSealTeamInputs },
   { stage: 31, prefix: 'sea',       ensureLayout: ensureSeaLayout,       cancelRound: cancelSeaRound,       renderTeamInputs: renderSeaTeamInputs },
-  { stage: 32, prefix: 'quiz',      ensureLayout: ensureQuizLayout,      cancelRound: cancelQuizRound,      renderTeamInputs: renderQuizTeamInputs }
+  { stage: 32, prefix: 'bee',       ensureLayout: ensureBeeLayout,       cancelRound: cancelBeeRound,       renderTeamInputs: renderBeeTeamInputs },
+  { stage: 33, prefix: 'quiz',      ensureLayout: ensureQuizLayout,      cancelRound: cancelQuizRound,      renderTeamInputs: renderQuizTeamInputs }
 ];
 
 export function gameForStage(num){

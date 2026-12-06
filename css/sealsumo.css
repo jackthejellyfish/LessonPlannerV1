@@ -16,13 +16,6 @@
     clip-path:polygon(0 15%, 22% 50%, 0 85%, 30% 70%, 60% 100%, 100% 55%, 60% 0, 30% 30%);
   }
   .seal-legend-swatch.gold{ background:#FFD84D; filter:drop-shadow(0 0 6px rgba(255,216,77,0.9)); }
-  .seal-legend-swatch.splash{
-    width:30px; height:22px;
-    background:
-      radial-gradient(ellipse at 50% 85%, transparent 7px, #3FB4E8 7.5px 10px, transparent 10.5px),
-      radial-gradient(circle at 30% 30%, #8FDDFF 0 3px, transparent 3.5px),
-      radial-gradient(circle at 70% 20%, #8FDDFF 0 3px, transparent 3.5px);
-  }
 
   #sealPlayArea #sealBeginTurnBtn{
     position:absolute; top:46%; left:50%; transform:translate(-50%,-50%);
