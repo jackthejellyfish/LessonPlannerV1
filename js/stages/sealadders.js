@@ -127,15 +127,58 @@ function drawChest(x, y, s = 1){
   </g>`;
 }
 
+// The board's four rows, bottom to top, each its own part of the sea
+// (2026-12-06: "make the tiles and the actual board more interesting"):
+// two tile colours, a darker edge for the tile's side, and the little
+// things lying on its tiles.
+const ROW_THEMES = [
+  { name: 'Sandy Shallows', a: '#FFE2A8', b: '#FFD48A', edge: '#D9A54E', bits: ['shell', 'starfish', 'pebbles'] },
+  { name: 'Coral Reef',     a: '#FFC2C7', b: '#FFAEB6', edge: '#D9737E', bits: ['coral', 'starfish', 'shell'] },
+  { name: 'Kelp Forest',    a: '#C6EFB8', b: '#B0E39F', edge: '#6FB25A', bits: ['kelp', 'pebbles', 'snail'] },
+  { name: 'The Deep',       a: '#CFC6FF', b: '#BDB2F8', edge: '#7D6FD1', bits: ['glow', 'shell', 'coral'] }
+];
+
+// A small thing on a tile, at (x, y), about 26 units across.
+function tileBit(kind, x, y, n){
+  const flip = n % 2 ? -1 : 1;
+  switch(kind){
+    case 'shell': return `<g transform="translate(${x} ${y}) scale(${flip} 1)"><path d="M-12 6 Q-14 -10 0 -12 Q14 -10 12 6 Z" fill="#FFF3E6" stroke="#B9826A" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 6 L0 -10 M-6 6 L-5 -9 M6 6 L5 -9" stroke="#D9A58C" stroke-width="2" stroke-linecap="round"/></g>`;
+    case 'starfish': return `<path transform="translate(${x} ${y}) rotate(${(n * 37) % 72})" d="M0 -13 L3.5 -4 L13 -4 L5.5 2 L8.5 11 L0 5.5 L-8.5 11 L-5.5 2 L-13 -4 L-3.5 -4 Z" fill="#FF8A5B" stroke="#C4502A" stroke-width="2" stroke-linejoin="round"/>`;
+    case 'pebbles': return `<g transform="translate(${x} ${y})"><ellipse cx="-7" cy="3" rx="7" ry="5" fill="#B9C3CF"/><ellipse cx="6" cy="5" rx="5" ry="3.5" fill="#9AA6B4"/><ellipse cx="2" cy="-4" rx="4" ry="3" fill="#D3DAE2"/></g>`;
+    case 'coral': return `<path transform="translate(${x} ${y + 10}) scale(${flip} 1)" d="M0 0 L0 -12 M0 -8 L-7 -16 M0 -12 L6 -20 M-7 -16 L-8 -22 M6 -20 L10 -24" fill="none" stroke="#FF6F91" stroke-width="5" stroke-linecap="round"/>`;
+    case 'kelp': return `<path transform="translate(${x} ${y + 12}) scale(${flip} 1)" d="M0 0 Q-7 -8 0 -14 Q7 -20 0 -28" fill="none" stroke="#3E9E52" stroke-width="5" stroke-linecap="round"/>`;
+    case 'snail': return `<g transform="translate(${x} ${y}) scale(${flip} 1)"><path d="M-12 7 L12 7 Q14 2 9 1" fill="#F4C27A" stroke="#9A6A2E" stroke-width="2" stroke-linejoin="round"/><circle cx="-2" cy="-1" r="8" fill="#E98A5D" stroke="#9A4A2E" stroke-width="2"/><path d="M-2 -1 m-4 0 a4 4 0 1 0 4 -4" fill="none" stroke="#9A4A2E" stroke-width="1.8"/></g>`;
+    case 'glow': return `<g transform="translate(${x} ${y})"><circle r="9" fill="#FFF7B0" opacity="0.55"/><circle r="4.5" fill="#FFF27A" stroke="#C9A800" stroke-width="1.5"/></g>`;
+  }
+  return '';
+}
+
 export function boardSvg(){
-  const cells = [];
+  const tiles = [], bits = [], nums = [];
   for(let n = 1; n <= FINISH; n++){
     const { x, y } = cellXY(n);
     const r = Math.floor((n - 1) / COLS), c = Math.round((x - LEFT - CELL / 2) / CELL);
-    const cls = n === FINISH ? 'finish' : CHESTS.includes(n) ? 'chest' : (r + c) % 2 ? 'b' : 'a';
-    cells.push(`<rect x="${x - 46}" y="${y - CELL_H / 2 + 4}" width="92" height="${CELL_H - 8}" rx="14" class="sea-cell ${cls}"/>`);
-    if(n !== FINISH) cells.push(`<text x="${x - 30}" y="${y - CELL_H / 2 + 30}" class="sea-num">${n}</text>`);
-    if(CHESTS.includes(n)) cells.push(drawChest(x + 16, y + 30, 0.8));
+    const th = ROW_THEMES[r];
+    const x0 = x - 46, y0 = y - CELL_H / 2 + 4, w = 92, h = CELL_H - 10;
+    const special = n === FINISH ? 'finish' : CHESTS.includes(n) ? 'chest' : '';
+    const face = special === 'finish' ? '#FFD84D' : special === 'chest' ? '#FFE9A8' : (r + c) % 2 ? th.b : th.a;
+    const edge = special === 'finish' ? '#D99A00' : special === 'chest' ? '#D9A54E' : th.edge;
+    // The tile's side (a darker copy, 6 lower), its face, and a shine.
+    tiles.push(`<rect x="${x0}" y="${y0 + 6}" width="${w}" height="${h}" rx="14" fill="${edge}"/>`,
+      `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="14" fill="${face}" class="sea-cell${special ? ' ' + special : ''}"/>`,
+      `<rect x="${x0 + 8}" y="${y0 + 5}" width="${w - 16}" height="9" rx="4.5" fill="#fff" opacity="0.45"/>`);
+    if(special === 'chest') bits.push(drawChest(x + 14, y + 28, 0.85));
+    else if(!special && (n * 7) % 3 !== 0) bits.push(tileBit(th.bits[n % th.bits.length], x + (n % 2 ? 22 : 24), y + 30, n));
+    if(n !== FINISH) nums.push(`<g class="sea-num-badge"><circle cx="${x - 26}" cy="${y0 + 24}" r="17"/><text x="${x - 26}" y="${y0 + 31}" class="sea-num">${n}</text></g>`);
+  }
+  // The route, square to square in number order: a dotted trail.
+  const route = Array.from({ length: FINISH }, (_, k) => cellXY(k + 1));
+  const routeD = `M${START.x + 30} ${START.y} L` + route.map(p => `${p.x} ${p.y}`).join(' L');
+  // Little arrows at the end of each row, where the trail turns up.
+  const turns = [];
+  for(let r = 0; r < ROWS - 1; r++){
+    const a = cellXY((r + 1) * COLS);
+    turns.push(`<path d="M${a.x - 10} ${a.y - CELL_H / 2 + 14} L${a.x} ${a.y - CELL_H / 2} L${a.x + 10} ${a.y - CELL_H / 2 + 14}" class="sea-route-turn"/>`);
   }
   const fin = cellXY(FINISH);
   return `<svg class="sea-board-svg" viewBox="0 0 ${VB_W} ${VB_H}" role="img" aria-label="The Sea Ladders board: 32 squares, bubble lifts up and eels down" xmlns="http://www.w3.org/2000/svg">
@@ -147,13 +190,18 @@ export function boardSvg(){
     <path d="M0 ${VB_H} L0 ${VB_H - 40} Q50 ${VB_H - 70} 100 ${VB_H - 46} L100 ${VB_H}Z" fill="#E8C98A"/>
     ${[[20, 300], [70, 250], [40, 180]].map(([x, y], i) => `<path d="M${x} ${VB_H} Q${x - 14} ${y + 60} ${x + 4} ${y + 30} Q${x + 16} ${y} ${x} ${y - 30}" class="sea-weed w${i}"/>`).join('')}
     <g transform="translate(50 130)"><circle r="14" fill="none" stroke="#7A8794" stroke-width="5"/><path d="M0 14 L0 60 M-20 44 Q0 70 20 44" fill="none" stroke="#7A8794" stroke-width="5" stroke-linecap="round"/></g>
-    ${cells.join('')}
-    ${drawChest(fin.x, fin.y + 6, 1.3)}
-    <text x="${fin.x}" y="${fin.y - 34}" class="sea-finish-label">32</text>
-    <text x="${fin.x}" y="${fin.y + 46}" class="sea-finish-label">TREASURE!</text>
+    ${tiles.join('')}
+    <path d="${routeD}" class="sea-route"/>
+    ${turns.join('')}
+    ${bits.join('')}
+    <rect x="${fin.x - 46}" y="${fin.y - CELL_H / 2 + 4}" width="92" height="${CELL_H - 10}" rx="14" class="sea-finish-ring"/>
+    ${drawChest(fin.x, fin.y + 4, 1.3)}
+    <text x="${fin.x}" y="${fin.y - 30}" class="sea-finish-label">32</text>
+    <text x="${fin.x}" y="${fin.y + 44}" class="sea-finish-label">TREASURE!</text>
     <g class="sea-start"><rect x="8" y="${START.y + 34}" width="84" height="22" rx="8" fill="#FF9F1C" stroke="#1D2430" stroke-width="2.5"/><text x="50" y="${START.y + 50}" class="sea-start-label">START</text></g>
     ${Object.entries(LIFTS).map(([a, b]) => drawLift(Number(a), b)).join('')}
     ${Object.entries(EELS).map(([a, b], k) => drawEel(Number(a), b, k)).join('')}
+    ${nums.join('')}
   </svg>`;
 }
 
@@ -447,6 +495,7 @@ function popBubbles(at){
 function showTurnCard(message = '', kind = ''){
   const t = team();
   el('seaCard').style.cssText = teamColorVars(t.color);
+  el('seaBigDie').style.cssText = teamColorVars(t.color);
   el('seaCardChar').innerHTML = charSvg(t.char);
   el('seaCardName').textContent = t.name;
   el('seaCardLine').textContent = message || `“${t.char.line}”`;
@@ -469,10 +518,20 @@ function updateCardSquare(){
   el('seaCardSquare').textContent = t.pos === 0 ? 'At the start' : `Square ${t.pos} of ${FINISH}`;
 }
 
+// The dice (2026-12-06: "the dice is hard to see"): an SVG face with
+// big pips, beside the character on the card, and a BIG one that
+// tumbles over the middle of the board while it rolls and shows the
+// number it lands on before the character swims.
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function dieFace(n){
+  const pips = PIPS[n].map(k => `<circle cx="${25 + (k % 3) * 25}" cy="${25 + Math.floor(k / 3) * 25}" r="9.5"/>`).join('');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="8" width="92" height="88" rx="20" class="sea-die-side"/><rect x="4" y="4" width="92" height="88" rx="20" class="sea-die-face"/><g class="sea-die-pips" transform="translate(0 -2)">${pips}</g></svg>`;
+}
 function setDie(n){
-  el('seaDie').innerHTML = Array.from({ length: 9 }, (_, k) => `<i class="${PIPS[n].includes(k) ? 'on' : ''}"></i>`).join('');
+  el('seaDie').innerHTML = dieFace(n);
   el('seaDie').dataset.face = String(n);
+  el('seaDie').setAttribute('aria-label', `The dice: ${n}`);
+  el('seaBigDieFace').innerHTML = dieFace(n);
 }
 
 /* =========================================================
@@ -513,18 +572,26 @@ async function roll(forced){
   state.seaPhase = 'rolling';
   showTurnCard('Rolling…');
   startGameMusic('sea');
-  const die = el('seaDie');
-  die.classList.remove('rolling');
-  void die.offsetWidth;
-  die.classList.add('rolling');
+  const die = el('seaDie'), big = el('seaBigDie');
+  el('seaBigDieNum').textContent = '';
+  big.classList.remove('hidden', 'landed', 'leaving');
+  for(const d of [die, big]){ d.classList.remove('rolling'); void d.offsetWidth; d.classList.add('rolling'); }
   const ticker = setInterval(() => { setDie(1 + Math.floor(Math.random() * 6)); beep(700 + Math.random() * 400, 0.025, 'square', 0.03); }, 80);
   await new Promise(r => setTimeout(r, 750));
   clearInterval(ticker);
-  if(state.seaPhase !== 'rolling') return;
+  if(state.seaPhase !== 'rolling'){ big.classList.add('hidden'); return; }
   const n = forced || state.seaForceRoll || 1 + Math.floor(Math.random() * 6);
   setDie(n);
   die.classList.remove('rolling');
+  big.classList.remove('rolling');
+  // The number, big, for the class to read (and count along).
+  el('seaBigDieNum').textContent = `${n}!`;
+  big.classList.add('landed');
   beep(523, 0.1, 'triangle', 0.1);
+  await new Promise(r => setTimeout(r, 750));
+  big.classList.add('leaving');
+  setTimeout(() => big.classList.add('hidden'), 260);
+  if(state.seaPhase !== 'rolling') return;
   await move(n);
 }
 
@@ -629,6 +696,7 @@ export function cancelSeaRound(){
   } else if(state.seaPhase === 'rolling'){
     state.seaPhase = 'roll';
     el('seaDie').classList.remove('rolling');
+    el('seaBigDie').classList.add('hidden');
     showTurnCard('Roll the dice!');
   }
 }

@@ -185,6 +185,30 @@ export const TUNES = {
     bass: 'r . o r . r o .', bassWave: 'triangle', bassPeak: 0.24,
     drums: { kick: [0, 6, 8], block: [3, 11], hat: OFFBEATS }, hatV: 0.4
   },
+  // Word Shake (2026-12-06): a bouncy bubblegum pop.
+  shake: {
+    bpm: 128, root: 64, scale: MAJOR, chords: [1, 6, 4, 5],
+    lead: ['5 . 6 5 3 . 1 .', '6 . 8 6 4 . . .', '5 . 3 . 6 . 5 .', '2 . 4 . 5 . . .'],
+    leadInst: 'pluck', leadWave: 'square', leadPeak: 0.05, leadDur: 0.15,
+    bass: 'r . o . r o . .', bassWave: 'triangle', bassPeak: 0.24,
+    drums: { kick: [0, 8], clap: [4, 12], hat: OFFBEATS }, clapV: 0.4, hatV: 0.45
+  },
+  // Sushi Spell (2026-12-06): a cheerful pentatonic kitchen bounce.
+  sushi: {
+    bpm: 120, root: 62, scale: MAJOR, chords: [1, 4, 6, 5],
+    lead: ['1 . 2 . 3 . 5 .', '6 . 5 . 3 . 2 .', '1 . 2 . 3 5 6 .', '5 . 3 . 2 . . .'],
+    leadInst: 'pluck', leadWave: 'triangle', leadOct: 1, leadPeak: 0.12, leadDur: 0.24,
+    bass: 'r . . r o . r .', bassWave: 'triangle', bassPeak: 0.22,
+    drums: { kick: [0, 8], block: [3, 6, 11, 14], hat: OFFBEATS }, hatV: 0.4
+  },
+  // Deep Sea Spell (2026-12-06): a slow, dreamy underwater waltz-ish loop.
+  deep: {
+    bpm: 100, root: 60, scale: MAJOR, chords: [1, 6, 4, 5],
+    lead: ['3 . . 5 . . 8 .', '6 . . 5 . . 3 .', '4 . . 6 . . 8 .', '7 . . 5 . . . .'],
+    leadInst: 'pluck', leadWave: 'sine', leadOct: 1, leadPeak: 0.14, leadDur: 0.5,
+    bass: 'r . . . o . . .', bassWave: 'sine', bassPeak: 0.3,
+    drums: { kick: [0], block: [6, 10], hat: OFFBEATS }, hatV: 0.3
+  },
   // Quiz Show (2026-12-06): the thinking music, a tick-tock clock under
   // a sly minor tune, while the clock runs.
   quiz: {

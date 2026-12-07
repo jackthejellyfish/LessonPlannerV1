@@ -23,7 +23,8 @@ const GAMES = [
   { step: 20, prefix: 'hoop' }, { step: 21, prefix: 'whack' },
   { step: 22, prefix: 'jump' }, { step: 23, prefix: 'zombie' }, { step: 24, prefix: 'dance' },
   { step: 25, prefix: 'road' }, { step: 26, prefix: 'sled' },
-  { step: 27, prefix: 'frog' }, { step: 28, prefix: 'cake' }, { step: 29, prefix: 'seal' }, { step: 31, prefix: 'bee' }
+  { step: 27, prefix: 'frog' }, { step: 28, prefix: 'cake' }, { step: 29, prefix: 'seal' }, { step: 31, prefix: 'bee' },
+  { step: 32, prefix: 'shake' }, { step: 33, prefix: 'sushi' }, { step: 34, prefix: 'deep' }
 ];
 const TURNS = Number(process.env.SOAK_TURNS || 3);
 
@@ -67,13 +68,18 @@ async function playTurn(page, prefix, { abandon = false } = {}){
   // Star Defender asks "play now or bank it?" after the question.
   const playNow = page.locator('#confirmOverlay:not(.hidden) #confirmOkBtn');
   if(await playNow.isVisible().catch(() => false)) await playNow.click();
-  const canvas = page.locator(`#${prefix}Canvas`);
+  // Word Shake is tiles, not a canvas.
+  const canvas = page.locator(prefix === 'shake' ? '#shakeGrid' : `#${prefix}Canvas`);
+  // Word Shake and the spelling games have long turns (45-75 s): after a
+  // few seconds of play, skip to the end.
+  const SKIP = { shake: ['wordshake', 'debugShakeSkip'], sushi: ['sushi', 'debugSushiSkip'], deep: ['deepsea', 'debugDeepSkip'] };
   const box = await canvas.boundingBox();
   const start = Date.now();
   const keys = ['a', 'd', ' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'w'];
   while(Date.now() - start < 40000){
     if(await page.locator('#popResultOverlay').evaluate(el => !el.classList.contains('hidden'))) break;
     if(abandon && Date.now() - start > 3000) return 'abandoned';
+    if(SKIP[prefix] && Date.now() - start > 5000) await page.evaluate(async ([m, f]) => (await import(`/js/stages/${m}.js`))[f](120000), SKIP[prefix]);
     if(prefix === 'billiards'){
       const cue = await page.evaluate(async () => {
         const m = await import('/js/state.js');

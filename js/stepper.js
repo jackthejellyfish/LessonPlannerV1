@@ -3,7 +3,7 @@ import { goToStage } from './navigation.js';
 
 // Kept SHORT on purpose: with 33 stages the stepper gives each label
 // only ~35-60px, so "Whack!" beats "Whack-a-Monster".
-export const STAGE_LABELS = ["Aim", "Learn", "Controlled", "Guided", "Dictation", "Survey", "Reading", "Dice", "Role-play", "Word search", "Bingo", "Picture Spinner", "Gallery", "Questions", "Balloon Pop", "Star Defender", "Spin Wheel", "Billiards", "Jelly Blaster", "Fruit Ninja", "Football", "Whack!", "Ninja Jump", "Zombie Dash", "Jelly Dance", "Rocket Road", "Jelly Sledge", "Frog Feast", "Cake Tower", "Seal Sumo", "Sea Ladders", "Busy Bees", "Quiz Show"];
+export const STAGE_LABELS = ["Aim", "Learn", "Controlled", "Guided", "Dictation", "Survey", "Reading", "Dice", "Role-play", "Word search", "Bingo", "Picture Spinner", "Gallery", "Questions", "Balloon Pop", "Star Defender", "Spin Wheel", "Billiards", "Jelly Blaster", "Fruit Ninja", "Football", "Whack!", "Ninja Jump", "Zombie Dash", "Jelly Dance", "Rocket Road", "Jelly Sledge", "Frog Feast", "Cake Tower", "Seal Sumo", "Sea Ladders", "Busy Bees", "Word Shake", "Sushi Spell", "Deep Sea Spell", "Quiz Show"];
 
 // The three parts of a lesson, so the bar reads as Teach / Class
 // activities / Team games at a glance (2026-12-06, "the top bar gets

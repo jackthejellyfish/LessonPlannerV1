@@ -38,6 +38,9 @@ import { cancelCakeRound, renderCakeTeamInputs, ensureCakeLayout } from './stage
 import { cancelSealRound, renderSealTeamInputs, ensureSealLayout } from './stages/sealsumo.js';
 import { cancelSeaRound, renderSeaTeamInputs, ensureSeaLayout } from './stages/sealadders.js';
 import { cancelBeeRound, renderBeeTeamInputs, ensureBeeLayout } from './stages/bees.js';
+import { cancelShakeRound, renderShakeTeamInputs, ensureShakeLayout } from './stages/wordshake.js';
+import { cancelSushiRound, renderSushiTeamInputs, ensureSushiLayout } from './stages/sushi.js';
+import { cancelDeepRound, renderDeepTeamInputs, ensureDeepLayout } from './stages/deepsea.js';
 import { cancelQuizRound, renderQuizTeamInputs, ensureQuizLayout } from './stages/quizshow.js';
 import { stopGameMusic } from './music.js';
 
@@ -60,7 +63,10 @@ export const GAMES = [
   { stage: 30, prefix: 'seal',      ensureLayout: ensureSealLayout,      cancelRound: cancelSealRound,      renderTeamInputs: renderSealTeamInputs },
   { stage: 31, prefix: 'sea',       ensureLayout: ensureSeaLayout,       cancelRound: cancelSeaRound,       renderTeamInputs: renderSeaTeamInputs },
   { stage: 32, prefix: 'bee',       ensureLayout: ensureBeeLayout,       cancelRound: cancelBeeRound,       renderTeamInputs: renderBeeTeamInputs },
-  { stage: 33, prefix: 'quiz',      ensureLayout: ensureQuizLayout,      cancelRound: cancelQuizRound,      renderTeamInputs: renderQuizTeamInputs }
+  { stage: 33, prefix: 'shake',     ensureLayout: ensureShakeLayout,     cancelRound: cancelShakeRound,     renderTeamInputs: renderShakeTeamInputs },
+  { stage: 34, prefix: 'sushi',     ensureLayout: ensureSushiLayout,     cancelRound: cancelSushiRound,     renderTeamInputs: renderSushiTeamInputs },
+  { stage: 35, prefix: 'deep',      ensureLayout: ensureDeepLayout,      cancelRound: cancelDeepRound,      renderTeamInputs: renderDeepTeamInputs },
+  { stage: 36, prefix: 'quiz',      ensureLayout: ensureQuizLayout,      cancelRound: cancelQuizRound,      renderTeamInputs: renderQuizTeamInputs }
 ];
 
 export function gameForStage(num){

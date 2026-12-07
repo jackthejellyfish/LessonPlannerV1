@@ -46,13 +46,18 @@ function crossedOff(){
   return map;
 }
 
-function renderWords(){
+// The words crossed off at the last render: only a newly crossed word pops.
+let shownCrossed = new Set();
+function renderWords(animate = true){
   const crossed = crossedOff();
+  const before = shownCrossed;
+  const fresh = (idx) => animate && !before.has(idx);
+  shownCrossed = new Set(crossed.keys());
   // Alphabetical on the board: easy to find a word to copy or cross off.
   const words = state.bingoWords.slice().sort((a, b) => BINGO_CALLS[a].answer.localeCompare(BINGO_CALLS[b].answer));
   document.getElementById('bingoWords').innerHTML = words.map(idx => {
     const n = crossed.get(idx);
-    return `<li class="bn-word${n ? ' crossed' : ''}"${n ? ` style="--ball:${ballColor(n - 1)}"` : ''}>
+    return `<li class="bn-word${n ? ' crossed' : ''}${n && fresh(idx) ? ' pop' : ''}"${n ? ` style="--ball:${ballColor(n - 1)}"` : ''}>
       ${n ? `<span class="bn-word-n">${n}</span>` : ''}<span class="bn-word-text">${escapeHtml(BINGO_CALLS[idx].answer)}</span></li>`;
   }).join('');
 }
@@ -103,7 +108,7 @@ export function renderBingo(){
   if(!state.bingoWords.length || state.bingoWords.some(i => i >= BINGO_CALLS.length)) newGame();
   renderHead();
   renderCaller(false);
-  renderWords();
+  renderWords(false);
 }
 
 document.getElementById('bingoViewTabs').addEventListener('click', (e) => {
@@ -128,7 +133,7 @@ document.getElementById('bingoCallBtn').addEventListener('click', () => {
 document.getElementById('bingoAnswerBtn').addEventListener('click', () => {
   state.bingoAnswer = !state.bingoAnswer;
   renderCaller(false);
-  renderWords();
+  renderWords(false);
 });
 document.getElementById('bingoNewBtn').addEventListener('click', async () => {
   if(state.bingoCalled > 0 && state.bingoCalled < state.bingoOrder.length

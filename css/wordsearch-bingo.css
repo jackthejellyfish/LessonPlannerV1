@@ -137,7 +137,7 @@
   .bn-panel[data-view="words"] .bn-play{ display:none; }
   .bn-panel[data-view="play"] .bn-words-actions{ display:none; }
   .bn-words{
-    list-style:none; margin:0; padding:0; flex:1 1 auto; min-height:0; overflow-y:auto;
+    list-style:none; margin:0; padding:4px; flex:1 1 auto; min-height:0; overflow-x:hidden; overflow-y:auto;
     display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:clamp(8px,1.4vh,14px);
     align-content:start;
   }
@@ -152,7 +152,11 @@
   .bn-panel[data-view="play"] .bn-words{ grid-template-columns:repeat(4, minmax(0, 1fr)); gap:clamp(6px,1vh,10px); }
   .bn-panel[data-view="play"] .bn-word{ min-height:clamp(30px,4.6vh,52px); font-size:clamp(13px,2vh,22px); padding:4px 8px 4px 26px; }
   .bn-panel[data-view="play"] .bn-controls{ margin:clamp(8px,1.4vh,16px) 0; }
-  .bn-word.crossed{ background:color-mix(in srgb, var(--ball) 10%, var(--surface)); border-color:color-mix(in srgb, var(--ball) 55%, var(--line)); color:var(--muted); animation:fd-pop .35s cubic-bezier(.34,1.56,.64,1); }
+  .bn-word.crossed{ background:color-mix(in srgb, var(--ball) 10%, var(--surface)); border-color:color-mix(in srgb, var(--ball) 55%, var(--line)); color:var(--muted); }
+  /* Only the word crossed off just now pops (2026-12-06: every crossed
+     word popped again on each clue, and the pop poked past the list's
+     edge, so a scrollbar flashed up; the list now has room for it). */
+  .bn-word.crossed.pop{ animation:fd-pop .35s cubic-bezier(.34,1.56,.64,1); }
   .bn-word.crossed .bn-word-text{ text-decoration:line-through; text-decoration-thickness:3px; text-decoration-color:var(--ball); }
   .bn-word-n{
     position:absolute; left:6px; top:50%; transform:translateY(-50%);

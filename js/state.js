@@ -241,6 +241,32 @@ function createState(lessonId, muted){
     seaPhase: 'intro',    // intro | question | roll | rolling | moving | done | finishing | over
     seaRAF: null,
     seaForceRoll: 0,      // tests only: the next roll
+    shakeTeams: [],
+    shakeCurrentTeam: 0,
+    shakeQuestionOrder: [],
+    shakeQuestionsAsked: 0,
+    shakeTurnsPlayed: 0,
+    shakeScore: 0,
+    shakeRoundActive: false,
+    shakeRoundRAF: null,
+    sushiTeams: [],
+    sushiCurrentTeam: 0,
+    sushiQuestionOrder: [],
+    sushiQuestionsAsked: 0,
+    sushiTurnsPlayed: 0,
+    sushiScore: 0,
+    sushiRoundActive: false,
+    sushiRoundRAF: null,
+    sushiMode: 'memory',    // Sushi Spell: how the words are given: see | memory | clue
+    deepTeams: [],
+    deepCurrentTeam: 0,
+    deepQuestionOrder: [],
+    deepQuestionsAsked: 0,
+    deepTurnsPlayed: 0,
+    deepScore: 0,
+    deepRoundActive: false,
+    deepRoundRAF: null,
+    deepMode: 'memory',     // Deep Sea Spell: the same
     quizTeams: [],        // Quiz Show: each team also keeps a `streak` (right in a row)
     quizQuestions: [],    // [{ q, ch: { correct, options } }], one per question of the show
     quizIndex: 0,

@@ -135,6 +135,9 @@ const GAMES = [
   { name: 'Cake Tower x4', step: 28, prefix: 'cake', setup: (page) => page.click('#cakePlayers [data-players="4"]') },
   { name: 'Seal Sumo x4',  step: 29, prefix: 'seal', setup: (page) => page.click('#sealPlayers [data-players="4"]') },
   { name: 'Busy Bees x4',  step: 31, prefix: 'bee', setup: (page) => page.click('#beePlayers [data-players="4"]') },
+  { name: 'Word Shake',    step: 32, prefix: 'shake' },
+  { name: 'Sushi Spell',   step: 33, prefix: 'sushi' },
+  { name: 'Deep Sea Spell', step: 34, prefix: 'deep' },
 ];
 
 test.describe('at a 4K classroom-panel resolution', () => {

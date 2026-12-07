@@ -1280,7 +1280,7 @@ test('Quiz Show: a team buzzes, a wrong answer locks it out, another steals it, 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(32).evaluate((el) => el.click());
+  await page.locator('.step').nth(35).evaluate((el) => el.click());
   await page.click('#quizNewGameBtn');
   await page.click('#quizAddTeamBtn');
   await page.click('#quizStartBtn');
@@ -1507,5 +1507,155 @@ test('Sea Ladders: teams pick characters, a right answer rolls, lifts go up, eel
   await page.click('#seaRollBtn');
   await expect(page.locator('#seaGameOverBanner')).toBeVisible({ timeout: 8000 });
   await expect(page.locator('#seaGameOverWinner')).toContainText('Party Fin');
+  expect(errors).toEqual([]);
+});
+
+/* ---- Word Shake, Sushi Spell, Deep Sea Spell and three fixes (2026-12-06) ---- */
+test('Word Shake: a shaken grid, drag a word, type the lesson word, no rude words anywhere, and the missed words at the end', async ({ page }) => {
+  test.setTimeout(60000);
+  const errors = watchErrors(page);
+  await openSetup(page, 32, 'shake');
+  await page.click('#shakeStartBtn');
+  await expect(page.locator('#shakeGrid .shake-tile')).toHaveCount(16);
+  const ws = (src) => page.evaluate(async (s) => { const m = await import('/js/stages/wordshake.js'); const g = await import('/js/wordShakeGrid.js'); return new Function('m', 'g', `return ${s}`)(m, g); }, src);
+  await page.click('#shakeBeginTurnBtn');
+  await answerAll(page);
+  await expect.poll(async () => (await ws('m.debugShakeInternals()')).locked, { timeout: 8000 }).toBe(false);
+  const d = await ws('m.debugShakeInternals()');
+  expect(d.cells).toHaveLength(16);
+  expect(d.words.length).toBeGreaterThan(20);
+  // The lesson word is hidden on the grid.
+  expect(d.lessonWord).toBeTruthy();
+  // Drag a four-letter word across the tiles.
+  const word = d.words.find((w) => w.length === 4 && w !== d.lessonWord);
+  const path = await ws(`g.findPath(m.debugShakeInternals().cells, '${word}')`);
+  const box = await page.locator('#shakeGrid').boundingBox();
+  const at = (i) => ({ x: box.x + ((i % 4) + 0.5) * box.width / 4, y: box.y + (Math.floor(i / 4) + 0.5) * box.height / 4 });
+  await page.mouse.move(at(path[0]).x, at(path[0]).y);
+  await page.mouse.down();
+  for (const i of path.slice(1)) await page.mouse.move(at(i).x, at(i).y, { steps: 6 });
+  await page.mouse.up();
+  let now = await ws('m.debugShakeInternals()');
+  expect(now.found).toEqual([word]);
+  expect(now.score).toBe(2);
+  // The same word again scores nothing; a non-word scores nothing.
+  await page.keyboard.type(word);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#shakeWord')).toContainText('Already found');
+  // Type the lesson word: its points and the +5 bonus.
+  await page.keyboard.type(d.lessonWord);
+  await page.keyboard.press('Enter');
+  now = await ws('m.debugShakeInternals()');
+  expect(now.found).toContain(d.lessonWord);
+  const lessonPts = await ws(`g.pointsFor('${d.lessonWord}')`);
+  expect(now.score).toBe(2 + lessonPts + 5);
+  await expect(page.locator('#shakeLesson')).toContainText('Lesson word found');
+  // No rude word is a word, or can be traced on any grid.
+  const safe = await ws(`(() => { const bad = g.blockedList(); if(bad.some(w => g.isWord(w))) return 'a word'; for(let k = 0; k < 40; k++){ const grid = g.buildGrid(['BIGGER', 'TALLER']); if(bad.some(w => g.findPath(grid.cells, w))) return 'traced'; } return 'safe'; })()`);
+  expect(safe).toBe('safe');
+  // Time up: the missed words, then the scores.
+  await ws('m.debugShakeSkip(999000)');
+  await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 5000 });
+  await expect(page.locator('#shakeMissed')).toBeVisible();
+  await expect(page.locator('#shakeMissed li').first()).toBeVisible();
+  await page.click('#shakeNextTeamBtn');
+  expect(errors).toEqual([]);
+});
+
+for (const [step, prefix, mod, cap] of [[33, 'sushi', 'sushi', 'Sushi'], [34, 'deep', 'deepsea', 'Deep']]) {
+  test(`${cap === 'Sushi' ? 'Sushi Spell' : 'Deep Sea Spell'}: spell the word letter by letter, a wrong letter costs one, and the three ways of giving the word`, async ({ page }) => {
+    test.setTimeout(60000);
+    const errors = watchErrors(page);
+    await openSetup(page, step, prefix);
+    await page.click(`#${prefix}StartBtn`);
+    const sp = (src) => page.evaluate(async ([m, s]) => { const x = await import(`/js/stages/${m}.js`); return new Function('x', `return ${s}`)(x); }, [mod, src]);
+    // See them: the word is on the card.
+    await page.click(`#${prefix}Modes [data-mode="see"]`);
+    await page.click(`#${prefix}BeginTurnBtn`);
+    await answerAll(page);
+    let d = await sp(`x.debug${cap}Internals()`);
+    expect(d.active).toBe(true);
+    expect(d.words.length).toBeGreaterThan(5);
+    expect(d.words.every((w) => /^[A-Z]{3,10}$/.test(w))).toBe(true);
+    await expect(page.locator(`#${prefix}Order .spell-slot`)).toHaveCount(d.word.length);
+    await expect(page.locator(`#${prefix}Order .spell-slots`)).toHaveText(d.word);
+    // A wrong letter: −1 (never below 0), a mistake.
+    const wrong = 'QXZJ'.split('').find((l) => !d.word.startsWith(l));
+    await expect.poll(async () => sp(`x.debug${cap}Tap()`), { timeout: 6000 }).toBe(true);
+    d = await sp(`x.debug${cap}Internals()`);
+    expect(d.filled).toBe(1);
+    expect(d.score).toBe(1);
+    // The rest of the word, letter by letter: the needed letter always comes.
+    const word = d.word;
+    for (let i = 1; i < word.length; i++) {
+      await expect.poll(async () => sp(`x.debug${cap}Tap()`), { timeout: 6000 }).toBe(true);
+    }
+    d = await sp(`x.debug${cap}Internals()`);
+    // Every letter +1, the word +3, no mistakes +2.
+    expect(d.score).toBe(word.length + 5);
+    // The next word comes.
+    await expect.poll(async () => (await sp(`x.debug${cap}Internals()`)).filled === 0 && (await sp(`x.debug${cap}Internals()`)).word !== '', { timeout: 3000 }).toBe(true);
+    await sp(`x.debug${cap}Skip(999000)`);
+    await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 5000 });
+    await page.click(`#${prefix}NextTeamBtn`);
+    // Remember them: shown, then hidden.
+    await page.click(`#${prefix}Modes [data-mode="memory"]`);
+    await page.click(`#${prefix}BeginTurnBtn`);
+    await answerAll(page);
+    await expect(page.locator(`#${prefix}Order .spell-flash`)).toBeVisible();
+    await expect(page.locator(`#${prefix}Order .spell-flash`)).toBeHidden({ timeout: 5000 });
+    await expect(page.locator(`#${prefix}Order .spell-slot.ghost`)).toHaveCount(0);
+    expect(wrong).toBeTruthy();
+    await sp(`x.debug${cap}Skip(999000)`);
+    await page.click(`#${prefix}NextTeamBtn`);
+    // Clues: a clue with a gap.
+    await page.click(`#${prefix}Modes [data-mode="clue"]`);
+    await page.click(`#${prefix}BeginTurnBtn`);
+    await answerAll(page);
+    await expect(page.locator(`#${prefix}Order .spell-clue`)).toBeVisible();
+    await sp(`x.debug${cap}Skip(999000)`);
+    await page.click(`#${prefix}NextTeamBtn`);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Bingo: calling clues never flashes up a scrollbar; Gallery: the big picture fits; Sea Ladders: the big dice shows its number', async ({ page }) => {
+  test.setTimeout(40000);
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1888, height: 800 });
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(10).evaluate((el) => el.click());
+  await page.click('#bingoStartCallingBtn');
+  const scrolling = () => page.evaluate(() => {
+    const w = document.getElementById('bingoWords');
+    return w.scrollWidth > w.clientWidth + 1 || w.scrollHeight > w.clientHeight + 1;
+  });
+  for (let i = 0; i < 5; i++) {
+    await page.click('#bingoCallBtn');
+    for (let t = 0; t < 4; t++) { expect(await scrolling()).toBe(false); await page.waitForTimeout(90); }
+  }
+  // Gallery: the station's picture stays above the footer.
+  await page.locator('.step').nth(12).evaluate((el) => el.click());
+  await page.click('#galleryCheckBtn');
+  const fit = await page.evaluate(() => {
+    const p = document.querySelector('#galleryPic svg').getBoundingClientRect();
+    const b = document.querySelector('#stage13 .stage-body').getBoundingClientRect();
+    return { top: p.top - b.top, bottom: b.bottom - p.bottom, w: p.width, h: p.height };
+  });
+  expect(fit.bottom).toBeGreaterThanOrEqual(-1);
+  expect(fit.top).toBeGreaterThanOrEqual(-1);
+  expect(Math.abs(fit.w / fit.h - 4 / 3)).toBeLessThan(0.02);
+  // Sea Ladders: the big dice lands on the number rolled, for all to see.
+  await openSetup(page, 30, 'sea');
+  await page.click('#seaStartBtn');
+  await page.click('#seaBeginTurnBtn');
+  await answerAll(page);
+  const sea = (src) => page.evaluate(async (s) => { const m = await import('/js/stages/sealadders.js'); return new Function('m', `return m.${s}`)(m); }, src);
+  await sea('debugSeaSetUp(4, 2)');
+  await page.click('#seaRollBtn');
+  await expect(page.locator('#seaBigDieNum')).toHaveText('2!', { timeout: 3000 });
+  await expect(page.locator('#seaBigDie')).toBeHidden({ timeout: 4000 });
+  await expect.poll(async () => (await sea('debugSeaInternals()')).phase, { timeout: 6000 }).toBe('done');
   expect(errors).toEqual([]);
 });

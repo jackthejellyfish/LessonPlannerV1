@@ -22,7 +22,7 @@
    is fitted in CSS instead.
 ========================================================= */
 
-const FIT_STAGES = new Set([5, 6, 7, 8, 9, 11, 12]);
+const FIT_STAGES = new Set([3, 4, 5, 6, 7, 8, 9, 11, 12]);
 const MIN_ZOOM = 0.6;
 
 let current = null;   // the .stage-body being fitted

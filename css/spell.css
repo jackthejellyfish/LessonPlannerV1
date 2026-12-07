@@ -1,0 +1,73 @@
+/* ---- Sushi Spell (Stage 34) and Deep Sea Spell (Stage 35) ----
+   Added 2026-12-06. Both are canvas games (js/spellGame.js, with
+   js/stages/sushi.js and js/stages/deepsea.js); the word to spell is a
+   DOM card over the top of the canvas, changed only when a letter is
+   spelled (so text stays sharp and nothing repaints per frame). */
+
+/* The how-to legend's swatches. */
+.spell-legend{
+  display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:30px; padding:0 6px;
+  font:900 15px/1 var(--font-display); color:#2D2A32;
+}
+.spell-legend.plate{ border-radius:50%; background:#fff; box-shadow:0 0 0 4px #E8475F; }
+.spell-legend.bubble{ border-radius:50%; background:#fff; box-shadow:0 0 0 3px #7FE8FF; color:#0B3E73; }
+.spell-legend.bad{ box-shadow:0 0 0 4px #E8475F; color:#E8475F; }
+.spell-legend.ticket{ border-radius:6px; background:#FFFDF6; border:2px solid #2D2A32; letter-spacing:.06em; }
+.spell-legend.ticket.gold{ background:#FFE680; border-color:#B37A00; color:#8A5A00; }
+
+/* ---- The word card ---- */
+.spell-order{
+  position:absolute; top:clamp(8px, 1.6vh, 18px); left:50%; transform:translateX(-50%); z-index:10;
+  max-width:calc(100% - 24px); pointer-events:none;
+  display:flex; flex-direction:column; align-items:center; gap:clamp(4px, .8vh, 10px);
+  padding:clamp(6px, 1.2vh, 14px) clamp(14px, 2vw, 28px) clamp(10px, 1.6vh, 18px);
+  border-radius:18px; background:#FFFDF6; border:4px solid #2D2A32; box-shadow:0 6px 0 rgba(0,0,0,0.3);
+}
+/* The sushi order ticket: a red band and a torn-paper edge. */
+#sushiOrder{ border-color:#7A2A2A; box-shadow:0 6px 0 #7A2A2A, 0 14px 30px rgba(60,20,10,0.3); background:linear-gradient(#E8475F 0 clamp(22px, 3.6vh, 36px), #FFFDF6 0); }
+#sushiOrder .spell-order-label{ color:#fff; }
+/* The deep-sea treasure map: parchment, a dashed border. */
+#deepOrder{ background:#FFF3D1; border:4px dashed #8A5A1A; box-shadow:0 0 0 4px #FFF3D1, 0 10px 30px rgba(0,20,60,0.5); }
+#deepOrder .spell-order-label{ color:#8A5A1A; }
+.spell-order-label{
+  font:900 clamp(12px, 2vh, 20px)/1 var(--font-display); letter-spacing:.12em; text-transform:uppercase;
+  min-height:clamp(14px, 2.2vh, 22px); display:flex; align-items:center;
+}
+.spell-top{ max-width:min(70vw, 1100px); text-align:center; }
+.spell-clue{ display:block; font-weight:800; font-size:clamp(15px, 2.6vh, 28px); line-height:1.25; color:#2D2A32; }
+.spell-gap{ display:inline-block; width:2.4em; border-bottom:3px solid currentColor; margin:0 .15em; }
+.spell-flash{ display:flex; flex-direction:column; align-items:center; gap:4px; font-weight:800; font-size:clamp(14px, 2.2vh, 22px); color:#C0392B; }
+.spell-flash i{
+  display:block; width:clamp(120px, 16vw, 240px); height:6px; border-radius:3px; background:#C0392B;
+  transform-origin:left center; animation:spellFlash linear forwards;
+}
+@keyframes spellFlash{ to{ transform:scaleX(0); } }
+.spell-slots{ display:flex; gap:clamp(4px, .6vw, 10px); }
+.spell-slot{
+  --w:clamp(34px, min(7.4vh, calc(80vw / var(--n, 8))), 86px);
+  width:var(--w); height:calc(var(--w) * 1.18);
+  display:flex; align-items:center; justify-content:center;
+  border-bottom:5px solid #2D2A32; border-radius:10px 10px 2px 2px;
+  font:900 calc(var(--w) * 0.86)/1 var(--font-display); color:#2D2A32;
+}
+.spell-slot.ghost{ color:#9C93AE; }
+.spell-slot.filled{ background:#DFF7E7; color:#168A4A; border-bottom-color:#168A4A; }
+.spell-slot.next{ border-bottom-color:#FF6FB5; background:rgba(255,111,181,0.12); }
+.spell-order.done .spell-slot{ background:#FFE680; color:#8A5A00; border-bottom-color:#B37A00; }
+.spell-order.done{ animation:spellDone .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes spellDone{ 40%{ transform:translateX(-50%) scale(1.08); } }
+
+/* Begin turn in the middle, the word picker under it (between turns). */
+.spell-play-area .spell-begin{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:23; font-size:clamp(17px,2.6vh,24px); padding:clamp(12px,2vh,18px) clamp(24px,3.4vw,40px);
+  box-shadow:0 6px 0 rgba(0,0,0,0.3);
+}
+.spell-play-area:not(.idle) .spell-begin{ display:none; }
+.spell-play-area .game-picker{ top:calc(50% + clamp(40px, 6vh, 60px)); bottom:auto; }
+.spell-play-area .game-picker button{ padding:0 14px; }
+.game-hint.spell-hint{ top:auto; bottom:2%; }
+.spell-play-area .inv-canvas{ cursor:pointer; touch-action:none; }
+@media (prefers-reduced-motion: reduce){
+  .spell-order, .spell-flash i{ animation:none !important; }
+}

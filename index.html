@@ -88,6 +88,11 @@
     <link rel="modulepreload" href="js/stages/sealsumo.js" />
     <link rel="modulepreload" href="js/stages/sealadders.js" />
     <link rel="modulepreload" href="js/stages/bees.js" />
+    <link rel="modulepreload" href="js/stages/wordshake.js" />
+    <link rel="modulepreload" href="js/wordShakeGrid.js" />
+    <link rel="modulepreload" href="js/spellGame.js" />
+    <link rel="modulepreload" href="js/stages/sushi.js" />
+    <link rel="modulepreload" href="js/stages/deepsea.js" />
     <link rel="modulepreload" href="js/pageFit.js" />
     <link rel="modulepreload" href="js/classroomGuard.js" />
     <link rel="modulepreload" href="js/danceCharacters.js" />
@@ -152,6 +157,8 @@
     <link rel="stylesheet" href="css/sealsumo.css" />
     <link rel="stylesheet" href="css/sealadders.css" />
     <link rel="stylesheet" href="css/bees.css" />
+    <link rel="stylesheet" href="css/wordshake.css" />
+    <link rel="stylesheet" href="css/spell.css" />
     <link rel="stylesheet" href="css/victory.css" />
     <link rel="stylesheet" href="css/practice-results.css" />
     <link rel="stylesheet" href="css/big-screen.css" />
@@ -2008,6 +2015,10 @@
                       <div class="sea-board" id="seaBoard"></div>
                       <div class="sea-tokens" id="seaTokens"></div>
                     </div>
+                    <div class="sea-big-die hidden" id="seaBigDie" aria-hidden="true">
+                      <div class="sea-big-die-face" id="seaBigDieFace"></div>
+                      <span class="sea-big-die-num" id="seaBigDieNum"></span>
+                    </div>
                   </div>
                   <div class="sea-side">
                     <div class="sea-card" id="seaCard" aria-live="polite">
@@ -2107,13 +2118,225 @@
           <button class="btn btn-ghost" id="beeBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="beeNextStageBtn" type="button">Next: Quiz Show →</button>
+            <button class="btn btn-primary" id="beeNextStageBtn" type="button">Next: Word Shake →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 33: QUIZ SHOW (js/stages/quizshow.js, css/quizshow.css) -->
+      <!-- STAGE 33: WORD SHAKE (js/stages/wordshake.js, js/wordShakeGrid.js, css/wordshake.css) -->
       <section class="stage hidden" id="stage33">
+        <h2>Word Shake</h2>
+        <div class="stage-body">
+          <div id="shakeSetup"></div>
+
+          <div id="shakeGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="shakeTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="shakeTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="shakeResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="shakeChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="shakeTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Points</span
+                    ><span class="pop-hud-num" id="shakeScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="shakeTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="shakePlayArea" class="shake-play-area idle">
+                <div class="shake-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="shake-layout">
+                  <div class="shake-tray-col">
+                    <div class="shake-tray" id="shakeTray">
+                      <div class="shake-grid" id="shakeGrid" role="group" aria-label="The letters"></div>
+                      <svg class="shake-path" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><polyline id="shakePathLine" points=""/></svg>
+                    </div>
+                  </div>
+                  <div class="shake-side">
+                    <div class="shake-word" id="shakeWord" aria-live="polite"></div>
+                    <div class="shake-buttons">
+                      <button class="btn btn-ghost" id="shakeClearBtn" type="button">Clear</button>
+                      <button class="btn btn-primary" id="shakeCheckBtn" type="button">Check word ✓</button>
+                    </div>
+                    <p class="shake-lesson hidden" id="shakeLesson"></p>
+                    <div class="shake-found-box">
+                      <p class="shake-found-head">Words found: <b id="shakeCount">0</b></p>
+                      <ul class="shake-found" id="shakeFound"></ul>
+                    </div>
+                    <div class="shake-missed hidden" id="shakeMissed"></div>
+                  </div>
+                </div>
+                <div class="shake-banner hidden" id="shakeBanner"></div>
+                <p class="game-hint shake-hint hidden" id="shakeHint">Drag across touching letters, tap them one by one, or type a word and press Enter</p>
+                <button class="btn btn-primary" id="shakeBeginTurnBtn" type="button">Begin turn</button>
+                <div class="game-over-banner hidden" id="shakeGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="shakeGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="shakePlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="shakeBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="shakeNextStageBtn" type="button">Next: Sushi Spell →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 34: SUSHI SPELL (js/stages/sushi.js, js/spellGame.js, css/spell.css) -->
+      <section class="stage hidden" id="stage34">
+        <h2>Sushi Spell</h2>
+        <div class="stage-body">
+          <div id="sushiSetup"></div>
+
+          <div id="sushiGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="sushiTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="sushiTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="sushiResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="sushiChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="sushiTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Points</span
+                    ><span class="pop-hud-num" id="sushiScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="sushiTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="sushiPlayArea" class="inv-play-area spell-play-area sushi-play-area idle">
+                <canvas id="sushiCanvas" class="inv-canvas"></canvas>
+                <div class="spell-order hidden" id="sushiOrder" aria-live="polite"></div>
+                <p class="game-hint spell-hint hidden" id="sushiHint">Tap the plates in order to spell the word</p>
+                <button class="btn btn-primary spell-begin" id="sushiBeginTurnBtn" type="button">Begin turn</button>
+                <!-- How the words are given (the teacher's choice, between turns only). -->
+                <div class="game-picker" id="sushiModes" role="group" aria-label="How the words are given">
+                  <span class="game-picker-label">Words</span>
+                  <button type="button" data-mode="see">See them</button>
+                  <button type="button" data-mode="memory">Remember them</button>
+                  <button type="button" data-mode="clue">Clues</button>
+                </div>
+                <div class="game-over-banner hidden" id="sushiGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="sushiGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="sushiPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="sushiBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="sushiNextStageBtn" type="button">Next: Deep Sea Spell →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 35: DEEP SEA SPELL (js/stages/deepsea.js, js/spellGame.js, css/spell.css) -->
+      <section class="stage hidden" id="stage35">
+        <h2>Deep Sea Spell</h2>
+        <div class="stage-body">
+          <div id="deepSetup"></div>
+
+          <div id="deepGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="deepTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="deepTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="deepResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="deepChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="deepTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Points</span
+                    ><span class="pop-hud-num" id="deepScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="deepTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="deepPlayArea" class="inv-play-area spell-play-area deep-play-area idle">
+                <canvas id="deepCanvas" class="inv-canvas"></canvas>
+                <div class="spell-order hidden" id="deepOrder" aria-live="polite"></div>
+                <p class="game-hint spell-hint hidden" id="deepHint">Tap the sea creatures in order to spell the word</p>
+                <button class="btn btn-primary spell-begin" id="deepBeginTurnBtn" type="button">Begin turn</button>
+                <!-- How the words are given (the teacher's choice, between turns only). -->
+                <div class="game-picker" id="deepModes" role="group" aria-label="How the words are given">
+                  <span class="game-picker-label">Words</span>
+                  <button type="button" data-mode="see">See them</button>
+                  <button type="button" data-mode="memory">Remember them</button>
+                  <button type="button" data-mode="clue">Clues</button>
+                </div>
+                <div class="game-over-banner hidden" id="deepGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="deepGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="deepPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="deepBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="deepNextStageBtn" type="button">Next: Quiz Show →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 36: QUIZ SHOW (js/stages/quizshow.js, css/quizshow.css) -->
+      <section class="stage hidden" id="stage36">
         <h2>Quiz Show</h2>
         <div class="stage-body">
           <div id="quizSetup"></div>

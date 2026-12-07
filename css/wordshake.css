@@ -1,0 +1,189 @@
+/* ---- Word Shake (Stage 33, added 2026-12-06) ----
+   js/stages/wordshake.js. A candy-coloured word tray on a bubblegum
+   sky: sixteen jelly tiles in a purple tray, the word being made and
+   the words found beside it. Every animation is transform / opacity
+   (the shake, the tumbling tiles, the jumps, the confetti); the
+   drifting blobs behind stop in lite mode. */
+
+.shake-legend{
+  display:inline-flex; align-items:center; justify-content:center; padding:2px 8px; border-radius:8px;
+  background:#FFF1F8; border:2px solid #FF6FB5; border-bottom-width:4px;
+  font:900 14px/1.2 var(--font-display); color:#2D2A32; letter-spacing:.04em;
+}
+.shake-legend.gold{ background:#FFE680; border-color:#E0A800; color:#8A5A00; }
+
+/* ---- The play area: the sky ---- */
+.shake-play-area{
+  position:relative; flex:1; min-height:0; width:100%;
+  border-radius:16px; overflow:hidden;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,0.55) 0 4%, transparent 4.5%),
+    radial-gradient(circle at 88% 80%, rgba(255,255,255,0.4) 0 6%, transparent 6.5%),
+    linear-gradient(160deg, #FFD6EC 0%, #E2D4FF 45%, #C9F1FF 100%);
+  box-shadow:inset 0 0 0 3px #B79CF0;
+}
+body.fullscreen-game .shake-play-area{ height:100%; }
+.shake-sky{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.shake-sky i{
+  position:absolute; border-radius:50%; opacity:.5;
+  animation:shakeDrift 18s ease-in-out infinite alternate;
+}
+.shake-sky i:nth-child(1){ left:4%; top:62%; width:14vh; height:14vh; background:#FFB3D9; }
+.shake-sky i:nth-child(2){ left:38%; top:-6%; width:10vh; height:10vh; background:#FFE38A; animation-duration:22s; }
+.shake-sky i:nth-child(3){ left:78%; top:8%; width:18vh; height:18vh; background:#B9E8FF; animation-duration:26s; }
+.shake-sky i:nth-child(4){ left:58%; top:72%; width:12vh; height:12vh; background:#C8F5C0; animation-duration:20s; }
+.shake-sky i:nth-child(5){ left:22%; top:20%; width:7vh; height:7vh; background:#D9C8FF; animation-duration:16s; }
+.shake-sky i:nth-child(6){ left:92%; top:50%; width:9vh; height:9vh; background:#FFD0A8; animation-duration:24s; }
+@keyframes shakeDrift{ from{ transform:translate(0, 0) scale(1); } to{ transform:translate(4vh, -5vh) scale(1.15); } }
+
+.shake-layout{
+  position:relative; height:100%; min-height:0;
+  display:grid; grid-template-columns:minmax(0, 1fr) clamp(280px, 34vw, 660px);
+  gap:clamp(12px, 2vw, 36px); padding:clamp(10px, 2vh, 26px) clamp(12px, 2vw, 32px);
+}
+
+/* ---- The tray ---- */
+.shake-tray-col{ position:relative; min-width:0; min-height:0; container-type:size; display:flex; align-items:center; justify-content:center; }
+.shake-tray{
+  --tray:min(100cqw, 100cqh);
+  position:relative; width:var(--tray); height:var(--tray);
+  padding:calc(var(--tray) * 0.035); border-radius:calc(var(--tray) * 0.07);
+  background:linear-gradient(160deg, #7A5CF0, #4B33B8);
+  box-shadow:inset 0 calc(var(--tray) * 0.012) 0 rgba(255,255,255,0.35), inset 0 calc(var(--tray) * -0.02) 0 rgba(0,0,0,0.25), 0 calc(var(--tray) * 0.03) 0 #33238A, 0 20px 50px rgba(60,30,140,0.35);
+}
+.shake-tray.shaking{ animation:shakeTray .9s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shakeTray{
+  0%, 100%{ transform:translate(0, 0) rotate(0); }
+  10%{ transform:translate(-2%, 1%) rotate(-3deg); }
+  20%{ transform:translate(2%, -1%) rotate(3deg); }
+  30%{ transform:translate(-2%, 0) rotate(-2.5deg); }
+  40%{ transform:translate(2%, 1%) rotate(2deg); }
+  50%{ transform:translate(-1.5%, -1%) rotate(-1.5deg); }
+  60%{ transform:translate(1%, 0) rotate(1deg); }
+  75%{ transform:translate(-.5%, 0) rotate(-.5deg); }
+}
+.shake-grid{
+  position:relative; z-index:1; width:100%; height:100%;
+  display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(4, 1fr);
+  gap:calc(var(--tray) * 0.025); touch-action:none; user-select:none; -webkit-user-select:none;
+}
+.shake-tile{
+  position:relative; display:flex; align-items:center; justify-content:center;
+  border:0; padding:0; cursor:pointer; border-radius:22%;
+  background:color-mix(in srgb, var(--c) 22%, #fff);
+  box-shadow:inset 0 calc(var(--tray) * -0.016) 0 var(--c), inset 0 calc(var(--tray) * 0.006) 0 rgba(255,255,255,0.9), 0 calc(var(--tray) * 0.008) 0 rgba(0,0,0,0.18);
+  font-family:var(--font-display); font-weight:900; color:#2D2A32;
+  font-size:calc(var(--tray) * 0.12); line-height:1;
+  touch-action:none;
+}
+.shake-tile.qu span{ font-size:.8em; }
+.shake-tile span{ pointer-events:none; transform:translateY(-4%); }
+/* A tile in the chain: full colour, a white ring. */
+.shake-tile.on{
+  background:var(--c); color:#fff;
+  box-shadow:inset 0 calc(var(--tray) * -0.016) 0 rgba(0,0,0,0.22), 0 0 0 calc(var(--tray) * 0.008) #fff, 0 calc(var(--tray) * 0.012) 0 rgba(0,0,0,0.2);
+  transform:scale(1.06);
+  text-shadow:0 2px 0 rgba(0,0,0,0.25);
+}
+.shake-tile.last{ z-index:2; }
+/* The shake: every tile tumbles in from above and lands with a squash. */
+.shake-tile.drop{ animation:shakeDrop .62s cubic-bezier(.3,1.4,.5,1) both; animation-delay:var(--d, 0ms); }
+@keyframes shakeDrop{
+  0%{ transform:translateY(-130%) rotate(var(--r, 30deg)) scale(.7); opacity:0; }
+  60%{ transform:translateY(6%) rotate(0) scale(1.05, .9); opacity:1; }
+  80%{ transform:translateY(-3%) scale(.97, 1.04); }
+  100%{ transform:none; opacity:1; }
+}
+.shake-play-area.idle:not(.over) .shake-tile{ color:color-mix(in srgb, var(--c) 70%, #2D2A32); }
+.shake-play-area.over .shake-grid{ opacity:.75; }
+.shake-path{ position:absolute; inset:calc(var(--tray) * 0.035); z-index:2; width:calc(100% - var(--tray) * 0.07); height:calc(100% - var(--tray) * 0.07); pointer-events:none; overflow:visible; }
+.shake-path polyline{ fill:none; stroke:rgba(255,255,255,0.85); stroke-width:16; stroke-linecap:round; stroke-linejoin:round; }
+
+#shakePlayArea #shakeBeginTurnBtn{
+  position:absolute; top:50%; left:calc(50% - clamp(140px, 17vw, 330px)); transform:translate(-50%,-50%);
+  z-index:23; font-size:clamp(17px,2.6vh,26px); padding:clamp(12px,2vh,20px) clamp(24px,3.4vw,44px);
+  box-shadow:0 6px 0 rgba(0,0,0,0.25);
+}
+.shake-play-area:not(.idle) #shakeBeginTurnBtn{ display:none; }
+
+/* Messages over the tray: SHAKE!, GREAT!, LESSON WORD! */
+.shake-banner{
+  position:absolute; left:calc(50% - clamp(140px, 17vw, 330px)); top:44%; z-index:20; pointer-events:none;
+  transform:translate(-50%, -50%); white-space:nowrap;
+  padding:.15em .7em; border-radius:999px;
+  font-family:var(--font-display); font-weight:900; font-size:clamp(28px, 6.5vh, 72px);
+  color:#fff; background:#FF6FB5; box-shadow:0 8px 0 #C93C86, 0 16px 40px rgba(0,0,0,0.25);
+  text-shadow:0 3px 0 rgba(0,0,0,0.2);
+}
+.shake-banner.gold{ background:linear-gradient(180deg, #FFE36B, #FFB020); color:#5A3A00; box-shadow:0 8px 0 #B37A00, 0 16px 40px rgba(0,0,0,0.25); text-shadow:none; }
+.shake-banner.bad{ background:#E8475F; box-shadow:0 8px 0 #A12A3C; font-size:clamp(16px, 3vh, 28px); white-space:normal; max-width:60%; text-align:center; }
+.shake-confetti{ position:absolute; left:50%; top:50%; z-index:19; width:14px; height:9px; border-radius:2px; pointer-events:none; }
+.shake-float{
+  position:absolute; z-index:21; pointer-events:none;
+  font-family:var(--font-display); font-weight:900; font-size:calc(var(--tray) * 0.09);
+  color:#fff; text-shadow:0 3px 0 #C93C86, 0 0 12px rgba(201,60,134,0.6);
+}
+.shake-float.gold{ color:#FFE36B; text-shadow:0 3px 0 #8A5A00, 0 0 14px rgba(255,200,40,0.8); }
+
+/* ---- Beside the tray ---- */
+.shake-side{ min-width:0; min-height:0; display:flex; flex-direction:column; gap:clamp(8px, 1.6vh, 18px); justify-content:center; }
+.shake-word{
+  flex:none; min-height:clamp(64px, 12vh, 130px);
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:clamp(4px, .6vw, 10px);
+  padding:clamp(8px, 1.4vh, 16px); border-radius:22px;
+  background:#fff; border:4px solid #B79CF0; box-shadow:0 6px 0 #B79CF0;
+}
+.shake-word-l{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:1.3em; height:1.45em; padding:0 .12em; border-radius:12px;
+  background:#4B33B8; color:#fff; font:900 clamp(26px, 5.6vh, 60px)/1 var(--font-display);
+}
+.shake-word-hint{ font-weight:800; color:#8A7FB0; font-size:clamp(15px, 2.4vh, 24px); }
+.shake-word.msg{ font:900 clamp(20px, 3.8vh, 40px)/1.15 var(--font-display); text-align:center; color:#4B33B8; }
+.shake-word.msg.good{ color:#168A4A; border-color:#7ED6A0; box-shadow:0 6px 0 #7ED6A0; }
+.shake-word.msg.bad{ color:#C0392B; border-color:#F2A0A8; box-shadow:0 6px 0 #F2A0A8; }
+.shake-word.msg.time{ color:#fff; background:#E8475F; border-color:#A12A3C; box-shadow:0 6px 0 #A12A3C; font-size:clamp(30px, 6vh, 64px); }
+.shake-buttons{ display:flex; gap:12px; flex:none; }
+.shake-buttons .btn{ flex:1; font-size:clamp(15px, 2.3vh, 22px); padding:clamp(10px, 1.6vh, 16px) 12px; }
+.shake-play-area.idle .shake-buttons{ visibility:hidden; }
+.shake-lesson{
+  flex:none; margin:0; padding:clamp(6px, 1vh, 10px) 14px; border-radius:14px;
+  background:#FFF6CC; border:2px dashed #E0A800; color:#6A4A00;
+  font-weight:700; font-size:clamp(14px, 2.1vh, 20px);
+}
+.shake-lesson.got{ border-style:solid; background:#FFE680; }
+.shake-found-box{ flex:0 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; }
+.shake-found-head{ margin:0; font-weight:800; font-size:clamp(14px, 2.1vh, 20px); color:#4B33B8; }
+.shake-found{
+  list-style:none; margin:0; padding:2px; min-height:0; overflow:hidden;
+  display:flex; flex-wrap:wrap; align-content:flex-start; gap:clamp(5px, .8vh, 9px);
+}
+.shake-chip{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 6px 4px 12px; border-radius:999px;
+  background:#fff; border:2px solid #CDBDF7; color:#2D2A32;
+  font:800 clamp(14px, 2.2vh, 22px)/1.2 var(--font-display);
+  animation:shakeChipIn .35s cubic-bezier(.34,1.56,.64,1);
+}
+.shake-chip b{ font-size:.75em; color:#fff; background:#7A5CF0; border-radius:999px; padding:1px 7px; }
+.shake-chip.long{ border-color:#FF6FB5; }
+.shake-chip.long b{ background:#FF6FB5; }
+.shake-chip.lesson{ background:#FFE680; border-color:#E0A800; }
+.shake-chip.lesson b{ background:#E0A800; }
+@keyframes shakeChipIn{ from{ transform:scale(.4); opacity:0; } }
+.shake-missed{
+  flex:none; padding:clamp(8px, 1.4vh, 14px) 14px; border-radius:16px;
+  background:rgba(255,255,255,0.85); border:2px solid #B79CF0;
+}
+.shake-missed-head{ margin:0 0 8px; font-weight:700; color:#4B33B8; font-size:clamp(14px, 2vh, 19px); }
+.shake-missed-list{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.shake-missed-list li{ padding:2px 10px; border-radius:999px; background:#EFE8FF; font:800 clamp(13px, 1.9vh, 18px)/1.3 var(--font-display); color:#4B33B8; }
+.shake-missed-list li.lesson{ background:#FFE680; color:#6A4A00; }
+.game-hint.shake-hint{ top:1.5%; }
+
+@media (max-width:1000px){
+  .shake-layout{ grid-template-columns:minmax(0, 1fr) 260px; }
+}
+body.low-quality .shake-sky i{ animation:none; }
+@media (prefers-reduced-motion: reduce){
+  .shake-play-area *{ animation:none !important; }
+}
