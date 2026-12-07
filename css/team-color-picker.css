@@ -113,3 +113,37 @@
   transform:scale(1.15);
   box-shadow:0 4px 12px color-mix(in srgb, var(--error) 30%, transparent);
 }
+
+/* =========================================================
+   CHARACTERS IN PLACE OF COLOURS (2026-12-07, js/characterPicker.js):
+   the team row's button shows its character; the card shows them all.
+========================================================= */
+.char-rows .team-color-swatch{ display:none; }
+.char-btn{
+  flex:none; width:clamp(48px, 7vh, 72px); height:clamp(48px, 7vh, 72px); padding:2px;
+  border-radius:16px; border:3px solid var(--tc, #888); background:#fff; cursor:pointer;
+  box-shadow:0 3px 0 var(--tc-ink, #555);
+  transition:transform .15s ease;
+}
+.char-btn:hover{ transform:translateY(-2px) rotate(-4deg); }
+.char-btn canvas{ width:100%; height:100%; display:block; }
+.char-pop{
+  position:fixed; z-index:1000; width:min(640px, 94vw);
+  background:#fff; border-radius:20px; padding:14px; box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  border:3px solid var(--primary);
+}
+.char-pop-title{ margin:0 0 10px; font-family:var(--font-display); font-weight:800; font-size:20px; text-align:center; color:var(--ink); }
+.char-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+.char-opt{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:8px 6px; border-radius:14px; cursor:pointer;
+  border:3px solid color-mix(in srgb, var(--tc) 35%, transparent);
+  background:color-mix(in srgb, var(--tc) 8%, #fff);
+  transition:transform .15s ease, border-color .15s ease;
+}
+.char-opt:hover:not(:disabled){ transform:translateY(-3px); border-color:var(--tc); }
+.char-opt.on{ border-color:var(--tc); box-shadow:0 0 0 3px color-mix(in srgb, var(--tc) 30%, transparent); }
+.char-opt:disabled{ opacity:.4; cursor:not-allowed; }
+.char-opt canvas{ width:84px; height:84px; display:block; }
+.char-name{ font-weight:800; font-size:14px; color:var(--tc-ink, #333); text-align:center; line-height:1.15; }
+.char-taken{ position:absolute; top:6px; right:6px; font-size:11px; font-weight:800; background:#333; color:#fff; padding:1px 6px; border-radius:8px; }

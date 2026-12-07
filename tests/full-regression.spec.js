@@ -406,6 +406,34 @@ test('role-play: the model conversation uncovers line by line; four role cards p
   await expect(page.locator('#stage10')).toBeVisible();
 });
 
+// 2026-12-07 ("role play printable cards are overlapping at the bottom"):
+// every lesson's four cards fit their quarter of the page, as printed.
+test('role-play cards: nothing runs off the bottom of a card, in any lesson', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/index.html');
+  const lessons = await page.locator('.lesson-card').count();
+  for (let i = 0; i < lessons; i++) {
+    await page.goto('/index.html');
+    await page.locator('.lesson-card').nth(i).click();
+    await page.locator('.step').nth(8).evaluate((el) => el.click());
+    await page.evaluate(() => { window.print = () => {}; });
+    await page.click('#rpPrintBtn');
+    // Print layout at the A4 page's width inside its 8 mm margins (the
+    // emulated print lays out at the window's width, not the paper's).
+    await page.setViewportSize({ width: 733, height: 1060 });
+    await page.emulateMedia({ media: 'print' });
+    const over = await page.evaluate(() => [...document.querySelectorAll('#printableActivity .pa-rp-card')].map((c) => {
+      const last = c.querySelector('.pa-rp-together').getBoundingClientRect();
+      const box = c.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(c).paddingBottom);
+      return Math.round(last.bottom - (box.bottom - pad));
+    }));
+    await page.emulateMedia({ media: 'screen' });
+    expect(over.length, `lesson ${i + 1}`).toBe(4);
+    for (const o of over) expect(o, `lesson ${i + 1}: "Together" runs ${o}px past the card`).toBeLessThanOrEqual(0);
+  }
+});
+
 // Stages 10 and 11 (added 2026-12-05): Word search and Bingo.
 test('word search: drag across a word or tap its ends; the printout is the same puzzle', async ({ page }) => {
   await page.goto('/index.html');

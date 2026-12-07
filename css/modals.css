@@ -187,6 +187,19 @@
     line-height:1.25; margin-bottom:clamp(22px,4.5vh,48px); color:var(--ink);
     text-wrap:balance;
   }
+  /* A picture of what the question names (2026-12-07, js/questionPictures.js):
+     above the question, in the Gallery walk's style; the question text
+     steps down a size to make room. */
+  .modal-question .modal-q-pic{
+    align-self:center; height:clamp(110px, 25vh, 250px); aspect-ratio:4 / 3;
+    margin:0 auto clamp(10px,2vh,20px); border-radius:16px; overflow:hidden;
+    box-shadow:0 4px 14px rgba(20,30,50,0.16);
+    animation: modalPicIn 0.35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .modal-question .modal-q-pic svg{ display:block; width:100%; height:100%; }
+  @keyframes modalPicIn{ 0%{ transform:scale(0.85); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
+  .modal-question:has(.mc-choices) .modal-q-pic{ height:clamp(96px, 19vh, 220px); }
+  .modal-question:has(.modal-q-pic) .modal-q-text{ font-size:clamp(26px, min(6vh, 4vw), 72px); margin-bottom:clamp(16px,3.2vh,36px); }
   .modal-check-row{ display:flex; justify-content:center; }
   .btn-check-answer{ font-size:clamp(19px,2.8vh,26px); padding:clamp(14px,2.2vh,22px) clamp(36px,4vw,60px); }
 
@@ -328,3 +341,64 @@
     background:var(--primary); color:#fff;
     font-family:var(--font-display); font-weight:800; font-size:clamp(15px,2.4vh,24px);
   }
+
+/* =========================================================
+   PRINTABLES (2026-12-07, js/printables.js): every handout of the
+   lesson on one page, over whatever page is showing.
+========================================================= */
+.printables{
+  position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center;
+  background:rgba(14,19,27,0.6); padding:clamp(12px, 3vh, 36px);
+}
+.printables.hidden{ display:none; }
+.prt-panel{
+  width:min(1100px, 100%); max-height:100%; display:flex; flex-direction:column;
+  background:var(--surface); border-radius:var(--radius); box-shadow:0 24px 60px rgba(0,0,0,0.35);
+  overflow:hidden; animation:modalAnswerIn .25s ease;
+}
+.prt-head{
+  display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+  padding:clamp(16px, 3vh, 28px) clamp(18px, 3vw, 36px) clamp(10px, 2vh, 18px);
+  border-bottom:2px solid var(--line);
+}
+.prt-eyebrow{ margin:0; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:.06em; font-size:clamp(12px, 1.6vh, 14px); }
+.prt-title{ margin:2px 0 4px; font-family:var(--font-display); font-weight:800; font-size:clamp(26px, 4.4vh, 42px); color:var(--ink); }
+.prt-sub{ margin:0; color:var(--muted); font-weight:600; font-size:clamp(14px, 1.9vh, 17px); }
+.prt-close{
+  flex:none; width:44px; height:44px; border-radius:50%; border:2px solid var(--line); background:var(--surface);
+  font-size:26px; line-height:1; cursor:pointer; color:var(--ink);
+}
+.prt-close:hover{ border-color:var(--primary); }
+.prt-list{
+  overflow-y:auto; padding:clamp(12px, 2vh, 20px) clamp(18px, 3vw, 36px) clamp(18px, 3vh, 30px);
+  column-width:min(440px, 100%); column-gap:clamp(14px, 2vw, 24px);
+}
+.prt-stage{
+  break-inside:avoid; margin-bottom:clamp(10px, 1.6vh, 16px);
+  border:2px solid var(--line); border-radius:16px; padding:clamp(10px, 1.6vh, 14px) clamp(12px, 1.4vw, 16px);
+}
+.prt-stage-name{
+  display:flex; align-items:center; gap:10px; margin:0 0 6px;
+  font-family:var(--font-display); font-weight:800; font-size:clamp(17px, 2.4vh, 21px); color:var(--ink);
+}
+.prt-num{
+  flex:none; width:30px; height:30px; border-radius:50%; background:var(--primary); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:15px;
+}
+.prt-open{
+  margin-left:auto; border:0; background:none; color:var(--primary); font-weight:800; cursor:pointer;
+  font-size:clamp(13px, 1.7vh, 15px); padding:4px 6px; border-radius:8px;
+}
+.prt-open:hover{ background:color-mix(in srgb, var(--primary) 10%, transparent); }
+.prt-item{ display:flex; align-items:center; gap:12px; padding:8px 0; }
+.prt-item + .prt-item{ border-top:1px dashed var(--line); }
+.prt-item-text{ flex:1; min-width:0; }
+.prt-item-title{ margin:0; font-weight:800; font-size:clamp(15px, 2vh, 18px); color:var(--ink); }
+.prt-pages{
+  margin-left:6px; padding:1px 8px; border-radius:999px; background:var(--bg, #F1F3F5);
+  color:var(--muted); font-size:.8em; font-weight:700; white-space:nowrap;
+}
+.prt-item-what{ margin:2px 0 0; color:var(--muted); font-size:clamp(13px, 1.75vh, 15px); line-height:1.35; }
+.prt-print{ flex:none; display:inline-flex; align-items:center; gap:8px; padding:10px 18px; }
+.prt-print.done{ background:var(--success, #2F9E44); border-color:var(--success, #2F9E44); }
+.printables-toggle svg{ display:block; }

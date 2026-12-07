@@ -198,7 +198,7 @@
   /* Begin Turn lives centered inside the canvas itself — visible only
      while idle (between turns), hidden the instant a round is live. */
   #popPlayArea #popBeginTurnBtn{
-    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    position:absolute; top:50%; left:50%; translate:-50% -50%;
     z-index:23; font-size:clamp(15px,2vh,18px); padding:clamp(10px,1.6vh,16px) clamp(20px,3vw,32px);
   }
   .pop-play-area:not(.idle) #popBeginTurnBtn{ display:none; }

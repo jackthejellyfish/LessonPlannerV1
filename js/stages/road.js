@@ -7,6 +7,7 @@ import { startGameMusic } from '../music.js';
 import { ensureAudio, audioOut, beep, sfxRisingChime, sfxImpact, sfxWhoosh } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
+import { characterRows } from '../characterPicker.js';
 import { ZOMBIE_QUESTIONS, bankOf } from '../content/stage17-zombies.js';
 import { createCanvasResizer } from '../canvasGame.js';
 import { stepParticles, frameFactor, createShakeState, triggerShake, applyShake } from '../canvasEffects.js';
@@ -82,13 +83,31 @@ renderGameIntro('roadSetup', {
   tip: '? boxes: MEGA makes your car giant (smash everything!), ROCKET makes it super fast.'
 });
 
+// Each team picks its car, in place of a colour (2026-12-07, "characters
+// over colours"; js/characterPicker.js). The car's colour is the team's.
+const RACERS = [
+  { id: 'red', name: 'Red Rocket', color: '#E8473C' }, { id: 'blue', name: 'Blue Bolt', color: '#1C64D6' },
+  { id: 'green', name: 'Green Machine', color: '#2F9E44' }, { id: 'sunny', name: 'Sunny Speedster', color: '#F59F00' },
+  { id: 'purple', name: 'Purple Thunder', color: '#8B5CF6' }, { id: 'pink', name: 'Pink Zoom', color: '#E8366F' },
+  { id: 'teal', name: 'Turbo Teal', color: '#0E9594' }, { id: 'midnight', name: 'Midnight Racer', color: '#1E3A8A' }
+];
+const roadCharRows = characterRows({
+  containerId: 'roadTeamInputs', rowColors: roadRowColors, chars: RACERS, title: 'Pick your car!',
+  draw: (ctx, w, h, ch) => {
+    const p = picture('player', ch.color);
+    const k = Math.min(w * 0.92 / p.img.width, h * 0.8 / p.img.height);
+    ctx.drawImage(p.img, (w - p.img.width * k) / 2, (h - p.img.height * k) / 2 + h * 0.04, p.img.width * k, p.img.height * k);
+  }
+});
 export function renderRoadTeamInputs(count){
   renderTeamSetupRows('roadTeamInputs', 'roadAddTeamBtn', count, roadRowColors, renderRoadTeamInputs);
+  roadCharRows.decorate();
 }
 renderRoadTeamInputs(2);
 wireAddTeamButton('roadTeamInputs', 'roadAddTeamBtn', renderRoadTeamInputs);
 
 document.getElementById('roadStartBtn').addEventListener('click', () => {
+  roadCharRows.close();
   state.roadTeams = readTeamsFromSetup('road', roadRowColors);
   state.roadCurrentTeam = 0;
   state.roadTurnsPlayed = 0;

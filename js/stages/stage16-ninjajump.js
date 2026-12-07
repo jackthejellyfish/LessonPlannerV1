@@ -7,6 +7,7 @@ import { startGameMusic } from '../music.js';
 import { beep, sfxImpact, sfxRisingChime } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
+import { characterRows } from '../characterPicker.js';
 import { JUMP_QUESTIONS } from '../content/stage16-ninjajump.js';
 import { createCanvasResizer } from '../canvasGame.js';
 import { showTurnResultModal, finishTeamGame, wireTeamManagementButtons, readTeamsFromSetup, showGameScreen, renderTurnBanner } from '../teamGameFlow.js';
@@ -459,13 +460,32 @@ renderGameIntro('jumpSetup', {
   tip: 'Hold jump for a big leap, tap it for a small hop. Ride the moving platforms and the fans to reach the high ledges! The power-ups move every turn. On a touch board, use the arrow and JUMP buttons.'
 });
 
+// Each team picks its ninja, in place of a colour (2026-12-07, "characters
+// over colours"; js/characterPicker.js). The ninja's colour is the team's.
+const NINJAS = [
+  { id: 'dragon', name: 'Red Dragon', color: '#E01B24' }, { id: 'shadow', name: 'Blue Shadow', color: '#1C64D6' },
+  { id: 'viper', name: 'Green Viper', color: '#2F9E44' }, { id: 'tiger', name: 'Golden Tiger', color: '#F59F00' },
+  { id: 'storm', name: 'Purple Storm', color: '#8B5CF6' }, { id: 'blossom', name: 'Pink Blossom', color: '#E8366F' },
+  { id: 'panther', name: 'Black Panther', color: '#111111' }, { id: 'wave', name: 'Teal Wave', color: '#0E9594' }
+];
+// A ninja standing still, for the picker (drawNinja draws the one in
+// play, so it is swapped out for a moment).
+function drawNinjaThumb(ctx, w, h, ch){
+  const saved = ninja;
+  ninja = { x: 0, y: 0, vx: 0, vy: 0, face: 1, onGround: true, airJumps: 0, squash: 0, flipStart: -1e9, runPhase: 0, blinkUntil: 0 };
+  try { drawNinja(ctx, { s: h * 0.62, ox: w / 2, oy: h * 0.9 }, performance.now(), ch.color); }
+  finally { ninja = saved; }
+}
+const jumpCharRows = characterRows({ containerId: 'jumpTeamInputs', rowColors: jumpRowColors, chars: NINJAS, title: 'Pick your ninja!', draw: drawNinjaThumb });
 export function renderJumpTeamInputs(count){
   renderTeamSetupRows('jumpTeamInputs', 'jumpAddTeamBtn', count, jumpRowColors, renderJumpTeamInputs);
+  jumpCharRows.decorate();
 }
 renderJumpTeamInputs(2);
 wireAddTeamButton('jumpTeamInputs', 'jumpAddTeamBtn', renderJumpTeamInputs);
 
 document.getElementById('jumpStartBtn').addEventListener('click', () => {
+  jumpCharRows.close();
   state.jumpTeams = readTeamsFromSetup('jump', jumpRowColors);
   state.jumpCurrentTeam = 0;
   state.jumpTurnsPlayed = 0;

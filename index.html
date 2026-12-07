@@ -123,6 +123,10 @@
     <link rel="modulepreload" href="js/victory.js" />
     <link rel="modulepreload" href="js/timerRing.js" />
     <link rel="modulepreload" href="js/utils.js" />
+    <link rel="modulepreload" href="js/questionPictures.js" />
+    <link rel="modulepreload" href="js/nameWheel.js" />
+    <link rel="modulepreload" href="js/characterPicker.js" />
+    <link rel="modulepreload" href="js/printables.js" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/lesson-select.css" />
     <link rel="stylesheet" href="css/modals.css" />
@@ -193,6 +197,13 @@
       type="button"
       aria-label="Lite mode: smoother games on a slow PC"
       aria-pressed="false"
+    ></button>
+    <button
+      class="mute-toggle printables-toggle"
+      id="printablesBtn"
+      type="button"
+      aria-label="Printables: every handout for this lesson"
+      title="Printables"
     ></button>
     <button
       class="mute-toggle change-lesson-toggle"
@@ -618,7 +629,7 @@
                   <li><strong>Make a sentence</strong> about the picture. Use the words in the box.</li>
                   <li>A good sentence? Write the <strong>points</strong> in your box. Then swap!</li>
                 </ol>
-                <p class="act-tip">&ldquo;?&rdquo; = free choice: pick any picture!</p>
+                <p class="act-tip">&ldquo;?&rdquo; = free choice: pick any picture, for 6 points!</p>
               </div>
               <div class="spn-language" id="spinLanguage"></div>
             </div>
@@ -906,6 +917,7 @@
         <h2>Spin the Wheel</h2>
         <div class="stage-body">
           <div id="wheelSetup"></div>
+          <div id="wheelNames" class="name-wheel hidden"></div>
 
           <div id="wheelGame" class="hidden pop-game-layout">
             <div class="pop-sidebar">
@@ -2164,12 +2176,12 @@
                   <div class="shake-tray-col">
                     <div class="shake-tray" id="shakeTray">
                       <div class="shake-grid" id="shakeGrid" role="group" aria-label="The letters"></div>
-                      <svg class="shake-path" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><polyline id="shakePathLine" points=""/></svg>
                     </div>
                   </div>
                   <div class="shake-side">
                     <div class="shake-word" id="shakeWord" aria-live="polite"></div>
                     <div class="shake-buttons">
+                      <button class="btn btn-ghost shake-shuffle" id="shakeShuffleBtn" type="button">Shuffle</button>
                       <button class="btn btn-ghost" id="shakeClearBtn" type="button">Clear</button>
                       <button class="btn btn-primary" id="shakeCheckBtn" type="button">Check word ✓</button>
                     </div>
@@ -2182,8 +2194,8 @@
                   </div>
                 </div>
                 <div class="shake-banner hidden" id="shakeBanner"></div>
-                <p class="game-hint shake-hint hidden" id="shakeHint">Drag across touching letters, tap them one by one, or type a word and press Enter</p>
-                <button class="btn btn-primary" id="shakeBeginTurnBtn" type="button">Begin turn</button>
+                <p class="game-hint shake-hint hidden" id="shakeHint">Tap the letters (any letters, in any order), or type a word and press Enter</p>
+                <button class="btn btn-primary" id="shakeBeginTurnBtn" type="button">Shake the letters!</button>
                 <div class="game-over-banner hidden" id="shakeGameOverBanner">
                   <div class="game-over-title">Game over</div>
                   <div class="game-over-winner" id="shakeGameOverWinner"></div>

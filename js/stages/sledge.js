@@ -7,6 +7,8 @@ import { startGameMusic } from '../music.js';
 import { beep, sfxRisingChime, sfxImpact, sfxWhoosh, sfxIncorrect } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
+import { characterRows } from '../characterPicker.js';
+import { DANCE_CHARS, drawOutfit } from '../danceCharacters.js';
 import { ZOMBIE_QUESTIONS, bankOf } from '../content/stage17-zombies.js';
 import { createCanvasResizer } from '../canvasGame.js';
 import { drawGlow } from '../canvasGlow.js';
@@ -91,13 +93,35 @@ renderGameIntro('sledSetup', {
   tip: 'You can\'t draw in the striped boxes. Red springs throw the sledge up high!'
 });
 
+// Each team picks its sledger, in place of a colour (2026-12-07,
+// "characters over colours"): the Jelly Dance crew, each in its own
+// colour and outfit (js/danceCharacters.js); a scarf each to tell them
+// apart at speed. The jelly's colour is the team's.
+const SCARVES = ['#E8473C', '#7B2FBE', '#E8366F', '#1C64D6', '#2F9E44', '#E8473C', '#F59F00', '#0E9594'];
+function sledChar(color){
+  const k = Math.max(0, DANCE_CHARS.findIndex(c => c.color === color));
+  return Object.assign({ scarf: SCARVES[k] }, DANCE_CHARS[k]);
+}
+const sledCharRows = characterRows({
+  containerId: 'sledTeamInputs', rowColors: sledRowColors, chars: DANCE_CHARS, title: 'Pick your sledger!',
+  draw: (ctx, w, h, ch) => {
+    const k = w / 9;
+    ctx.save();
+    ctx.translate(w * 0.56, h * 0.7);
+    ctx.scale(k, k);
+    drawSledge(ctx, 0, 0, 0, ch.color, 0, false, 1.2);
+    ctx.restore();
+  }
+});
 export function renderSledTeamInputs(count){
   renderTeamSetupRows('sledTeamInputs', 'sledAddTeamBtn', count, sledRowColors, renderSledTeamInputs);
+  sledCharRows.decorate();
 }
 renderSledTeamInputs(2);
 wireAddTeamButton('sledTeamInputs', 'sledAddTeamBtn', renderSledTeamInputs);
 
 document.getElementById('sledStartBtn').addEventListener('click', () => {
+  sledCharRows.close();
   state.sledTeams = readTeamsFromSetup('sled', sledRowColors);
   state.sledCurrentTeam = 0;
   state.sledTurnsPlayed = 0;
@@ -852,18 +876,21 @@ function drawLevelStar(ctx, kind, x, y, r, now){
 }
 
 // Jack on a wooden sledge with red runners, a scarf in the team colour.
-function drawSledge(ctx, x, y, ang, color, now, flying){
+// `color`: the team's colour, which says which jelly is sledging.
+// `size`: the sledge's radius (SLED_R in the game).
+function drawSledge(ctx, x, y, ang, color, now, flying, size = SLED_R){
+  const ch = sledChar(color);
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(ang);
   // The art is drawn for a sledge of radius 1.2 (smaller since
   // 2026-12-04, so there's more room to draw), lifted so the runners
   // sit on the line.
-  const art = SLED_R / 1.2;
+  const art = size / 1.2;
   ctx.scale(art, art);
   ctx.translate(0, -0.3);
   // Scarf, streaming behind.
-  ctx.strokeStyle = color;
+  ctx.strokeStyle = ch.scarf;
   ctx.lineWidth = 0.7;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -871,7 +898,7 @@ function drawSledge(ctx, x, y, ang, color, now, flying){
   ctx.quadraticCurveTo(-2.6, -1.6 + Math.sin(now / 90) * 0.5, -4, -1 + Math.sin(now / 110) * 0.6);
   ctx.stroke();
   // Tentacles: two holding the rope at the front, two tucked in.
-  ctx.strokeStyle = JACK_TENTACLE;
+  ctx.strokeStyle = ch.id === 'jack' ? JACK_TENTACLE : ch.color;
   ctx.lineWidth = 0.4;
   ctx.beginPath();
   ctx.moveTo(0.4, -0.6); ctx.quadraticCurveTo(1.6, -0.2, 2.4, 0.2);
@@ -890,7 +917,7 @@ function drawSledge(ctx, x, y, ang, color, now, flying){
   // Jack's bell.
   const r = 1.7;
   const bx = -0.4, by = -1.4;
-  ctx.fillStyle = JACK_BELL;
+  ctx.fillStyle = ch.color;
   ctx.beginPath();
   ctx.moveTo(bx - r, by + r * 0.3);
   ctx.bezierCurveTo(bx - r, by - r * 1.25, bx + r, by - r * 1.25, bx + r, by + r * 0.3);
@@ -899,13 +926,20 @@ function drawSledge(ctx, x, y, ang, color, now, flying){
     ctx.quadraticCurveTo(x1 + r * 0.25, by + r * 0.55, x1, by + r * 0.3);
   }
   ctx.fill();
-  ctx.fillStyle = JACK_LIGHT;
+  ctx.fillStyle = ch.light;
   ctx.beginPath(); ctx.ellipse(bx - r * 0.4, by - r * 0.55, r * 0.28, r * 0.14, -0.55, 0, Math.PI * 2); ctx.fill();
-  // A bobble hat in the team colour.
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.ellipse(bx, by - r * 0.75, r * 0.8, r * 0.38, 0, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath(); ctx.arc(bx, by - r * 1.15, r * 0.22, 0, Math.PI * 2); ctx.fill();
+  // Jack wears a bobble hat to match his scarf; the others, their outfit.
+  if(ch.outfit === 'none'){
+    ctx.fillStyle = ch.scarf;
+    ctx.beginPath(); ctx.ellipse(bx, by - r * 0.75, r * 0.8, r * 0.38, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(bx, by - r * 1.15, r * 0.22, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.save();
+    ctx.translate(bx, by + r * 0.05);
+    drawOutfit(ctx, r, ch.outfit, { sy: 1, arms: 0, rot: 0 }, now);
+    ctx.restore();
+  }
   // Face: a big open smile in the air.
   ctx.fillStyle = '#333B3C';
   ctx.strokeStyle = '#333B3C';

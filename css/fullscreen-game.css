@@ -219,6 +219,13 @@ body.fullscreen-game.low-quality .lite-toggle{ background:var(--primary); color:
 body.fullscreen-game .music-toggle{ display:flex; top:74px; right:74px; }
 body.fullscreen-game .music-toggle.off{ color:var(--muted); }
 
+/* ---- Printables (2026-12-07, js/printables.js) ----
+   Second row, one slot in from Change lesson (beside the music button
+   in a game); not on the lesson picker. */
+.printables-toggle{ top:74px; right:20px; color:var(--ink); }
+body.fullscreen-game .printables-toggle{ top:74px; right:128px; }
+body:has(#lessonSelect:not(.hidden)) .printables-toggle{ display:none; }
+
 /* ---- Laptop-width boards (2026-11-25) ----
    21 steps at their 56px minimum need 1176px, so at 1280-1500px the
    in-game step bar ran on under the corner buttons and the last
@@ -233,6 +240,8 @@ body.fullscreen-game .music-toggle.off{ color:var(--muted); }
   body.fullscreen-game .navhide-toggle{ right:54px; }
   body.fullscreen-game .lite-toggle{ right:96px; }
   body.fullscreen-game .music-toggle{ top:58px; right:54px; }
+  .printables-toggle{ top:58px; right:12px; }
+  body.fullscreen-game .printables-toggle{ top:58px; right:96px; }
   .stepper{ padding-right:142px; padding-left:10px; }
 }
 

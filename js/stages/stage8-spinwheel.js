@@ -1,3 +1,4 @@
+import { initNameWheel } from '../nameWheel.js';
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
 import { shuffle } from '../utils.js';
@@ -62,7 +63,19 @@ renderGameIntro('wheelSetup', {
     'Get it right and you spin the wheel!',
     'You win the points on the slice it lands on. Gold stars are bonus slices!'
   ],
-  tip: 'This is the one game where a wrong answer scores nothing: no spin this time. So take your time and answer carefully.'
+  tip: 'This is the one game where a wrong answer scores nothing: no spin this time. So take your time and answer carefully.',
+  extra: { id: 'wheelNamesBtn', label: 'Pick a name', sub: 'A wheel of your students’ names' }
+});
+
+// The name wheel (2026-12-07): picking students, an option on this
+// stage's menu. js/nameWheel.js.
+initNameWheel('wheelNames', () => {
+  document.getElementById('wheelNames').classList.add('hidden');
+  document.getElementById('wheelSetup').classList.remove('hidden');
+});
+document.getElementById('wheelNamesBtn').addEventListener('click', () => {
+  document.getElementById('wheelSetup').classList.add('hidden');
+  document.getElementById('wheelNames').classList.remove('hidden');
 });
 
 export function renderWheelTeamInputs(count){

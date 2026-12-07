@@ -86,6 +86,7 @@ function questionHeader(prompt, label){
       <div class="modal-q-badge" aria-hidden="true">?</div>
       ${label ? `<p class="modal-q-label">${escapeHtml(label)}</p>` : ''}
       ${parts.kind ? `<p class="modal-q-kind">${escapeHtml(parts.kind)}</p>` : ''}
+      ${parts.pic ? `<div class="modal-q-pic">${parts.pic}</div>` : ''}
       <h3 class="modal-q-text">${parts.html}</h3>
       ${parts.hint ? `<p class="modal-q-hint">${escapeHtml(parts.hint)}</p>` : ''}`;
 }

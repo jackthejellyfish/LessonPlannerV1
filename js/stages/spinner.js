@@ -31,7 +31,9 @@ import { getLesson } from '../lessons.js';
 // (bottom right and top left, as on the paper version).
 const SLICES = 8;
 const SLICE_DEG = 360 / SLICES;
-const POINTS = [1, 3, 5, 2, 3, 1, 4, 2];
+// The "?" slices are worth 6, the most (2026-12-07: "for the ? points
+// in both the example and printout make these 6"; they used to show "?").
+const POINTS = [1, 3, 5, 6, 3, 1, 4, 6];
 const MYSTERY_SLICES = [3, 7];
 // Points boxes on the printed sheet: one per player in a pair.
 const PRINT_PLAYERS = 2;
@@ -69,7 +71,7 @@ function mysteryContent(k){
 }
 function pointsBadge(k){
   const [x, y] = polar(k * SLICE_DEG + SLICE_DEG / 2, 168);
-  const value = MYSTERY_SLICES.includes(k) ? '?' : String(POINTS[k]);
+  const value = String(POINTS[k]);
   return `<g class="spin-pts">
     <circle cx="${f1(x)}" cy="${f1(y)}" r="34"/>
     <text x="${f1(x)}" y="${f1(y + 13)}" text-anchor="middle">${value}</text>
@@ -152,7 +154,7 @@ export function spinnerPrintHtml(){
       ${SPIN.note ? `<div class="pa-spin-note">${escapeHtml(SPIN.note)}</div>` : ''}
       ${ICON}
     </div>
-    <p class="pa-spin-how">Put a pencil through a paperclip in the middle. Flick the paperclip, then make a sentence about the picture. Write your points in your box. “?” = a free choice: any picture!</p>
+    <p class="pa-spin-how">Put a pencil through a paperclip in the middle. Flick the paperclip, then make a sentence about the picture. Write your points in your box. “?” = a free choice: any picture, for 6 points!</p>
     <div class="pa-spin-wheel">${wheelSvg()}</div>
     <div class="pa-spin-teams" style="--n:${PRINT_PLAYERS}">${boxes}</div>
   </div>`;

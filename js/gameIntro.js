@@ -82,7 +82,9 @@ function scoringSlide(scoring, tip){
   `;
 }
 
-export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], tip = '' }){
+// `extra`: an optional third menu button { id, label, sub } (Spin the
+// Wheel's "Pick a name", 2026-12-07); the caller wires its click.
+export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], tip = '', extra = null }){
   const host = document.getElementById(setupId);
   if(!host) return;
 
@@ -106,6 +108,10 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
           <span class="gi-menu-btn-label">How to play</span>
           <span class="gi-menu-btn-sub">Rules and points</span>
         </button>
+        ${extra ? `<button class="gi-menu-btn gi-menu-btn-extra" id="${extra.id}" type="button">
+          <span class="gi-menu-btn-label">${extra.label}</span>
+          <span class="gi-menu-btn-sub">${extra.sub}</span>
+        </button>` : ''}
       </div>
     </section>
 

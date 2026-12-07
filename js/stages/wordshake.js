@@ -1,12 +1,9 @@
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
-import { askTeamQuestion } from '../questionChoices.js';
-import { pickQuestions } from '../questionDeck.js';
 import { beginRounds, gameTurns } from '../gameRounds.js';
 import { beep, sfxRisingChime, sfxIncorrect, sfxTimeUp } from '../audio.js';
 import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
-import { ZOMBIE_QUESTIONS, bankOf } from '../content/stage17-zombies.js';
 import { WORDSEARCH_WORDS } from '../content/wordsearch.js';
 import { showTurnResultModal, finishTeamGame, wireTeamManagementButtons, readTeamsFromSetup, showGameScreen, renderTurnBanner } from '../teamGameFlow.js';
 import { createTimerHud, setTimerFill } from '../hud.js';
@@ -14,8 +11,8 @@ import { isLowQuality, noteFrame } from '../quality.js';
 import { startGameMusic } from '../music.js';
 import { escapeHtml } from '../utils.js';
 import {
-  SIZE, MIN_LEN, LESSON_BONUS, loadDictionary, setExtraWords, buildGrid, findPath, isWord, isCommon,
-  isLessonWord, pointsFor, touching, tileText
+  SIZE, MIN_LEN, LESSON_BONUS, loadDictionary, setExtraWords, buildGrid, tilesFor, shuffleCells, isWord, isCommon,
+  isLessonWord, isBlockedWord, pointsFor, tileText
 } from '../wordShakeGrid.js';
 
 /* =========================================================
@@ -23,28 +20,28 @@ import {
    "Make a wordshake version (make sure to filter bad words): fun
    environment / animations."
 
-   A team's turn: answer a question (right: 15 seconds of bonus time),
-   then the letter tray SHAKES and the tiles tumble into a new 4 x 4
-   grid. The team makes as many words as it can before the time runs
-   out: a word is a chain of touching letters (across, down or
-   diagonal), each tile once, 3 letters or more.
-   - Drag across the letters and let go; or tap them one by one and tap
-     the last one again (or Check); or type the word on the keyboard and
-     press Enter.
+   A team's turn (2026-12-07: "you shouldn't need to answer a question:
+   just purely a review game for spelling ... no need to connect words
+   with lines ... 1 minute timer and an option to shuffle the letters"):
+   the letter tray SHAKES and sixteen tiles tumble in. The team makes as
+   many words as it can in 60 seconds from ANY of the letters, in any
+   order, each tile once, 3 letters or more.
+   - Tap the letters (tap a chosen one again to take it out) and Check;
+     or type the word on the keyboard and press Enter.
+   - Shuffle moves the same letters to new places (new words jump out).
    - Longer words score more: 3 letters 1, 4 = 2, 5 = 3, 6 = 5, 7 = 7,
-     8 = 10. One of the lesson's words is hidden on every grid: +5.
+     8 = 10, more = 12. A lesson word's letters are in every tray: +5.
    - When the time is up, the board shows the best words the team
      missed (common words only), so the class learns some new ones.
 
    The dictionary and the grids are js/wordShakeGrid.js (bad words are
    kept off the board as well as out of the dictionary).
 
-   All DOM: 16 tiles, an SVG line for the chain, and one-off Web
+   All DOM: 16 tiles and one-off Web
    Animations for the effects. A requestAnimationFrame loop runs only
    for the timer, only during a turn.
 ========================================================= */
 const TURN_S = 60;
-const BONUS_S = 15;
 const SHAKE_MS = 1100;
 const TILE_COLORS = ['#FF6FB5', '#FF9F43', '#FFC93C', '#51CF66', '#4DABF7', '#B197FC', '#20C9B5', '#FF7A7A'];
 const PRAISE = { 5: 'GREAT!', 6: 'SUPER!', 7: 'AMAZING!', 8: 'WOW!!!' };
@@ -60,17 +57,17 @@ renderGameIntro('shakeSetup', {
   prefix: 'shake',
   title: 'Word Shake',
   steps: [
-    'Answer a question. Right? You get 15 seconds of BONUS time!',
-    'SHAKE! Sixteen letters tumble into the tray. Make words from letters that TOUCH: across, down or corner to corner.',
-    'Drag across the letters and let go, tap them one by one, or type the word. Find as many words as you can!'
+    'SHAKE! Sixteen letters tumble into the tray. You have ONE MINUTE.',
+    'Make words from ANY of the letters, in any order: tap them, or type the word. Each letter once in a word.',
+    'Stuck? SHUFFLE the letters to see new words. Find as many words as you can!'
   ],
   scoring: [
     { swatch: '<span class="shake-legend">CAT</span>', label: '3 letters', points: '+1' },
     { swatch: '<span class="shake-legend">TREE</span>', label: '4 letters', points: '+2' },
     { swatch: '<span class="shake-legend">HOUSE</span>', label: '5 letters (6: +5, 7: +7, 8: +10)', points: '+3', tone: 'bonus' },
-    { swatch: '<span class="shake-legend gold">★</span>', label: 'The hidden lesson word', points: '+5 more', tone: 'bonus' }
+    { swatch: '<span class="shake-legend gold">★</span>', label: 'The lesson word in the letters', points: '+5 more', tone: 'bonus' }
   ],
-  tip: 'Each letter only once in a word. At the end you’ll see the best words you missed!'
+  tip: 'At the end you’ll see the best words you missed!'
 });
 
 export function renderShakeTeamInputs(count){
@@ -84,8 +81,7 @@ el('shakeStartBtn').addEventListener('click', () => {
   state.shakeTeams = readTeamsFromSetup('shake', shakeRowColors);
   state.shakeCurrentTeam = 0;
   state.shakeTurnsPlayed = 0;
-  state.shakeQuestionOrder = pickQuestions(ZOMBIE_QUESTIONS, beginRounds('shake', state.shakeTeams.length));
-  state.shakeQuestionsAsked = 0;
+  beginRounds('shake', state.shakeTeams.length);
   showGameScreen('shake');
   renderShakeScoreboard();
   renderShakeTurnBanner();
@@ -106,23 +102,13 @@ export function ensureShakeLayout(){
 let grid = null;           // { cells, lessonWord, words }
 let path = [];             // tile indexes, in order
 let found = [];            // words found this turn
-let endAt = 0, bonus = false;
+let endAt = 0;
 let locked = true;
 let shakeTimeout = null;   // the shake before play starts
-
-function nextShakeQuestion(){
-  if(state.shakeQuestionsAsked >= state.shakeQuestionOrder.length){
-    state.shakeQuestionOrder = state.shakeQuestionOrder.concat(pickQuestions(ZOMBIE_QUESTIONS));
-  }
-  const n = state.shakeQuestionsAsked++;
-  return { q: state.shakeQuestionOrder[n], n };
-}
 
 el('shakeBeginTurnBtn').addEventListener('click', async () => {
   const btn = el('shakeBeginTurnBtn');
   btn.disabled = true;
-  const { q, n } = nextShakeQuestion();
-  const right = await askTeamQuestion(q, bankOf(q), n);
   try {
     await loadDictionary();
   } catch(e){
@@ -131,23 +117,22 @@ el('shakeBeginTurnBtn').addEventListener('click', async () => {
     return;
   }
   if(!el('shakeGame') || el('shakeGame').classList.contains('hidden')) return;
-  startShakeRound(right);
+  startShakeRound();
 });
 
-function startShakeRound(right){
+function startShakeRound(){
   cancelShakeRound();
   setExtraWords(WORDSEARCH_WORDS);
   grid = buildGrid(WORDSEARCH_WORDS);
   path = [];
   found = [];
-  bonus = !!right;
   state.shakeScore = 0;
   state.shakeRoundActive = true;
   locked = true;
   el('shakeScoreDisplay').textContent = '0';
   el('shakePlayArea').classList.remove('idle', 'over');
   el('shakeMissed').classList.add('hidden');
-  renderTiles(true);
+  renderTiles('drop');
   renderPath();
   renderWord();
   renderFound();
@@ -155,10 +140,10 @@ function startShakeRound(right){
   el('shakeTray').classList.remove('shaking');
   void el('shakeTray').offsetWidth;
   el('shakeTray').classList.add('shaking');
-  showBanner(bonus ? `SHAKE! +${BONUS_S} seconds bonus time!` : 'SHAKE!', 'go', SHAKE_MS);
+  showBanner('SHAKE!', 'go', SHAKE_MS);
   // A rattle while the tiles tumble.
   for(let k = 0; k < 9; k++) beep(180 + Math.random() * 260, 0.04, 'square', 0.04, k * 0.09);
-  const total = TURN_S + (bonus ? BONUS_S : 0);
+  const total = TURN_S;
   el('shakeTimeDisplay').textContent = String(total);
   setTimerFill(el('shakeTimerFill'), 1);
   shakeTimeout = setTimeout(() => { shakeTimeout = null; beginPlay(total); }, SHAKE_MS);
@@ -186,13 +171,14 @@ function beginPlay(total){
 /* =========================================================
    DRAWING
 ========================================================= */
-function renderTiles(drop){
+// `anim`: 'drop' (the shake: tiles tumble in) or 'hop' (a shuffle).
+function renderTiles(anim){
   const cells = grid ? grid.cells : null;
   el('shakeGrid').innerHTML = Array.from({ length: SIZE * SIZE }, (_, i) => {
     const text = cells ? tileText(cells[i]) : '?';
     const c = TILE_COLORS[(i * 5 + 3) % TILE_COLORS.length];
-    const d = drop ? `--d:${Math.round(i * 38 + Math.random() * 140)}ms;--r:${Math.round((Math.random() - 0.5) * 140)}deg;` : '';
-    return `<button type="button" class="shake-tile${drop ? ' drop' : ''}${text.length > 1 ? ' qu' : ''}" data-i="${i}" style="--c:${c};${d}" aria-label="${text}" tabindex="-1"><span>${text}</span></button>`;
+    const d = anim ? `--d:${Math.round(anim === 'hop' ? i * 14 + Math.random() * 60 : i * 38 + Math.random() * 140)}ms;--r:${Math.round((Math.random() - 0.5) * 140)}deg;` : '';
+    return `<button type="button" class="shake-tile${anim ? ' ' + anim : ''}" data-i="${i}" style="--c:${c};${d}" aria-label="${text}" tabindex="-1"><span>${text}</span></button>`;
   }).join('');
 }
 
@@ -204,7 +190,6 @@ function renderPath(){
     tiles[i].classList.toggle('on', path.includes(i));
     tiles[i].classList.toggle('last', path[path.length - 1] === i);
   }
-  el('shakePathLine').setAttribute('points', path.map(i => `${(i % SIZE) * 100 + 50},${Math.floor(i / SIZE) * 100 + 50}`).join(' '));
 }
 
 const pathWord = () => grid ? path.map(i => grid.cells[i]).join('') : '';
@@ -220,7 +205,7 @@ function renderWord(message, kind){
   box.className = 'shake-word';
   box.innerHTML = w
     ? [...w.toUpperCase()].map(ch => `<span class="shake-word-l">${ch}</span>`).join('')
-    : `<span class="shake-word-hint">${locked ? '' : 'Drag across touching letters'}</span>`;
+    : `<span class="shake-word-hint">${locked ? '' : 'Tap letters to make a word'}</span>`;
 }
 
 function renderFound(){
@@ -237,7 +222,7 @@ function renderLessonLine(){
   line.classList.toggle('got', got);
   line.innerHTML = got
     ? `★ Lesson word found: <b>${escapeHtml(grid.lessonWord.toUpperCase())}</b>`
-    : `★ A lesson word is hidden here: <b>${grid.lessonWord.length} letters</b> (+${LESSON_BONUS})`;
+    : `★ A lesson word is in these letters: <b>${grid.lessonWord.length} letters</b> (+${LESSON_BONUS})`;
 }
 
 let bannerTimer = null;
@@ -307,7 +292,11 @@ function submit(){
   if(locked || !path.length) return;
   const w = pathWord();
   const tiles = path.slice();
-  if(w.length < MIN_LEN){
+  if(isBlockedWord(w)){
+    // Never said back to the class.
+    renderWord('Try another word!', 'bad');
+    nope();
+  } else if(w.length < MIN_LEN){
     renderWord('Too short! 3 letters or more', 'bad');
     nope();
   } else if(found.includes(w)){
@@ -354,53 +343,34 @@ function nope(){
   el('shakeTray').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(9px)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(0)' }], { duration: 300 });
 }
 
-/* ---- Pointer: drag a chain, or tap tile by tile ---- */
-let dragging = false, moved = false;
-function tileAt(e, inner){
-  const r = el('shakeGrid').getBoundingClientRect();
-  const cw = r.width / SIZE, ch = r.height / SIZE;
-  const fx = (e.clientX - r.left) / cw, fy = (e.clientY - r.top) / ch;
-  const c = Math.floor(fx), row = Math.floor(fy);
-  if(c < 0 || c >= SIZE || row < 0 || row >= SIZE) return null;
-  // Moving across, only the middle of a tile counts, so a diagonal
-  // doesn't catch the tiles beside it.
-  if(inner){
-    const dx = fx - c - 0.5, dy = fy - row - 0.5;
-    if(dx * dx + dy * dy > 0.4 * 0.4) return null;
-  }
-  return row * SIZE + c;
-}
-
+/* ---- Tap a tile to add it; tap a chosen tile to take it out ---- */
 el('shakeGrid').addEventListener('pointerdown', (e) => {
   if(locked || !state.shakeRoundActive) return;
-  const i = tileAt(e, false);
-  if(i == null) return;
+  const t = e.target.closest('.shake-tile');
+  if(!t) return;
   e.preventDefault();
-  const last = path[path.length - 1];
-  if(path.length && i === last){ submit(); return; }
-  if(path.length >= 2 && i === path[path.length - 2]){ path.pop(); renderPath(); renderWord(); }
-  else if(path.length && !path.includes(i) && touching(last, i)) addTile(i);
-  else { path = []; addTile(i); }
-  dragging = true;
-  moved = false;
-  try { el('shakeGrid').setPointerCapture(e.pointerId); } catch(err){ /* fine */ }
+  const i = Number(t.dataset.i);
+  const at = path.indexOf(i);
+  if(at >= 0){
+    path.splice(at, 1);
+    beep(330, 0.04, 'triangle', 0.06);
+    renderPath();
+    renderWord();
+  } else addTile(i);
 });
-el('shakeGrid').addEventListener('pointermove', (e) => {
-  if(!dragging || locked) return;
-  const i = tileAt(e, true);
-  if(i == null || !path.length) return;
-  const last = path[path.length - 1];
-  if(i === last) return;
-  if(path.length >= 2 && i === path[path.length - 2]){ path.pop(); moved = true; renderPath(); renderWord(); return; }
-  if(!path.includes(i) && touching(last, i)){ addTile(i); moved = true; }
+
+// Shuffle: the same letters, new places (the word so far is cleared).
+el('shakeShuffleBtn').addEventListener('click', () => {
+  if(locked || !grid) return;
+  grid.cells = shuffleCells(grid.cells);
+  path = [];
+  renderTiles('hop');
+  renderPath();
+  renderWord();
+  for(let k = 0; k < 5; k++) beep(220 + Math.random() * 300, 0.035, 'square', 0.035, k * 0.06);
+  el('shakeTray').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(3deg)' }, { transform: 'rotate(0)' }], { duration: 300 });
+  setTimeout(() => { for(const t of tileEls()) t.classList.remove('hop'); }, 700);
 });
-function endDrag(){
-  if(!dragging) return;
-  dragging = false;
-  if(moved && path.length > 1) submit();
-}
-el('shakeGrid').addEventListener('pointerup', endDrag);
-el('shakeGrid').addEventListener('pointercancel', () => { dragging = false; });
 
 el('shakeCheckBtn').addEventListener('click', () => submit());
 el('shakeClearBtn').addEventListener('click', () => { if(!locked) clearPath(); });
@@ -416,17 +386,8 @@ window.addEventListener('keydown', (e) => {
   if(k === 'Backspace'){ e.preventDefault(); if(path.length){ path.pop(); renderPath(); renderWord(); } return; }
   if(!/^[a-zA-Z]$/.test(k)) return;
   e.preventDefault();
-  let letter = k.toLowerCase();
-  if(letter === 'u' && grid.cells[path[path.length - 1]] === 'qu') return;   // the u of "qu" is on its tile
-  if(letter === 'q') letter = 'qu';
-  const want = pathWord() + letter;
-  // Keep the chain so far if it still works; otherwise find any chain.
-  const last = path[path.length - 1];
-  const next = path.length
-    ? [...Array(SIZE * SIZE).keys()].find(i => !path.includes(i) && touching(last, i) && grid.cells[i] === letter)
-    : undefined;
-  if(next != null){ addTile(next); return; }
-  const p = findPath(grid.cells, want);
+  const want = pathWord() + k.toLowerCase();
+  const p = tilesFor(grid.cells, want, path);
   if(p){
     path = p.slice(0, -1);
     addTile(p[p.length - 1]);
@@ -473,7 +434,6 @@ export function cancelShakeRound(){
   state.shakeRoundRAF = null;
   clearTimeout(shakeTimeout);
   shakeTimeout = null;
-  dragging = false;
   if(state.shakeRoundActive){
     state.shakeRoundActive = false;
     locked = true;
@@ -492,7 +452,6 @@ function finishShakeRound(){
   el('shakeBanner').classList.add('hidden');
   state.shakeRoundRAF = null;
   locked = true;
-  dragging = false;
   path = [];
   renderPath();
   renderWord('TIME!', 'time');

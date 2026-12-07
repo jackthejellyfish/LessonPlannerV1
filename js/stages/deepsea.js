@@ -20,11 +20,20 @@ import { createSpellGame } from '../spellGame.js';
    backdrop; per frame the bubbles are one stroke, the weed one stroke,
    and each creature a few fills and its letter.
 ========================================================= */
+// A letter popping in at the start of a turn (it.pop runs down to 0;
+// above 1 it is still waiting): 0 -> a little too big -> 1.
+function popScale(it){
+  const k = Math.min(1, Math.max(0, 1 - (it.pop || 0)));
+  if(k <= 0) return 0;
+  return 1 + Math.sin(k * Math.PI) * 0.35 - (1 - k) * (1 - k) * 0.9;
+}
+// Speeds about doubled 2026-12-07 ("make the letters move much quicker";
+// were 8, 6.5, 5.5 and 7).
 const LANES = [
-  { y: 42, dir: 1, speed: 8 },
-  { y: 57, dir: -1, speed: 6.5 },
-  { y: 72, dir: 1, speed: 5.5 },
-  { y: 86, dir: -1, speed: 7 }
+  { y: 42, dir: 1, speed: 15 },
+  { y: 57, dir: -1, speed: 12 },
+  { y: 72, dir: 1, speed: 10.5 },
+  { y: 86, dir: -1, speed: 13 }
 ];
 const GAP = [30, 44];
 const BADGE = 4.6;                   // the letter bubble's radius
@@ -135,10 +144,6 @@ function wordDone(world, api){
   world.coins = 1.2;
   api.puff(world.W / 2, 14, ['#FFD84D', '#FFC21A', '#FFF3B0', '#FFFFFF'], 34, 1.6);
 }
-function idle(world){
-  const letters = 'DEEPSEASPELL';
-  world.items.forEach((it, i) => { it.letter = letters[i % letters.length]; });
-}
 
 /* ---- Drawing ---- */
 function circle(ctx, x, y, r, color){
@@ -227,17 +232,21 @@ function drawBubbles(ctx, world, u){
   ctx.stroke();
 }
 
+// Every eye on the screen is drawn at the end in two fills (whites, then
+// pupils), and each creature's same-colour parts are one path: fewer
+// fills keep the game smooth on a weak classroom PC at 4K (2026-12-07).
+const eyes = [];
 function drawFish(ctx, it, u, dir, puff){
   const x = it.x * u, y = it.y * u, s = 5.2 * u * (1 + puff * 0.45);
   ctx.fillStyle = it.color;
-  // The tail, then the body.
+  // The tail and the body, one shape.
   const wag = Math.sin(it.phase * 10) * 0.35 * s;
   ctx.beginPath();
   ctx.moveTo(x - dir * s * 1.1, y);
   ctx.lineTo(x - dir * s * 2, y - s * 0.75 + wag);
   ctx.lineTo(x - dir * s * 2, y + s * 0.75 + wag);
-  ctx.fill();
-  ctx.beginPath();
+  ctx.closePath();
+  ctx.moveTo(x + s * 1.45, y);
   ctx.ellipse(x, y, s * 1.45, s * (0.95 + puff * 0.3), 0, 0, Math.PI * 2);
   ctx.fill();
   if(puff > 0){
@@ -252,8 +261,7 @@ function drawFish(ctx, it, u, dir, puff){
     }
     ctx.stroke();
   }
-  circle(ctx, x + dir * s * 0.95, y - s * 0.3, s * 0.24, '#FFFFFF');
-  circle(ctx, x + dir * s * 1.0, y - s * 0.3, s * 0.12, '#1D2430');
+  eyes.push(x + dir * s * 0.95, y - s * 0.3, s * 0.24, x + dir * s * 1.0, y - s * 0.3, s * 0.12);
 }
 function drawJelly(ctx, it, u, puff, t){
   const x = it.x * u, y = it.y * u, s = 5 * u * (1 + puff * 0.4);
@@ -276,18 +284,42 @@ function drawJelly(ctx, it, u, puff, t){
 function drawTurtle(ctx, it, u, dir, puff){
   const x = it.x * u, y = it.y * u, s = 5.4 * u * (1 + puff * 0.35);
   const flap = Math.sin(it.phase * 4) * 0.3;
+  // Four flippers and the head, one shape (they don't overlap each other
+  // in a way the nonzero fill would show).
   ctx.fillStyle = '#7ED957';
+  ctx.beginPath();
   for(const [fx, fy] of [[0.7, -0.75], [0.7, 0.75], [-0.8, -0.65], [-0.8, 0.65]]){
-    ctx.beginPath();
-    ctx.ellipse(x + dir * fx * s, y + fy * s * (1 + flap * Math.sign(fy)), s * 0.5, s * 0.24, fy * dir * 0.6, 0, Math.PI * 2);
-    ctx.fill();
+    const cx = x + dir * fx * s, cy = y + fy * s * (1 + flap * Math.sign(fy)), rot = fy * dir * 0.6;
+    ctx.moveTo(cx + Math.cos(rot) * s * 0.5, cy + Math.sin(rot) * s * 0.5);
+    ctx.ellipse(cx, cy, s * 0.5, s * 0.24, rot, 0, Math.PI * 2);
   }
-  circle(ctx, x + dir * s * 1.35, y, s * 0.42, '#7ED957');
+  ctx.moveTo(x + dir * s * 1.35 + s * 0.42, y);
+  ctx.arc(x + dir * s * 1.35, y, s * 0.42, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = '#3E9E52';
   ctx.beginPath();
   ctx.ellipse(x, y, s * 1.25, s, 0, 0, Math.PI * 2);
   ctx.fill();
-  circle(ctx, x + dir * s * 1.5, y - s * 0.1, s * 0.1, '#1D2430');
+  eyes.push(NaN, 0, 0, x + dir * s * 1.5, y - s * 0.1, s * 0.1);
+}
+function drawEyes(ctx){
+  if(!eyes.length) return;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  for(let i = 0; i < eyes.length; i += 6){
+    if(Number.isNaN(eyes[i])) continue;
+    ctx.moveTo(eyes[i] + eyes[i + 2], eyes[i + 1]);
+    ctx.arc(eyes[i], eyes[i + 1], eyes[i + 2], 0, Math.PI * 2);
+  }
+  ctx.fill();
+  ctx.fillStyle = '#1D2430';
+  ctx.beginPath();
+  for(let i = 0; i < eyes.length; i += 6){
+    ctx.moveTo(eyes[i + 3] + eyes[i + 5], eyes[i + 4]);
+    ctx.arc(eyes[i + 3], eyes[i + 4], eyes[i + 5], 0, Math.PI * 2);
+  }
+  ctx.fill();
+  eyes.length = 0;
 }
 
 function drawBadge(ctx, x, y, letter, u, scale = 1, alpha = 1){
@@ -299,11 +331,36 @@ function drawBadge(ctx, x, y, letter, u, scale = 1, alpha = 1){
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.stroke();
-  // Only floating letters come here now (the rest are batched in draw()).
+  // Floating and popping letters come here; the rest are stamped from
+  // badgeSprite().
   ctx.font = `900 ${Math.round(r * 1.35)}px Nunito, Arial, sans-serif`;
   ctx.fillStyle = '#0B3E73';
   ctx.fillText(letter, x, y + r * 0.06);
   ctx.globalAlpha = 1;
+}
+
+// Each letter's bubble (disc, rim and letter) drawn once into a little
+// image and stamped: a rim stroke and a letter for every swimmer, every
+// frame, cost a weak PC at 4K about a fifth of its frame rate
+// (2026-12-07). Rebuilt when the canvas size changes.
+const badgeSprites = new Map();
+let badgeSpriteR = 0;
+function badgeSprite(letter, u){
+  const r = BADGE * u;
+  if(r !== badgeSpriteR){ badgeSprites.clear(); badgeSpriteR = r; }
+  let c = badgeSprites.get(letter);
+  if(!c){
+    const pad = Math.ceil(0.5 * u) + 1, size = Math.ceil(r * 2 + pad * 2);
+    c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    drawBadge(g, size / 2, size / 2, letter, u);
+    c.half = size / 2;
+    badgeSprites.set(letter, c);
+  }
+  return c;
 }
 
 function draw(ctx, canvas, world, u, t){
@@ -332,19 +389,19 @@ function draw(ctx, canvas, world, u, t){
       ctx.stroke();
     }
   }
-  // The letter bubbles, batched: all the white discs in one fill, all
-  // the rims in one stroke, then the letters.
-  const carrying = world.items.filter(it => it.letter && it.state !== 'gone');
-  const r = BADGE * u;
-  ctx.fillStyle = 'rgba(255,255,255,0.95)';
-  ctx.beginPath();
-  for(const it of carrying){ const b = badgeXY(it); ctx.moveTo(b.x * u + r, b.y * u); ctx.arc(b.x * u, b.y * u, r, 0, Math.PI * 2); }
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(120,220,255,0.9)';
-  ctx.lineWidth = 0.5 * u;
-  ctx.stroke();
-  ctx.fillStyle = '#0B3E73';
-  for(const it of carrying){ const b = badgeXY(it); ctx.fillText(it.letter, b.x * u, b.y * u + r * 0.06); }
+  drawEyes(ctx);
+  // The letter bubbles, stamped from their little images.
+  for(const it of world.items){
+    if(!it.letter || it.state === 'gone' || it.pop > 0) continue;
+    const b = badgeXY(it), img = badgeSprite(it.letter, u);
+    ctx.drawImage(img, Math.round(b.x * u - img.half), Math.round(b.y * u - img.half));
+  }
+  for(const it of world.items){
+    if(!(it.pop > 0) || !it.letter || it.state === 'gone') continue;
+    const sc = popScale(it);
+    if(sc > 0.05){ const b = badgeXY(it); drawBadge(ctx, b.x * u, b.y * u, it.letter, u, sc); }
+  }
+  ctx.font = `900 ${Math.round(BADGE * u * 1.35)}px Nunito, Arial, sans-serif`;
   // Letters floating up into the word.
   for(const it of world.items){
     if(!it.fly) continue;
@@ -378,7 +435,7 @@ const game = createSpellGame({
     ],
     tip: 'The teacher picks the words between turns: SEE them (easy), REMEMBER them (they hide after 3 seconds) or CLUES.'
   },
-  scene: { create, step, draw, hit, available, take, miss, wordDone, idle }
+  scene: { create, step, draw, hit, available, take, miss, wordDone }
 });
 
 export function renderDeepTeamInputs(count){ game.renderTeamInputs(count); }

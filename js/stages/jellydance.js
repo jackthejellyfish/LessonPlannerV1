@@ -15,6 +15,7 @@ import { createTimerHud, setTimerFill } from '../hud.js';
 import { particleCount, noteFrame } from '../quality.js';
 import * as S from '../synth.js';
 import { DANCE_CHARS, drawOutfit } from '../danceCharacters.js';
+import { characterRows } from '../characterPicker.js';
 
 /* =========================================================
    STAGE 22 — JELLY DANCE (added 2026-12-02)
@@ -67,10 +68,14 @@ import { DANCE_CHARS, drawOutfit } from '../danceCharacters.js';
    Every player keeps their own combo and FEVER; the team scores the
    lot. "Get ready!" then Go starts the song, as in Whack.
 
-   CHARACTERS (2026-12-06: "character selection would be great"). Each
-   player picks a dancer between turns (the Dancers picker over the song
-   picker): eight jellyfish with outfits, js/danceCharacters.js. The
-   backup dancers are three of the characters nobody picked.
+   CHARACTERS (2026-12-06: "character selection would be great"):
+   eight jellyfish with outfits, js/danceCharacters.js. Since 2026-12-07
+   ("the character select should replace the team colour picker") each
+   TEAM picks its dancer on the team screen, in place of a colour (the
+   dancer's colour is the team's colour): that dancer is player 1. With
+   more players, players 2-4 pick theirs between turns (the Dancers
+   picker over the song picker). The backup dancers are three of the
+   characters nobody is using.
 
    Performance: each song's backdrop (gradient, light beams, the highway
    and the stage) is drawn once per canvas size. Per frame: the notes,
@@ -84,8 +89,17 @@ const LANE_KEYS = [['arrowleft', 'd'], ['arrowdown', 'f'], ['arrowup', 'j'], ['a
 const DANCE_MAX_PLAYERS = 4;
 const PLAYER_KEYS = [['a', 's', 'd', 'f'], ['arrowleft', 'arrowdown', 'arrowup', 'arrowright'], ['u', 'i', 'o', 'p'], ['7', '8', '9', '0']];
 const PLAYER_KEY_LABELS = ['A S D F', '\u2190 \u2193 \u2191 \u2192', 'U I O P', '7 8 9 0'];
-// Player i's dancer (the Dancers picker; one each, all different).
+// The team's own dancer (picked on the team screen; its colour is the
+// team's colour).
+function teamChar(){
+  const t = state.danceTeams && state.danceTeams[state.danceCurrentTeam];
+  const k = t ? DANCE_CHARS.findIndex(c => c.color === t.color) : -1;
+  return k >= 0 ? k : 0;
+}
+// Player i's dancer: player 1 is the team's, the rest from the Dancers
+// picker (one each, all different).
 function charOf(i){
+  if(i === 0) return DANCE_CHARS[teamChar()];
   const k = state.danceChars && state.danceChars[i];
   return DANCE_CHARS[Number.isInteger(k) ? k : i] || DANCE_CHARS[0];
 }
@@ -369,13 +383,20 @@ renderGameIntro('danceSetup', {
   tip: 'Listen to the beat! Pressing an arrow when there is no bubble on it breaks your combo, so don’t just press everything.'
 });
 
+// A dancer for each team, in place of a colour (js/characterPicker.js).
+const danceCharRows = characterRows({
+  containerId: 'danceTeamInputs', rowColors: danceRowColors, chars: DANCE_CHARS, title: 'Pick your dancer!',
+  draw: (ctx, w, h, ch) => drawJelly(ctx, w / 2, h * 0.6, w * 0.31, ch.color, ch.light, { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, arms: 0.2 }, 0, 'happy', ch.outfit)
+});
 export function renderDanceTeamInputs(count){
   renderTeamSetupRows('danceTeamInputs', 'danceAddTeamBtn', count, danceRowColors, renderDanceTeamInputs);
+  danceCharRows.decorate();
 }
 renderDanceTeamInputs(2);
 wireAddTeamButton('danceTeamInputs', 'danceAddTeamBtn', renderDanceTeamInputs);
 
 document.getElementById('danceStartBtn').addEventListener('click', () => {
+  danceCharRows.close();
   state.danceTeams = readTeamsFromSetup('dance', danceRowColors);
   state.danceCurrentTeam = 0;
   state.danceTurnsPlayed = 0;
@@ -398,6 +419,9 @@ function renderDanceScoreboard(){
 }
 function renderDanceTurnBanner(){
   renderTurnBanner('dance', state.danceTeams[state.danceCurrentTeam], state.danceTurnsPlayed + 1);
+  // A new team: its own dancer is player 1.
+  renderCharPicker();
+  renderDanceIdle();
 }
 
 /* ---- The teacher's song picker (shown between turns) ---- */
@@ -454,12 +478,13 @@ function drawThumb(canvas, ch){
   ctx.clearRect(0, 0, size, size);
   drawJelly(ctx, size / 2, size * 0.6, size * 0.31, ch.color, ch.light, { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, arms: 0.2 }, 0, 'happy', ch.outfit);
 }
-// Every player's dancer different: a clash (after a change of player
-// count) moves the later player on to the first free one.
+// Every player's dancer different: player 1 is the team's; a clash
+// moves a later player on to the first free one.
 function tidyChars(){
   if(!Array.isArray(state.danceChars)) state.danceChars = [0, 1, 2, 3];
-  const used = new Set();
-  for(let i = 0; i < DANCE_MAX_PLAYERS; i++){
+  state.danceChars[0] = teamChar();
+  const used = new Set([state.danceChars[0]]);
+  for(let i = 1; i < DANCE_MAX_PLAYERS; i++){
     let k = state.danceChars[i];
     if(!Number.isInteger(k) || used.has(k)) k = DANCE_CHARS.findIndex((_, j) => !used.has(j));
     state.danceChars[i] = k;
@@ -472,6 +497,9 @@ function renderCharPicker(){
   charPicker.querySelectorAll('[data-slot]').forEach(b => b.remove());
   charPicker.insertAdjacentHTML('beforeend', Array.from({ length: n }, (_, i) => {
     const ch = charOf(i);
+    // Player 1 is the team's dancer (changed on the team screen).
+    if(i === 0) return `<span class="dance-char-slot team" data-slot="0" style="--c:${ch.color}" title="The team's dancer">
+      <canvas aria-hidden="true"></canvas><span>${n > 1 ? '<b>P1</b> ' : ''}${ch.name}</span></span>`;
     return `<button type="button" class="dance-char-slot" data-slot="${i}" style="--c:${ch.color}" aria-label="Player ${i + 1}: ${ch.name}. Change dancer">
       <canvas aria-hidden="true"></canvas><span>${n > 1 ? `<b>P${i + 1}</b> ` : ''}${ch.name}</span></button>`;
   }).join(''));
@@ -486,7 +514,7 @@ function openCharPop(slot){
       const owner = takenBy.get(k);
       const mine = owner === slot, taken = owner !== undefined && !mine;
       return `<button type="button" class="dance-char-card${mine ? ' active' : ''}" data-char="${k}" style="--c:${ch.color}" ${taken ? 'disabled' : ''}>
-        <canvas aria-hidden="true"></canvas><span>${ch.name}</span>${taken ? `<small>Player ${owner + 1}</small>` : ''}</button>`;
+        <canvas aria-hidden="true"></canvas><span>${ch.name}</span>${taken ? `<small>${owner === 0 ? 'Team' : `Player ${owner + 1}`}</small>` : ''}</button>`;
     }).join('')}</div>
     <button type="button" class="dance-char-close" aria-label="Close">&times;</button>`;
   charPop.dataset.slot = String(slot);
@@ -495,7 +523,7 @@ function openCharPop(slot){
 }
 function closeCharPop(){ charPop.classList.add('hidden'); }
 charPicker.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-slot]');
+  const btn = e.target.closest('button[data-slot]');
   if(!btn || state.danceRoundActive) return;
   openCharPop(Number(btn.dataset.slot));
 });

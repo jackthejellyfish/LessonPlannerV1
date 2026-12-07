@@ -13,6 +13,7 @@ import { speakerIconSVG, gaugeIconSVG, musicIconSVG } from './icons.js';
 import { applyMuteState } from './audio.js';
 import { musicEnabled, setMusicEnabled } from './music.js';
 import { confirmDialog } from './confirmDialog.js';
+import { initPrintables, close as closePrintables } from './printables.js';
 import { getLesson, renderLessonCards } from './lessons.js';
 import { showGameIntroMenu } from './gameIntro.js';
 import { initFpsMeter } from './fpsMeter.js';
@@ -239,9 +240,13 @@ function showLessonSelect(){
   // used to stop only game rounds, so a Stage 3/4 countdown kept beeping
   // behind the picker.
   stopStageActivity();
+  closePrintables();
   document.getElementById('wrap').classList.add('hidden');
   document.getElementById('lessonSelect').classList.remove('hidden');
 }
+
+// Every handout for the lesson on one page (2026-12-07, js/printables.js).
+initPrintables('printablesBtn');
 
 document.getElementById('changeLessonBtn').addEventListener('click', async () => {
   if(!await confirmDialog('Change lesson? This will restart the app and discard the current scores.', { confirmLabel: 'Change lesson', danger: true })) return;

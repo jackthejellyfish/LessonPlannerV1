@@ -86,6 +86,8 @@ async function openGame(page, stepIndex, prefix) {
 
 async function beginTurn(page, prefix) {
   await page.click(`#${prefix}BeginTurnBtn`);
+  // Word Shake is a spelling round with no question (2026-12-07).
+  if (prefix === 'shake') { await page.waitForTimeout(1500); return; }
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/);
   // Whack-a-Jelly asks one question per lane, Balloon Pop one per
   // player: answer until play starts.

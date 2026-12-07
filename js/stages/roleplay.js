@@ -80,7 +80,7 @@ function cardHtml(k){
       <h3>You know</h3>
       <ul class="pa-rp-know">${c.know.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
       <h3>Ask your partner</h3>
-      <ol class="pa-rp-find">${c.find.map(t => `<li>${escapeHtml(t)}<span class="pa-rp-line"></span></li>`).join('')}</ol>
+      <ol class="pa-rp-find">${c.find.map(t => `<li><span class="pa-rp-q">${escapeHtml(t)}</span><span class="pa-rp-line"></span></li>`).join('')}</ol>
       <p class="pa-rp-together"><b>Together:</b> ${escapeHtml(ROLEPLAY.together)}</p>
     </section>`;
 }

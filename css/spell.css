@@ -57,14 +57,20 @@
 .spell-order.done{ animation:spellDone .5s cubic-bezier(.34,1.56,.64,1); }
 @keyframes spellDone{ 40%{ transform:translateX(-50%) scale(1.08); } }
 
-/* Begin turn in the middle, the word picker under it (between turns). */
+/* Begin turn in the middle, the word picker under it (between turns),
+   over a dimmed scene. 2026-12-07: they overlapped ("visual glitches
+   on the begin turn"), and letters swam behind them. */
+.spell-play-area.idle::after{
+  content:''; position:absolute; inset:0; z-index:20; pointer-events:none; opacity:1; box-shadow:none;
+  background:radial-gradient(ellipse 60% 55% at 50% 52%, rgba(4,16,34,0.55), rgba(4,16,34,0.18));
+}
 .spell-play-area .spell-begin{
-  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  position:absolute; top:calc(50% - clamp(38px, 5vh, 50px)); left:50%; translate:-50% -50%;
   z-index:23; font-size:clamp(17px,2.6vh,24px); padding:clamp(12px,2vh,18px) clamp(24px,3.4vw,40px);
   box-shadow:0 6px 0 rgba(0,0,0,0.3);
 }
 .spell-play-area:not(.idle) .spell-begin{ display:none; }
-.spell-play-area .game-picker{ top:calc(50% + clamp(40px, 6vh, 60px)); bottom:auto; }
+.spell-play-area .game-picker{ top:calc(50% + clamp(12px, 1.8vh, 18px)); bottom:auto; }
 .spell-play-area .game-picker button{ padding:0 14px; }
 .game-hint.spell-hint{ top:auto; bottom:2%; }
 .spell-play-area .inv-canvas{ cursor:pointer; touch-action:none; }

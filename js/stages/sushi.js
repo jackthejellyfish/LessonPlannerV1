@@ -17,8 +17,16 @@ import { createSpellGame } from '../spellGame.js';
    the belts' slats are one stroke, and each plate is a few fills and
    its letter.
 ========================================================= */
+// A letter popping in at the start of a turn (it.pop runs down to 0;
+// above 1 it is still waiting): 0 -> a little too big -> 1.
+function popScale(it){
+  const k = Math.min(1, Math.max(0, 1 - (it.pop || 0)));
+  if(k <= 0) return 0;
+  return 1 + Math.sin(k * Math.PI) * 0.35 - (1 - k) * (1 - k) * 0.9;
+}
 const R = 7.2;                       // a plate's radius (world units, the canvas is 100 tall)
-const BELTS = [{ y: 52, dir: 1, speed: 10 }, { y: 82, dir: -1, speed: 8.5 }];
+// Speeds about doubled 2026-12-07 ("make the letters move much quicker"; were 10 and 8.5).
+const BELTS = [{ y: 52, dir: 1, speed: 18 }, { y: 82, dir: -1, speed: 15.5 }];
 const GAP = [17, 24];
 const RIMS = ['#E8475F', '#3D7BFF', '#2EC27E', '#FFB020', '#B24CFF', '#FF6FB5'];
 const SUSHI = ['salmon', 'tuna', 'egg', 'maki', 'onigiri', 'cucumber'];
@@ -117,11 +125,6 @@ function miss(world, it){
 function wordDone(world, api){
   world.chef.mood = 'cheer'; world.chef.moodT = 1.1;
   api.puff(world.W - 16, 22, ['#FFD84D', '#FF6FB5', '#7FE8FF', '#7CFF8A'], 26, 1.4);
-}
-function idle(world){
-  // A few letters spelling hello on the belt.
-  const letters = 'SUSHISPELL';
-  world.items.filter(it => it.belt === 0).forEach((it, i) => { it.letter = letters[i % letters.length]; });
 }
 
 /* ---- Drawing ---- */
@@ -337,7 +340,14 @@ function drawPlates(ctx, list, u){
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#2D2A32';
-  for(const it of list) ctx.fillText(it.letter, px(it), it.y * u + s * 0.3);
+  for(const it of list) if(!(it.pop > 0)) ctx.fillText(it.letter, px(it), it.y * u + s * 0.3);
+  for(const it of list){
+    if(!(it.pop > 0)) continue;
+    const sc = popScale(it);
+    if(sc < 0.05) continue;
+    ctx.font = `900 ${Math.round(s * 0.98 * sc)}px Nunito, Arial, sans-serif`;
+    ctx.fillText(it.letter, px(it), it.y * u + s * 0.3);
+  }
   for(const it of list){
     if(it.cross <= 0) continue;
     const x = px(it), y = it.y * u;
@@ -381,7 +391,7 @@ const game = createSpellGame({
     ],
     tip: 'The teacher picks the words between turns: SEE them (easy), REMEMBER them (they hide after 3 seconds) or CLUES.'
   },
-  scene: { create, step, draw, hit, available, take, miss, wordDone, idle }
+  scene: { create, step, draw, hit, available, take, miss, wordDone }
 });
 
 export function renderSushiTeamInputs(count){ game.renderTeamInputs(count); }

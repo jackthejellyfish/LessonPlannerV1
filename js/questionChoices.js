@@ -16,6 +16,7 @@
    multiple choice. buildChoices() returns null whenever it can't make
    a fair set of options, and the question is then asked the usual way.
 ========================================================= */
+import { pictureFor } from './questionPictures.js';
 import { shuffle, showQuestionModal, escapeHtml } from './utils.js';
 import { markAsked, homeBank } from './questionDeck.js';
 import { getCurrentLesson } from './lessons.js';
@@ -333,7 +334,20 @@ export function askTeamQuestion(q, bank, turnIndex, { label = '' } = {}){
   const choices = turnIndex % 2 === 1 ? buildChoices(q, homeBank(q) || bank) : null;
   const parts = promptParts(q);
   if(!choices) hideOptionsInLabel(parts);
+  parts.pic = questionPicture(q, choices);
   return showQuestionModal(parts, q.answer, { followup: followupFor(q), choices, label });
+}
+
+// A picture of what the question names (js/questionPictures.js), when
+// there is one. Nothing named in an option is drawn: the picture would
+// point at that option.
+export function questionPicture(q, choices = null){
+  const p = String(q.prompt || '');
+  const opts = (/^which is correct\?/i.test(p) && slashChoices(p, q.answer)) || [];
+  // Each side of an "a / b" choice, out to the punctuation round it
+  // ("drink hot tea / eat cold ice cream"), however the options split.
+  const sides = /^put the words in order/i.test(p) ? [] : [...p.matchAll(/([^,.;:'‘’"“”?!]*) \/ ([^,.;:'‘’"“”?!]*)/g)].flatMap(m => [m[1], m[2]]);
+  return pictureFor(q, opts.concat(sides, choices ? choices.options : []));
 }
 
 // An open question doesn't show its two options (feedback 2026-12-05:

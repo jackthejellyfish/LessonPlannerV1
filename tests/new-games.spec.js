@@ -1353,15 +1353,16 @@ test('Picture Spinner: the handout on the board (pictures, language box, steps) 
 test('Jelly Dance: each player picks a different dancer, and the backup dancers are the others', async ({ page }) => {
   const errors = watchErrors(page);
   await openSetup(page, 24, 'dance');
+  // Since 2026-12-07 the TEAM picks its dancer on the team screen (in
+  // place of a colour), and that dancer is player 1.
+  await page.click('#danceTeamInputs .pop-team-row >> nth=0 >> .char-btn');
+  await expect(page.locator('.char-pop .char-opt')).toHaveCount(8);
+  await page.click('.char-pop [data-char="cowboy"]');
+  await expect(page.locator('.char-pop')).toHaveCount(0);
   await page.click('#danceStartBtn');
   const dance = () => page.evaluate(async () => (await import('/js/stages/jellydance.js')).debugDanceInternals());
   await expect(page.locator('#danceChars [data-slot]')).toHaveCount(1);
-  expect((await dance()).dancers).toEqual(['jack']);
-  // Pick Cowboy Squish for player 1.
-  await page.click('#danceChars [data-slot="0"]');
-  await expect(page.locator('#danceCharPop [data-char]')).toHaveCount(8);
-  await page.click('#danceCharPop [data-char="4"]');
-  await expect(page.locator('#danceCharPop')).toBeHidden();
+  expect((await dance()).dancers).toEqual(['cowboy']);
   await expect(page.locator('#danceChars [data-slot="0"]')).toContainText('Cowboy Squish');
   // Two players: player 2 can't take player 1's dancer.
   await page.click('#dancePlayers [data-players="2"]');
@@ -1511,37 +1512,44 @@ test('Sea Ladders: teams pick characters, a right answer rolls, lifts go up, eel
 });
 
 /* ---- Word Shake, Sushi Spell, Deep Sea Spell and three fixes (2026-12-06) ---- */
-test('Word Shake: a shaken grid, drag a word, type the lesson word, no rude words anywhere, and the missed words at the end', async ({ page }) => {
+test('Word Shake: no question, tap any letters (no lines), type the lesson word, shuffle, a 60 s timer, no rude words, and the missed words at the end', async ({ page }) => {
   test.setTimeout(60000);
   const errors = watchErrors(page);
   await openSetup(page, 32, 'shake');
   await page.click('#shakeStartBtn');
   await expect(page.locator('#shakeGrid .shake-tile')).toHaveCount(16);
   const ws = (src) => page.evaluate(async (s) => { const m = await import('/js/stages/wordshake.js'); const g = await import('/js/wordShakeGrid.js'); return new Function('m', 'g', `return ${s}`)(m, g); }, src);
+  // Straight into the shake: no question first.
   await page.click('#shakeBeginTurnBtn');
-  await answerAll(page);
+  await expect(page.locator('#popQuestionOverlay')).toHaveClass(/hidden/);
   await expect.poll(async () => (await ws('m.debugShakeInternals()')).locked, { timeout: 8000 }).toBe(false);
+  await expect(page.locator('#shakeTimeDisplay')).toHaveText(/^(60|59)$/);
+  await expect(page.locator('.shake-path')).toHaveCount(0);
   const d = await ws('m.debugShakeInternals()');
   expect(d.cells).toHaveLength(16);
-  expect(d.words.length).toBeGreaterThan(20);
-  // The lesson word is hidden on the grid.
+  expect(d.words.length).toBeGreaterThan(40);
+  // The lesson word's letters are in the tray.
   expect(d.lessonWord).toBeTruthy();
-  // Drag a four-letter word across the tiles.
+  // Tap a four-letter word: its letters can be anywhere on the tray.
   const word = d.words.find((w) => w.length === 4 && w !== d.lessonWord);
-  const path = await ws(`g.findPath(m.debugShakeInternals().cells, '${word}')`);
-  const box = await page.locator('#shakeGrid').boundingBox();
-  const at = (i) => ({ x: box.x + ((i % 4) + 0.5) * box.width / 4, y: box.y + (Math.floor(i / 4) + 0.5) * box.height / 4 });
-  await page.mouse.move(at(path[0]).x, at(path[0]).y);
-  await page.mouse.down();
-  for (const i of path.slice(1)) await page.mouse.move(at(i).x, at(i).y, { steps: 6 });
-  await page.mouse.up();
+  const tiles = await ws(`g.tilesFor(m.debugShakeInternals().cells, '${word}')`);
+  for (const i of tiles) await page.locator(`#shakeGrid .shake-tile[data-i="${i}"]`).click();
+  // Tapping a chosen tile takes it out again; tap it back.
+  await page.locator(`#shakeGrid .shake-tile[data-i="${tiles[3]}"]`).click();
+  expect((await ws('m.debugShakeInternals()')).path).toEqual(tiles.slice(0, 3));
+  await page.locator(`#shakeGrid .shake-tile[data-i="${tiles[3]}"]`).click();
+  await page.click('#shakeCheckBtn');
   let now = await ws('m.debugShakeInternals()');
   expect(now.found).toEqual([word]);
   expect(now.score).toBe(2);
-  // The same word again scores nothing; a non-word scores nothing.
+  // The same word again scores nothing.
   await page.keyboard.type(word);
   await page.keyboard.press('Enter');
   await expect(page.locator('#shakeWord')).toContainText('Already found');
+  // Shuffle: the same letters, new places.
+  const before = (await ws('m.debugShakeInternals()')).cells.slice().sort().join('');
+  await page.click('#shakeShuffleBtn');
+  expect((await ws('m.debugShakeInternals()')).cells.slice().sort().join('')).toBe(before);
   // Type the lesson word: its points and the +5 bonus.
   await page.keyboard.type(d.lessonWord);
   await page.keyboard.press('Enter');
@@ -1550,8 +1558,8 @@ test('Word Shake: a shaken grid, drag a word, type the lesson word, no rude word
   const lessonPts = await ws(`g.pointsFor('${d.lessonWord}')`);
   expect(now.score).toBe(2 + lessonPts + 5);
   await expect(page.locator('#shakeLesson')).toContainText('Lesson word found');
-  // No rude word is a word, or can be traced on any grid.
-  const safe = await ws(`(() => { const bad = g.blockedList(); if(bad.some(w => g.isWord(w))) return 'a word'; for(let k = 0; k < 40; k++){ const grid = g.buildGrid(['BIGGER', 'TALLER']); if(bad.some(w => g.findPath(grid.cells, w))) return 'traced'; } return 'safe'; })()`);
+  // No rude word is a word; no tray holds the letters of the worst ones.
+  const safe = await ws(`(() => { const bad = g.blockedList(); if(bad.some(w => g.isWord(w))) return 'a word'; for(let k = 0; k < 30; k++){ const t = g.buildGrid(['BIGGER', 'TALLER']); if(t.words.some(w => g.isBlockedWord(w))) return 'listed'; } return 'safe'; })()`);
   expect(safe).toBe('safe');
   // Time up: the missed words, then the scores.
   await ws('m.debugShakeSkip(999000)');
@@ -1657,5 +1665,158 @@ test('Bingo: calling clues never flashes up a scrollbar; Gallery: the big pictur
   await expect(page.locator('#seaBigDieNum')).toHaveText('2!', { timeout: 3000 });
   await expect(page.locator('#seaBigDie')).toBeHidden({ timeout: 4000 });
   await expect.poll(async () => (await sea('debugSeaInternals()')).phase, { timeout: 6000 }).toBe('done');
+  expect(errors).toEqual([]);
+});
+
+/* ---- 2026-12-07: question pictures, the name wheel, characters, printables, the spinner's 6s, spelling starts ---- */
+test('question pictures: a picture of what the question names, never of an option', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(1).click();
+  const qp = (src) => page.evaluate(async (s) => { const m = await import('/js/questionPictures.js'); const c = await import('/js/questionChoices.js'); return new Function('m', 'c', `return ${s}`)(m, c); }, src);
+  expect(await qp(`m.pictureThings("I've got a toothache. What should you do?").map(t => t.kind)`)).toEqual(['tooth']);
+  expect(await qp(`m.pictureThings("She's very tired.").map(t => t.kind + ':' + t.face)`)).toEqual(['person:tired']);
+  // "boring" describes a thing: no bored face to hint at bored / boring.
+  expect(await qp(`m.pictureThings("Is this correct? 'I was boring at the parade.'").length`)).toBe(0);
+  // Something named in an option isn't drawn.
+  expect(await qp(`m.pictureThings("Which is correct? 'With a sore throat, drink hot tea / eat cold ice cream.'", ['drink hot tea', 'eat cold ice cream']).map(t => t.kind)`)).toEqual(['person']);
+  expect(await qp(`c.questionPicture({ prompt: "Which is correct? 'With a sore throat, drink hot tea / eat cold ice cream.'", answer: 'drink hot tea' }).includes('aria-label="someone sick"')`)).toBe(true);
+  expect(await qp(`m.pictureFor({ prompt: 'What is the comparative of "big"?' })`)).toBe('');
+  // In the game's question pop-up.
+  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  page.evaluate(async () => { const m = await import('/js/questionChoices.js'); m.askTeamQuestion({ prompt: "I've got a fever. What should you do?", answer: 'You should stay in bed.' }, [], 0); });
+  await expect(page.locator('#popQuestionBody .modal-q-pic svg')).toBeVisible();
+  const fits = await page.$eval('#popQuestionBody', (b) => b.getBoundingClientRect().bottom <= window.innerHeight && b.getBoundingClientRect().top >= 0);
+  expect(fits).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Spin the Wheel: the name wheel adds, removes, spins, and takes the picked name off', async ({ page }) => {
+  test.setTimeout(40000);
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.evaluate(() => localStorage.removeItem('nameWheel.v1'));
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(16).evaluate((el) => el.click());
+  await page.click('#wheelNamesBtn');
+  await expect(page.locator('#wheelNames')).toBeVisible();
+  await expect(page.locator('#nwSpinBtn')).toBeDisabled();
+  await page.fill('#nwInput', 'Amy, Ben\nCara; Dev, amy');
+  await page.press('#nwInput', 'Enter');
+  await expect(page.locator('#nwNames .nw-chip')).toHaveCount(4);
+  // With only a few names each is on the wheel the same number of times
+  // (8 slices at least).
+  const onWheel = async () => [...new Set(await page.locator('#nwWheel .nw-slice text').allTextContents())].sort();
+  await expect(page.locator('#nwWheel .nw-slice')).toHaveCount(8);
+  expect(await onWheel()).toEqual(['Amy', 'Ben', 'Cara', 'Dev']);
+  await page.locator('#nwNames .nw-chip').filter({ hasText: 'Dev' }).locator('.nw-chip-x').click();
+  await expect(page.locator('#nwWheel .nw-slice')).toHaveCount(9);
+  expect(await onWheel()).toEqual(['Amy', 'Ben', 'Cara']);
+  await page.click('#nwSpinBtn');
+  await expect(page.locator('#nwResult')).toBeVisible({ timeout: 8000 });
+  const picked = await page.locator('#nwResultName').textContent();
+  expect(['Amy', 'Ben', 'Cara']).toContain(picked);
+  // The pointer is over the picked name's slice.
+  const d = await page.evaluate(async () => (await import('/js/nameWheel.js')).debugNameWheel());
+  const S = 360 / d.slots.length;
+  const top = (((-d.angle) % 360) + 360) % 360;
+  expect(d.slots[Math.floor(top / S)]).toBe(picked);
+  await page.click('#nwResultOk');
+  expect(await onWheel()).toHaveLength(2);
+  // Kept for next time.
+  await page.reload();
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(16).evaluate((el) => el.click());
+  await page.click('#wheelNamesBtn');
+  await expect(page.locator('#nwNames .nw-chip.out')).toHaveText(new RegExp(picked));
+  await page.click('#nwResetBtn');
+  expect(await onWheel()).toEqual(['Amy', 'Ben', 'Cara']);
+  await page.click('#nwBackBtn');
+  await expect(page.locator('#wheelSetup')).toBeVisible();
+  await page.evaluate(() => localStorage.removeItem('nameWheel.v1'));
+  expect(errors).toEqual([]);
+});
+
+test('characters in place of colours: Jelly Dance, Rocket Road, Jelly Sledge and Ninja Jump', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  for (const [step, p] of [[24, 'dance'], [25, 'road'], [26, 'sled'], [22, 'jump']]) {
+    await page.locator('.step').nth(step).evaluate((el) => el.click());
+    await page.click(`#${p}NewGameBtn`);
+    await expect(page.locator(`#${p}TeamInputs .char-btn`), p).toHaveCount(2);
+    await expect(page.locator(`#${p}TeamInputs .team-color-swatch`).first(), p).toBeHidden();
+    // Pick another character for team 2: its name and colour follow.
+    await page.locator(`#${p}TeamInputs .char-btn`).nth(1).click();
+    await expect(page.locator('.char-opt[disabled]'), p).toHaveCount(1);
+    const opt = page.locator('.char-opt:not([disabled]):not(.on)').first();
+    const name = (await opt.locator('.char-name').textContent()).trim();
+    await opt.click();
+    await expect(page.locator(`#${p}TeamInputs input`).nth(1), p).toHaveValue(name);
+    await page.click(`#${p}StartBtn`);
+    const teams = await page.evaluate((k) => import('/js/state.js').then((m) => m.state[k].map((t) => t.name)), `${p}Teams`);
+    expect(teams[1], p).toBe(name);
+    await page.click(`#${p}EndGameBtn`);
+    await page.click('#confirmOkBtn');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Printables: every handout of the lesson from one page', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/index.html');
+  await expect(page.locator('#printablesBtn')).toBeHidden();
+  await page.locator('.lesson-card').nth(2).click();
+  await page.locator('.step').nth(20).evaluate((el) => el.click());
+  await page.evaluate(() => { window.__prints = []; window.print = () => { const a = document.querySelector('.active-print'); window.__prints.push(a ? a.textContent.trim().length : 0); }; });
+  await page.click('#printablesBtn');
+  const buttons = page.locator('#printablesOverlay [data-print]');
+  await expect(buttons).toHaveCount(13);
+  for (const b of await buttons.all()) await b.click();
+  const prints = await page.evaluate(() => window.__prints);
+  expect(prints).toHaveLength(13);
+  for (const n of prints) expect(n).toBeGreaterThan(100);
+  // Open page goes to that page.
+  await page.locator('#printablesOverlay [data-open="10"]').click();
+  await expect(page.locator('#printablesOverlay')).toBeHidden();
+  await expect(page.locator('#stage10')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Picture Spinner: the "?" slices are worth 6, on the board and on paper', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(11).evaluate((el) => el.click());
+  const pts = await page.locator('#stage12 .spin-pts text').allTextContents();
+  expect(pts.filter((t) => t === '6')).toHaveLength(2);
+  expect(pts).not.toContain('?');
+});
+
+test('Sushi Spell and Deep Sea Spell: no letters before the turn, the same scene carries on, letters pop in', async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const [step, p, mod] of [[33, 'sushi', 'sushi'], [34, 'deep', 'deepsea']]) {
+    await openSetup(page, step, p);
+    await page.click(`#${p}StartBtn`);
+    const dbg = () => page.evaluate(async (m) => (await import(`/js/stages/${m}.js`))[`debug${m === 'sushi' ? 'Sushi' : 'Deep'}Internals`](), mod);
+    expect((await dbg()).idleLetters, p).toBe(0);
+    // Begin turn sits above the word picker, not over it.
+    const b = await page.locator(`#${p}BeginTurnBtn`).boundingBox();
+    const m = await page.locator(`#${p}Modes`).boundingBox();
+    expect(b.y + b.height, p).toBeLessThanOrEqual(m.y);
+    // Hovering it lifts it a little where it is: the shared .btn:hover
+    // transform used to replace its centring, and it jumped half its
+    // size onto the picker (2026-12-07).
+    await page.hover(`#${p}BeginTurnBtn`);
+    await page.waitForTimeout(450);
+    const h = await page.locator(`#${p}BeginTurnBtn`).boundingBox();
+    expect(Math.abs(h.x + h.width / 2 - (b.x + b.width / 2)), p).toBeLessThan(4);
+    expect(Math.abs(h.y + h.height / 2 - (b.y + b.height / 2)), p).toBeLessThan(6);
+    await page.click(`#${p}BeginTurnBtn`);
+    await answerAll(page);
+    const d = await dbg();
+    expect(d.active, p).toBe(true);
+    expect(d.fromIdle, p).toBe(true);
+    expect(d.items.every((it) => it.letter), p).toBe(true);
+  }
   expect(errors).toEqual([]);
 });

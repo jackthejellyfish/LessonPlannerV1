@@ -133,7 +133,7 @@
     #printableActivity .pa-rp-card{
       box-sizing:border-box; overflow:hidden; padding:4.5mm 5mm 4mm;
       border-right:1.5px dashed #888; border-bottom:1.5px dashed #888;
-      display:flex; flex-direction:column; font-size:10.5pt; line-height:1.3;
+      display:flex; flex-direction:column; font-size:10pt; line-height:1.25;
     }
     #printableActivity .pa-rp-head{ display:flex; align-items:center; gap:3mm; }
     #printableActivity .pa-rp-letter{
@@ -145,12 +145,23 @@
     #printableActivity .pa-rp-secret{ margin:2mm 0 0; font-size:9pt; font-weight:700; font-style:italic; color:#444; }
     #printableActivity .pa-rp-scene{ margin:1.2mm 0 0; font-size:9.5pt; color:#333; }
     #printableActivity .pa-rp-card h3{
-      margin:2.5mm 0 1mm; padding-bottom:0.5mm; border-bottom:1px solid #999;
+      margin:2.2mm 0 1mm; padding-bottom:0.5mm; border-bottom:1px solid #999;
       font-size:9.5pt; text-transform:uppercase; letter-spacing:0.05em;
     }
     #printableActivity .pa-rp-know, #printableActivity .pa-rp-find{ margin:0; padding-left:5mm; }
-    #printableActivity .pa-rp-know li{ margin:0 0 0.8mm; }
-    #printableActivity .pa-rp-line{ display:block; height:5.6mm; border-bottom:1px solid #777; margin-bottom:0.8mm; }
+    #printableActivity .pa-rp-know li{ margin:0 0 0.6mm; }
+    /* The answer line sits beside a short question ("Saturday
+       morning? ______") and drops under a long one: five questions with a
+       line under each ran "Together" off the bottom of the card
+       (2026-12-07). The number is a counter, since a flex item has no
+       list marker. */
+    #printableActivity .pa-rp-find{ list-style:none; padding-left:0; counter-reset:rpq; }
+    #printableActivity .pa-rp-find li{
+      counter-increment:rpq; display:flex; flex-wrap:wrap; align-items:flex-end; column-gap:1.5mm; margin-bottom:0.8mm;
+    }
+    #printableActivity .pa-rp-find li::before{ content:counter(rpq) "."; flex:0 0 4mm; }
+    #printableActivity .pa-rp-q{ flex:0 1 auto; min-width:0; }
+    #printableActivity .pa-rp-line{ flex:1 0 32mm; margin-left:5.5mm; height:5.2mm; border-bottom:1px solid #777; }
     #printableActivity .pa-rp-together{ margin:auto 0 0; padding-top:2mm; font-size:9.5pt; }
 
     /* Word search: the grid big in the middle, the words to find under

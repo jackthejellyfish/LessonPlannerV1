@@ -4,7 +4,126 @@
    in-game chrome, same shared-component pattern as every other game. */
 
 #wheelPlayArea #wheelBeginTurnBtn{
-  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  position:absolute; top:50%; left:50%; translate:-50% -50%;
   z-index:23; font-size:clamp(15px,2vh,18px); padding:clamp(10px,1.6vh,16px) clamp(20px,3vw,32px);
 }
 .inv-play-area:not(.idle) #wheelBeginTurnBtn{ display:none; }
+
+/* =========================================================
+   NAME WHEEL (2026-12-07, js/nameWheel.js): picking students, opened
+   from the Spin the Wheel menu. The wheel (as tall as the page allows)
+   and the names panel sit side by side in the middle (reworked the same
+   day: "looks a bit janky", with the wheel far from its panel).
+========================================================= */
+.name-wheel:not(.hidden){
+  --nw-side:clamp(300px, 27vw, 400px); --nw-gap:clamp(20px, 3vw, 56px);
+  flex:1; min-height:0; width:100%; container-type:size;
+  display:flex; justify-content:center; align-items:stretch; gap:var(--nw-gap);
+  position:relative;
+}
+.nw-wheel-col{
+  flex:0 0 auto; min-height:0; display:flex; align-items:center; justify-content:center;
+  width:min(calc(100cqh - 28px), calc(100cqw - var(--nw-side) - var(--nw-gap)));
+}
+.nw-wheel-wrap{ position:relative; width:100%; aspect-ratio:1; }
+.nw-wheel{
+  width:100%; height:100%; display:block; border-radius:50%;
+  box-shadow:0 14px 34px rgba(30,40,60,0.28);
+}
+.nw-wheel .nw-rim{ fill:none; stroke:#2D2A32; stroke-width:36; }
+.nw-wheel .nw-pegs circle{ fill:#FFF6D6; }
+.nw-wheel .nw-slice path{ stroke:#fff; stroke-width:3; stroke-linejoin:round; }
+.nw-wheel text{
+  font-family:var(--font-display); font-weight:800; fill:#2D2A32;
+  paint-order:stroke; stroke:rgba(255,255,255,0.6); stroke-width:6px;
+}
+.nw-wheel .nw-slice.won path{ fill:#fff; }
+.nw-wheel .nw-slice.won text{ fill:var(--primary); stroke:none; }
+.nw-wheel .nw-empty{ fill:#F1F3F7; }
+.nw-wheel .nw-empty-text{ font-size:50px; font-family:var(--font-display); font-weight:800; fill:#8A94A6; stroke:none; }
+/* A pin at the top pointing down into the wheel; it flicks as each peg
+   passes (only its rotate is animated). */
+.nw-pointer{
+  position:absolute; left:50%; top:-3.5%; z-index:2; translate:-50% 0;
+  width:8%; height:auto; overflow:visible; transform-origin:50% 32%;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,0.3));
+}
+.nw-pointer path{ fill:#E8475F; stroke:#fff; stroke-width:5; stroke-linejoin:round; }
+.nw-pointer circle{ fill:#fff; }
+/* The hub is the SPIN button. */
+.nw-spin{
+  position:absolute; left:50%; top:50%; translate:-50% -50%;
+  width:20%; aspect-ratio:1; border-radius:50%;
+  border:clamp(4px, 0.9cqh, 8px) solid #2D2A32; background:#fff; color:#2D2A32; cursor:pointer;
+  font-family:var(--font-display); font-weight:900; font-size:clamp(16px, 3.4cqh, 36px); letter-spacing:0.04em;
+  box-shadow:0 5px 0 rgba(0,0,0,0.22), inset 0 -6px 0 #EEF0F4;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.nw-spin:hover:not(:disabled){ transform:scale(1.06); }
+.nw-spin:active:not(:disabled){ transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,0.22), inset 0 -3px 0 #EEF0F4; }
+.nw-spin:disabled{ cursor:default; color:#A5ACB8; }
+
+.nw-side{
+  flex:0 0 var(--nw-side); min-width:0;
+  min-height:0; display:flex; flex-direction:column; gap:clamp(8px, 1.4vh, 14px);
+  background:var(--surface); border:2px solid var(--line); border-radius:var(--radius);
+  padding:clamp(14px, 2.2vh, 24px);
+}
+.nw-side.locked{ pointer-events:none; opacity:.6; }
+.nw-title{ margin:0; font-family:var(--font-display); font-weight:800; font-size:clamp(22px, 3.4vh, 32px); color:var(--ink); }
+.nw-add{ display:flex; flex-direction:column; gap:8px; }
+.nw-add textarea{
+  width:100%; box-sizing:border-box; font:inherit; font-size:clamp(15px, 2vh, 18px);
+  padding:10px 12px; border-radius:12px; border:2px solid var(--line); background:#fff;
+  resize:none; line-height:1.35; overflow-y:auto;
+}
+.nw-add textarea:focus{ outline:none; border-color:var(--primary); }
+.nw-add-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.nw-add-hint{ color:var(--muted); font-size:clamp(12px, 1.6vh, 14px); }
+.nw-count{ margin:0; color:var(--muted); font-weight:700; font-size:clamp(13px, 1.8vh, 16px); }
+.nw-names{
+  list-style:none; margin:0; padding:2px; flex:1; min-height:0; overflow-y:auto;
+  display:flex; flex-wrap:wrap; align-content:flex-start; gap:8px;
+}
+.nw-chip{
+  display:flex; align-items:center; gap:4px; padding:5px 6px 5px 12px; border-radius:999px;
+  background:#EEF2FF; border:2px solid #C5CFF7; font-weight:700; font-size:clamp(14px, 2vh, 18px);
+}
+/* Picked (off the wheel until "Put everyone back"): greyed, with a tick. */
+.nw-chip.out{ background:#F4F5F7; border-style:dashed; border-color:#D5D9E0; color:#9AA1AE; }
+.nw-chip.out span::before{ content:'✓'; margin-right:5px; color:#2F9E44; font-weight:900; }
+.nw-chip-x{
+  width:26px; height:26px; border-radius:50%; border:0; cursor:pointer;
+  background:transparent; color:#6B7383; font-size:20px; line-height:1;
+}
+.nw-chip-x:hover{ background:#FFE3E3; color:#C92A2A; }
+.nw-none{ color:var(--muted); font-size:clamp(14px, 1.9vh, 17px); }
+.nw-option{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:clamp(14px, 1.9vh, 17px); cursor:pointer; }
+.nw-option input{ width:20px; height:20px; accent-color:var(--primary); }
+.nw-actions{ display:flex; gap:8px; }
+.nw-actions .btn{ flex:1; white-space:nowrap; padding-inline:10px; font-size:clamp(13px, 1.7vh, 15px); }
+.nw-back{ align-self:flex-start; }
+
+.nw-result{
+  position:absolute; inset:0; z-index:30; display:flex; align-items:center; justify-content:center;
+  background:rgba(14,19,27,0.55); border-radius:var(--radius); overflow:hidden;
+}
+.nw-result.hidden{ display:none; }
+.nw-result-card{
+  position:relative; z-index:1; text-align:center; background:#fff; border-radius:24px;
+  padding:clamp(20px, 4vh, 44px) clamp(28px, 5vw, 80px); box-shadow:0 20px 50px rgba(0,0,0,0.35);
+  max-width:90%;
+}
+.nw-result-label{ margin:0; font-weight:800; color:var(--muted); font-size:clamp(18px, 3vh, 28px); }
+.nw-result-name{
+  margin:clamp(4px, 1vh, 10px) 0 clamp(14px, 2.6vh, 26px); font-family:var(--font-display); font-weight:900;
+  font-size:clamp(44px, 11vh, 120px); line-height:1.05; color:var(--primary); word-break:break-word;
+}
+.nw-result-card .btn{ font-size:clamp(17px, 2.4vh, 22px); padding:12px 44px; }
+.nw-confetti{ position:absolute; left:50%; top:50%; width:12px; height:16px; border-radius:3px; pointer-events:none; }
+
+@media (max-width: 760px){
+  .name-wheel:not(.hidden){ flex-direction:column; align-items:center; }
+  .nw-wheel-col{ width:min(100cqw, 55cqh); }
+  .nw-side{ flex:1 1 auto; width:100%; }
+}

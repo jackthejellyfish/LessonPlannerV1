@@ -13,7 +13,7 @@
 .billiards-legend-swatch.object{ background:radial-gradient(circle at 36% 30%, #FFD9A8, #4C5FD5 70%); }
 
 #billiardsPlayArea #billiardsBeginTurnBtn{
-  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  position:absolute; top:50%; left:50%; translate:-50% -50%;
   z-index:23; font-size:clamp(15px,2vh,18px); padding:clamp(10px,1.6vh,16px) clamp(20px,3vw,32px);
 }
 .inv-play-area:not(.idle) #billiardsBeginTurnBtn{ display:none; }

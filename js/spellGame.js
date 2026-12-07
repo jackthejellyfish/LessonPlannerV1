@@ -194,8 +194,13 @@ export function createSpellGame(cfg){
     round = {
       list, idx: -1, word: '', clue: null, filled: 0, mistakes: 0, flashUntil: 0,
       score: 0, elapsed: 0, total: (TURN_S + (right ? BONUS_S : 0)) * 1000, t: 0,
-      floats: [], banner: null, world: scene.create(worldWidth(), api)
+      // The scene the class was looking at carries on (2026-12-07: it was
+      // swapped for a new one when the turn began, "visual glitches on
+      // the begin turn"); its letters pop in once the word is known.
+      floats: [], banner: null, world: idleWorld && Math.abs(idleWorld.W - worldWidth()) < 0.5 ? idleWorld : scene.create(worldWidth(), api)
     };
+    round.fromIdle = round.world === idleWorld;
+    idleWorld = null;
     particles = [];
     set('RoundActive', true);
     set('Score', 0);
@@ -203,6 +208,7 @@ export function createSpellGame(cfg){
     el('PlayArea').classList.remove('idle');
     el('Hint').classList.remove('hidden');
     nextWord();
+    for(const it of round.world.items) if(!it.letter){ it.letter = api.pickLetter(round.world); it.pop = 1 + Math.random() * 0.6; }
     if(right) showBanner(`+${BONUS_S} seconds bonus time!`, '#7CFF8A', 1400);
     startGameMusic(P);
     sfxRisingChime([523, 659, 784, 1047]);
@@ -219,6 +225,7 @@ export function createSpellGame(cfg){
       r.elapsed += dt;
       r.t += dt / 1000;
       scene.step(r.world, dt / 1000, api);
+      for(const it of r.world.items) if(it.pop > 0) it.pop = Math.max(0, it.pop - dt / 260);
       stepParticles(particles, frameFactor(dt), { gravity: 0.02, dragX: 0.97, dragY: 0.97 });
       draw();
       if(r.flashUntil && r.elapsed > r.flashUntil){ r.flashUntil = 0; renderOrder(); }
@@ -389,14 +396,19 @@ export function createSpellGame(cfg){
     ctx.globalAlpha = 1;
   }
 
-  // Between turns: the scene, still, with a few letters about.
+  // Between turns: the scene, still, with no letters yet (they pop in
+  // when the turn begins). The same scene is kept until then.
+  let idleWorld = null;
   function renderIdle(){
     const canvas = resizer.getCanvas();
     const ctx = resizer.getContext();
     if(!canvas || !ctx || !canvas.width) return;
-    const world = scene.create(worldWidth(), api);
-    if(scene.idle) scene.idle(world, api);
-    scene.draw(ctx, canvas, world, canvas.height / 100, 1.2, api);
+    const W = worldWidth();
+    if(!idleWorld || Math.abs(idleWorld.W - W) > 0.5){
+      idleWorld = scene.create(W, api);
+      for(const it of idleWorld.items) it.letter = '';
+    }
+    scene.draw(ctx, canvas, idleWorld, canvas.height / 100, 1.2, api);
     if(!round) el('Order').classList.add('hidden');
   }
 
@@ -462,7 +474,9 @@ export function createSpellGame(cfg){
       return {
         active: S('RoundActive'), mode: mode(), word: r ? r.word : '', filled: r ? r.filled : 0,
         score: r ? r.score : 0, mistakes: r ? r.mistakes : 0, words: spellWords().map(w => w.word),
-        items: r ? r.world.items.filter(it => scene.available(it, r.world)).map(it => ({ letter: it.letter, x: it.x, y: it.y })) : []
+        items: r ? r.world.items.filter(it => scene.available(it, r.world)).map(it => ({ letter: it.letter, x: it.x, y: it.y })) : [],
+        idleLetters: idleWorld ? idleWorld.items.filter(it => it.letter).length : null,
+        fromIdle: r ? !!r.fromIdle : null
       };
     },
     // Taps the first thing carrying `letter` (the next needed one by default).
