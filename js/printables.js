@@ -49,7 +49,7 @@ const PRINTABLES = [
     { btn: 'galleryAnswersPrintBtn', title: 'Gallery answer sheets', what: 'Numbered lines for the answers, two to a page.', pages: '1 page' }
   ] },
   { stage: 14, name: 'Practice questions', items: [
-    { btn: 'qsPrintBtn', title: 'Worksheet', what: 'Gap fill, unscramble, sentences and free writing.', pages: '2 pages' }
+    { btn: 'qsPrintBtn', title: 'Worksheet', what: 'Gap fill, unscramble, sentences and free writing (2 pages), then a page of answers for you.', pages: '3 pages' }
   ] }
 ];
 

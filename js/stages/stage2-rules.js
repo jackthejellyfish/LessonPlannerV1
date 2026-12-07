@@ -490,6 +490,13 @@ function learnSlides(){
   ];
 }
 
+// The word on the left of an example. A "y -> ier" example is stored as
+// its stem ("happ" + "ier"), which showed "happ -> happier" on the
+// board and the printout (fixed 2026-12-07): the word is the stem + y.
+function ruleWord(base, suffix){
+  return /^ier/.test(suffix) ? `${base}y` : base;
+}
+
 function renderRuleSlide(rule){
   return `
     <article class="learn-card learn-card-rule" style="--card-color:${rule.color}">
@@ -497,7 +504,7 @@ function renderRuleSlide(rule){
       <p class="learn-rule-formula">${rule.formula}</p>
       <div class="learn-rule-examples">
         ${rule.examples.map(([base, suffix]) => `
-          <div class="rule-example">${base}<span class="arrow">→</span>${base}<span class="suffix">${suffix}</span></div>
+          <div class="rule-example">${ruleWord(base, suffix)}<span class="arrow">→</span>${base}<span class="suffix">${suffix}</span></div>
         `).join('')}
       </div>
     </article>
@@ -596,15 +603,17 @@ export function renderPrintableRules(){
   container.innerHTML = `
     <h1>${lesson.printRulesTitle}</h1>
     <p class="print-subtitle">${lesson.printRulesSubtitle}</p>
+    <div class="print-rules-grid">
     ${RULES.map(rule => `
       <div class="print-rule" style="--print-accent:${rule.color}">
         <h2>${rule.name}</h2>
         <div class="print-formula">${rule.formula}</div>
         ${rule.examples.map(([base, suffix]) => `
-          <div class="print-example">${base}<span class="arrow">→</span>${base}<span class="suffix">${suffix}</span></div>
+          <div class="print-example">${ruleWord(base, suffix)}<span class="arrow">→</span>${base}<span class="suffix">${suffix}</span></div>
         `).join('')}
       </div>
     `).join('')}
+    </div>
     <p class="print-footer">${lesson.printFooter}</p>
   `;
 }

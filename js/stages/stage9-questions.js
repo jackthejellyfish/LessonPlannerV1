@@ -159,23 +159,33 @@ function renderPrintableWorksheet(){
   const ws=document.getElementById('printableWorksheet');
   ws.innerHTML=`
     <h1>${lesson.printWorksheetTitle}</h1>
-    <p class="print-subtitle">Name: __________________ &nbsp;&nbsp; Class: __________________ &nbsp;&nbsp; Date: __________________</p>
+    <div class="ws-name-row"><span>Name:<i></i></span><span>Class:<i></i></span><span>Date:<i></i></span></div>
     ${QS_SETS.map((set,si)=>`
-      <div class="ws-set-title">Section ${si+1}: ${set.label}</div>
-      <div class="ws-set-label">${escapeHtml(set.desc)}</div>
-      ${set.questions.map((q,qi)=>`
-        <div class="ws-q">
-          <div class="ws-q-prompt">${qi+1}. ${escapeHtml(set.type==='scramble'?scrambledChips(q).join(' / '):(q.prompt||''))}</div>
-          <div class="ws-answer-line"></div>
-          ${set.type==='free'?'<div class="ws-answer-line"></div><div class="ws-answer-line"></div>':''}
-        </div>`).join('')}
-    `).join('')}
+      <section class="ws-set ws-set-${set.type}">
+        <div class="ws-set-title">Section ${si+1}: ${set.label}</div>
+        <div class="ws-set-label">${escapeHtml(set.desc)}</div>
+        ${set.questions.map((q,qi)=>`
+          <div class="ws-q">
+            <div class="ws-q-prompt">${qi+1}. ${set.type==='gap'?gapPrompt(q.prompt):escapeHtml(set.type==='scramble'?scrambledChips(q).join(' / '):(q.prompt||''))}</div>
+            ${set.type==='gap'?'':'<div class="ws-answer-line"></div>'}
+            ${set.type==='free'?'<div class="ws-answer-line"></div><div class="ws-answer-line"></div>':''}
+          </div>`).join('')}
+      </section>`).join('')}
+    <p class="print-footer">${lesson.printFooter}</p>
+    <!-- The answers on a page of their own (2026-12-07: they were under
+         the students' last section, in plain sight). -->
     <div class="answer-key">
-      <h3>Answer Key (Gap Fill &amp; Unscramble)</h3>
+      <h3>Teacher&rsquo;s answer key</h3>
+      <p class="ws-key-note">${escapeHtml(lesson.printWorksheetTitle)}: Sections 1 and 2</p>
       <ol>${QS_SETS[0].questions.map(q=>`<li>${escapeHtml(q.answer)}</li>`).join('')}
           ${QS_SETS[1].questions.map(q=>`<li>${escapeHtml(tidyChips(q.answer))}</li>`).join('')}</ol>
-    </div>
-    <p class="print-footer">${lesson.printFooter}</p>`;
+    </div>`;
+}
+
+// A gap-fill prompt for paper: students write IN the gap, so the gap is a
+// long line (and the question needs no answer line under it).
+function gapPrompt(prompt){
+  return escapeHtml(prompt || '').replace(/_{2,}/g, '<span class="ws-gap"></span>');
 }
 
 document.getElementById('qsBackBtn').addEventListener('click', () => goToStage(13));

@@ -8,6 +8,9 @@
   #printableActivity{ display:none; }
 
   @media print{
+    /* A4 unless a handout names its own page (2026-12-07: most printed
+       on the browser's default paper, US Letter in some setups). */
+    @page{ size:A4 portrait; margin:10mm; }
     /* The active print target is whichever element has .active-print set
        — either rules (from stage 2) or the worksheet (from stage 9). */
     body > *:not(.active-print){ display:none !important; }
@@ -18,7 +21,7 @@
     }
     .active-print{
       display:block !important; color:#1a1a1a; font-family:Georgia, 'Times New Roman', serif;
-      padding:14mm 16mm;
+      padding:3mm 5mm;
     }
     #printableRules h1, #printableWorksheet h1{
       font-family:Georgia, serif; font-size:20pt; text-align:center; margin-bottom:3mm;
@@ -26,26 +29,39 @@
     #printableRules .print-subtitle, #printableWorksheet .print-subtitle{
       text-align:center; font-size:10pt; color:#555; margin-bottom:10mm;
     }
+    /* Two columns of rule cards: one sheet (2026-12-07; one column ran
+       onto a second page for most lessons). */
+    #printableRules .print-subtitle{ margin-bottom:6mm; }
+    #printableRules .print-rules-grid{ display:grid; grid-template-columns:1fr 1fr; gap:5mm; align-items:start; }
     #printableRules .print-rule{
       border:1px solid #999; border-left:4px solid var(--print-accent, #555);
-      border-radius:4px; padding:5mm 7mm; margin-bottom:6mm;
-      page-break-inside:avoid;
+      border-radius:4px; padding:4mm 5mm;
+      page-break-inside:avoid; break-inside:avoid;
     }
-    #printableRules .print-rule h2{ font-size:14pt; margin-bottom:1.5mm; color:var(--print-accent, #333); }
-    #printableRules .print-formula{ font-size:10.5pt; color:#555; margin-bottom:3mm; font-style:italic; }
-    #printableRules .print-example{ font-size:12.5pt; margin-bottom:1.5mm; }
+    #printableRules .print-rule h2{ font-size:13pt; margin-bottom:1.2mm; color:var(--print-accent, #333); }
+    #printableRules .print-formula{ font-size:10pt; color:#555; margin-bottom:2.5mm; font-style:italic; }
+    #printableRules .print-example{ font-size:11.5pt; margin-bottom:1.2mm; }
     #printableRules .print-example .arrow{ color:#777; margin:0 4px; }
     #printableRules .print-example .suffix{ font-weight:700; }
     #printableRules .print-footer, #printableWorksheet .print-footer{ text-align:center; font-size:9pt; color:#888; margin-top:8mm; }
     /* Worksheet print styles */
-    #printableWorksheet .ws-set-title{ font-size:14pt; font-weight:700; margin:6mm 0 2mm; border-bottom:1px solid #aaa; padding-bottom:1mm; }
-    #printableWorksheet .ws-set-label{ font-size:9pt; color:#666; margin-bottom:4mm; }
-    #printableWorksheet .ws-q{ margin-bottom:5mm; page-break-inside:avoid; }
-    #printableWorksheet .ws-q-prompt{ font-size:11pt; margin-bottom:2mm; }
-    #printableWorksheet .ws-answer-line{ border-bottom:1px solid #999; height:7mm; margin:0 0 1mm; width:80%; }
-    #printableWorksheet .answer-key{ margin-top:10mm; border-top:2px solid #333; padding-top:4mm; }
-    #printableWorksheet .answer-key h3{ font-size:11pt; margin-bottom:3mm; }
-    #printableWorksheet .answer-key ol{ font-size:10pt; columns:2; column-gap:10mm; }
+    /* Name / Class / Date on one row, each with a line to write on. */
+    #printableWorksheet .ws-name-row{ display:flex; gap:6mm; font-size:11pt; color:#444; margin:2mm 0 6mm; }
+    #printableWorksheet .ws-name-row span{ display:flex; align-items:flex-end; gap:2mm; flex:1; }
+    #printableWorksheet .ws-name-row span:first-child{ flex:1.6; }
+    #printableWorksheet .ws-name-row i{ flex:1; border-bottom:1px solid #777; height:5mm; }
+    #printableWorksheet .ws-set-title{ font-size:13.5pt; font-weight:700; margin:5mm 0 1.5mm; border-bottom:1px solid #aaa; padding-bottom:1mm; break-after:avoid; page-break-after:avoid; }
+    #printableWorksheet .ws-set-label{ font-size:9.5pt; color:#666; margin-bottom:3mm; break-after:avoid; page-break-after:avoid; }
+    #printableWorksheet .ws-q{ margin-bottom:3.5mm; page-break-inside:avoid; break-inside:avoid; }
+    #printableWorksheet .ws-q-prompt{ font-size:11.5pt; line-height:1.5; }
+    #printableWorksheet .ws-answer-line{ border-bottom:1px solid #999; height:8.5mm; width:100%; }
+    /* Gap fill: written in the gap itself. */
+    #printableWorksheet .ws-gap{ display:inline-block; width:34mm; border-bottom:1px solid #555; height:1em; vertical-align:-0.15em; margin:0 1mm; }
+    #printableWorksheet .ws-set-gap .ws-q{ margin-bottom:4.5mm; }
+    #printableWorksheet .answer-key{ break-before:page; page-break-before:always; padding-top:2mm; }
+    #printableWorksheet .answer-key h3{ font-size:15pt; margin:0 0 1mm; }
+    #printableWorksheet .ws-key-note{ font-size:10pt; color:#666; margin:0 0 5mm; }
+    #printableWorksheet .answer-key ol{ font-size:11.5pt; line-height:1.7; columns:2; column-gap:10mm; }
 
     /* Running dictation: six big strips on one page, dashed to cut. */
     #printableActivity .pa-small{ font-size:9pt; color:#777; text-align:center; margin:0 0 4mm; font-family:Arial, sans-serif; }

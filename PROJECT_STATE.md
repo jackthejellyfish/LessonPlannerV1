@@ -1,7 +1,7 @@
 # Teacher Jack’s Lesson Planner — Project State
 
 > Handover summary: what the app is, how it's built, the rules that keep it
-> fast and stable, and how to change it. Current as of **v3.15 (2026-12-07)**.
+> fast and stable, and how to change it. Current as of **v3.16 (2026-12-07)**.
 > The full design history (why things are the way they are, per-game deep
 > dives, superseded decisions) is in
 > [archive/PROJECT_STATE-history.md](archive/PROJECT_STATE-history.md). It is
@@ -22,6 +22,29 @@ quiz the same language.
   lesson order, each with a Print button and "Open page". Print presses
   that page's own print button, so the printout is always the same one
   (`js/printables.js`; add a new handout to its `PRINTABLES` list).
+- **Pick a name** (2026-12-07, "separate wheel of names from wheel"):
+  the person button in the top corner (next to the printer; every lesson
+  page, hidden on the lesson picker and in a full-screen game) opens the
+  name wheel over the page. Close, Escape or a click on the dark edge
+  shuts it; it is no longer on Spin the Wheel's menu (`js/nameWheel.js`:
+  `initNameWheelButton`, `openNameWheel`, `closeNameWheel`).
+- **Printing** (2026-12-07 review): every printout defaults to A4 portrait
+  with 10mm margins (`@page` in `css/print.css`; the Bingo and Gallery
+  sheets set their own). Stage 2's rules print two to a row and fit one
+  page; the "-ier" example reads "happy -> happier", not "happ". The
+  worksheet's gaps are inline lines (no extra answer line), its name row
+  is one line, and its answer key starts a new page headed "Teacher's
+  answer key" (2 pages for students + 1 for the teacher), so a double-sided
+  copy never shows the answers.
+- **Small screens** (2026-12-07, "make sure it's properly responsive"): at
+  900px wide or less, lesson pages scroll instead of being zoomed down
+  (`js/pageFit.js` stops, `.stage-body > *{flex:none}` in `css/base.css`),
+  and when a step would get under 30px the step bar scrolls sideways
+  (`.steps-scroll`, set by `fitStepLabels()`), keeping the current step in
+  view. Practice questions and the Picture Spinner stack in one column.
+- **Game menus** show a one-line description of the game under its title
+  (`TAGLINES` in `js/gameIntro.js`, keyed by the game's prefix; add one
+  for a new game).
 - **Begin turn buttons** (2026-12-07, "visual glitch on hover" in Sushi / Deep Sea Spell): every game's centred Begin turn button uses `translate:-50% -50%`, not `transform`, because the shared `.btn:hover` transform replaced the centring and the button jumped half its size away (onto the word picker). Centre any new button the same way.
 - **Question pictures** (2026-12-07, "some of the questions to use the
   picture styling from the gallery walk ... all of the lessons"): a game
@@ -84,7 +107,7 @@ quiz the same language.
 | 14 | Practice questions | The worksheet on the board: gap fill, unscramble and sentences side by side on one screen; tap a question (or a section's Show) to reveal its answer. Free writing is on the printed sheet only. Moved here, straight after the Gallery walk, on 2026-12-05 |
 | 15 | Balloon Pop | Team game, canvas: balloons float up with buoyancy, sway and springy strings; tap to pop. Since 2026-12-04 the sky starts full and special kinds: Clock (+2 seconds) and Giant (3 taps, +5); the Ice balloon that slowed everything was removed 2026-12-06 ("it slows down the game"). Since 2026-12-05 (feedback: "how many players", "more balloons, faster", "a bomb with minus points"): the teacher picks **1-5 players** between turns (like Whack's lanes); each answers a question ("Player 2 of 3"), then **Get ready! / Go!** and they all pop together. Up to 16 balloons at once plus 3 per extra player (12 + 2 in lite), released faster with more players, and more of every special kind; they rise faster (`LIFT` 48 since 2026-12-06, "balloons need to be faster"; was 32, then 22). The bomb is a round black bomb with a lit fuse (no string), 3-5 a round plus one per extra player, **−3**. The ordinary balloons are drawn batched by colour (`drawPlainBalloons`): two fills a colour plus two for all the shines, so 28 balloons run faster than 16 did (41 fps at 6x throttle with 2 players, 35 with 5; was 36-38) |
 | 16 | Star Defender | Team game, canvas shooter: the ship follows the pointer, hold to fire, frequent power-ups (Rapid Fire, Spread Shot, Shield, Bomb) caught by shooting or flying into them |
-| 17 | Spin the Wheel | Team game, answer first: a right answer earns a spin and the slice's points (a wrong one: no spin); pegs and a flapping pointer, two ★ bonus slices a game (Double / Triple / Steal). **Pick a name** (2026-12-07, "a wheel of names: the teacher can add / remove names, for picking students, as an option for the spin wheel"): a third button on the menu opens a name wheel: type names or paste a class list (commas, semicolons or new lines), remove one with its ×, SPIN (it ticks past the names and slows down), the name pops up big. "Take a name off after it's picked" (on by default) until "Put everyone back". The names stay in this browser (localStorage `nameWheel.v1`) for every lesson (`js/nameWheel.js`, `#wheelNames`, styles in `css/stage8-spinwheel.css`). Reworked the same day ("looks a bit janky"): a dark rim with pegs, a red pin pointer, SPIN in the hub, the wheel and the panel side by side in the middle; with fewer than 8 names each is on the wheel more than once (the same number of times each, so it stays fair); picked names are greyed with a tick |
+| 17 | Spin the Wheel | Team game, answer first: a right answer earns a spin and the slice's points (a wrong one: no spin); pegs and a flapping pointer, two ★ bonus slices a game (Double / Triple / Steal). **Pick a name** is no longer here: it has its own button in the top corner (see section 1). |
 | 18 | Billiards | Team game, canvas physics |
 | 19 | Jelly Blaster (was Neon Arena) | Team game, canvas, 10s rounds: Jack the jellyfish swims (WASD / arrows / held finger) and holds to blow bubbles at grumpy fish (+1), squid (+2), crabs (3 hits, +3) and the anglerfish boss (+15); bubble power-ups (Pearl Power, Turbo, Bubble Fan, Bubble Bomb). Six underwater levels (teacher picks, each lap moves on): Coral Reef, Kelp Forest (a current), Sunken Ship (treasure chests +5), Frozen Sea (slippery), Volcano Vents (eruptions pop creatures), The Deep (dark, the anglerfish always comes). Reworked 2026-12-02; ids keep the `neon` prefix. Made more hectic the same day: faster spawns (at most 13 creatures plus a school), schools of fish across the screen (all popped +5), a shark that charges a lane after a flashing warning (6 bubbles, +8), golden fish (+5), a COMBO multiplier (x2 at 4 quick pops, x3 at 8) and a 3-second FRENZY finish (double points). All fish are drawn in a few batched fills (`drawFishBatch`) |
 | 20 | Fruit Ninja | Team game, canvas, five fruit (orange, berry, watermelon, banana, kiwi): throws come in patterns (a single, a scatter from different edges a beat apart, a fan, a crossfire, rain from the top), and each shape's start is picked to keep its path clear of the others (2026-12-02: "more random, more space"); bombs cost 5; a mega bomb halves the score; the blade never freezes. Since 2026-12-05 an **ice fruit** (a frosted square with a snowflake, +1, twice a round at random times) slows everything to 35% for 3.5 s, like Balloon Pop's freeze: a frosty edge shows while it lasts, and the throws, bombs and timings run on a slowed play clock. More hectic since 2026-12-06 ("more fruit, not all from the same place"): seven fruit (a green apple and a strawberry too), a throw every 0.33-0.57 s (was 0.56-0.92) from every edge, a Burst from all sides at once and a FRUIT FRENZY wave once a round, with the shapes in the air capped for weak PCs |
@@ -159,7 +182,7 @@ js/danceCharacters.js Jelly Dance's eight dancers (a colour and an outfit drawn 
 js/pageFit.js         zooms a practice or class-activity page down when its content would clip (pages 3-9, 11, 12)
 js/wordShakeGrid.js   Word Shake: the dictionary (data/words.txt), bad-word filter, trays, the word finder (no DOM)
 js/questionPictures.js a picture for a game question from what its prompt names (galleryArt parts)
-js/nameWheel.js       Spin the Wheel's name picker (names kept in localStorage)
+js/nameWheel.js       Pick a name: the top-bar name wheel overlay (names kept in localStorage `nameWheel.v1`)
 js/characterPicker.js characters in place of team colours (Jelly Dance, Rocket Road, Jelly Sledge, Ninja Jump)
 js/printables.js      the Printables page: every handout of the lesson
 js/spellGame.js       Sushi Spell and Deep Sea Spell: rules, word card, points, turn flow; each stage gives a scene
@@ -706,11 +729,11 @@ npm test                                         # serial (workers: 1); serves o
 
 | Spec | Covers |
 |---|---|
-| `full-regression` | every stage with zero console errors; modulepreload list matches `js/`; Gallery → Practice questions → Balloon Pop order; Role-play (lines uncover, four cards print, A's card never shows B's facts); Word search (drag or tap first and last letter, two letters find nothing, Show answers, New puzzle asks then changes the grid, all found, the printout is the board's grid, the answers copy banded); Bingo (clues one at a time, the answer hidden until shown, Check a card: stamps, a line of four, full house, no card 33; 32 cards on 8 pages, card 5 on paper = card 5 on the board) |
+| `full-regression` | every stage with zero console errors; modulepreload list matches `js/`; Gallery → Practice questions → Balloon Pop order; Role-play (lines uncover, four cards print, A's card never shows B's facts, the cards fit their printed page in every lesson); Word search (drag or tap first and last letter, two letters find nothing, Show answers, New puzzle asks then changes the grid, all found, the printout is the board's grid, the answers copy banded); Bingo (clues one at a time, the answer hidden until shown, Check a card: stamps, a line of four, full house, no card 33; 32 cards on 8 pages, card 5 on paper = card 5 on the board) |
 | `layout-fit` | every game's play area clears the step bar and footer at 1280x720, 1366x768, 1536x730; the game footer stays slim; all 36 steps fit beside the corner buttons without scrolling; lesson pages 1-14 clip nothing at 1920x1080, 1600x900, 1366x768, 1280x720 |
 | `lessons` | every lesson through every stage; guided practice is one word per chip and accepts its `alts`; every lesson's role-play (six A/B lines, both cards filled), word search (ten different words, A-Z, 3-11 letters, they fit a grid) and bingo (20 different answers, no clue containing its answer) |
 | `question-banks` | 15+ questions per game per lesson, no repeats in a bank; the deck asks no repeats until a lesson's questions run out; no open question shows its answer in its label or hint |
-| `team-games`, `new-games` | real played turns through the result modal (incl. Balloon Pop's players, questions per player, Get ready / Go and the −3 bomb; Jelly Blaster's levels, Jelly Dance hits by key and by autoplay and its Expert moves, Whack's new creatures, the follow-up lines, Fruit Ninja's ice fruit slows everything; Rocket Road: every level won from the back headless (and the autopilot beats no input), hops / ramps / boxes / MEGA smashes / lane dodges / leapfrogs, a browser turn on the autopilot, lanes and hops by key, button and tap; Jelly Sledge: every level's stored solution reaches its star within the ink and outside no-draw zones, no level can be won without a line, drawing / no-draw / undo / miss / win / first-go bonus / level per lap) |
+| `team-games`, `new-games` | real played turns through the result modal (incl. Balloon Pop's players, questions per player, Get ready / Go and the −3 bomb; Jelly Blaster's levels, Jelly Dance hits by key and by autoplay and its Expert moves, Whack's new creatures, the follow-up lines, Fruit Ninja's ice fruit slows everything; Rocket Road: every level won from the back headless (and the autopilot beats no input), hops / ramps / boxes / MEGA smashes / lane dodges / leapfrogs, a browser turn on the autopilot, lanes and hops by key, button and tap; Jelly Sledge: every level's stored solution reaches its star within the ink and outside no-draw zones, no level can be won without a line, drawing / no-draw / undo / miss / win / first-go bonus / level per lap); Pick a name opens from the top bar and closes by button and Escape; at 820x1180 the step bar scrolls with no circles overlapping and pages scroll; the worksheet's key is on its own page and the rules fit one; every game menu has its tagline |
 | `gallery` | the Gallery walk board (cards covered until uncovered, Show all / Hide all, reveal, step through, answers stay), fit at 1280x720, and its print: six full A4 posters, two answer sheets to a page |
 | `rounds` | the rounds picker (shared, remembered), rounds x teams turns, the round box, End game in every game; the victory screen's winner and podium |
 | `music` | each game's loop starts with the play and stops with the turn, leaving and restart; the music button |

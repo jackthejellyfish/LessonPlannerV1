@@ -59,6 +59,6 @@
 
 /* A narrow window: the spinner above, the steps below. */
 @media (max-width: 900px){
-  .spn-layout{ flex-direction:column; }
+  .spn-layout{ flex-direction:column; justify-content:flex-start; }
   .spn-wheel{ height:auto; width:min(90vw, 60vh); max-width:none; }
 }

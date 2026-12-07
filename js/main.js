@@ -14,6 +14,7 @@ import { applyMuteState } from './audio.js';
 import { musicEnabled, setMusicEnabled } from './music.js';
 import { confirmDialog } from './confirmDialog.js';
 import { initPrintables, close as closePrintables } from './printables.js';
+import { initNameWheelButton, closeNameWheel } from './nameWheel.js';
 import { getLesson, renderLessonCards } from './lessons.js';
 import { showGameIntroMenu } from './gameIntro.js';
 import { initFpsMeter } from './fpsMeter.js';
@@ -241,12 +242,14 @@ function showLessonSelect(){
   // behind the picker.
   stopStageActivity();
   closePrintables();
+  closeNameWheel();
   document.getElementById('wrap').classList.add('hidden');
   document.getElementById('lessonSelect').classList.remove('hidden');
 }
 
 // Every handout for the lesson on one page (2026-12-07, js/printables.js).
 initPrintables('printablesBtn');
+initNameWheelButton('namesBtn');
 
 document.getElementById('changeLessonBtn').addEventListener('click', async () => {
   if(!await confirmDialog('Change lesson? This will restart the app and discard the current scores.', { confirmLabel: 'Change lesson', danger: true })) return;

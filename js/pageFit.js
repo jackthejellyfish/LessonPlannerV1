@@ -24,6 +24,10 @@
 
 const FIT_STAGES = new Set([3, 4, 5, 6, 7, 8, 9, 11, 12]);
 const MIN_ZOOM = 0.6;
+// On a narrow screen (a tablet held upright) a page scrolls instead
+// (css/base.css): zooming a stacked page down made its text tiny
+// (2026-12-07).
+const NARROW = window.matchMedia('(max-width: 900px)');
 
 let current = null;   // the .stage-body being fitted
 let observer = null;
@@ -35,7 +39,7 @@ function fitNow(){
   const body = current;
   const kids = Array.from(body.children);
   kids.forEach(k => { k.style.zoom = ''; });
-  if(!body.clientHeight) return;
+  if(!body.clientHeight || NARROW.matches) return;
   // A few passes: zooming out also widens the room the text has to wrap
   // in, so the content usually ends up a little shorter than the first
   // estimate predicts.

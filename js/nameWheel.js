@@ -3,7 +3,9 @@
    "Wheel of names: teacher can add / remove names, for picking
    students (have this as an option for the spin wheel)."
 
-   Opened from the Spin the Wheel menu ("Pick a name"). The teacher
+   Opened from its own button in the top bar, on every page of a lesson
+   (2026-12-07, "separate wheel of names from wheel": it was an option
+   on Spin the Wheel's menu). The teacher
    types names (or pastes a class list: commas or new lines split it),
    removes one with its ×, and spins. The wheel slows down, ticking past
    the names, and the name it stops on pops up big. "Take a name off
@@ -42,6 +44,8 @@ let angle = 0;       // the wheel's turn, degrees clockwise
 let spinning = false;
 let raf = null;
 let host = null;
+let overlay = null;
+const PERSON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`;
 
 function load(){
   try{
@@ -244,7 +248,7 @@ export function initNameWheel(hostId, onBack){
         <button class="btn btn-ghost" id="nwResetBtn" type="button">Put everyone back</button>
         <button class="btn btn-ghost" id="nwClearBtn" type="button">Clear all</button>
       </div>
-      <button class="gi-back-link nw-back" id="nwBackBtn" type="button">&larr; Back to Spin the Wheel</button>
+      <button class="btn btn-ghost nw-back" id="nwBackBtn" type="button">Close</button>
     </aside>
     <div class="nw-result hidden" id="nwResult">
       <div class="nw-result-card">
@@ -286,6 +290,42 @@ export function initNameWheel(hostId, onBack){
   el('nwResult').addEventListener('click', (e) => { if(e.target === el('nwResult')) closeResult(); });
   el('nwBackBtn').addEventListener('click', () => { stopNameWheel(); onBack(); });
   redraw();
+}
+
+/* ---- The overlay and its top-bar button ---- */
+export function isNameWheelOpen(){ return !!overlay && !overlay.classList.contains('hidden'); }
+export function openNameWheel(){
+  if(!overlay){
+    overlay = document.createElement('div');
+    overlay.className = 'nw-overlay hidden';
+    overlay.id = 'nameWheelOverlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'Pick a name');
+    overlay.innerHTML = '<div class="nw-panel"><div class="name-wheel" id="nameWheelHost"></div></div>';
+    document.body.appendChild(overlay);
+    initNameWheel('nameWheelHost', closeNameWheel);
+    overlay.addEventListener('click', (e) => { if(e.target === overlay && !spinning) closeNameWheel(); });
+    document.addEventListener('keydown', (e) => {
+      if(e.key !== 'Escape' || !isNameWheelOpen()) return;
+      if(!el('nwResult').classList.contains('hidden')) closeResult();
+      else if(!spinning) closeNameWheel();
+    });
+  }
+  overlay.classList.remove('hidden');
+  redraw();
+  el('nwInput').focus({ preventScroll: true });
+}
+export function closeNameWheel(){
+  if(!overlay) return;
+  if(!el('nwResult').classList.contains('hidden')) closeResult();
+  stopNameWheel();
+  overlay.classList.add('hidden');
+}
+export function initNameWheelButton(buttonId){
+  const btn = document.getElementById(buttonId);
+  if(!btn) return;
+  btn.innerHTML = PERSON;
+  btn.addEventListener('click', () => (isNameWheelOpen() ? closeNameWheel() : openNameWheel()));
 }
 
 // Test hooks (nothing in the app calls these).

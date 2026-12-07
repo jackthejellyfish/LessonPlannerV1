@@ -1691,15 +1691,17 @@ test('question pictures: a picture of what the question names, never of an optio
   expect(errors).toEqual([]);
 });
 
-test('Spin the Wheel: the name wheel adds, removes, spins, and takes the picked name off', async ({ page }) => {
+test('Pick a name: the name wheel (its own top-bar button) adds, removes, spins, and takes the picked name off', async ({ page }) => {
   test.setTimeout(40000);
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.evaluate(() => localStorage.removeItem('nameWheel.v1'));
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(16).evaluate((el) => el.click());
-  await page.click('#wheelNamesBtn');
-  await expect(page.locator('#wheelNames')).toBeVisible();
+  // Its own button, on any page (2026-12-07: no longer on Spin the Wheel's menu).
+  await expect(page.locator('#wheelSetup .gi-menu-btn-extra')).toHaveCount(0);
+  await page.locator('.step').nth(4).evaluate((el) => el.click());
+  await page.click('#namesBtn');
+  await expect(page.locator('#nameWheelOverlay')).toBeVisible();
   await expect(page.locator('#nwSpinBtn')).toBeDisabled();
   await page.fill('#nwInput', 'Amy, Ben\nCara; Dev, amy');
   await page.press('#nwInput', 'Enter');
@@ -1726,13 +1728,17 @@ test('Spin the Wheel: the name wheel adds, removes, spins, and takes the picked 
   // Kept for next time.
   await page.reload();
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(16).evaluate((el) => el.click());
-  await page.click('#wheelNamesBtn');
+  await page.click('#namesBtn');
   await expect(page.locator('#nwNames .nw-chip.out')).toHaveText(new RegExp(picked));
   await page.click('#nwResetBtn');
   expect(await onWheel()).toEqual(['Amy', 'Ben', 'Cara']);
   await page.click('#nwBackBtn');
-  await expect(page.locator('#wheelSetup')).toBeVisible();
+  await expect(page.locator('#nameWheelOverlay')).toBeHidden();
+  // Escape closes it too.
+  await page.click('#namesBtn');
+  await expect(page.locator('#nameWheelOverlay')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#nameWheelOverlay')).toBeHidden();
   await page.evaluate(() => localStorage.removeItem('nameWheel.v1'));
   expect(errors).toEqual([]);
 });
@@ -1819,4 +1825,70 @@ test('Sushi Spell and Deep Sea Spell: no letters before the turn, the same scene
     expect(d.items.every((it) => it.letter), p).toBe(true);
   }
   expect(errors).toEqual([]);
+});
+
+/* ---- 2026-12-07 review: narrow screens, the worksheet and rules prints, menus ---- */
+test('a narrow screen: the step bar scrolls (no circles on top of each other) and lesson pages scroll instead of shrinking', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
+  await page.waitForTimeout(500);
+  const r = await page.evaluate(async () => {
+    const st = document.getElementById('stepper');
+    const c = [...st.querySelectorAll('.circle')].map((e) => e.getBoundingClientRect());
+    let overlap = 0;
+    for (let i = 1; i < c.length; i++) if (c[i].left < c[i - 1].right - 1) overlap++;
+    const a = st.querySelector('.step.active .circle').getBoundingClientRect();
+    const s = st.getBoundingClientRect();
+    const btn = document.getElementById('muteBtn').getBoundingClientRect();
+    const body = document.querySelector('#stage14 .stage-body');
+    return { overlap, scroll: st.classList.contains('steps-scroll'), activeIn: a.left >= s.left && a.right <= s.right, clearOfButtons: s.right <= btn.left + 1,
+      bodyScrolls: getComputedStyle(body).overflowY, zoom: (await import('/js/pageFit.js')).debugPageZoom() };
+  });
+  expect(r).toEqual({ overlap: 0, scroll: true, activeIn: true, clearOfButtons: true, bodyScrolls: 'auto', zoom: 1 });
+});
+
+test('worksheet print: gaps are written in, the answer key is on its own page; the rules sheet is two columns with real words', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(2).click();
+  await page.evaluate(() => { window.print = () => {}; });
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
+  await page.click('#qsPrintBtn');
+  await page.emulateMedia({ media: 'print' });
+  const ws = await page.evaluate(() => {
+    const w = document.getElementById('printableWorksheet');
+    return {
+      gapLines: w.querySelectorAll('.ws-set-gap .ws-answer-line').length,
+      gaps: w.querySelectorAll('.ws-set-gap .ws-gap').length,
+      keyBreak: getComputedStyle(w.querySelector('.answer-key')).breakBefore,
+      keyLast: w.lastElementChild.classList.contains('answer-key'),
+    };
+  });
+  expect(ws.gapLines).toBe(0);
+  expect(ws.gaps).toBeGreaterThanOrEqual(5);
+  expect(ws.keyBreak).toBe('page');
+  expect(ws.keyLast).toBe(true);
+  await page.emulateMedia({ media: 'screen' });
+  await page.locator('.step').nth(1).evaluate((el) => el.click());
+  await page.click('#printRulesBtn');
+  await page.emulateMedia({ media: 'print' });
+  const rules = await page.evaluate(() => ({
+    cols: getComputedStyle(document.querySelector('#printableRules .print-rules-grid')).gridTemplateColumns.split(' ').length,
+    text: document.getElementById('printableRules').textContent,
+  }));
+  expect(rules.cols).toBe(2);
+  expect(rules.text).toContain('happy');
+  expect(rules.text).not.toMatch(/\bhapp\s*→/);
+});
+
+test('game menus say what the game is; the name picker button is not shown in a game', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.locator('.lesson-card').nth(0).click();
+  await expect(page.locator('#namesBtn')).toBeVisible();
+  for (const [step, setup] of [[15, 'invSetup'], [26, 'sledSetup'], [35, 'quizSetup']]) {
+    await page.locator('.step').nth(step).evaluate((el) => el.click());
+    await expect(page.locator(`#${setup} .gi-tagline`)).not.toBeEmpty();
+    await expect(page.locator('#namesBtn')).toBeHidden();
+  }
 });

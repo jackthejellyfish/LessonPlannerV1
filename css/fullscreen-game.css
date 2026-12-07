@@ -225,6 +225,13 @@ body.fullscreen-game .music-toggle.off{ color:var(--muted); }
 .printables-toggle{ top:74px; right:20px; color:var(--ink); }
 body.fullscreen-game .printables-toggle{ top:74px; right:128px; }
 body:has(#lessonSelect:not(.hidden)) .printables-toggle{ display:none; }
+/* Pick a name (2026-12-07, js/nameWheel.js): beside Printables. */
+.names-toggle{ top:74px; right:74px; color:var(--ink); }
+/* Not in a game: the second row only has room for three buttons there
+   (it ran over the last step's label), and teams answer in games. */
+body.fullscreen-game .names-toggle{ display:none; }
+body:has(#lessonSelect:not(.hidden)) .names-toggle{ display:none; }
+.names-toggle svg{ display:block; }
 
 /* ---- Laptop-width boards (2026-11-25) ----
    21 steps at their 56px minimum need 1176px, so at 1280-1500px the
@@ -242,6 +249,7 @@ body:has(#lessonSelect:not(.hidden)) .printables-toggle{ display:none; }
   body.fullscreen-game .music-toggle{ top:58px; right:54px; }
   .printables-toggle{ top:58px; right:12px; }
   body.fullscreen-game .printables-toggle{ top:58px; right:96px; }
+  .names-toggle{ top:58px; right:54px; }
   .stepper{ padding-right:142px; padding-left:10px; }
 }
 

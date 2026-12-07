@@ -62,6 +62,15 @@ export function fitStepLabels(){
   const per = inner / STAGE_LABELS.length;
   stepper.classList.toggle('labels-small', per < 56 && per >= 44);
   stepper.classList.toggle('labels-active', per < 44);
+  // Under 30px a step (a tablet held upright, a small window: 2026-12-07,
+  // the 36 circles sat on top of each other): the steps keep their size
+  // and the bar scrolls sideways, the current step brought into view.
+  const scroll = per < 30;
+  stepper.classList.toggle('steps-scroll', scroll);
+  if(scroll){
+    const a = stepper.querySelector('.step.active');
+    if(a) stepper.scrollLeft = a.offsetLeft - (stepper.clientWidth - a.offsetWidth) / 2;
+  }
 }
 
 let fitObserver = null;

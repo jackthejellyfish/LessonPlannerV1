@@ -10,11 +10,21 @@
 .inv-play-area:not(.idle) #wheelBeginTurnBtn{ display:none; }
 
 /* =========================================================
-   NAME WHEEL (2026-12-07, js/nameWheel.js): picking students, opened
-   from the Spin the Wheel menu. The wheel (as tall as the page allows)
+   NAME WHEEL (2026-12-07, js/nameWheel.js): picking students, a
+   full-screen panel opened from its top-bar button. The wheel (as tall as the page allows)
    and the names panel sit side by side in the middle (reworked the same
    day: "looks a bit janky", with the wheel far from its panel).
 ========================================================= */
+.nw-overlay{
+  position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center;
+  background:rgba(14,19,27,0.6); padding:clamp(10px, 2.4vh, 28px);
+}
+.nw-overlay.hidden{ display:none; }
+.nw-panel{
+  width:min(1500px, 100%); height:min(900px, 100%); display:flex;
+  background:var(--paper); border-radius:var(--radius); box-shadow:0 24px 60px rgba(0,0,0,0.35);
+  padding:clamp(14px, 2.6vh, 32px); animation:modalAnswerIn .25s ease;
+}
 .name-wheel:not(.hidden){
   --nw-side:clamp(300px, 27vw, 400px); --nw-gap:clamp(20px, 3vw, 56px);
   flex:1; min-height:0; width:100%; container-type:size;
@@ -25,7 +35,7 @@
   flex:0 0 auto; min-height:0; display:flex; align-items:center; justify-content:center;
   width:min(calc(100cqh - 28px), calc(100cqw - var(--nw-side) - var(--nw-gap)));
 }
-.nw-wheel-wrap{ position:relative; width:100%; aspect-ratio:1; }
+.nw-wheel-wrap{ position:relative; width:100%; aspect-ratio:1; container-type:inline-size; }
 .nw-wheel{
   width:100%; height:100%; display:block; border-radius:50%;
   box-shadow:0 14px 34px rgba(30,40,60,0.28);
@@ -55,7 +65,7 @@
   position:absolute; left:50%; top:50%; translate:-50% -50%;
   width:20%; aspect-ratio:1; border-radius:50%;
   border:clamp(4px, 0.9cqh, 8px) solid #2D2A32; background:#fff; color:#2D2A32; cursor:pointer;
-  font-family:var(--font-display); font-weight:900; font-size:clamp(16px, 3.4cqh, 36px); letter-spacing:0.04em;
+  font-family:var(--font-display); font-weight:900; font-size:clamp(13px, 5cqi, 38px); letter-spacing:0.04em;
   box-shadow:0 5px 0 rgba(0,0,0,0.22), inset 0 -6px 0 #EEF0F4;
   transition:transform .15s ease, box-shadow .15s ease;
 }
@@ -102,7 +112,7 @@
 .nw-option input{ width:20px; height:20px; accent-color:var(--primary); }
 .nw-actions{ display:flex; gap:8px; }
 .nw-actions .btn{ flex:1; white-space:nowrap; padding-inline:10px; font-size:clamp(13px, 1.7vh, 15px); }
-.nw-back{ align-self:flex-start; }
+.nw-back{ align-self:stretch; }
 
 .nw-result{
   position:absolute; inset:0; z-index:30; display:flex; align-items:center; justify-content:center;
@@ -122,8 +132,11 @@
 .nw-result-card .btn{ font-size:clamp(17px, 2.4vh, 22px); padding:12px 44px; }
 .nw-confetti{ position:absolute; left:50%; top:50%; width:12px; height:16px; border-radius:3px; pointer-events:none; }
 
-@media (max-width: 760px){
-  .name-wheel:not(.hidden){ flex-direction:column; align-items:center; }
-  .nw-wheel-col{ width:min(100cqw, 55cqh); }
-  .nw-side{ flex:1 1 auto; width:100%; }
+/* Narrow (a tablet held upright): the wheel above, the names below. */
+@media (max-width: 900px){
+  .name-wheel:not(.hidden){ flex-direction:column; align-items:center; gap:clamp(12px, 2vh, 24px); }
+  .nw-wheel-col{ width:min(100cqw, 52cqh); flex:none; }
+  .nw-side{ flex:1 1 0; width:100%; min-height:0; overflow-y:auto; }
+  .nw-panel{ height:100%; }
+  .nw-names{ flex:none; }
 }

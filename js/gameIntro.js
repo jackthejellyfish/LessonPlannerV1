@@ -84,6 +84,34 @@ function scoringSlide(scoring, tip){
 
 // `extra`: an optional third menu button { id, label, sub } (Spin the
 // Wheel's "Pick a name", 2026-12-07); the caller wires its click.
+// One line under each game's name on its menu (2026-12-07 UI review: the
+// menu was a name and two buttons in an empty page). From each game's
+// own rules; a game not listed shows none.
+const TAGLINES = {
+  pop: 'Pop the balloons as they float up. Fast fingers win!',
+  inv: 'Fly your ship and blast everything before it gets past you.',
+  wheel: 'Answer right, spin the wheel, win the points.',
+  billiards: 'One shot each. Aim, set the power and let it go.',
+  neon: 'Swim with Jack, blow bubbles and pop the sea creatures.',
+  fruit: 'Slice the flying fruit. Watch out for the bombs!',
+  hoop: 'Three kicks to beat the goalie and the wall.',
+  whack: 'Bop the jellyfish before they hide again.',
+  jump: 'Run, double jump and collect every ninja star.',
+  zombie: 'Grab the sweets and kick beach balls at the zombies.',
+  dance: 'Hit the bubbles in time with the music.',
+  road: 'Change lanes, hop the cones and overtake to come first.',
+  sled: 'Draw the lines and slide Jack’s sledge to the star.',
+  frog: 'Flick your frog’s tongue and catch the bugs.',
+  cake: 'Drop each layer and build the tallest cake.',
+  seal: 'Dash your seal and bump the others into the sea.',
+  sea: 'Roll the dice, ride the bubble lifts and dodge the eels.',
+  bee: 'Fly through the flowers, catch the pollen, dodge the wasps.',
+  shake: 'Make as many words as you can from the letters. One minute!',
+  sushi: 'Spell the word with the letters on the sushi plates.',
+  deep: 'Spell the word with the letters the sea creatures carry.',
+  quiz: 'Buzz in first with the right answer, or steal the points!'
+};
+
 export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], tip = '', extra = null }){
   const host = document.getElementById(setupId);
   if(!host) return;
@@ -99,6 +127,7 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
   host.innerHTML = `
     <section class="gi-view gi-menu">
       <h2 class="gi-game-title">${title}</h2>
+      ${TAGLINES[prefix] ? `<p class="gi-tagline">${TAGLINES[prefix]}</p>` : ''}
       <div class="gi-menu-actions">
         <button class="gi-menu-btn gi-menu-btn-primary" id="${prefix}NewGameBtn" type="button">
           <span class="gi-menu-btn-label">New game</span>

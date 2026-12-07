@@ -97,6 +97,7 @@
   /* A board narrower than a laptop (a portrait screen or a small window):
      stack the sections instead of squeezing three columns. */
   @media (max-width:900px){
-    .ws-board{ grid-template-columns:1fr; }
-    .ws-list{ grid-auto-rows:auto; }
+    .ws-board{ grid-template-columns:1fr; overflow:visible; }
+    .ws-col{ min-height:auto; }
+    .ws-list{ grid-auto-rows:auto; flex:none; }
   }
