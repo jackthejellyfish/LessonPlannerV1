@@ -9,6 +9,7 @@
    own applyLesson(id) and reads pageTitle from here.
 ========================================================= */
 import { state } from './state.js';
+import { isIeltsId, ieltsMeta } from './ielts.js';
 
 export const LESSONS = [
   {
@@ -272,7 +273,7 @@ export const LESSONS = [
 ];
 
 export function getLesson(id){
-  return LESSONS.find(l => l.id === id) || LESSONS[0];
+  return LESSONS.find(l => l.id === id) || (isIeltsId(id) && ieltsMeta(id)) || LESSONS[0];
 }
 
 // One accent color per card, cycling through the same 4 rule colors used

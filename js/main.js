@@ -20,6 +20,10 @@ import { showGameIntroMenu } from './gameIntro.js';
 import { initFpsMeter } from './fpsMeter.js';
 import { initClassroomGuard } from './classroomGuard.js';
 import { isLowQuality, setLiteMode, onQualityChange } from './quality.js';
+import { isIeltsId, ieltsParts, applyIeltsGames } from './ielts.js';
+import { initIeltsMenu, showIeltsMenu, closeIeltsMenu } from './ieltsMenu.js';
+import { initClassTimer, closeClassTimer } from './classTimer.js';
+import './stages/ielts.js';
 
 import { renderAimHeader, renderAimExamples } from './stages/stage1-aim.js';
 import { renderLearnSlide, renderPrintableRules } from './stages/stage2-rules.js';
@@ -74,6 +78,8 @@ const CONTENT_APPLIERS = [
 
 function applyLessonContent(id){
   CONTENT_APPLIERS.forEach(apply => apply(id));
+  // An IELTS lesson (js/ielts.js): the games ask its own questions.
+  if(isIeltsId(id)) applyIeltsGames(id);
   document.title = getLesson(id).pageTitle;
 }
 
@@ -232,34 +238,49 @@ function selectLesson(id){
   applyLessonContent(id);
   performFullReset(id);
   document.getElementById('lessonSelect').classList.add('hidden');
+  closeIeltsMenu();
   document.getElementById('wrap').classList.remove('hidden');
 }
 renderLessonCards(selectLesson);
 
-function showLessonSelect(){
-  // Leave the current stage cleanly before the picker covers it - this
-  // used to stop only game rounds, so a Stage 3/4 countdown kept beeping
-  // behind the picker.
+// Leave the current stage cleanly before a picker covers it - this
+// used to stop only game rounds, so a Stage 3/4 countdown kept beeping
+// behind the picker.
+function leaveLesson(){
   stopStageActivity();
   closePrintables();
   closeNameWheel();
+  closeClassTimer();
   document.getElementById('wrap').classList.add('hidden');
+}
+function showLessonSelect(){
+  leaveLesson();
+  closeIeltsMenu();
   document.getElementById('lessonSelect').classList.remove('hidden');
 }
+// An IELTS lesson's Change lesson and Finish go back to its topic's
+// bands (js/ieltsMenu.js) rather than to the lesson cards.
+function leaveToPicker(){
+  const p = isIeltsId(state.currentLesson) && ieltsParts(state.currentLesson);
+  if(p) showIeltsMenu(p.theme.id); else showLessonSelect();
+}
+initIeltsMenu({ onSelect: selectLesson, onLeave: leaveLesson });
 
 // Every handout for the lesson on one page (2026-12-07, js/printables.js).
 initPrintables('printablesBtn');
 initNameWheelButton('namesBtn');
+// A countdown on the screen (js/classTimer.js, 2026-12-08).
+initClassTimer('timerBtn');
 
 document.getElementById('changeLessonBtn').addEventListener('click', async () => {
   if(!await confirmDialog('Change lesson? This will restart the app and discard the current scores.', { confirmLabel: 'Change lesson', danger: true })) return;
-  showLessonSelect();
+  leaveToPicker();
 });
 
 // The last stage's "Finish" (the Quiz Show since 2026-12-06) — the end of
 // the lesson, so no warning about discarding scores; the game is over by
 // the time anyone presses it.
-document.getElementById('quizFinishBtn').addEventListener('click', showLessonSelect);
+document.getElementById('quizFinishBtn').addEventListener('click', leaveToPicker);
 
 /* =========================================================
    INIT

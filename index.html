@@ -123,6 +123,15 @@
     <link rel="modulepreload" href="js/nameWheel.js" />
     <link rel="modulepreload" href="js/characterPicker.js" />
     <link rel="modulepreload" href="js/printables.js" />
+    <link rel="modulepreload" href="js/track.js" />
+    <link rel="modulepreload" href="js/ielts.js" />
+    <link rel="modulepreload" href="js/ieltsMenu.js" />
+    <link rel="modulepreload" href="js/classTimer.js" />
+    <link rel="modulepreload" href="js/content/ieltsEducation.js" />
+    <link rel="modulepreload" href="js/content/ieltsTheme.js" />
+    <link rel="modulepreload" href="js/stages/ielts.js" />
+    <link rel="modulepreload" href="js/stages/wordrace.js" />
+    <link rel="modulepreload" href="js/stages/wordsnake.js" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/lesson-select.css" />
     <link rel="stylesheet" href="css/modals.css" />
@@ -160,6 +169,10 @@
     <link rel="stylesheet" href="css/practice-results.css" />
     <link rel="stylesheet" href="css/big-screen.css" />
     <link rel="stylesheet" href="css/fullscreen-game.css" />
+    <link rel="stylesheet" href="css/ielts.css" />
+    <link rel="stylesheet" href="css/wordrace.css" />
+    <link rel="stylesheet" href="css/wordsnake.css" />
+    <link rel="stylesheet" href="css/class-timer.css" />
     <link rel="stylesheet" href="css/print.css" />
   </head>
   <body>
@@ -199,6 +212,13 @@
       title="Pick a name"
     ></button>
     <button
+      class="mute-toggle timer-toggle"
+      id="timerBtn"
+      type="button"
+      aria-label="Timer: a countdown on the screen"
+      title="Timer"
+    ></button>
+    <button
       class="mute-toggle printables-toggle"
       id="printablesBtn"
       type="button"
@@ -229,7 +249,17 @@
         </div>
         <p class="lesson-select-sub">Choose a lesson to teach today.</p>
         <div class="lesson-cards" id="lessonCards"></div>
+        <button class="ielts-entry" id="ieltsEntryBtn" type="button">
+          <span class="ielts-entry-tag">IELTS</span>
+          <span class="ielts-entry-text"><b>IELTS Speaking</b><span>12 topics, bands 2.0 to 8.0: vocabulary, tips, Parts 1, 2 and 3, printouts and games</span></span>
+          <span class="ielts-entry-go" aria-hidden="true">→</span>
+        </button>
       </div>
+    </div>
+
+    <!-- IELTS MENU — a topic, then a band (js/ieltsMenu.js). -->
+    <div class="lesson-select ielts-select hidden" id="ieltsSelect">
+      <div class="lesson-select-inner" id="ieltsSelectInner"></div>
     </div>
 
     <div class="wrap hidden" id="wrap">
@@ -2052,6 +2082,286 @@
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
             <button class="btn btn-primary" id="quizFinishBtn" type="button">Finish: choose a lesson ✓</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 39: WORD RACE (js/stages/wordrace.js, css/wordrace.css).
+           Plays before Quiz Show in every lesson (js/track.js). -->
+      <section class="stage hidden" id="stage39">
+        <h2>Word Race</h2>
+        <div class="stage-body">
+          <!-- Before the game: the name, Play, and How to play (the
+               other games' intro look, css/game-intro.css). -->
+          <div class="game-intro wr-intro" id="wrIntro" data-view="menu">
+            <section class="gi-view gi-menu">
+              <h2 class="gi-game-title">Word Race</h2>
+              <p class="gi-tagline">Spin a word. Write a word for every letter. Long words win!</p>
+              <div class="wr-intro-demo" aria-hidden="true">
+                <span style="--c:#E8453C">S</span><b>special</b>
+                <span style="--c:#F28C28">N</span><b>noodle</b>
+                <span style="--c:#E5A50A">A</span><b>apple</b>
+                <span style="--c:#2FA866">K</span><b>kite</b>
+                <span style="--c:#3A86FF">E</span><b>elephant</b>
+              </div>
+              <div class="gi-menu-actions">
+                <button class="gi-menu-btn gi-menu-btn-primary" id="wrPlayBtn" type="button">
+                  <span class="gi-menu-btn-label">Play</span>
+                  <span class="gi-menu-btn-sub">Spin the word machine</span>
+                </button>
+                <button class="gi-menu-btn" id="wrHowToBtn" type="button">
+                  <span class="gi-menu-btn-label">How to play</span>
+                  <span class="gi-menu-btn-sub">Rules and points</span>
+                </button>
+              </div>
+            </section>
+            <section class="gi-view gi-howto" aria-label="How to play">
+              <div class="gi-slide" id="wrHowToSlide"></div>
+              <nav class="gi-slide-nav">
+                <button class="btn btn-ghost" id="wrHowToPrevBtn" type="button">← Back</button>
+                <div class="gi-slide-dots" id="wrHowToDots"></div>
+                <button class="btn btn-primary" id="wrHowToNextBtn" type="button">Next →</button>
+              </nav>
+            </section>
+          </div>
+
+          <div class="wr-layout hidden" id="wrLayout">
+            <div class="wr-left">
+              <div class="wr-machine" id="wrMachine">
+                <div class="wr-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <p class="wr-machine-name">Word machine</p>
+                <div class="wr-window" role="button" tabindex="-1" aria-label="Spin the word machine">
+                  <div class="wr-reel" id="wrReel"></div>
+                </div>
+                <button class="btn btn-primary wr-spin" id="wrSpinBtn" type="button">Spin for a word!</button>
+              </div>
+              <div class="wr-points-box">
+                <p class="wr-box-title">Points</p>
+                <ul class="wr-key" id="wrKey"></ul>
+              </div>
+              <div class="wr-tools">
+                <button class="btn btn-ghost" id="wrTimerBtn" type="button">3-minute timer</button>
+                <button class="btn btn-ghost" id="wrRulesBtn" type="button">How to play</button>
+              </div>
+            </div>
+            <div class="wr-board" id="wrBoard"></div>
+            <div class="wr-scores-box">
+              <p class="wr-box-title wr-scores-title">Scoreboard</p>
+              <ol class="wr-scores" id="wrScores"></ol>
+              <button class="pop-sidebar-reset wr-clear" id="wrClearScoresBtn" type="button">Clear scores</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="wrBackBtn" type="button">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="wrPrintBtn" type="button">Print answer sheets</button>
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="wrNextBtn" type="button">Next: Word Snake →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 40: WORD SNAKE (js/stages/wordsnake.js, css/wordsnake.css).
+           A team game; plays before Quiz Show (js/track.js). -->
+      <section class="stage hidden" id="stage40">
+        <h2>Word Snake</h2>
+        <div class="stage-body">
+          <div id="snakeSetup"></div>
+
+          <div id="snakeGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="snakeTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="snakeTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="snakeResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="snakeChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="snakeTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Points</span
+                    ><span class="pop-hud-num" id="snakeScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="snakeTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="snakePlayArea" class="snake-play-area idle">
+                <div class="snake-garden" aria-hidden="true">
+                  <i class="sg-sun"></i><i class="sg-cloud c1"></i><i class="sg-cloud c2"></i>
+                  <i class="sg-hill h1"></i><i class="sg-hill h2"></i>
+                  <i class="sg-flower f1"></i><i class="sg-flower f2"></i><i class="sg-flower f3"></i><i class="sg-flower f4"></i><i class="sg-flower f5"></i>
+                  <i class="sg-fly b1"></i><i class="sg-fly b2"></i>
+                </div>
+                <div class="snake-layout">
+                  <div class="snake-board" id="snakeBoard" aria-label="The word snake"></div>
+                  <div class="snake-side">
+                    <div class="snake-need-box">
+                      <p class="snake-need-label">Next word starts with</p>
+                      <span class="snake-need" id="snakeNeed" aria-live="polite"></span>
+                    </div>
+                    <div class="snake-entry">
+                      <input class="snake-input" id="snakeInput" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your word" disabled>
+                      <button class="btn btn-primary" id="snakeAddBtn" type="button" disabled>Add it ✓</button>
+                    </div>
+                    <button class="btn btn-primary snake-begin" id="snakeBeginTurnBtn" type="button">Start the turn!</button>
+                    <p class="snake-message" id="snakeMessage" aria-live="polite"></p>
+                    <button class="btn btn-ghost snake-jump" id="snakeJumpBtn" type="button" disabled>New letter (once a turn)</button>
+                    <div class="snake-words-box">
+                      <p class="snake-words-head">Words this turn: <b id="snakeCount">0</b></p>
+                      <ul class="snake-words" id="snakeWords"></ul>
+                    </div>
+                  </div>
+                </div>
+                <p class="game-hint snake-hint hidden" id="snakeHint">Type a word that starts with the letter and press Enter</p>
+                <div class="game-over-banner hidden" id="snakeGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="snakeGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="snakePlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="snakeBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="snakeNextStageBtn" type="button">Next: Quiz Show →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ IELTS LESSON PAGES (stages 33-38) ============
+           js/stages/ielts.js builds each page; js/track.js puts them
+           first in an IELTS lesson's track, before seven of the games. -->
+
+      <!-- STAGE 33: IELTS AIMS -->
+      <section class="stage hidden ie-stage" id="stage33">
+        <h2>Aims</h2>
+        <div class="stage-body">
+          <div class="ie-aims" id="ieAims"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieAimsBackBtn" type="button">← IELTS topics</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsPlanPrintBtn" type="button">Print lesson plan</button>
+            <button class="btn btn-primary" id="ieAimsNextBtn" type="button">Next: Vocabulary →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 34: IELTS VOCABULARY -->
+      <section class="stage hidden ie-stage" id="stage34">
+        <h2>Vocabulary</h2>
+        <div class="stage-body">
+          <div class="ie-vocab" id="ieVocab"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieVocabBackBtn" type="button">← Back</button>
+          <div class="slide-nav">
+            <button class="slide-arrow" id="ieVocabPrevSlide" type="button" aria-label="Previous word">←</button>
+            <span class="ie-count" id="ieVocabCount"></span>
+            <button class="slide-arrow" id="ieVocabNextSlide" type="button" aria-label="Next word">→</button>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsVocabPrintBtn" type="button">Print vocabulary</button>
+            <button class="btn btn-ghost" id="ieltsVocabAnswersPrintBtn" type="button">Print answers</button>
+            <button class="btn btn-primary" id="ieVocabNextBtn" type="button">Next: Speaking tips →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 35: IELTS SPEAKING TIPS -->
+      <section class="stage hidden ie-stage" id="stage35">
+        <h2>Speaking tips</h2>
+        <div class="stage-body">
+          <div class="ie-tips" id="ieTips"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieTipsBackBtn" type="button">← Back</button>
+          <div class="slide-nav">
+            <button class="slide-arrow" id="ieTipPrevSlide" type="button" aria-label="Previous tip">←</button>
+            <span class="ie-count" id="ieTipCount"></span>
+            <button class="slide-arrow" id="ieTipNextSlide" type="button" aria-label="Next tip">→</button>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsTipsPrintBtn" type="button">Print tips</button>
+            <button class="btn btn-primary" id="ieTipsNextBtn" type="button">Next: Part 1 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 36: IELTS SPEAKING PART 1 -->
+      <section class="stage hidden ie-stage" id="stage36">
+        <h2>Speaking Part 1: about you</h2>
+        <div class="stage-body">
+          <div class="ie-part" id="iePart1"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieP1BackBtn" type="button">← Back</button>
+          <div class="slide-nav">
+            <button class="slide-arrow" id="ieP1PrevSlide" type="button" aria-label="Previous question">←</button>
+            <span class="ie-count" id="ieP1Count"></span>
+            <button class="slide-arrow" id="ieP1NextSlide" type="button" aria-label="Next question">→</button>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsP1PrintBtn" type="button">Print support sheet</button>
+            <button class="btn btn-primary" id="ieP1NextBtn" type="button">Next: Part 2 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 37: IELTS SPEAKING PART 2 -->
+      <section class="stage hidden ie-stage" id="stage37">
+        <h2>Speaking Part 2: the long turn</h2>
+        <div class="stage-body">
+          <div class="ie-part" id="iePart2"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieP2BackBtn" type="button">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsCardPrintBtn" type="button">Print this cue card</button>
+            <!-- For the Printables page: all the cards, or one of them. -->
+            <button class="hidden" id="ieltsCardsPrintBtn" type="button" tabindex="-1">All cue cards</button>
+            <button class="hidden" id="ieltsCard0PrintBtn" type="button" tabindex="-1">Cue card A</button>
+            <button class="hidden" id="ieltsCard1PrintBtn" type="button" tabindex="-1">Cue card B</button>
+            <button class="hidden" id="ieltsCard2PrintBtn" type="button" tabindex="-1">Cue card C</button>
+            <button class="btn btn-ghost" id="ieltsP2PrintBtn" type="button">Print planning sheet</button>
+            <button class="btn btn-primary" id="ieP2NextBtn" type="button">Next: Part 3 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 38: IELTS SPEAKING PART 3 -->
+      <section class="stage hidden ie-stage" id="stage38">
+        <h2>Speaking Part 3: discussion</h2>
+        <div class="stage-body">
+          <div class="ie-part" id="iePart3"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieP3BackBtn" type="button">← Back</button>
+          <div class="slide-nav">
+            <button class="slide-arrow" id="ieP3PrevSlide" type="button" aria-label="Previous question">←</button>
+            <span class="ie-count" id="ieP3Count"></span>
+            <button class="slide-arrow" id="ieP3NextSlide" type="button" aria-label="Next question">→</button>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsP3PrintBtn" type="button">Print support sheet</button>
+            <button class="btn btn-primary" id="ieP3NextBtn" type="button">Next: Dice →</button>
           </div>
         </div>
       </section>

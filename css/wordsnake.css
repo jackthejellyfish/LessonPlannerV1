@@ -1,0 +1,236 @@
+/* ---- Word Snake (Stage 40, added 2026-12-08) ----
+   js/stages/wordsnake.js. A grassy garden; the snake is a line of
+   letter tiles winding across it, left to right, then back. Each team's
+   words are in its colour; the head (the letter the next word starts
+   with) has eyes. Beside it: the letter to start with, the box to type
+   in and this turn's words. New tiles pop in (transform / opacity);
+   nothing else moves. */
+
+.snake-legend{
+  display:inline-flex; align-items:center; justify-content:center; padding:2px 8px; border-radius:8px;
+  background:#EAF7EF; border:2px solid #2FA866; border-bottom-width:4px;
+  font:900 14px/1.2 var(--font-display); color:#1E5A36; letter-spacing:.04em;
+}
+.snake-legend.gold{ background:#FFE680; border-color:#E0A800; color:#8A5A00; }
+
+/* ---- The play area: the garden ---- */
+.snake-play-area{
+  position:relative; flex:1; min-height:0; width:100%;
+  border-radius:16px; overflow:hidden;
+  background:linear-gradient(180deg, #BFE6FF 0%, #DDF3FF 26%, #C9EBAE 26.2%, #B2E092 60%, #98D47A 100%);
+  box-shadow:inset 0 0 0 3px #7CC25E;
+}
+/* ---- The garden (decoration only; static except two butterflies and
+   the clouds, which stop in lite mode) ---- */
+.snake-garden{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.snake-garden i{ position:absolute; display:block; }
+.sg-sun{
+  right:4%; top:-7vh; width:20vh; height:20vh; border-radius:50%;
+  background:radial-gradient(circle, #FFE680 0 55%, rgba(255,230,128,0.35) 56% 70%, transparent 71%);
+}
+.sg-cloud{ width:16vh; height:5vh; border-radius:999px; background:#fff; opacity:.9; animation:sgCloud 60s linear infinite; }
+.sg-cloud::before, .sg-cloud::after{ content:''; position:absolute; border-radius:50%; background:#fff; }
+.sg-cloud::before{ width:7vh; height:7vh; left:18%; top:-3.4vh; }
+.sg-cloud::after{ width:5vh; height:5vh; left:52%; top:-2.2vh; }
+.sg-cloud.c1{ left:6%; top:6vh; }
+.sg-cloud.c2{ left:46%; top:2.5vh; transform:scale(.7); animation-duration:80s; animation-delay:-30s; }
+@keyframes sgCloud{ from{ translate:0 0; } 50%{ translate:12vw 0; } to{ translate:0 0; } }
+.sg-hill{ border-radius:50% 50% 0 0; background:#A9DC8B; }
+.sg-hill.h1{ left:-8%; top:21%; width:46%; height:22%; }
+.sg-hill.h2{ left:58%; top:22%; width:56%; height:20%; background:#B6E39A; }
+/* Flowers: a stalk and a five-dot head drawn with one gradient. */
+.sg-flower{ width:4.4vh; height:9vh; }
+.sg-flower::before{ content:''; position:absolute; left:calc(50% - 2px); top:3.6vh; width:4px; bottom:0; background:#4E9B3A; border-radius:2px; }
+.sg-flower::after{
+  content:''; position:absolute; left:0; top:0; width:4.4vh; height:4.4vh; border-radius:50%;
+  background:radial-gradient(circle, #FFD23F 0 24%, var(--p, #FF8FB1) 26% 100%);
+  box-shadow:0 0 0 .5vh rgba(255,255,255,0.5);
+}
+.sg-flower.f1{ left:2%; bottom:3%; --p:#FF8FB1; }
+.sg-flower.f2{ left:9%; bottom:1%; --p:#B79CF0; transform:scale(.8); }
+.sg-flower.f3{ left:50%; bottom:2%; --p:#FFB066; transform:scale(.9); }
+.sg-flower.f4{ right:3%; bottom:4%; --p:#8EC5FF; }
+.sg-flower.f5{ right:10%; bottom:1%; --p:#FF6F6F; transform:scale(.75); }
+/* Butterflies: two wings that flap, drifting about. */
+.sg-fly{ width:3.4vh; height:2.6vh; animation:sgFly 14s ease-in-out infinite alternate; }
+.sg-fly::before, .sg-fly::after{
+  content:''; position:absolute; top:0; width:50%; height:100%; border-radius:60% 60% 50% 50%;
+  background:var(--w, #FF8FB1); animation:sgFlap .28s ease-in-out infinite alternate;
+}
+.sg-fly::before{ left:0; transform-origin:right center; }
+.sg-fly::after{ right:0; transform-origin:left center; }
+.sg-fly.b1{ left:30%; top:30%; --w:#FFB066; }
+.sg-fly.b2{ left:70%; top:64%; --w:#B79CF0; animation-duration:18s; animation-delay:-6s; }
+@keyframes sgFlap{ from{ transform:scaleX(1); } to{ transform:scaleX(.25); } }
+@keyframes sgFly{
+  0%{ translate:0 0; } 25%{ translate:8vw -6vh; } 50%{ translate:-4vw -12vh; } 75%{ translate:10vw 4vh; } 100%{ translate:-6vw 8vh; }
+}
+body.low-quality .snake-garden i, body.low-quality .snake-garden i::before, body.low-quality .snake-garden i::after{ animation:none; }
+.snake-layout{ z-index:1; }
+body.fullscreen-game .snake-play-area{ height:100%; }
+
+.snake-layout{
+  position:relative; height:100%; min-height:0;
+  display:grid; grid-template-columns:minmax(0, 1fr) clamp(270px, 30vw, 560px);
+  gap:clamp(12px, 2vw, 32px); padding:clamp(10px, 2vh, 26px) clamp(12px, 2vw, 32px);
+}
+
+/* ---- The snake ---- */
+.snake-board{
+  --tile:60px;
+  min-width:0; min-height:0; height:100%; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:center; align-items:stretch;
+}
+.snake-row{ display:flex; height:var(--tile); width:calc(var(--cols, 8) * var(--tile)); max-width:100%; margin:0 auto; }
+.snake-row.back{ flex-direction:row-reverse; }
+.snake-tile{
+  position:relative; flex:none; width:var(--tile); height:var(--tile);
+  display:flex; align-items:center; justify-content:center;
+  padding:calc(var(--tile) * 0.06);
+  font:900 calc(var(--tile) * 0.5)/1 var(--font-display); color:#fff;
+  text-shadow:0 2px 0 rgba(0,0,0,0.22);
+}
+/* The body: a rounded block in the team's colour, with scales. */
+.snake-tile::before{
+  content:''; position:absolute; inset:calc(var(--tile) * 0.05); z-index:-1;
+  border-radius:28%; background:var(--c);
+  box-shadow:inset 0 calc(var(--tile) * -0.08) 0 rgba(0,0,0,0.18), inset 0 calc(var(--tile) * 0.05) 0 rgba(255,255,255,0.28);
+}
+.snake-tile{ isolation:isolate; }
+/* The first letter of a word: a ring, so the words can be told apart. */
+.snake-tile.start::before{ box-shadow:inset 0 calc(var(--tile) * -0.08) 0 rgba(0,0,0,0.18), 0 0 0 calc(var(--tile) * 0.045) #fff; }
+/* Every other word a lighter shade, so the words can be read apart. */
+.snake-tile.alt::before{ background:color-mix(in srgb, var(--c) 68%, #fff); }
+/* After New letter: a gap in the snake. */
+.snake-tile.gap::before{ background:transparent; box-shadow:none; border:calc(var(--tile) * 0.05) dashed rgba(60,110,40,0.45); border-radius:50%; inset:calc(var(--tile) * 0.22); }
+/* The tail, when the oldest letters have slid off the board. */
+.snake-tile.tail::before{ border-radius:50% 28% 28% 50%; opacity:.6; }
+.snake-row.back .snake-tile.tail::before{ border-radius:28% 50% 50% 28%; }
+/* The head: bigger, with eyes. */
+.snake-tile.head{ z-index:2; }
+.snake-tile.head::before{ inset:0; border-radius:40%; box-shadow:inset 0 calc(var(--tile) * -0.08) 0 rgba(0,0,0,0.18), 0 0 0 calc(var(--tile) * 0.06) #fff, 0 calc(var(--tile) * 0.08) 0 rgba(0,0,0,0.15); }
+.snake-tile.head::after{
+  content:''; position:absolute; top:calc(var(--tile) * -0.12); right:calc(var(--tile) * 0.08);
+  width:calc(var(--tile) * 0.3); height:calc(var(--tile) * 0.3); border-radius:50%;
+  background:radial-gradient(circle at 55% 55%, #222 0 32%, #fff 34%);
+  box-shadow:calc(var(--tile) * -0.42) 0 0 0 #fff;
+}
+.snake-row.back .snake-tile.head::after{ right:auto; left:calc(var(--tile) * 0.08); box-shadow:calc(var(--tile) * 0.42) 0 0 0 #fff; }
+/* The body ripples, head to tail (a transform on each tile). The pop
+   of a new tile runs over it, then the ripple takes over. */
+.snake-tile{ animation:snakeWave 1.8s ease-in-out infinite; animation-delay:calc(var(--i, 0) * -0.14s); }
+@keyframes snakeWave{ 0%, 100%{ transform:translateY(-5%); } 50%{ transform:translateY(5%); } }
+.snake-tile.new{
+  animation:snakeWave 1.8s ease-in-out infinite, snakePop .42s cubic-bezier(.3,1.6,.5,1) backwards;
+  animation-delay:calc(var(--i, 0) * -0.14s), var(--d, 0ms);
+}
+.snake-tile.gap{ animation:none; }
+body.low-quality .snake-tile{ animation:none; }
+body.low-quality .snake-tile.new{ animation:snakePop .42s cubic-bezier(.3,1.6,.5,1) backwards; animation-delay:var(--d, 0ms); }
+/* The tongue: flicks out of the head, the way the snake is going. */
+.snake-tongue{
+  position:absolute; z-index:-2; left:88%; top:52%; width:calc(var(--tile) * 0.42); height:calc(var(--tile) * 0.09);
+  background:#E8453C; border-radius:0 40% 40% 0; transform-origin:left center;
+  clip-path:polygon(0 0, 70% 0, 100% -40%, 82% 50%, 100% 140%, 70% 100%, 0 100%);
+  animation:snakeTongue 2.4s ease-in-out infinite;
+}
+.snake-row.back .snake-tongue{ left:auto; right:88%; transform-origin:right center; scale:-1 1; }
+@keyframes snakeTongue{ 0%, 70%, 100%{ transform:scaleX(0); } 76%, 82%{ transform:scaleX(1); } 79%{ transform:scaleX(.6); } }
+body.low-quality .snake-tongue{ animation:none; transform:scaleX(.8); }
+
+/* "+3" over the head, banners and leaves (js: celebrate()). */
+.snake-float{
+  position:absolute; z-index:24; pointer-events:none;
+  font:900 clamp(26px, 5vh, 52px)/1 var(--font-display); color:#fff;
+  text-shadow:0 3px 0 #1E7A48, 0 0 12px rgba(30,122,72,0.5);
+}
+.snake-float.gold{ color:#FFE36B; text-shadow:0 3px 0 #8A5A00, 0 0 14px rgba(255,200,40,0.8); }
+.snake-banner{
+  position:absolute; left:calc(50% - clamp(135px, 15vw, 280px)); top:46%; z-index:25; pointer-events:none; white-space:nowrap;
+  padding:.15em .7em; border-radius:999px;
+  font:900 clamp(28px, 6.5vh, 72px)/1.1 var(--font-display);
+  color:#fff; background:#2FA866; box-shadow:0 8px 0 #1E7A48, 0 16px 40px rgba(0,0,0,0.25); text-shadow:0 3px 0 rgba(0,0,0,0.2);
+}
+.snake-banner.gold{ background:linear-gradient(180deg, #FFE36B, #FFB020); color:#5A3A00; box-shadow:0 8px 0 #B37A00, 0 16px 40px rgba(0,0,0,0.25); text-shadow:none; }
+.snake-leaf{ position:absolute; z-index:23; width:14px; height:9px; border-radius:0 80% 0 80%; pointer-events:none; }
+
+/* The last 10 seconds: the letter box pulses red. */
+.snake-play-area.hurry .snake-need-box{ border-color:#E8453C; box-shadow:0 6px 0 #B32D25; animation:snakeHurry .6s ease-in-out infinite alternate; }
+.snake-play-area.hurry .snake-need{ background:#E8453C; }
+@keyframes snakeHurry{ from{ transform:scale(1); } to{ transform:scale(1.04); } }
+@keyframes snakePop{
+  0%{ transform:scale(.2); opacity:0; }
+  70%{ transform:scale(1.15); opacity:1; }
+  100%{ transform:none; opacity:1; }
+}
+.snake-play-area.over .snake-board{ opacity:.8; }
+
+/* ---- Beside the snake ---- */
+.snake-side{ min-width:0; min-height:0; display:flex; flex-direction:column; gap:clamp(8px, 1.5vh, 16px); justify-content:center; }
+.snake-need-box{
+  flex:none; display:flex; align-items:center; gap:clamp(10px, 1.2vw, 18px);
+  padding:clamp(8px, 1.4vh, 16px) clamp(12px, 1.4vw, 20px); border-radius:22px;
+  background:#fff; border:4px solid #2FA866; box-shadow:0 6px 0 #1E7A48;
+}
+.snake-need-label{
+  margin:0; flex:1; color:#1E7A48; text-transform:uppercase; letter-spacing:.08em;
+  font:900 clamp(14px, 2.2vh, 22px)/1.2 var(--font-display);
+}
+.snake-need{
+  flex:none; display:inline-flex; align-items:center; justify-content:center;
+  width:clamp(64px, 12vh, 130px); height:clamp(64px, 12vh, 130px); border-radius:28%;
+  background:#2FA866; color:#fff; box-shadow:inset 0 -6px 0 rgba(0,0,0,0.2);
+  font:900 clamp(40px, 8.5vh, 92px)/1 var(--font-display); text-shadow:0 3px 0 rgba(0,0,0,0.2);
+}
+.snake-entry{ flex:none; display:flex; gap:10px; }
+.snake-input{
+  flex:1; min-width:0; padding:clamp(8px, 1.4vh, 14px) 16px; border-radius:16px;
+  border:3px solid #7CC25E; background:#fff;
+  font:800 clamp(20px, 3.6vh, 38px)/1.1 var(--font-display); color:var(--ink); text-transform:uppercase;
+}
+.snake-input::placeholder{ color:#A9CF98; }
+.snake-input:focus{ outline:none; border-color:#2FA866; box-shadow:0 0 0 4px rgba(47,168,102,0.25); }
+.snake-input:disabled{ background:#F2F8EE; }
+.snake-entry .btn{ font-size:clamp(15px, 2.3vh, 22px); padding:0 clamp(12px, 1.4vw, 20px); }
+.snake-message{
+  flex:none; margin:0; min-height:1.3em; text-align:center;
+  font:900 clamp(17px, 3vh, 32px)/1.2 var(--font-display); color:#1E5A36;
+}
+.snake-message.good{ color:#168A4A; }
+.snake-message.bad{ color:#C0392B; font-size:clamp(15px, 2.4vh, 25px); }
+.snake-message.gold{ color:#8A5A00; background:#FFE680; border-radius:999px; padding:2px 12px; }
+.snake-message.time{ color:#fff; background:#E8475F; border-radius:999px; padding:4px 14px; }
+.snake-jump{
+  flex:none; align-self:flex-start; font-size:clamp(14px, 2vh, 19px);
+  background:#fff; color:#1E7A48; border:2px solid #9AD483; box-shadow:0 4px 0 #BFE3AE; font-weight:800;
+}
+.snake-jump:disabled{ opacity:.55; box-shadow:none; }
+.snake-play-area.idle .snake-entry, .snake-play-area.idle .snake-jump{ display:none; }
+.snake-words-box{ flex:0 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; }
+.snake-words-head{ margin:0; font-weight:800; font-size:clamp(14px, 2.1vh, 20px); color:#1E5A36; }
+.snake-words{
+  list-style:none; margin:0; padding:2px; min-height:0; overflow:hidden;
+  display:flex; flex-wrap:wrap; align-content:flex-start; gap:clamp(5px, .8vh, 9px);
+}
+.snake-chip{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 6px 4px 12px; border-radius:999px;
+  background:#fff; border:2px solid #9AD483; color:#2D2A32;
+  font:800 clamp(14px, 2.2vh, 22px)/1.2 var(--font-display);
+  animation:snakeChipIn .35s cubic-bezier(.34,1.56,.64,1);
+}
+.snake-chip b{ font-size:.75em; color:#fff; background:#2FA866; border-radius:999px; padding:1px 7px; }
+.snake-chip.lesson{ background:#FFE680; border-color:#E0A800; }
+.snake-chip.lesson b{ background:#E0A800; }
+@keyframes snakeChipIn{ from{ transform:scale(.4); opacity:0; } }
+
+/* Start the turn: in the typing box's place until the turn starts. */
+.snake-begin{ flex:none; font-size:clamp(18px, 3vh, 30px); padding:clamp(12px, 2vh, 20px) 20px; box-shadow:0 6px 0 rgba(0,0,0,0.25); }
+.snake-play-area:not(.idle) .snake-begin{ display:none; }
+.game-hint.snake-hint{ top:1.5%; }
+
+@media (max-width:1000px){
+  .snake-layout{ grid-template-columns:minmax(0, 1fr) 250px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .snake-play-area *, .snake-play-area *::before, .snake-play-area *::after{ animation:none !important; }
+}

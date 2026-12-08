@@ -230,6 +230,8 @@ body:has(#lessonSelect:not(.hidden)) .printables-toggle{ display:none; }
    (it ran over the last step's label), and teams answer in games. */
 body.fullscreen-game .names-toggle{ display:none; }
 body:has(#lessonSelect:not(.hidden)) .names-toggle{ display:none; }
+/* The IELTS menu (js/ieltsMenu.js) is a picker too, with its own Back. */
+body:has(#ieltsSelect:not(.hidden)) :is(.names-toggle, .printables-toggle, .change-lesson-toggle){ display:none; }
 .names-toggle svg{ display:block; }
 
 /* ---- Laptop-width boards (2026-11-25) ----

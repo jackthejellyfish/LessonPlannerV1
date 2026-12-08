@@ -22,7 +22,7 @@
    is fitted in CSS instead.
 ========================================================= */
 
-const FIT_STAGES = new Set([3, 4, 5, 6, 7, 8, 9, 11, 12]);
+const FIT_STAGES = new Set([3, 4, 5, 6, 7, 8, 9, 11, 12, 33, 34, 35, 36, 37, 38, 39]);
 const MIN_ZOOM = 0.6;
 // On a narrow screen (a tablet held upright) a page scrolls instead
 // (css/base.css): zooming a stacked page down made its text tiny
@@ -40,17 +40,28 @@ function fitNow(){
   const kids = Array.from(body.children);
   kids.forEach(k => { k.style.zoom = ''; });
   if(!body.clientHeight || NARROW.matches) return;
-  // A few passes: zooming out also widens the room the text has to wrap
-  // in, so the content usually ends up a little shorter than the first
-  // estimate predicts.
-  let z = 1;
-  for(let i = 0; i < 4; i++){
-    const need = body.scrollHeight, have = body.clientHeight;
-    if(need <= have + 1) break;
-    z = Math.max(MIN_ZOOM, z * (have / need) * 0.99);
-    kids.forEach(k => { k.style.zoom = String(z); });
-    if(z === MIN_ZOOM) break;
+  const fits = () => body.scrollHeight <= body.clientHeight + 1;
+  if(fits()) return;
+  const setZoom = (z) => kids.forEach(k => { k.style.zoom = String(z); });
+  // Zooming out also widens the room the text has to wrap in, so the
+  // content ends up shorter than in proportion: scaling by have / need
+  // overshot (an IELTS page fitted at 76% where 90% fits, 2026-12-08).
+  // So start from that estimate, then search between it and 100% for
+  // the largest zoom that still fits (six layouts, only when the page
+  // opens or changes size).
+  let lo = 1;
+  for(let i = 0; i < 4 && !fits() && lo > MIN_ZOOM; i++){
+    lo = Math.max(MIN_ZOOM, lo * (body.clientHeight / body.scrollHeight) * 0.99);
+    setZoom(lo);
   }
+  if(!fits()) return; // as small as it goes
+  let hi = 1;
+  for(let i = 0; i < 6; i++){
+    const mid = (lo + hi) / 2;
+    setZoom(mid);
+    if(fits()) lo = mid; else hi = mid;
+  }
+  setZoom(lo);
 }
 
 function queueFit(){

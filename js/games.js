@@ -38,6 +38,7 @@ import { cancelShakeRound, renderShakeTeamInputs, ensureShakeLayout } from './st
 import { cancelSushiRound, renderSushiTeamInputs, ensureSushiLayout } from './stages/sushi.js';
 import { cancelDeepRound, renderDeepTeamInputs, ensureDeepLayout } from './stages/deepsea.js';
 import { cancelQuizRound, renderQuizTeamInputs, ensureQuizLayout } from './stages/quizshow.js';
+import { cancelSnakeRound, renderSnakeTeamInputs, ensureSnakeLayout } from './stages/wordsnake.js';
 import { stopGameMusic } from './music.js';
 
 export const GAMES = [
@@ -58,6 +59,8 @@ export const GAMES = [
   { stage: 29, prefix: 'shake',     ensureLayout: ensureShakeLayout,     cancelRound: cancelShakeRound,     renderTeamInputs: renderShakeTeamInputs },
   { stage: 30, prefix: 'sushi',     ensureLayout: ensureSushiLayout,     cancelRound: cancelSushiRound,     renderTeamInputs: renderSushiTeamInputs },
   { stage: 31, prefix: 'deep',      ensureLayout: ensureDeepLayout,      cancelRound: cancelDeepRound,      renderTeamInputs: renderDeepTeamInputs },
+  // Word Snake is stage 40 but plays before Quiz Show (js/track.js).
+  { stage: 40, prefix: 'snake',     ensureLayout: ensureSnakeLayout,     cancelRound: cancelSnakeRound,     renderTeamInputs: renderSnakeTeamInputs },
   { stage: 32, prefix: 'quiz',      ensureLayout: ensureQuizLayout,      cancelRound: cancelQuizRound,      renderTeamInputs: renderQuizTeamInputs }
 ];
 

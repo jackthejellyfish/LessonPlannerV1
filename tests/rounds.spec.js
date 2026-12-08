@@ -129,7 +129,7 @@ test('every team game has an End game button and a round box', async ({ page }) 
   await page.locator('.lesson-card').nth(0).click();
   const games = [['pop', 14], ['wheel', 15], ['fruit', 16],
     ['whack', 17], ['jump', 18], ['zombie', 19], ['dance', 20], ['road', 21], ['sled', 22],
-    ['frog', 23], ['cake', 24], ['seal', 25], ['quiz', 31], ['sea', 26], ['bee', 27], ['shake', 28], ['sushi', 29], ['deep', 30]];
+    ['frog', 23], ['cake', 24], ['seal', 25], ['quiz', 33], ['snake', 32], ['sea', 26], ['bee', 27], ['shake', 28], ['sushi', 29], ['deep', 30]];
   for (const [prefix, step] of games) {
     await openTeams(page, step, prefix);
     await page.click(`#${prefix}StartBtn`);

@@ -158,6 +158,14 @@ export const TUNES = {
     bass: 'r . o . r o . .', bassWave: 'triangle', bassPeak: 0.24,
     drums: { kick: [0, 8], clap: [4, 12], hat: OFFBEATS }, clapV: 0.4, hatV: 0.45
   },
+  // Word Snake (2026-12-08): a sly, slinky swing.
+  snake: {
+    bpm: 112, root: 62, scale: MAJOR, chords: [1, 4, 1, 5],
+    lead: ['1 . 3 . 5 4 3 .', '4 . 6 . 5 . 3 .', '1 . 3 5 6 5 3 .', '2 . 5 . 1 . . .'],
+    leadInst: 'pluck', leadWave: 'triangle', leadOct: 1, leadPeak: 0.12, leadDur: 0.2,
+    bass: 'r . o . r . o r', bassWave: 'triangle', bassPeak: 0.24,
+    drums: { kick: [0, 8], block: [6, 14], hat: OFFBEATS }, hatV: 0.4
+  },
   // Sushi Spell (2026-12-06): a cheerful pentatonic kitchen bounce.
   sushi: {
     bpm: 120, root: 62, scale: MAJOR, chords: [1, 4, 6, 5],

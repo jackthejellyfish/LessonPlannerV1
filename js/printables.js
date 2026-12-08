@@ -15,6 +15,8 @@
 import { goToStage } from './navigation.js';
 import { getCurrentLesson } from './lessons.js';
 import { escapeHtml } from './utils.js';
+import { currentTrack, isIeltsTrack } from './track.js';
+import { IELTS_PRINTABLES } from './stages/ielts.js';
 
 // In lesson order: the stage, its name, then its handouts.
 const PRINTABLES = [
@@ -53,6 +55,11 @@ const PRINTABLES = [
   ] }
 ];
 
+// An IELTS lesson has its own pages and handouts (js/stages/ielts.js).
+const listFor = () => (isIeltsTrack() ? IELTS_PRINTABLES : PRINTABLES);
+// A page's number is its place in the lesson's track (the step bar's).
+const placeOf = (stage) => currentTrack().stages.indexOf(stage) + 1;
+
 const PRINTER = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>`;
 
 let overlay = null;
@@ -74,14 +81,15 @@ function build(){
       return;
     }
     const open = e.target.closest('[data-open]');
-    if(open){ close(); goToStage(Number(open.dataset.open)); }
+    if(open){ close(); goToStage(Number(open.dataset.open), { direct: true }); }
   });
   document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && isOpen()) close(); });
 }
 
 function render(){
   const lesson = getCurrentLesson();
-  const count = PRINTABLES.reduce((n, s) => n + s.items.length, 0);
+  const list = listFor();
+  const count = list.reduce((n, s) => n + s.items.length, 0);
   overlay.innerHTML = `
     <div class="prt-panel">
       <header class="prt-head">
@@ -93,9 +101,9 @@ function render(){
         <button class="prt-close" type="button" aria-label="Close">&times;</button>
       </header>
       <div class="prt-list">
-        ${PRINTABLES.map(s => `
+        ${list.map(s => `
           <section class="prt-stage">
-            <h3 class="prt-stage-name"><span class="prt-num">${s.stage}</span>${escapeHtml(s.name)}
+            <h3 class="prt-stage-name"><span class="prt-num">${placeOf(s.stage)}</span>${escapeHtml(s.name)}
               <button class="prt-open" type="button" data-open="${s.stage}">Open page &rarr;</button></h3>
             ${s.items.map(it => `
               <div class="prt-item">
@@ -127,4 +135,4 @@ export function initPrintables(buttonId){
 }
 
 // For the tests: every print button the page lists.
-export function printableButtons(){ return PRINTABLES.flatMap(s => s.items.map(it => it.btn)); }
+export function printableButtons(){ return listFor().flatMap(s => s.items.map(it => it.btn)); }

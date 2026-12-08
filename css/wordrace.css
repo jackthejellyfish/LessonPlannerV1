@@ -1,0 +1,268 @@
+/* ---- Word Race (Stage 39, added 2026-12-08; reworked the same day:
+   "formatting issues where Score it is and general dead space; no need
+   for how to play: this should be before the game") ----
+   js/stages/wordrace.js. First the intro (css/game-intro.css's look:
+   Play / How to play). Then three columns: the word machine, the points
+   and the tools on the left; the word down the board in the middle (big:
+   it is read from the back of the room); the scoreboard on the right.
+   The look follows the speaking dice (css/reading-dice.css): chunky
+   white cards with a thick coloured border and a solid drop shadow, a
+   colour for each letter. The reel and the dropping letters are one-off
+   animations; nothing runs between taps. */
+
+#stage39 .stage-body{ justify-content:safe center; }
+/* The intro has the game's name; the page title would say it twice. */
+#stage39:has(#wrIntro:not(.hidden)) > h2{ display:none; }
+
+/* ---- The intro ---- */
+.wr-intro-demo{
+  display:grid; grid-template-columns:auto auto; gap:6px 14px; align-items:center;
+  margin:0 auto clamp(18px, 4vh, 44px); font-family:var(--font-display);
+}
+.wr-intro-demo span{
+  width:clamp(34px, 5.4vh, 56px); height:clamp(34px, 5.4vh, 56px); border-radius:22%;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--c); color:#fff; font-weight:900; font-size:clamp(20px, 3.4vh, 34px);
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,0.2);
+}
+.wr-intro-demo b{ font-size:clamp(20px, 3.4vh, 34px); color:var(--ink); }
+.wr-intro-demo b::first-letter{ color:#E8453C; }
+.wr-legend{
+  display:inline-flex; padding:2px 8px; border-radius:8px; background:#EAF2FF; border:2px solid #3A86FF; border-bottom-width:4px;
+  font:900 14px/1.2 var(--font-display); color:#2560C4; letter-spacing:.04em;
+}
+
+/* ---- The game: three columns ---- */
+.wr-layout{
+  display:grid; grid-template-columns:clamp(240px, 22vw, 400px) minmax(0, 1fr) clamp(220px, 19vw, 360px);
+  gap:clamp(12px, 1.6vw, 28px); align-items:stretch;
+  width:100%; max-width:1800px; margin:0 auto;
+  flex:1 1 auto; min-height:0;
+}
+.wr-left{ min-width:0; min-height:0; display:flex; flex-direction:column; gap:clamp(10px, 1.6vh, 18px); }
+
+/* ---- The word machine ---- */
+.wr-machine{
+  --wh:clamp(64px, 11vh, 120px);
+  position:relative; flex:none;
+  display:flex; flex-direction:column; align-items:center; gap:clamp(8px, 1.4vh, 14px);
+  padding:clamp(12px, 2vh, 22px) clamp(12px, 1.4vw, 20px) clamp(14px, 2.2vh, 24px);
+  border-radius:26px;
+  background:linear-gradient(170deg, #8E5CF5, #6537C4);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,0.3), 0 8px 0 #4A2696;
+}
+.wr-lights{ display:flex; gap:clamp(8px, 1vw, 14px); }
+.wr-lights i{
+  width:clamp(10px, 1.5vh, 16px); height:clamp(10px, 1.5vh, 16px); border-radius:50%;
+  background:#FFE36B; box-shadow:0 0 0 3px rgba(0,0,0,0.15); opacity:.45;
+}
+.wr-lights i:nth-child(2){ background:#FF8FB1; }
+.wr-lights i:nth-child(3){ background:#7EE0A8; }
+.wr-lights i:nth-child(4){ background:#8EC5FF; }
+.wr-lights i:nth-child(5){ background:#FFB066; }
+.wr-machine.spinning .wr-lights i{ animation:wrBlink .32s steps(2, jump-none) infinite alternate; }
+.wr-machine.spinning .wr-lights i:nth-child(even){ animation-delay:.16s; }
+@keyframes wrBlink{ from{ opacity:.35; } to{ opacity:1; } }
+.wr-machine-name{
+  margin:0; color:#fff; text-transform:uppercase; letter-spacing:.14em;
+  font:900 clamp(13px, 1.9vh, 19px)/1 var(--font-display); opacity:.9;
+}
+.wr-window{
+  position:relative; width:100%; height:var(--wh); overflow:hidden; cursor:pointer;
+  border-radius:18px; background:#fff;
+  box-shadow:inset 0 6px 0 rgba(0,0,0,0.08), inset 0 -6px 0 rgba(0,0,0,0.08), 0 0 0 5px #4A2696;
+}
+/* The top and bottom of the window shade, so the reel looks round. */
+.wr-window::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(60,30,120,0.22), transparent 28%, transparent 72%, rgba(60,30,120,0.22));
+}
+.wr-reel{ will-change:transform; }
+.wr-reel-word{
+  display:flex; align-items:center; justify-content:center; height:var(--wh);
+  padding:0 8px; white-space:nowrap; overflow:hidden;
+  font:900 clamp(26px, 5.6vh, 58px)/1 var(--font-display); letter-spacing:.06em; color:#2D2A32;
+}
+.wr-spin{
+  width:100%; font-size:clamp(17px, 2.6vh, 26px); padding:clamp(10px, 1.6vh, 16px) 14px;
+  background:#FFD23F; color:#4A2696; border:0; box-shadow:0 5px 0 #C99A00; font-weight:900;
+}
+.wr-spin:hover:not(:disabled){ background:#FFDC5E; }
+.wr-spin:active:not(:disabled){ transform:translateY(3px); box-shadow:0 2px 0 #C99A00; }
+.wr-spin:disabled{ opacity:.7; }
+
+.wr-box-title{
+  margin:0 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em;
+  font:800 clamp(12px, 1.6vh, 16px)/1.2 var(--font-display);
+}
+.wr-points-box{
+  flex:0 1 auto; min-height:0; overflow:hidden;
+  padding:clamp(10px, 1.6vh, 18px) clamp(10px, 1.2vw, 18px);
+  border-radius:20px; background:var(--surface); border:3px solid var(--line);
+}
+.wr-key{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(4px, .7vh, 8px); }
+.wr-key li{
+  display:flex; align-items:center; justify-content:space-between; gap:4px;
+  padding:clamp(2px, .4vh, 5px) 4px clamp(2px, .4vh, 5px) 10px; border-radius:999px; background:var(--paper);
+  font-weight:700; font-size:clamp(13px, 1.8vh, 18px); color:var(--ink); white-space:nowrap;
+}
+.wr-key li:last-child{ grid-column:1 / -1; }
+.wr-key b{
+  min-width:1.8em; text-align:center; padding:1px 6px; border-radius:999px;
+  background:#2FA866; color:#fff; font-family:var(--font-display);
+}
+.wr-tools{ flex:none; display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:auto; }
+.wr-tools .btn{ font-size:clamp(13px, 1.8vh, 18px); padding:clamp(8px, 1.2vh, 12px) 8px; }
+
+/* ---- The board: the word down the side ---- */
+.wr-board{
+  min-width:0; min-height:0; display:flex; flex-direction:column; gap:clamp(8px, 1.4vh, 16px);
+  padding:clamp(12px, 2vh, 24px) clamp(14px, 1.8vw, 30px);
+  border-radius:26px; background:#fff; border:4px solid #3A86FF; box-shadow:0 8px 0 #2560C4;
+}
+.wr-empty{
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  gap:10px; color:var(--muted); font-size:clamp(16px, 2.6vh, 28px); line-height:1.4; padding:0 6%;
+}
+.wr-empty p{ margin:0; max-width:34ch; }
+.wr-empty-title{ font:900 clamp(28px, 6vh, 64px)/1.1 var(--font-display); color:#2560C4; }
+
+.wr-name-row{ flex:none; display:flex; align-items:center; gap:12px; }
+.wr-name-row span{
+  color:var(--muted); text-transform:uppercase; letter-spacing:.1em;
+  font:800 clamp(12px, 1.7vh, 17px)/1 var(--font-display);
+}
+.wr-name{
+  flex:1; min-width:0; padding:clamp(6px, 1vh, 10px) 14px; border-radius:14px;
+  border:3px solid var(--line); background:var(--paper);
+  font:800 clamp(17px, 2.8vh, 28px)/1.2 var(--font-display); color:var(--ink);
+}
+.wr-name:focus{ outline:none; border-color:#3A86FF; background:#fff; }
+
+/* The rows share the board's height: the list is a size container, so a
+   row is (its height - the gaps) / the number of letters, up to 96px.
+   (A row sized by the viewport overflowed into the next and under
+   Score it on a shorter screen.) */
+.wr-rows{
+  flex:1 1 0; min-height:0; container-type:size; list-style:none; margin:0; padding:0;
+  display:flex; flex-direction:column; justify-content:center; gap:clamp(4px, .8vh, 10px);
+}
+.wr-row{
+  --rh:min(96px, calc((100cqh - (var(--n) - 1) * clamp(4px, .8vh, 10px)) / var(--n)));
+  flex:none; height:var(--rh); min-height:0;
+  display:grid; grid-template-columns:var(--rh) minmax(0, 1fr) clamp(110px, 11vw, 190px);
+  align-items:center; gap:clamp(8px, 1vw, 16px);
+}
+.wr-letter{
+  display:flex; align-items:center; justify-content:center;
+  width:var(--rh); height:var(--rh);
+  border-radius:22%; background:var(--c); color:#fff;
+  box-shadow:inset 0 calc(var(--rh) * -0.07) 0 rgba(0,0,0,0.2);
+  font:900 calc(var(--rh) * 0.6)/1 var(--font-display); text-shadow:0 2px 0 rgba(0,0,0,0.2);
+}
+.wr-letter.drop{ animation:wrDrop .55s cubic-bezier(.3,1.4,.5,1) both; animation-delay:var(--d, 0ms); }
+@keyframes wrDrop{
+  0%{ transform:translateY(-160%) rotate(-20deg); opacity:0; }
+  60%{ transform:translateY(6%) scale(1.06, .92); opacity:1; }
+  100%{ transform:none; opacity:1; }
+}
+.wr-input{
+  width:100%; height:calc(var(--rh) * 0.86); padding:0 .5em; border-radius:14px;
+  border:3px solid color-mix(in srgb, var(--c) 35%, #fff); background:color-mix(in srgb, var(--c) 6%, #fff);
+  font:800 calc(var(--rh) * 0.46)/1 var(--font-display); color:var(--ink); text-transform:lowercase;
+}
+.wr-input::placeholder{ color:color-mix(in srgb, var(--c) 45%, #fff); text-transform:none; }
+.wr-input:focus{ outline:none; border-color:var(--c); background:#fff; box-shadow:0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }
+.wr-pts{
+  display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; min-width:0;
+  font-size:clamp(12px, 1.7vh, 17px); font-weight:700; line-height:1.15; color:var(--muted);
+}
+.wr-pts b{
+  padding:2px 14px; border-radius:999px; background:#2FA866; color:#fff;
+  font:900 min(calc(var(--rh) * 0.45), 34px)/1.2 var(--font-display); box-shadow:0 3px 0 #1E7A48;
+}
+.wr-row.good .wr-input{ border-color:#2FA866; background:#EAF7EF; color:#1E7A48; }
+.wr-row.bad .wr-input{ border-color:#E8453C; background:#FDECEB; color:#B32D25; text-decoration:line-through; text-decoration-thickness:3px; }
+.wr-row.bad .wr-pts{ color:#B32D25; }
+.wr-row.check .wr-input{ border-color:#E5A50A; background:#FFF6DA; }
+.wr-row.check .wr-pts{ color:#8A6200; }
+.wr-row.empty .wr-input{ border-style:dashed; }
+.wr-allow{
+  border:0; cursor:pointer; padding:3px 12px; border-radius:999px;
+  background:#E5A50A; color:#fff; box-shadow:0 3px 0 #A97803;
+  font:800 clamp(13px, 1.8vh, 18px)/1.2 var(--font-display);
+}
+.wr-allow:active{ transform:translateY(2px); box-shadow:none; }
+
+.wr-actions{ flex:none; display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding-top:clamp(4px, .8vh, 8px); border-top:2px dashed var(--line); }
+.wr-actions .btn{ font-size:clamp(16px, 2.4vh, 24px); padding:clamp(8px, 1.3vh, 14px) clamp(16px, 2vw, 28px); }
+.wr-total{ margin-left:auto; font:800 clamp(18px, 3vh, 30px)/1 var(--font-display); color:var(--ink); }
+.wr-total b{ font-size:1.4em; color:#2FA866; }
+
+/* ---- The scoreboard ---- */
+.wr-scores-box{
+  min-width:0; min-height:0; display:flex; flex-direction:column; gap:10px;
+  padding:clamp(12px, 2vh, 20px) clamp(10px, 1.2vw, 18px);
+  border-radius:24px; background:#fff; border:4px solid #E5A50A; box-shadow:0 7px 0 #A97803;
+}
+.wr-scores-title{ text-align:center; color:#A97803; font-size:clamp(14px, 2.1vh, 21px); font-weight:900; }
+.wr-scores{ flex:1 1 auto; min-height:0; overflow:auto; list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.wr-scores li{
+  display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:8px;
+  padding:6px 10px 6px 6px; border-radius:14px; background:var(--paper);
+}
+.wr-scores li.new{ background:#FFF3C4; animation:wrNew .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes wrNew{ from{ transform:scale(.85); } }
+.wr-rank{
+  width:clamp(28px, 4vh, 40px); height:clamp(28px, 4vh, 40px); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--m, #fff); border:2px solid color-mix(in srgb, var(--m, #ccc) 70%, #000);
+  font:900 clamp(13px, 2vh, 19px)/1 var(--font-display); color:#2D2A32;
+}
+.wr-who{ display:flex; flex-direction:column; min-width:0; }
+.wr-who b{ font:800 clamp(14px, 2.2vh, 22px)/1.15 var(--font-display); color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wr-who small{ font-size:clamp(11px, 1.5vh, 14px); color:var(--muted); letter-spacing:.08em; }
+.wr-score-pts{ font:900 clamp(20px, 3.4vh, 34px)/1 var(--font-display); color:#2FA866; }
+/* Empty: a trophy and a line, not a big blank box. */
+.wr-scores li.wr-scores-empty{
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+  background:none; text-align:center; color:var(--muted); font-size:clamp(14px, 2vh, 19px);
+}
+.wr-trophy{
+  width:clamp(56px, 10vh, 110px); height:clamp(56px, 10vh, 110px); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; background:#FFF3C4;
+  font:900 clamp(30px, 6vh, 64px)/1 var(--font-display); color:#E5A50A;
+}
+.wr-clear{ align-self:center; }
+
+/* Narrow screens: the board first and full width, the rest under it. */
+@media (max-width:1000px){
+  .wr-layout{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }
+  .wr-board{ grid-column:1 / -1; order:-1; min-height:60vh; }
+}
+@media (prefers-reduced-motion: reduce){
+  .wr-letter.drop, .wr-machine.spinning .wr-lights i, .wr-scores li.new{ animation:none; }
+}
+body.low-quality .wr-machine.spinning .wr-lights i{ animation:none; opacity:1; }
+
+/* ---- Print: answer sheets, the word down the side ---- */
+@media print{
+  #printableActivity .pa-wr{ font-family:Arial, Helvetica, sans-serif; display:grid; grid-template-columns:1fr 1fr; gap:8mm 8mm; }
+  #printableActivity .pa-wr-card{
+    break-inside:avoid; page-break-inside:avoid;
+    border:1.5px dashed #888; border-radius:4mm; padding:4mm 5mm;
+    display:flex; flex-direction:column; gap:3mm;
+  }
+  #printableActivity .pa-wr-head{ margin:0; font-size:11pt; display:flex; align-items:flex-end; gap:2mm; flex-wrap:wrap; }
+  #printableActivity .pa-wr-head i, #printableActivity .pa-wr-key i{ flex:1; min-width:22mm; border-bottom:1px solid #777; height:5mm; display:inline-block; }
+  #printableActivity .pa-wr-key i.short{ flex:none; width:14mm; min-width:0; }
+  #printableActivity .pa-wr-rows{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2.5mm; }
+  #printableActivity .pa-wr-rows li{ display:flex; align-items:flex-end; gap:3mm; }
+  #printableActivity .pa-wr-rows span{
+    flex:none; width:10mm; height:10mm; border:2px solid #333; border-radius:2mm;
+    display:flex; align-items:center; justify-content:center; font-size:18pt; font-weight:700;
+  }
+  #printableActivity .pa-wr-rows i{ flex:1; border-bottom:1.2px solid #555; height:8mm; }
+  #printableActivity .pa-wr-rows em{ flex:none; width:9mm; height:8mm; border:1px solid #999; border-radius:1.5mm; }
+  #printableActivity .pa-wr-key{ margin:0; font-size:9pt; color:#555; display:flex; align-items:flex-end; gap:1.5mm; flex-wrap:wrap; }
+}

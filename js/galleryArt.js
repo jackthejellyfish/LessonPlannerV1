@@ -113,6 +113,8 @@ function hat(kind, color){
     case 'farmer': return `<ellipse cx="0" cy="-92" rx="27" ry="5" fill="#D9B45A" ${S}/><path d="M-14 -92 Q-14 -108 0 -108 Q14 -108 14 -92 Z" fill="#E8C66B" ${S}/><path d="M-14 -96 L14 -96" stroke="#A0522D" stroke-width="3"/>`;
     case 'chef': return `<path d="M-12 -92 L-12 -104 Q-20 -106 -16 -114 Q-12 -122 -4 -116 Q0 -124 6 -117 Q14 -122 17 -113 Q19 -106 12 -104 L12 -92 Z" fill="#fff" ${S}/>`;
     case 'cap': return `<path d="M-16 -86 Q-16 -102 0 -102 Q16 -102 16 -86 Z" fill="${color || '#E84A4A'}" ${S}/><path d="M12 -88 L30 -86 L16 -84 Z" fill="${color || '#E84A4A'}" ${S}/>`;
+    // A graduation cap (2026-12-08, the IELTS Education lesson).
+    case 'grad': return `<path d="M-15 -88 L-15 -100 L15 -100 L15 -88 Z" fill="#2B2B2B" ${S}/><path d="M-32 -104 L0 -115 L32 -104 L0 -94 Z" fill="#2B2B2B" ${S}/><path d="M24 -106 L26 -88" stroke="#FFC93C" stroke-width="2.5"/>${dot(26, -87, 3.4, '#FFC93C')}`;
     case 'beanie': return `<path d="M-17 -84 Q-17 -104 0 -104 Q17 -104 17 -84 Z" fill="${color || '#3D7BFF'}" ${S}/>${dot(0, -106, 5, '#fff')}<rect x="-18" y="-88" width="36" height="7" rx="3" fill="#fff" ${S1}/>`;
     default: return '';
   }
@@ -281,7 +283,8 @@ const VEHICLES = {
     return `<path d="M-80 0 L-80 -100 Q0 -150 80 -100 L80 0 Z" fill="#4A3B6B" ${S}/>
       <path d="M-44 0 L-44 -60 Q0 -96 44 -60 L44 0 Z" fill="#1B1530" ${S}/>
       <path d="M-14 -50 Q-14 -76 2 -76 Q18 -76 18 -50 L18 -34 L12 -40 L7 -34 L2 -40 L-3 -34 L-8 -40 L-14 -34 Z" fill="#fff" ${S}/>${dot(-3, -60, 2.6)}${dot(9, -60, 2.6)}<ellipse cx="3" cy="-50" rx="3" ry="4" fill="${INK}"/>
-      ${text('GHOST TRAIN', 0, -97, 12, '#FFC93C')}`;
+      ${text('GHOST TRAIN', 0, -97, 12, '#FFC93C')}
+`;
   }
 };
 
@@ -447,6 +450,7 @@ const THINGS = {
   table(o){ return `<rect x="-${o.w || 80}" y="-44" width="${(o.w || 80) * 2}" height="10" rx="3" fill="${o.color || '#C98B4E'}" ${S}/><path d="M-${(o.w || 80) - 10} -34 L-${(o.w || 80) - 10} 0 M${(o.w || 80) - 10} -34 L${(o.w || 80) - 10} 0" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`; },
   fridge(o){ return `<rect x="-34" y="-130" width="68" height="130" rx="6" fill="${o.open ? '#fff' : '#E6EEF5'}" ${S}/><path d="M-34 -84 L34 -84" ${S}/>${o.open ? '<path d="M-26 -110 L26 -110 M-26 -60 L26 -60 M-26 -34 L26 -34" stroke="#C8D2DD" stroke-width="3"/>' : '<path d="M24 -110 L24 -96 M24 -74 L24 -56" stroke="#9AA3AD" stroke-width="4" stroke-linecap="round"/>'}`; },
   door(){ return `<rect x="-26" y="-110" width="52" height="110" rx="3" fill="#A0673A" ${S}/>${dot(16, -54, 3.4, '#FFD84D')}`; },
+  certificate(){ return `<rect x="-40" y="-56" width="80" height="56" rx="3" fill="#FFFBEA" ${S}/><path d="M-30 -44 L30 -44 M-30 -34 L30 -34 M-30 -24 L8 -24" stroke="#C9B37A" stroke-width="3" stroke-linecap="round"/><path d="M22 -10 L17 4 M30 -10 L35 4" stroke="#E84A4A" stroke-width="4" stroke-linecap="round"/>${dot(26, -16, 9, '#E84A4A')}`; },
   desk(){ return `<rect x="-56" y="-44" width="112" height="10" rx="2" fill="#C98B4E" ${S}/><path d="M-48 -34 L-48 0 M48 -34 L48 0" stroke="#9AA3AD" stroke-width="5" stroke-linecap="round"/>`; },
   trophy(){ return `<path d="M-18 -60 L18 -60 Q18 -30 0 -26 Q-18 -30 -18 -60 Z" fill="#FFC93C" ${S}/><path d="M-18 -54 Q-30 -52 -24 -40 Q-20 -36 -14 -38 M18 -54 Q30 -52 24 -40 Q20 -36 14 -38" fill="none" ${S}/><path d="M-4 -26 L-4 -12 L4 -12 L4 -26" fill="#FFC93C" ${S1}/><rect x="-14" y="-12" width="28" height="12" rx="2" fill="#8B5A33" ${S}/>`; },
   computer(){ return `<rect x="-34" y="-62" width="68" height="44" rx="4" fill="#3A3340" ${S}/><rect x="-28" y="-56" width="56" height="32" fill="#9FD8FF"/><path d="M-10 -18 L-14 -6 L14 -6 L10 -18" fill="#9AA3AD" ${S1}/>`; },

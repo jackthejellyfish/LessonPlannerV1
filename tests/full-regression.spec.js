@@ -8,12 +8,12 @@ const { test, expect } = require('@playwright/test');
 // clicked via locator.evaluate(el => el.click()) to bypass Playwright's
 // visibility gate rather than treating that as a bug.
 //
-// .wrap (stepper + all 32 stages) stays hidden behind the lesson-select
+// .wrap (stepper + all 34 stages) stays hidden behind the lesson-select
 // screen (js/lessons.js) until a lesson card is picked — every test clicks
 // the first card right after goto() purely to get past that gate; which
 // lesson is picked doesn't matter for these structural assertions.
 
-test('all 32 stages are reachable with zero console/page errors', async ({ page }) => {
+test('all 34 steps are reachable with zero console/page errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`CONSOLE: ${msg.text()}`); });
@@ -22,9 +22,9 @@ test('all 32 stages are reachable with zero console/page errors', async ({ page 
   await page.click('.lesson-card >> nth=0');
 
   const steps = page.locator('.step');
-  await expect(steps).toHaveCount(32);
+  await expect(steps).toHaveCount(34);
 
-  for (let i = 0; i < 32; i++) {
+  for (let i = 0; i < 34; i++) {
     await steps.nth(i).evaluate((el) => el.click());
     await page.waitForTimeout(150);
   }
@@ -173,11 +173,22 @@ test('the last stage has a Finish button that returns to the lesson picker', asy
   await page.locator('#deepBackBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage30')).not.toHaveClass(/hidden/);
   await page.locator('#sushiNextStageBtn').evaluate((el) => el.click());
+  // Deep Sea -> Word Race (39) -> Word Snake (40) -> Quiz Show (32), by the track.
   await page.locator('#deepNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage32')).not.toHaveClass(/hidden/);
-  await page.locator('#quizBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage39')).not.toHaveClass(/hidden/);
+  await page.locator('#wrBackBtn').evaluate((el) => el.click());
   await expect(page.locator('#stage31')).not.toHaveClass(/hidden/);
   await page.locator('#deepNextStageBtn').evaluate((el) => el.click());
+  await page.locator('#wrNextBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage40')).not.toHaveClass(/hidden/);
+  await page.locator('#snakeBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage39')).not.toHaveClass(/hidden/);
+  await page.locator('#wrNextBtn').evaluate((el) => el.click());
+  await page.locator('#snakeNextStageBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage32')).not.toHaveClass(/hidden/);
+  await page.locator('#quizBackBtn').evaluate((el) => el.click());
+  await expect(page.locator('#stage40')).not.toHaveClass(/hidden/);
+  await page.locator('#snakeNextStageBtn').evaluate((el) => el.click());
   await page.locator('#quizFinishBtn').evaluate((el) => el.click());
   await expect(page.locator('#lessonSelect')).not.toHaveClass(/hidden/);
   await expect(page.locator('#wrap')).toHaveClass(/hidden/);

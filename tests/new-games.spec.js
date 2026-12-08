@@ -1159,7 +1159,7 @@ test('Quiz Show: a team buzzes, a wrong answer locks it out, another steals it, 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(31).evaluate((el) => el.click());
+  await page.locator('.step').nth(33).evaluate((el) => el.click());
   await page.click('#quizNewGameBtn');
   await page.click('#quizAddTeamBtn');
   await page.click('#quizStartBtn');
@@ -1775,7 +1775,7 @@ test('game menus say what the game is; the name picker button is not shown in a 
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
   await expect(page.locator('#namesBtn')).toBeVisible();
-  for (const [step, setup] of [[15, 'wheelSetup'], [22, 'sledSetup'], [31, 'quizSetup']]) {
+  for (const [step, setup] of [[15, 'wheelSetup'], [22, 'sledSetup'], [33, 'quizSetup']]) {
     await page.locator('.step').nth(step).evaluate((el) => el.click());
     await expect(page.locator(`#${setup} .gi-tagline`)).not.toBeEmpty();
     await expect(page.locator('#namesBtn')).toBeHidden();

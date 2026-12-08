@@ -32,7 +32,8 @@ const GAMES = [
   { step: 28, prefix: 'shake' },
   { step: 29, prefix: 'sushi' },
   { step: 30, prefix: 'deep' },
-  { step: 31, prefix: 'quiz' },
+  { step: 32, prefix: 'snake' },
+  { step: 33, prefix: 'quiz' },
 ];
 
 const VIEWPORTS = [
@@ -101,7 +102,7 @@ for (const vp of VIEWPORTS) {
     await page.setViewportSize(vp);
     await page.goto('/index.html');
     await page.locator('.lesson-card').nth(0).click();
-    for (const stage of [0, 8, 9, 10, 11, 18, 21, 24, 25, 26, 27, 28, 29, 30, 31]) {
+    for (const stage of [0, 8, 9, 10, 11, 18, 21, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]) {
       await page.locator('.step').nth(stage).evaluate((el) => el.click());
       await page.waitForTimeout(150);
       const r = await page.evaluate(() => {

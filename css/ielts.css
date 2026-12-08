@@ -1,0 +1,382 @@
+/* =========================================================
+   IELTS (2026-12-08): the entry button on the lesson picker, the
+   topic / band menu (js/ieltsMenu.js), the lesson pages 33-38
+   (js/stages/ielts.js) and their printouts (.ip-*, at the end).
+   Flat colours and borders, no shadows that repaint or animations
+   that run: these pages sit on classroom PCs too.
+========================================================= */
+
+/* ---- Entry button, under the lesson cards ---- */
+.ielts-entry{
+  display:flex; align-items:center; gap:clamp(12px, 1.6vw, 20px);
+  margin:clamp(16px, 3vh, 28px) auto 0; max-width:760px; width:100%;
+  padding:clamp(12px, 1.8vh, 18px) clamp(16px, 2vw, 24px);
+  background:var(--surface); border:2px solid var(--rule-b); border-radius:var(--radius);
+  font-family:var(--font-body); color:inherit; text-align:left; cursor:pointer;
+  transition:transform 0.25s cubic-bezier(.34,1.56,.64,1), background 0.2s ease;
+}
+.ielts-entry:hover, .ielts-entry:focus-visible{ transform:translateY(-3px); background:color-mix(in srgb, var(--rule-b) 7%, var(--surface)); outline:none; }
+.ielts-entry-tag{
+  flex-shrink:0; font-family:var(--font-display); font-weight:800; letter-spacing:0.06em;
+  background:var(--rule-b); color:#fff; border-radius:10px; padding:8px 12px; font-size:clamp(14px, 2vh, 17px);
+}
+.ielts-entry-text{ flex:1; display:flex; flex-direction:column; gap:2px; }
+.ielts-entry-text b{ font-family:var(--font-display); font-size:clamp(17px, 2.4vh, 21px); }
+.ielts-entry-text span{ color:var(--muted); font-size:clamp(12px, 1.7vh, 14px); }
+.ielts-entry-go{ font-size:22px; color:var(--rule-b); font-weight:700; }
+
+/* ---- The menu ---- */
+.ielts-select .lesson-select-inner{ max-width:1180px; }
+.im-top{ display:flex; justify-content:flex-start; margin-bottom:clamp(4px, 1vh, 10px); }
+.im-title{ font-size:clamp(26px, 4.6vh, 40px); font-weight:800; margin:0; }
+.im-sub{ margin:8px 0 clamp(16px, 3vh, 28px); }
+.im-eyebrow{ font-family:var(--font-display); font-weight:700; color:var(--rule-b); letter-spacing:0.04em; text-transform:uppercase; font-size:clamp(12px, 1.6vh, 14px); margin:0 0 2px; }
+
+.im-themes{ display:grid; grid-template-columns:repeat(6, 1fr); gap:clamp(10px, 1.4vw, 16px); }
+.im-theme{
+  display:flex; flex-direction:column; gap:4px; text-align:left; cursor:pointer;
+  font-family:var(--font-body); color:inherit; appearance:none;
+  background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 10px 12px;
+  transition:transform 0.25s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease;
+}
+.im-theme:hover, .im-theme:focus-visible{ transform:translateY(-3px); border-color:var(--card-color); outline:none; }
+.im-theme-pic{ display:block; border-radius:9px; overflow:hidden; margin-bottom:4px; }
+.im-theme-pic svg, .im-head-pic svg{ display:block; width:100%; height:auto; }
+.im-theme-name{ font-family:var(--font-display); font-weight:800; font-size:clamp(15px, 2.1vh, 18px); }
+.im-theme-blurb{ color:var(--muted); font-size:clamp(11px, 1.55vh, 13px); line-height:1.35; flex:1; }
+.im-theme-ready{ font-size:12px; font-weight:700; color:var(--card-color); margin-top:4px; }
+.im-theme-ready.none{ color:var(--muted); font-weight:600; }
+
+.im-head{ display:flex; align-items:center; justify-content:center; gap:clamp(14px, 2vw, 24px); text-align:left; }
+.im-head-pic{ width:clamp(120px, 16vh, 170px); border-radius:12px; overflow:hidden; border:3px solid var(--card-color); flex-shrink:0; }
+.im-head .im-sub{ margin-bottom:0; }
+.im-head + .im-bands{ margin-top:clamp(18px, 3.4vh, 32px); }
+.im-bands{ display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(10px, 1.4vw, 16px); }
+.im-band{
+  --tint:color-mix(in srgb, var(--rule-a) calc(30% + var(--band) * 12%), var(--rule-b));
+  display:flex; flex-direction:column; gap:6px; text-align:left; cursor:pointer;
+  font-family:var(--font-body); color:inherit; appearance:none;
+  background:var(--surface); border:1px solid var(--line); border-top:6px solid var(--tint);
+  border-radius:14px; padding:14px 16px;
+  transition:transform 0.25s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease;
+}
+.im-band:hover:not(:disabled), .im-band:focus-visible{ transform:translateY(-3px); border-color:var(--tint); outline:none; }
+.im-band-range{ font-family:var(--font-display); font-weight:800; font-size:clamp(19px, 2.8vh, 24px); }
+.im-band-level{ font-weight:700; color:var(--tint); font-size:clamp(13px, 1.8vh, 15px); }
+.im-band-can{ color:var(--muted); font-size:clamp(12px, 1.7vh, 14px); line-height:1.4; flex:1; }
+.im-band-cta{ font-family:var(--font-display); font-weight:700; color:var(--tint); font-size:clamp(13px, 1.8vh, 15px); }
+.im-band.soon{ cursor:default; background:var(--paper); }
+.im-band.soon .im-band-range, .im-band.soon .im-band-level{ color:var(--muted); }
+.im-band.soon .im-band-cta{ color:var(--muted); font-weight:600; }
+
+@media (max-width: 1100px){ .im-themes{ grid-template-columns:repeat(4, 1fr); } }
+@media (max-width: 760px){
+  .im-themes{ grid-template-columns:repeat(2, 1fr); }
+  .im-bands{ grid-template-columns:1fr; }
+  .im-head{ flex-direction:column; text-align:center; }
+}
+
+/* =========================================================
+   LESSON PAGES (2026-12-08, second pass: "text needs to be MUCH
+   bigger ... use the speaking dice section as the example")
+   The Speaking dice's language (css/reading-dice.css): one big card
+   with a thick border and a solid shadow in its own colour (--face),
+   big display text, small capital labels, pill chips, and a strip of
+   tiles under it. Sizes follow the screen height, like the dice.
+========================================================= */
+.ie-stage .stage-body > *{ flex:none; }
+.ie-stage .stage-body{ font-size:clamp(15px, 2.6vh, 28px); justify-content:safe center; }
+.ie-vocab, .ie-tips, .ie-part, .ie-aims{ display:flex; flex-direction:column; gap:clamp(10px, 2vh, 22px); }
+
+.ie-card{
+  box-sizing:border-box; min-width:0;
+  background:var(--surface); border:4px solid var(--face, var(--line)); border-radius:24px;
+  padding:clamp(14px, 2.6vh, 32px) clamp(16px, 2.2vw, 38px);
+  box-shadow:0 7px 0 color-mix(in srgb, var(--face, #9AA3B2) 45%, transparent);
+  animation:ie-in .32s cubic-bezier(.2,.9,.3,1.25);
+}
+@keyframes ie-in{ from{ transform:translateY(12px); opacity:0; } }
+.ie-divider{ border-top:3px dashed color-mix(in srgb, var(--face, #9AA3B2) 35%, transparent); margin:clamp(10px, 2.2vh, 26px) 0; }
+.ie-label{
+  margin:0 0 clamp(6px, 1vh, 12px); font-size:clamp(12px, 1.9vh, 18px); font-weight:800;
+  letter-spacing:0.08em; text-transform:uppercase; color:var(--muted);
+}
+.ie-gap-top{ margin-top:clamp(10px, 2vh, 22px); }
+.ie-eyebrow{
+  font-family:var(--font-display); font-weight:700; color:var(--rule-b);
+  letter-spacing:0.05em; text-transform:uppercase; font-size:clamp(12px, 1.9vh, 18px); margin:0 0 0.3em;
+}
+.ie-badge{
+  flex-shrink:0; display:grid; place-items:center; box-sizing:border-box;
+  width:clamp(48px, 9vh, 88px); height:clamp(48px, 9vh, 88px); border-radius:22%;
+  background:var(--face); color:#fff; font-family:var(--font-display); font-weight:800; font-size:clamp(24px, 4.8vh, 46px);
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,0.22);
+}
+.ie-frame{
+  border-radius:20px; overflow:hidden; background:#fff;
+  border:clamp(6px, 1.1vh, 12px) solid #A86B32; box-shadow:0 7px 0 #7A4A1E;
+}
+.ie-frame svg{ display:block; width:100%; height:auto; }
+.ie-count{ font-family:var(--font-display); font-weight:700; color:var(--muted); min-width:4.2em; text-align:center; }
+
+/* The strip of tiles under a card (the dice's question strip). */
+.ie-tiles{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:clamp(6px, 0.8vw, 12px); }
+.ie-tile{
+  width:100%; height:100%; display:flex; align-items:center; gap:clamp(5px, 0.6vw, 9px); cursor:pointer; text-align:left;
+  font-family:var(--font-body); background:var(--surface); border:2px solid var(--line); border-radius:14px;
+  padding:clamp(5px, 0.9vh, 9px) clamp(6px, 0.6vw, 10px);
+  transition:border-color .2s ease, background-color .2s ease, transform .2s ease;
+}
+.ie-tile:hover{ border-color:var(--face); }
+.ie-tile:focus-visible{ outline:3px solid var(--primary); outline-offset:2px; }
+.ie-tile.active{ border-color:var(--face); background:color-mix(in srgb, var(--face) 12%, var(--surface)); transform:translateY(-3px); }
+.ie-tile-num{
+  flex-shrink:0; display:grid; place-items:center; width:clamp(24px, 4vh, 36px); height:clamp(24px, 4vh, 36px);
+  border-radius:22%; background:var(--face); color:#fff; font-family:var(--font-display); font-weight:800; font-size:clamp(13px, 2vh, 18px);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,0.22);
+}
+.ie-tile-text{
+  min-width:0; font-weight:700; color:var(--ink); font-size:clamp(12px, 1.8vh, 17px); line-height:1.2;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+
+/* Segmented buttons inside a card: one view at a time. */
+.ie-views{ display:flex; flex-wrap:wrap; gap:clamp(6px, 0.8vw, 10px); margin:clamp(10px, 2vh, 22px) 0 clamp(10px, 1.8vh, 20px); }
+.ie-view{
+  cursor:pointer; font-family:var(--font-display); font-weight:800; font-size:clamp(14px, 2.3vh, 22px);
+  color:var(--face-dark, var(--ink)); background:color-mix(in srgb, var(--face) 10%, var(--surface));
+  border:2px solid color-mix(in srgb, var(--face) 40%, transparent); border-radius:999px; padding:clamp(4px, 0.8vh, 9px) clamp(14px, 1.4vw, 22px);
+}
+.ie-view:hover{ border-color:var(--face); }
+.ie-view.active{ background:var(--face); border-color:var(--face); color:#fff; }
+.ie-view-body{ animation:ie-in .28s ease-out; }
+
+/* ---- 33 Aims ---- */
+.ie-aims-grid{ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:clamp(16px, 2.2vw, 36px); align-items:start; }
+.ie-aims-title{ font-size:clamp(26px, 5vh, 54px); font-weight:800; margin:0 0 0.3em; line-height:1.1; }
+.ie-objective{ font-size:clamp(17px, 2.9vh, 30px); line-height:1.45; margin:0; }
+.ie-cando{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0.45em; font-size:clamp(16px, 2.7vh, 28px); font-weight:600; }
+.ie-cando li{ position:relative; padding-left:1.6em; line-height:1.35; }
+.ie-cando li::before{
+  content:''; position:absolute; left:0.25em; top:0.18em; width:0.5em; height:0.9em;
+  border:solid var(--success); border-width:0 0.18em 0.18em 0; transform:rotate(40deg);
+}
+.ie-aims-side{ display:flex; flex-direction:column; gap:clamp(12px, 2.2vh, 24px); }
+.ie-aims-side .ie-frame{ max-width:min(100%, 52vh); align-self:center; width:100%; }
+.ie-warmer-q{ margin:0; font-family:var(--font-display); font-weight:800; font-size:clamp(18px, 3.2vh, 34px); line-height:1.25; color:var(--face-dark); }
+.ie-focus{ display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(10px, 1.4vw, 18px); }
+.ie-focus-card{ border:2px solid color-mix(in srgb, var(--face) 40%, var(--line)); border-top:6px solid var(--face); border-radius:16px; padding:0.6em 0.9em; background:color-mix(in srgb, var(--face) 5%, var(--surface)); }
+.ie-focus-card span{ font-family:var(--font-display); font-weight:800; color:var(--face-dark); font-size:clamp(16px, 2.6vh, 26px); }
+.ie-focus-card p{ margin:0.2em 0 0; font-size:clamp(13px, 2vh, 20px); line-height:1.4; }
+
+/* ---- 34 Vocabulary ---- */
+.ie-vocab-layout{ display:grid; grid-template-columns:minmax(0, 0.85fr) minmax(0, 1.25fr); gap:clamp(16px, 2.2vw, 36px); align-items:stretch; }
+.ie-word-card{ display:flex; flex-direction:column; }
+.ie-vocab-layout > .ie-frame{ align-self:center; }
+.ie-word-head{ display:flex; align-items:center; gap:clamp(12px, 1.4vw, 22px); }
+.ie-word-main{ flex:1; min-width:0; }
+.ie-word{ font-size:clamp(38px, 8.4vh, 96px); font-weight:800; margin:0; line-height:1; color:var(--face-dark); }
+.ie-word-cover{ display:none; }
+.ie-cover-btn{ align-self:flex-start; font-size:clamp(12px, 1.8vh, 16px); padding:0.4em 0.9em; }
+.ie-pron{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0.2em 0.9em; margin:0.35em 0 0; font-size:clamp(17px, 3vh, 32px); }
+.ie-form{ font-style:italic; color:var(--muted); font-size:0.8em; }
+.ie-ipa{ font-family:'Segoe UI', 'Arial Unicode MS', Arial, sans-serif; color:var(--ink); }
+.ie-syl{ font-family:var(--font-display); letter-spacing:0.02em; color:var(--muted); }
+.ie-syl b{ color:var(--face-dark); }
+.ie-dot{ color:var(--line); margin:0 0.1em; }
+.ie-meaning{ margin:0; font-size:clamp(24px, 5vh, 58px); line-height:1.3; font-weight:700; }
+.ie-examples{ margin:0; padding-left:1.3em; font-size:clamp(18px, 3.4vh, 38px); line-height:1.4; font-weight:600; display:flex; flex-direction:column; gap:0.35em; }
+.ie-examples li::marker{ color:var(--face); font-weight:800; }
+.ie-uses{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:clamp(8px, 1.4vh, 16px) clamp(10px, 1.2vw, 20px); }
+.ie-uses li{ display:flex; flex-direction:column; gap:0.15em; }
+.ie-use-phrase{
+  align-self:flex-start; font-weight:800; font-size:clamp(16px, 2.9vh, 30px); color:var(--ink);
+  background:color-mix(in srgb, var(--face) 14%, var(--surface)); border:2px solid color-mix(in srgb, var(--face) 40%, transparent);
+  border-radius:999px; padding:0.1em 0.7em;
+}
+.ie-use-say{ font-size:clamp(14px, 2.3vh, 24px); color:var(--muted); padding-left:0.8em; line-height:1.35; }
+.ie-word-card mark{ background:color-mix(in srgb, var(--face) 22%, transparent); color:inherit; border-radius:6px; padding:0 0.12em; font-weight:800; }
+.ie-use-phrase mark{ background:none; padding:0; }
+/* The word covered, to elicit it from the picture: everything that
+   would give it away is blanked. */
+.ie-word-card.covered .ie-word-text, .ie-word-card.covered .ie-ipa, .ie-word-card.covered .ie-syl{ display:none; }
+.ie-word-card.covered .ie-word-cover{ display:inline-grid; place-items:center; min-width:3em; border-bottom:6px dashed var(--line); color:var(--muted); }
+.ie-word-card.covered mark{ color:transparent; background:none; border-bottom:4px solid var(--muted); border-radius:0; }
+
+/* ---- 35 Speaking tips ---- */
+.ie-tip-head{ display:flex; align-items:center; gap:clamp(12px, 1.4vw, 22px); }
+.ie-tip-title{ font-size:clamp(28px, 5.6vh, 60px); font-weight:800; margin:0 0 0.15em; line-height:1.1; }
+.ie-tip-text{ margin:0; font-size:clamp(17px, 3vh, 32px); line-height:1.4; }
+.ie-tip-grid{ display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:clamp(12px, 1.6vw, 28px); align-items:stretch; }
+.ie-tip-answers{ display:flex; flex-direction:column; gap:clamp(8px, 1.4vh, 16px); }
+.ie-reveal{ border-radius:16px; min-height:clamp(70px, 12vh, 140px); }
+button.ie-reveal{
+  width:100%; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.2em;
+  font-family:var(--font-body); background:color-mix(in srgb, var(--face) 5%, var(--surface));
+  border:3px dashed color-mix(in srgb, var(--face) 45%, var(--line)); color:var(--face-dark);
+}
+button.ie-reveal:hover{ background:color-mix(in srgb, var(--face) 12%, var(--surface)); }
+.ie-reveal-label{ font-family:var(--font-display); font-weight:800; font-size:clamp(16px, 2.8vh, 30px); }
+.ie-reveal-tap{ font-size:clamp(12px, 1.8vh, 17px); color:var(--muted); font-weight:600; }
+.ie-reveal.shown{ animation:ie-in .3s ease-out; }
+.ie-ex-q{ margin:0 0 0.4em; font-family:var(--font-display); font-weight:800; font-size:clamp(19px, 3.4vh, 36px); line-height:1.2; }
+.ie-ex{ border-radius:16px; padding:0.5em 0.8em; border:2px solid var(--line); }
+.ie-ex p{ margin:0; line-height:1.35; font-size:clamp(16px, 2.9vh, 30px); font-weight:600; }
+.ie-ex-tag{ display:block; font-size:clamp(11px, 1.7vh, 16px); font-weight:800; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.15em; }
+.ie-ex.weak{ background:var(--error-bg); border-color:color-mix(in srgb, var(--error) 35%, var(--line)); }
+.ie-ex.weak .ie-ex-tag{ color:var(--error); }
+.ie-ex.better{ background:var(--success-bg); border-color:color-mix(in srgb, var(--success) 40%, var(--line)); }
+.ie-ex.better .ie-ex-tag{ color:var(--success); }
+.ie-phrases{ margin:0; padding-left:1.1em; display:flex; flex-direction:column; gap:0.15em; }
+.ie-phrases li{ font-size:clamp(17px, 3.2vh, 34px); font-weight:700; color:var(--face-dark); line-height:1.35; }
+
+/* ---- 36-38 Parts ---- */
+.ie-sets{ display:flex; justify-content:center; flex-wrap:wrap; gap:0.5em; }
+.ie-set-btn{
+  display:inline-flex; align-items:center; gap:0.5em; cursor:pointer;
+  font-family:var(--font-display); font-size:clamp(14px, 2.2vh, 21px); font-weight:800; color:var(--ink);
+  background:var(--surface); border:2px solid var(--line); border-radius:14px; padding:0.3em 1em 0.3em 0.35em;
+}
+.ie-set-btn:hover{ border-color:var(--rule-b); }
+.ie-set-btn.active{ background:var(--rule-b); border-color:var(--rule-b); color:#fff; }
+.ie-set-letter{ display:inline-grid; place-items:center; width:1.7em; height:1.7em; border-radius:8px; background:var(--paper); color:var(--rule-b); }
+.ie-set-btn.active .ie-set-letter{ background:rgba(255,255,255,0.22); color:#fff; }
+.ie-q-head{ display:flex; align-items:center; gap:clamp(12px, 1.4vw, 22px); }
+.ie-question{ flex:1; margin:0; font-family:var(--font-display); font-weight:800; font-size:clamp(26px, 5.4vh, 58px); line-height:1.15; }
+.ie-model-btn{ align-self:flex-start; flex-shrink:0; font-size:clamp(12px, 1.8vh, 16px); padding:0.45em 1em; }
+.ie-help-grid{ display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); gap:clamp(14px, 2vw, 34px); }
+.ie-pcols{ display:grid; grid-template-columns:repeat(auto-fit, minmax(10em, 1fr)); gap:clamp(8px, 1.4vh, 14px) clamp(12px, 1.4vw, 22px); font-size:clamp(15px, 2.7vh, 30px); }
+.ie-pcol-head{ margin:0 0 0.15em; font-weight:800; color:var(--face-dark); }
+.ie-pcol ul{ margin:0; padding-left:1.1em; line-height:1.4; font-weight:600; }
+.ie-words{ display:flex; flex-wrap:wrap; gap:clamp(6px, 1vh, 12px); }
+.ie-words span{
+  background:color-mix(in srgb, var(--face, #9AA3B2) 14%, var(--surface)); border:2px solid color-mix(in srgb, var(--face, #9AA3B2) 40%, transparent);
+  border-radius:999px; padding:clamp(3px, 0.5vh, 6px) clamp(10px, 1vw, 16px); font-size:clamp(15px, 2.7vh, 30px); font-weight:700;
+}
+.ie-model{ animation:ie-in .28s ease-out; }
+.ie-model-q{ margin:0 0 0.3em; font-weight:800; font-size:clamp(15px, 2.5vh, 26px); color:var(--muted); }
+.ie-model-a{ margin:0; line-height:1.45; font-size:clamp(17px, 3.1vh, 34px); font-weight:600; }
+
+/* Part 2: the cue card, styled like the exam's, beside a card of help. */
+.ie-p2-layout{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); gap:clamp(14px, 2vw, 34px); align-items:start; }
+.ie-p2-left{ display:flex; flex-direction:column; gap:clamp(10px, 1.8vh, 20px); }
+.ie-cuecard{ background:#FFFDF6; border:3px solid var(--ink); border-radius:8px; padding:clamp(12px, 2.2vh, 28px) clamp(14px, 1.8vw, 30px); box-shadow:0 7px 0 rgba(0,0,0,0.12); }
+.ie-cuecard-tag{ margin:0; font-weight:800; font-size:clamp(11px, 1.7vh, 16px); color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; }
+.ie-cuecard-topic{ font-size:clamp(22px, 4.2vh, 46px); font-weight:800; margin:0.15em 0 0.4em; line-height:1.15; }
+.ie-cuecard-say, .ie-cuecard-explain{ margin:0; font-size:clamp(16px, 2.8vh, 30px); line-height:1.4; }
+.ie-cuecard-points{ margin:0.1em 0; padding-left:1.3em; line-height:1.4; font-size:clamp(16px, 2.8vh, 30px); font-weight:600; }
+.ie-p2-bar{ display:flex; flex-wrap:wrap; gap:0.6em; }
+.ie-p2-bar .btn{ font-size:clamp(14px, 2.2vh, 20px); }
+.ie-p2-card .ie-views{ margin-top:0; }
+.ie-plan{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(6px, 1.2vh, 14px); }
+.ie-plan li{ display:flex; flex-direction:column; border-left:5px solid var(--face); padding-left:0.7em; }
+.ie-plan b{ font-family:var(--font-display); font-size:clamp(15px, 2.5vh, 26px); color:var(--face-dark); }
+.ie-plan span{ font-size:clamp(15px, 2.5vh, 26px); font-weight:600; line-height:1.35; }
+.ie-ask{ margin:0; padding-left:1.1em; display:flex; flex-direction:column; gap:0.3em; }
+.ie-ask li{ font-family:var(--font-display); font-weight:800; font-size:clamp(19px, 3.6vh, 40px); line-height:1.2; }
+
+/* A narrow screen: one column, scrolling (css/base.css). */
+@media (max-width: 900px){
+  .ie-aims-grid, .ie-vocab-layout, .ie-tip-grid, .ie-help-grid, .ie-p2-layout{ grid-template-columns:1fr; }
+  .ie-focus, .ie-uses{ grid-template-columns:1fr; }
+  .ie-tiles{ grid-template-columns:repeat(auto-fill, minmax(7.5em, 1fr)); }
+}
+
+/* =========================================================
+   PRINTOUTS (#printableActivity, js/stages/ielts.js)
+========================================================= */
+@media print{
+  #printableActivity .ip-page{ font-family:Arial, Helvetica, sans-serif; font-size:10.5pt; color:#1a1a1a; line-height:1.35; }
+  #printableActivity .ip-break{ break-before:page; page-break-before:always; }
+  #printableActivity .ip-head{ border-bottom:2px solid #333; padding-bottom:2.5mm; margin-bottom:4mm; }
+  #printableActivity .ip-eyebrow{ margin:0; font-size:8.5pt; letter-spacing:0.05em; text-transform:uppercase; color:#666; }
+  #printableActivity .ip-head h1{ font-family:Georgia, serif; font-size:19pt; margin:1mm 0 0; text-align:left; }
+  #printableActivity .ip-sub{ margin:1mm 0 0; color:#444; font-size:10pt; }
+  #printableActivity .ip-name{ margin:3mm 0 0; font-size:10pt; display:flex; align-items:flex-end; gap:2mm; }
+  #printableActivity .ip-name i{ display:inline-block; width:70mm; border-bottom:1px solid #777; margin-right:6mm; }
+  #printableActivity .ip-name i.short{ width:35mm; }
+  #printableActivity .ip-h2{ font-family:Georgia, serif; font-size:13pt; margin:5mm 0 2mm; }
+  #printableActivity .ip-box{ border:1px solid #999; border-radius:3mm; padding:2.5mm 4mm; margin:0 0 4mm; break-inside:avoid; page-break-inside:avoid; }
+  #printableActivity .ip-box p{ margin:0; }
+  #printableActivity .ip-box-title{ font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.04em; color:#555; margin-bottom:1mm !important; }
+  #printableActivity .ip-ticks{ margin:1.5mm 0 0; padding-left:5mm; }
+  #printableActivity .ip-table{ width:100%; border-collapse:collapse; margin:0 0 4mm; }
+  #printableActivity .ip-table th, #printableActivity .ip-table td{ border:1px solid #aaa; padding:1.6mm 2mm; vertical-align:top; text-align:left; }
+  #printableActivity .ip-table th{ background:#eee; font-size:9pt; text-transform:uppercase; letter-spacing:0.03em; }
+  #printableActivity .ip-table tr{ break-inside:avoid; page-break-inside:avoid; }
+  #printableActivity .ip-n, #printableActivity .ip-t{ white-space:nowrap; text-align:center !important; }
+  #printableActivity .ip-vocab td:first-child{ width:24mm; }
+  #printableActivity .ip-vocab td:nth-child(2){ width:30mm; }
+  #printableActivity .ip-form{ display:block; font-size:8.5pt; color:#666; font-style:italic; }
+  #printableActivity .ip-ipa{ display:block; font-family:'Segoe UI', 'Arial Unicode MS', Arial, sans-serif; }
+  #printableActivity .ip-syl{ display:block; font-size:9pt; color:#555; }
+  #printableActivity mark{ background:none; font-weight:700; text-decoration:underline; color:inherit; }
+  #printableActivity .ip-colls{ font-size:9.5pt; }
+  #printableActivity .ip-wordbox{ border:1.5px solid #333; padding:2mm 4mm; text-align:center; font-weight:700; margin:0 0 3mm; }
+  #printableActivity .ip-list{ margin:0; padding-left:7mm; }
+  #printableActivity .ip-list li{ margin-bottom:3mm; }
+  #printableActivity .ip-gap{ display:inline-block; width:30mm; border-bottom:1px solid #333; }
+  #printableActivity .ip-line{ border-bottom:1px solid #999; height:8mm; }
+  #printableActivity .ip-are{ border:1.5px solid #333; border-radius:3mm; padding:2mm 4mm; margin:0 0 4mm; text-align:center; }
+  #printableActivity .ip-are p{ margin:0; }
+  #printableActivity .ip-are-title{ font-weight:700; font-size:9pt; text-transform:uppercase; letter-spacing:0.04em; }
+  #printableActivity .ip-tips{ display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
+  #printableActivity .ip-tip{ border:1px solid #aaa; border-radius:3mm; padding:2.5mm 3.5mm; break-inside:avoid; page-break-inside:avoid; font-size:9.5pt; }
+  #printableActivity .ip-tip p{ margin:0 0 1.2mm; }
+  #printableActivity .ip-tip-title{ font-weight:700; font-size:11pt; }
+  #printableActivity .ip-tip-phrases{ font-style:italic; }
+  #printableActivity .ip-tip-q{ font-weight:700; }
+  #printableActivity .ip-tip-weak span, #printableActivity .ip-tip-better span{ display:inline-block; font-size:7.5pt; font-weight:700; text-transform:uppercase; border:1px solid #777; border-radius:2mm; padding:0 1.5mm; margin-right:1.5mm; }
+  #printableActivity .ip-set{ border-top:1.5px solid #333; padding-top:2.5mm; margin-top:4mm; break-inside:avoid; page-break-inside:avoid; }
+  #printableActivity .ip-head + .ip-set{ border-top:none; padding-top:0; margin-top:0; }
+  #printableActivity .ip-set-title{ font-family:Georgia, serif; font-size:12.5pt; font-weight:700; margin:0 0 1.5mm; }
+  #printableActivity .ip-qs{ margin:0 0 2mm; padding-left:6mm; }
+  #printableActivity .ip-groups{ display:grid; grid-template-columns:repeat(3, 1fr); gap:2mm 4mm; font-size:9pt; margin-bottom:1.5mm; }
+  #printableActivity .ip-group-head{ margin:0; font-weight:700; }
+  #printableActivity .ip-groups ul{ margin:0.5mm 0 0; padding-left:4mm; }
+  #printableActivity .ip-words{ margin:0 0 1.5mm; font-size:9.5pt; }
+  #printableActivity .ip-notes-head{ margin:1mm 0 0; font-size:8.5pt; color:#666; text-transform:uppercase; }
+  #printableActivity .ip-planner td{ padding:1mm 2mm; }
+  #printableActivity .ip-plan-k{ width:28mm; font-weight:700; }
+  #printableActivity .ip-frame{ font-size:9pt; color:#555; font-style:italic; }
+  #printableActivity .ip-planner .ip-line{ height:6mm; }
+  #printableActivity .ip-cut{ text-align:center; font-size:9pt; color:#777; margin:0 0 3mm; }
+  #printableActivity .ip-cue{ border:2px dashed #888; padding:6mm 9mm; margin:0 0 5mm; break-inside:avoid; page-break-inside:avoid; font-size:13pt; line-height:1.45; }
+  #printableActivity .ip-cue p{ margin:0 0 1.5mm; }
+  #printableActivity .ip-cue ul{ margin:0 0 1.5mm; padding-left:7mm; }
+  #printableActivity .ip-cue-tag{ font-size:8.5pt !important; text-transform:uppercase; letter-spacing:0.05em; color:#777; }
+  #printableActivity .ip-cue-topic{ font-weight:700; font-size:15pt; }
+
+  /* Vocabulary practice (2026-12-08: matching, stress, your turn) and its key. */
+  #printableActivity .ip-match{ display:grid; grid-template-columns:42mm 1fr; gap:6mm; font-size:10pt; }
+  #printableActivity .ip-match ol{ margin:0; padding:0; list-style:none; }
+  #printableActivity .ip-match-words{ counter-reset:mw; }
+  #printableActivity .ip-match-words li{ counter-increment:mw; display:flex; align-items:flex-end; gap:2mm; height:9mm; }
+  #printableActivity .ip-match-words li::before{ content:counter(mw) '.'; width:5mm; color:#555; }
+  #printableActivity .ip-match-words i{ flex:1; max-width:9mm; border-bottom:1px solid #555; height:5mm; margin-left:auto; }
+  #printableActivity .ip-match-means li{ display:flex; align-items:flex-end; gap:2mm; min-height:9mm; line-height:1.25; }
+  #printableActivity .ip-match-means span{ flex:none; width:5mm; font-weight:700; }
+  #printableActivity .ip-stress{ display:grid; grid-template-columns:repeat(3, 1fr); gap:3mm 6mm; margin:0; padding-left:6mm; font-size:12pt; }
+  #printableActivity .ip-stress span{ display:inline-block; padding:0.5mm 1.5mm; }
+  #printableActivity .ip-stress span + span::before{ content:'·'; margin:0 1.5mm 0 -1.5mm; color:#888; }
+  #printableActivity .ip-yours li{ margin-bottom:2mm; }
+  #printableActivity .ip-key{ display:grid; grid-template-columns:1fr 1fr; gap:2mm 10mm; }
+  #printableActivity .ip-key section{ break-inside:avoid; page-break-inside:avoid; }
+  #printableActivity .ip-key .ip-h2{ margin-top:3mm; }
+  #printableActivity .ip-key .ip-list li{ margin-bottom:1.2mm; }
+  /* Parts 1 and 3: Level up and Keep talking. */
+  #printableActivity .ip-level{ display:grid; grid-template-columns:1.35fr 1fr; gap:5mm; margin:4mm 0; break-inside:avoid; page-break-inside:avoid; }
+  #printableActivity .ip-level-col{ border:1.5px solid #333; border-radius:3mm; padding:2.5mm 3.5mm; }
+  #printableActivity .ip-level-col .ip-box-title{ margin:0 0 1.5mm; }
+  #printableActivity .ip-swap{ margin:0; font-size:9.5pt; }
+  #printableActivity .ip-swap th{ font-size:8pt; }
+  #printableActivity .ip-extend{ margin:0; padding-left:5mm; font-size:9.5pt; }
+  #printableActivity .ip-extend li{ margin-bottom:1.5mm; }
+  #printableActivity .ip-model-box p + p{ margin-top:1mm; }
+  /* Part 2: a cue card a page with boxes for notes. */
+  #printableActivity .ip-notes-title{ margin:2mm 0 2mm; font-weight:700; font-size:10pt; text-transform:uppercase; letter-spacing:0.04em; color:#444; }
+  #printableActivity .ip-cue-notes{ display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
+  #printableActivity .ip-cue-note{ border:1.5px solid #555; border-radius:3mm; min-height:62mm; padding:2mm 3mm; }
+  #printableActivity .ip-cue-note p{ margin:0; font-weight:700; font-size:10pt; }
+  #printableActivity .ip-cue-words{ margin-top:4mm; }
+}

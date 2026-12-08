@@ -1,0 +1,53 @@
+/* =========================================================
+   CLASS TIMER (js/classTimer.js, 2026-12-08)
+   A small floating panel under the corner buttons; it can be dragged
+   by its top bar. The fill bar scales with transform only.
+========================================================= */
+.class-timer{
+  position:fixed; top:130px; right:20px; z-index:90; width:250px;
+  background:var(--surface); border:2px solid var(--ink); border-radius:16px;
+  box-shadow:0 8px 22px rgba(0,0,0,0.14); font-family:var(--font-body); color:var(--ink);
+  user-select:none;
+}
+.class-timer.hidden{ display:none; }
+.ct-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:6px 8px 6px 14px; border-bottom:1px solid var(--line); cursor:grab; touch-action:none;
+}
+.ct-bar:active{ cursor:grabbing; }
+.ct-label{ font-family:var(--font-display); font-weight:700; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+.ct-close{
+  width:30px; height:30px; border-radius:50%; border:none; background:var(--paper); color:var(--ink);
+  font-size:20px; line-height:1; cursor:pointer;
+}
+.ct-close:hover{ background:var(--line); }
+.ct-face{ padding:10px 14px 4px; text-align:center; }
+.ct-time{ display:block; font-family:var(--font-display); font-weight:800; font-size:58px; line-height:1; font-variant-numeric:tabular-nums; }
+.ct-track{ height:8px; border-radius:8px; background:var(--paper); overflow:hidden; margin-top:10px; }
+.ct-fill{ height:100%; background:var(--primary); transform-origin:left center; transition:transform 0.25s linear; }
+.class-timer.low .ct-time{ color:var(--timer); }
+.class-timer.low .ct-fill{ background:var(--timer); }
+.class-timer.done{ border-color:var(--error); }
+.class-timer.done .ct-time{ color:var(--error); }
+.ct-presets{ display:flex; flex-wrap:wrap; justify-content:center; gap:5px; padding:8px 10px 2px; }
+.ct-presets button{
+  font-family:var(--font-body); font-size:12px; font-weight:700; color:var(--ink); cursor:pointer;
+  background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:4px 9px;
+}
+.ct-presets button:hover{ border-color:var(--primary); }
+.ct-presets button.active{ background:var(--primary); border-color:var(--primary); color:#fff; }
+.ct-actions{ display:flex; gap:8px; padding:10px 12px 12px; }
+.ct-actions .btn{ flex:1; padding:8px 10px; font-size:14px; }
+
+/* The corner button: third in the second row on a lesson page (beside
+   Pick a name); not in a full-screen game, or on the pickers. */
+.timer-toggle{ top:74px; right:128px; color:var(--ink); }
+.timer-toggle svg{ display:block; }
+body.fullscreen-game .timer-toggle,
+body:has(#lessonSelect:not(.hidden)) .timer-toggle,
+body:has(#ieltsSelect:not(.hidden)) .timer-toggle{ display:none; }
+body.fullscreen-game .class-timer{ display:none; }
+@media (max-width: 1500px){
+  .timer-toggle{ top:58px; right:96px; }
+  .class-timer{ top:104px; right:12px; }
+}

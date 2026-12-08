@@ -53,6 +53,16 @@ function createState(lessonId, muted){
     bingoAnswer: false,      // Bingo: the latest call's answer is showing
     bingoView: 'words',      // Bingo: 'words' (the list to copy) or 'play' (the caller)
     qsStarted: false,   // Practice questions (worksheet) set up for this lesson (keeps revealed answers on revisits)
+    // IELTS pages (js/stages/ielts.js, 2026-12-08)
+    ieltsVocab: 0,           // Vocabulary: the word showing
+    ieltsHideWord: false,    // Vocabulary: the word covered, for eliciting it from the picture
+    ieltsVocabView: 0,       // Vocabulary: 0 meaning, 1 examples, 2 use it with
+    ieltsTip: 0,             // Speaking tips: the tip showing
+    ieltsTipStep: 0,         // Speaking tips: how many of its parts are shown (0-3)
+    ieltsP2View: 'plan',     // Part 2: the help showing (plan, phrases, model, ask)
+    ieltsSet: { 36: 0, 37: 0, 38: 0 }, // Parts 1-3: the set (or cue card) showing
+    ieltsAsking: {},         // Parts 1 and 3: the question showing, per part and set ('36-0' -> index)
+    ieltsModel: new Set(),   // Parts 1-3: which sets' model answers are showing ('36-0')
     popTeams: [],
     popCurrentTeam: 0,
     popQuestionOrder: [],  // the questions this game asks, one per turn (pickQuestions, js/questionDeck.js); every game's xQuestionOrder is the same
@@ -180,6 +190,15 @@ function createState(lessonId, muted){
     seaPhase: 'intro',    // intro | question | roll | rolling | moving | done | finishing | over
     seaRAF: null,
     seaForceRoll: 0,      // tests only: the next roll
+    // Word Race (js/stages/wordrace.js) and Word Snake (js/stages/wordsnake.js), 2026-12-08
+    raceWord: null,          // the word the machine landed on
+    raceScores: [],          // { id, name, word, pts }, every player this lesson
+    snakeTeams: [],
+    snakeCurrentTeam: 0,
+    snakeTurnsPlayed: 0,
+    snakeScore: 0,
+    snakeRoundActive: false,
+    snakeRoundRAF: null,
     shakeTeams: [],
     shakeCurrentTeam: 0,
     shakeQuestionOrder: [],
