@@ -3,8 +3,8 @@ const { test, expect } = require('@playwright/test');
 /* =========================================================
    IELTS SPEAKING (2026-12-08)
    The IELTS button on the lesson picker, the topic and band menu
-   (js/ieltsMenu.js), the lesson's own pages 33-38 (js/stages/ielts.js),
-   its track through seven of the games (js/track.js), the printouts
+   (js/ieltsMenu.js), the lesson's own pages 33-38 and 41 (js/stages/ielts.js),
+   its track through eleven of the games (js/track.js), the printouts
    and the class timer (js/classTimer.js).
 ========================================================= */
 
@@ -55,16 +55,16 @@ test('IELTS menu: twelve topics, six bands each, only written lessons start', as
   expect(errors).toEqual([]);
 });
 
-test('IELTS lesson: its own 15-step track, Back and Next through the pages and games', async ({ page }) => {
+test('IELTS lesson: its own 18-step track, Back and Next through the pages and games', async ({ page }) => {
   const errors = watchErrors(page);
   await openEducation(page);
   const labels = await page.locator('.step .step-label').allTextContents();
-  expect(labels).toEqual(['Aims', 'Vocabulary', 'Speaking tips', 'Part 1', 'Part 2', 'Part 3', 'Dice', 'Balloon Pop', 'Fruit Ninja', 'Jelly Dance', 'Zombie Dash', 'Word Shake', 'Word Race', 'Word Snake', 'Quiz Show']);
+  expect(labels).toEqual(['Aims', 'Vocabulary', 'Practice', 'Speaking tips', 'Part 1', 'Part 2', 'Part 3', 'Dice', 'Balloon Pop', 'Fruit Ninja', 'Jelly Dance', 'Zombie Dash', 'Word Shake', 'Word Race', 'Word Snake', 'Reef Rescue', 'Draw It!', 'Quiz Show']);
   await expect(page).toHaveTitle(/IELTS Speaking: Education/);
 
   // Next, page by page, into the games; each Next names the next step.
-  const order = ['stage33', 'stage34', 'stage35', 'stage36', 'stage37', 'stage38', 'stage8'];
-  for (let i = 0; i < 6; i++) {
+  const order = ['stage33', 'stage34', 'stage41', 'stage35', 'stage36', 'stage37', 'stage38', 'stage8'];
+  for (let i = 0; i < 7; i++) {
     expect(await visibleStage(page)).toBe(order[i]);
     await expect(page.locator(`#${order[i]} .footer-actions .btn-primary`)).toHaveText(`Next: ${labels[i + 1]} →`);
     await page.locator(`#${order[i]} .footer-actions .btn-primary`).click();
@@ -80,36 +80,44 @@ test('IELTS lesson: its own 15-step track, Back and Next through the pages and g
   expect(await visibleStage(page)).toBe('stage15');
 
   // Jelly Dance (21) comes before Zombie Dash (20) in this track.
-  await page.locator('.step').nth(9).evaluate((el) => el.click());
+  await page.locator('.step').nth(10).evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage21');
   await expect(page.locator('#danceNextStageBtn')).toHaveText('Next: Zombie Dash →');
   await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage20');
 
-  // Word Shake -> Word Race -> Word Snake -> Quiz Show.
-  await page.locator('.step').nth(11).evaluate((el) => el.click());
+  // Word Shake -> Word Race -> Word Snake -> Reef Rescue -> Draw It! -> Quiz Show.
+  await page.locator('.step').nth(12).evaluate((el) => el.click());
   await expect(page.locator('#shakeNextStageBtn')).toHaveText('Next: Word Race →');
   await page.locator('#shakeNextStageBtn').evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage39');
   await expect(page.locator('#wrNextBtn')).toHaveText('Next: Word Snake →');
   await page.locator('#wrBackBtn').evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage29');
-  await page.locator('.step').nth(13).evaluate((el) => el.click());
+  await page.locator('.step').nth(14).evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage40');
-  await expect(page.locator('#snakeNextStageBtn')).toHaveText('Next: Quiz Show →');
+  await expect(page.locator('#snakeNextStageBtn')).toHaveText('Next: Reef Rescue →');
+  await page.locator('#snakeNextStageBtn').evaluate((el) => el.click());
+  expect(await visibleStage(page)).toBe('stage42');
+  await expect(page.locator('#reefNextStageBtn')).toHaveText('Next: Draw It! →');
+  await page.locator('#reefNextStageBtn').evaluate((el) => el.click());
+  expect(await visibleStage(page)).toBe('stage43');
+  await expect(page.locator('#drawNextStageBtn')).toHaveText('Next: Quiz Show →');
+  await page.locator('#drawBackBtn').evaluate((el) => el.click());
+  expect(await visibleStage(page)).toBe('stage42');
 
   // The last step finishes back at the topic's bands.
-  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.locator('.step').nth(17).evaluate((el) => el.click());
   await expect(page.locator('#quizFinishBtn')).toHaveText('Finish: IELTS topics ✓');
   await page.locator('#quizFinishBtn').evaluate((el) => el.click());
   await expect(page.locator('#ieltsSelect')).toBeVisible();
   await expect(page.locator('.im-band')).toHaveCount(6);
 
-  // A normal lesson afterwards has its 34 steps and labels back.
+  // A normal lesson afterwards has its 36 steps and labels back.
   await page.click('[data-back="themes"]');
   await page.click('[data-back="lessons"]');
   await page.locator('.lesson-card').first().click();
-  await expect(page.locator('.step')).toHaveCount(34);
+  await expect(page.locator('.step')).toHaveCount(36);
   await expect(page.locator('#diceNextBtn')).not.toHaveText(/Balloon Pop/);
   expect(errors).toEqual([]);
 });
@@ -147,6 +155,8 @@ test('IELTS pages: vocabulary slides, tips, question sets, model answers', async
   await page.click('#ieCoverBtn');
   await expect(page.locator('#ieVocab .ie-word-text')).toBeVisible();
   await page.click('#ieVocabNextBtn');
+  expect(await visibleStage(page)).toBe('stage41');
+  await page.click('#iePracticeNextBtn');
 
   // Tips: six, each built up a tap at a time.
   await expect(page.locator('#ieTips .ie-tile')).toHaveCount(6);
@@ -189,7 +199,7 @@ test('IELTS pages: vocabulary slides, tips, question sets, model answers', async
   }
 
   // Part 2: three cue cards with points, a plan, phrases and follow-ups.
-  await page.locator('.step').nth(4).evaluate((el) => el.click());
+  await page.locator('.step').nth(5).evaluate((el) => el.click());
   const p2 = page.locator('#iePart2');
   await expect(p2.locator('.ie-set-btn')).toHaveCount(3);
   await expect(p2.locator('.ie-cuecard-points li')).toHaveCount(3);
@@ -201,19 +211,103 @@ test('IELTS pages: vocabulary slides, tips, question sets, model answers', async
   expect(errors).toEqual([]);
 });
 
+test('IELTS Practice: the handout questions on the board, answers one at a time', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openEducation(page);
+  await page.locator('.step').nth(2).evaluate((el) => el.click());
+  expect(await visibleStage(page)).toBe('stage41');
+  const board = page.locator('#iePractice');
+  const revealed = board.locator('.ws-item.revealed');
+
+  // Screen 1: matching, ten words and ten meanings, answers hidden.
+  await expect(page.locator('#iePracticeCount')).toHaveText('1 / 2');
+  await expect(page.locator('#iePracticePrevSlide')).toBeDisabled();
+  await expect(board.locator('[data-ex="match"] .ws-item')).toHaveCount(10);
+  await expect(board.locator('.ipq-means li')).toHaveCount(10);
+  await expect(revealed).toHaveCount(0);
+  await expect(board.locator('.ws-ans').first()).toHaveCSS('opacity', '0');
+  // A tap shows one answer and lights its meaning; a second tap hides it.
+  const first = board.locator('[data-ex="match"] .ws-item').first();
+  await first.click();
+  await expect(first).toHaveClass(/revealed/);
+  await expect(first.locator('.ws-ans')).toHaveCSS('opacity', '1');
+  await expect(board.locator('.ipq-means li.hit')).toHaveCount(1);
+  await first.click();
+  await expect(revealed).toHaveCount(0);
+  // Enter on a focused question works too.
+  await first.focus();
+  await page.keyboard.press('Enter');
+  await expect(first).toHaveClass(/revealed/);
+  // Show on the section shows them all; then it reads Hide.
+  await board.locator('button.ws-col-reveal[data-ex="match"]').click();
+  await expect(revealed).toHaveCount(10);
+  await expect(board.locator('.ipq-means li.hit')).toHaveCount(10);
+  await expect(board.locator('button.ws-col-reveal[data-ex="match"]')).toHaveText('Hide');
+  await board.locator('button.ws-col-reveal[data-ex="match"]').click();
+  await expect(revealed).toHaveCount(0);
+
+  // Screen 2: gap fill, circle the word, stress, side by side.
+  await page.click('#iePracticeNextSlide');
+  await expect(page.locator('#iePracticeCount')).toHaveText('2 / 2');
+  await expect(page.locator('#iePracticeNextSlide')).toBeDisabled();
+  for (const k of ['gap', 'circle', 'stress']) expect(await board.locator(`[data-ex="${k}"] .ws-item`).count(), k).toBeGreaterThanOrEqual(3);
+  await expect(board.locator('.ipq-box span').first()).toBeVisible();
+  expect(await board.locator('.ipq-opt.ok').count()).toBe(await board.locator('[data-ex="circle"] .ws-item').count());
+  expect(await board.locator('.ipq-syl.on').count()).toBe(await board.locator('[data-ex="stress"] .ws-item').count());
+  // Show all answers covers both screens, and turns into Hide.
+  await page.click('#iePracticeRevealAllBtn');
+  await expect(board.locator('.ws-item:not(.revealed)')).toHaveCount(0);
+  await expect(page.locator('#iePracticeRevealAllBtn')).toHaveText('Hide all answers');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#iePracticeCount')).toHaveText('1 / 2');
+  await expect(revealed).toHaveCount(10);
+  await page.click('#iePracticeRevealAllBtn');
+  await expect(revealed).toHaveCount(0);
+  await expect(page.locator('#iePracticeRevealAllBtn')).toHaveText('Show all answers');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#iePracticeCount')).toHaveText('2 / 2');
+
+  // Print worksheet: the questions without the answers; Print answers: the key.
+  await page.evaluate(() => { window.__prints = []; window.print = () => { const a = document.querySelector('.active-print'); window.__prints.push(a ? a.textContent.replace(/\s+/g, ' ').trim() : ''); }; });
+  await page.click('#ieltsPracticePrintBtn');
+  await page.click('#ieltsVocabAnswersPrintBtn');
+  const [sheet, key] = await page.evaluate(() => window.__prints);
+  expect(sheet).toContain('Match the word to its meaning');
+  expect(sheet).not.toContain('answers');
+  expect(key).toContain('Vocabulary practice: answers');
+
+  // Back and Next: Vocabulary and Speaking tips.
+  await page.click('#iePracticeBackBtn');
+  expect(await visibleStage(page)).toBe('stage34');
+  await page.click('#ieVocabNextBtn');
+  await page.click('#iePracticeNextBtn');
+  expect(await visibleStage(page)).toBe('stage35');
+  expect(errors).toEqual([]);
+});
+
 test('IELTS pages fit a 720p board without clipping', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openEducation(page);
-  for (let i = 0; i < 6; i++) {
+  const pages = [33, 34, 41, 35, 36, 37, 38];
+  for (let i = 0; i < pages.length; i++) {
     await page.locator('.step').nth(i).evaluate((el) => el.click());
     await page.waitForTimeout(150);
-    const r = await page.evaluate((n) => {
-      const b = document.querySelector(`#stage${n} .stage-body`);
-      const z = Number(b.firstElementChild.style.zoom || 1);
-      return { over: b.scrollHeight - b.clientHeight, z };
-    }, 33 + i);
-    expect(r.over, `stage ${33 + i}`).toBeLessThanOrEqual(1);
-    expect(r.z, `stage ${33 + i}`).toBeGreaterThanOrEqual(0.75);
+    const check = async (label) => {
+      const r = await page.evaluate((n) => {
+        const b = document.querySelector(`#stage${n} .stage-body`);
+        const z = Number(b.firstElementChild.style.zoom || 1);
+        return { over: b.scrollHeight - b.clientHeight, z };
+      }, pages[i]);
+      expect(r.over, label).toBeLessThanOrEqual(1);
+      expect(r.z, label).toBeGreaterThanOrEqual(0.75);
+    };
+    await check(`stage ${pages[i]}`);
+    // Practice has two screens of questions; check the second as well.
+    if (pages[i] === 41) {
+      await page.click('#iePracticeNextSlide');
+      await page.waitForTimeout(150);
+      await check('stage 41, screen 2');
+    }
   }
 });
 
@@ -253,18 +347,19 @@ test('IELTS printouts: every handout prints from its page and from Printables', 
   await page.evaluate(() => { window.__prints = []; window.print = () => { const a = document.querySelector('.active-print'); window.__prints.push(a ? a.textContent.replace(/\s+/g, ' ').trim() : ''); }; });
   await page.click('#printablesBtn');
   const buttons = page.locator('#printablesOverlay [data-print]');
-  await expect(buttons).toHaveCount(11);
-  // Numbered by the track: Aims is 1, Part 3 is 6.
-  await expect(page.locator('#printablesOverlay .prt-num')).toHaveText(['1', '2', '3', '4', '5', '6']);
+  await expect(buttons).toHaveCount(12);
+  // Numbered by the track: Aims is 1, Practice 3, Part 3 is 7.
+  await expect(page.locator('#printablesOverlay .prt-num')).toHaveText(['1', '2', '3', '4', '5', '6', '7']);
   for (const btn of await buttons.all()) await btn.click();
   const prints = await page.evaluate(() => window.__prints);
-  expect(prints).toHaveLength(11);
+  expect(prints).toHaveLength(12);
   for (const t of prints) expect(t.length).toBeGreaterThan(300);
-  const [plan, vocab, answers, tips, p1, cards, cardA, cardB, cardC, p2, p3] = prints;
+  const [plan, vocab, practice, answers, tips, p1, cards, cardA, cardB, cardC, p2, p3] = prints;
   expect(plan).toContain('Lesson plan');
-  expect(vocab).toContain('Vocabulary practice');
+  expect(vocab).toContain('subject');
   expect(vocab).toContain('Match the word to its meaning');
-  expect(vocab).not.toContain('answers');
+  expect(practice).toContain('Match the word to its meaning');
+  expect(practice).not.toContain('answers');
   expect(answers).toContain('Vocabulary practice: answers');
   expect(tips).toContain('Too short');
   expect(p1).toContain('Part 1 support sheet');
@@ -284,9 +379,9 @@ test('IELTS printouts: every handout prints from its page and from Printables', 
   // A page a set / card: three pages each.
   const pages = await page.evaluate(() => {
     const count = (id) => { document.getElementById(id).click(); return document.querySelectorAll('#printableActivity .ip-page').length; };
-    return ['ieltsP1PrintBtn', 'ieltsP3PrintBtn', 'ieltsCardsPrintBtn', 'ieltsP2PrintBtn', 'ieltsVocabPrintBtn', 'ieltsCardPrintBtn'].map(count);
+    return ['ieltsP1PrintBtn', 'ieltsP3PrintBtn', 'ieltsCardsPrintBtn', 'ieltsP2PrintBtn', 'ieltsVocabPrintBtn', 'ieltsCardPrintBtn', 'ieltsPracticePrintBtn', 'ieltsVocabAnswersPrintBtn'].map(count);
   });
-  expect(pages).toEqual([3, 3, 3, 3, 3, 1]);
+  expect(pages).toEqual([3, 3, 3, 3, 3, 1, 2, 1]);
   // Open page goes to the page, by its place in the track.
   await page.locator('#printablesOverlay [data-open="37"]').click();
   expect(await visibleStage(page)).toBe('stage37');
@@ -317,7 +412,7 @@ test('Class timer: presets, start, pause, runs out; Part 2 starts it', async ({ 
   await expect(timer).toBeHidden();
 
   // Part 2's "2 minutes to speak" opens it running.
-  await page.locator('.step').nth(4).evaluate((el) => el.click());
+  await page.locator('.step').nth(5).evaluate((el) => el.click());
   await page.click('#iePart2 [data-timer="120"]');
   await expect(timer).toBeVisible();
   await expect(page.locator('#ctLabel')).toHaveText('Speak');

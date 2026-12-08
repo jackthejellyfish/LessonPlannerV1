@@ -132,6 +132,9 @@
     <link rel="modulepreload" href="js/stages/ielts.js" />
     <link rel="modulepreload" href="js/stages/wordrace.js" />
     <link rel="modulepreload" href="js/stages/wordsnake.js" />
+    <link rel="modulepreload" href="js/stages/reef.js" />
+    <link rel="modulepreload" href="js/stages/drawit.js" />
+    <link rel="modulepreload" href="js/drawPictures.js" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/lesson-select.css" />
     <link rel="stylesheet" href="css/modals.css" />
@@ -170,8 +173,11 @@
     <link rel="stylesheet" href="css/big-screen.css" />
     <link rel="stylesheet" href="css/fullscreen-game.css" />
     <link rel="stylesheet" href="css/ielts.css" />
+    <link rel="stylesheet" href="css/ielts-practice.css" />
     <link rel="stylesheet" href="css/wordrace.css" />
     <link rel="stylesheet" href="css/wordsnake.css" />
+    <link rel="stylesheet" href="css/reef.css" />
+    <link rel="stylesheet" href="css/drawit.css" />
     <link rel="stylesheet" href="css/class-timer.css" />
     <link rel="stylesheet" href="css/print.css" />
   </head>
@@ -2240,7 +2246,139 @@
           <button class="btn btn-ghost" id="snakeBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="snakeNextStageBtn" type="button">Next: Quiz Show →</button>
+            <button class="btn btn-primary" id="snakeNextStageBtn" type="button">Next: Reef Rescue →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 42: REEF RESCUE (js/stages/reef.js, css/reef.css), a
+           tower defence game: sea friends beside the path stop the sea
+           baddies reaching the team's castle. Plays after Word Snake. -->
+      <section class="stage hidden" id="stage42">
+        <h2>Reef Rescue</h2>
+        <div class="stage-body">
+          <div id="reefSetup"></div>
+
+          <div id="reefGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="reefTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="reefTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="reefResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="reefChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Baddies left</span
+                    ><span class="pop-hud-num" id="reefTimeDisplay">--</span>
+                  </div>
+                  <div>
+                    <span class="pop-hud-label">Points</span
+                    ><span class="pop-hud-num" id="reefScoreDisplay">0</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="reefTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="reefPlayArea" class="inv-play-area reef-play-area idle">
+                <canvas id="reefCanvas" class="inv-canvas"></canvas>
+                <p class="game-hint reef-hint hidden" id="reefHint"></p>
+                <button class="btn btn-primary reef-begin" id="reefBeginTurnBtn" type="button">Begin turn</button>
+                <div class="game-over-banner hidden" id="reefGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="reefGameOverWinner"></div>
+                </div>
+              </div>
+
+              <!-- The shop: under the sea, not over it, so no spot is hidden. -->
+              <div class="reef-shop closed" id="reefShop">
+                <div class="reef-purse" aria-live="polite"><i class="reef-pearl"></i><b id="reefPearls">0</b><span>pearls</span></div>
+                <div class="reef-cards" id="reefCards" role="group" aria-label="Sea friends"></div>
+                <div class="reef-shop-end">
+                  <p class="reef-msg" id="reefMsg" aria-live="polite"></p>
+                  <button class="btn btn-primary reef-go" id="reefWaveBtn" type="button" disabled>Start the wave!</button>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="reefPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="reefBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="reefNextStageBtn" type="button">Next: Draw It! →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 43: DRAW IT! (js/stages/drawit.js, css/drawit.css), a
+           whiteboard drawing game: a simple picture and 20 seconds to
+           copy it, then a question for each team, then the teacher picks
+           the best picture. Plays after Reef Rescue. -->
+      <section class="stage hidden" id="stage43">
+        <h2>Draw It!</h2>
+        <div class="stage-body">
+          <div id="drawSetup"></div>
+
+          <div id="drawGame" class="hidden pop-game-layout">
+            <div class="pop-sidebar">
+              <ul class="pop-team-list" id="drawTeamList"></ul>
+              <div class="pop-turn-box">
+                <span id="drawTurnBanner"></span>
+                <div class="pop-sidebar-actions">
+                  <button class="pop-sidebar-reset" id="drawResetScoresBtn" type="button">Reset scores</button>
+                  <button class="pop-sidebar-reset" id="drawChangeTeamsBtn" type="button">Change teams</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop-main">
+              <div class="pop-hud-card">
+                <div class="pop-hud">
+                  <div>
+                    <span class="pop-hud-label">Time left</span
+                    ><span class="pop-hud-num" id="drawTimeDisplay">--</span>
+                  </div>
+                </div>
+                <div class="timer-bar-track">
+                  <div class="timer-bar-fill" id="drawTimerFill"></div>
+                </div>
+              </div>
+
+              <div id="drawPlayArea" class="draw-play-area idle" data-phase="idle">
+                <div class="draw-board-wrap">
+                  <div class="draw-board" id="drawBoard" aria-live="polite"></div>
+                  <div class="draw-tray" aria-hidden="true"><i></i><i></i><i></i></div>
+                </div>
+                <div class="draw-side">
+                  <div class="draw-side-body" id="drawSide"></div>
+                  <button class="btn btn-primary draw-begin" id="drawBeginTurnBtn" type="button">Show the picture!</button>
+                </div>
+                <div class="game-over-banner hidden" id="drawGameOverBanner">
+                  <div class="game-over-title">Game over</div>
+                  <div class="game-over-winner" id="drawGameOverWinner"></div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary hidden" id="drawPlayAgainBtn" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="drawBackBtn">← Back</button>
+          <div class="footer-actions">
+            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
+            <button class="btn btn-primary" id="drawNextStageBtn" type="button">Next: Quiz Show →</button>
           </div>
         </div>
       </section>
@@ -2279,8 +2417,34 @@
           </div>
           <div class="footer-actions">
             <button class="btn btn-ghost" id="ieltsVocabPrintBtn" type="button">Print vocabulary</button>
+            <button class="btn btn-primary" id="ieVocabNextBtn" type="button">Next: Practice →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 41: IELTS PRACTICE QUESTIONS (after Vocabulary in the
+           track; numbered after the games). The vocabulary handout's
+           exercises on the board, like the lesson's Practice questions
+           page (stage 14): the class works on paper and the teacher
+           taps a question, or a Show button, for its answer. Two
+           screens: exercise 1, then exercises 2-4. -->
+      <section class="stage hidden ie-practice-stage" id="stage41">
+        <h2>Practice questions</h2>
+        <div class="stage-body">
+          <div class="ws-board ipq-board" id="iePractice"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="iePracticeBackBtn" type="button">← Back</button>
+          <div class="slide-nav">
+            <button class="slide-arrow" id="iePracticePrevSlide" type="button" aria-label="Exercise 1">←</button>
+            <span class="ie-count" id="iePracticeCount"></span>
+            <button class="slide-arrow" id="iePracticeNextSlide" type="button" aria-label="Exercises 2 to 4">→</button>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="iePracticeRevealAllBtn" type="button">Show all answers</button>
+            <button class="btn btn-ghost" id="ieltsPracticePrintBtn" type="button">Print worksheet</button>
             <button class="btn btn-ghost" id="ieltsVocabAnswersPrintBtn" type="button">Print answers</button>
-            <button class="btn btn-primary" id="ieVocabNextBtn" type="button">Next: Speaking tips →</button>
+            <button class="btn btn-primary" id="iePracticeNextBtn" type="button">Next: Speaking tips →</button>
           </div>
         </div>
       </section>

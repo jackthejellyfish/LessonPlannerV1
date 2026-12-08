@@ -4,10 +4,11 @@
 
    Every stage is one <section id="stageN"> in index.html, and every
    Back / Next button calls goToStage(N ± 1). A normal lesson walks
-   stages 1-31, then Word Race (39) and Word Snake (40), then Quiz Show
-   (32): 34 steps. An IELTS lesson walks its own list: its six pages
-   (33-38), then nine of the games, in an order that isn't their stage
-   numbers (Jelly Dance, 21, comes before Zombie Dash, 20). So:
+   stages 1-31, then Word Race (39), Word Snake (40), Reef Rescue (42)
+   and Draw It! (43), then Quiz Show (32): 36 steps. An IELTS lesson
+   walks its own list: its seven pages (33-38, and Practice, 41, after
+   Vocabulary), then eleven of the games, in an order that isn't their
+   stage numbers (Jelly Dance, 21, comes before Zombie Dash, 20). So:
    - the step bar shows the track's stages, numbered 1, 2, 3... in
      track order (js/stepper.js);
    - goToStage(N) from a Back / Next button (N is one away from the
@@ -24,13 +25,13 @@ export const STAGE_LABELS = ["Aim", "Learn", "Controlled", "Guided", "Dictation"
 
 // Stages added after Quiz Show's number (2026-12-08): they sit before
 // it in both tracks, so nothing after them needed renumbering.
-export const WORD_RACE = 39, WORD_SNAKE = 40;
-const LABEL_OF = { ...Object.fromEntries(STAGE_LABELS.map((l, i) => [i + 1, l])), [WORD_RACE]: 'Word Race', [WORD_SNAKE]: 'Word Snake' };
+export const WORD_RACE = 39, WORD_SNAKE = 40, REEF_RESCUE = 42, DRAW_IT = 43;
+const LABEL_OF = { ...Object.fromEntries(STAGE_LABELS.map((l, i) => [i + 1, l])), [WORD_RACE]: 'Word Race', [WORD_SNAKE]: 'Word Snake', [REEF_RESCUE]: 'Reef Rescue', [DRAW_IT]: 'Draw It!' };
 const labelsOf = (stages) => stages.map(n => LABEL_OF[n]);
 
 // A track: its stages in order, their labels, and which part of the
 // lesson each is in (teach / class / games: the step bar tints them).
-const MAIN_STAGES = [...STAGE_LABELS.slice(0, 31).map((_, i) => i + 1), WORD_RACE, WORD_SNAKE, 32];
+const MAIN_STAGES = [...STAGE_LABELS.slice(0, 31).map((_, i) => i + 1), WORD_RACE, WORD_SNAKE, REEF_RESCUE, DRAW_IT, 32];
 const MAIN = {
   id: 'main',
   stages: MAIN_STAGES,
@@ -38,13 +39,15 @@ const MAIN = {
   groupOf: (i) => (i >= 14 ? 'games' : i >= 4 ? 'class' : 'teach')
 };
 
-// The IELTS pages are stages 33-38 (js/stages/ielts.js).
-export const IELTS_PAGES = [33, 34, 35, 36, 37, 38];
+// The IELTS pages are stages 33-38, and Practice questions (41, added
+// later, after Vocabulary): js/stages/ielts.js.
+export const IELTS_PRACTICE = 41;
+export const IELTS_PAGES = [33, 34, IELTS_PRACTICE, 35, 36, 37, 38];
 const IELTS = {
   id: 'ielts',
-  stages: [...IELTS_PAGES, 8, 15, 17, 21, 20, 29, WORD_RACE, WORD_SNAKE, 32],
-  labels: ['Aims', 'Vocabulary', 'Speaking tips', 'Part 1', 'Part 2', 'Part 3', ...labelsOf([8, 15, 17, 21, 20, 29, WORD_RACE, WORD_SNAKE, 32])],
-  groupOf: (i) => (i >= 6 ? 'games' : i >= 3 ? 'class' : 'teach')
+  stages: [...IELTS_PAGES, 8, 15, 17, 21, 20, 29, WORD_RACE, WORD_SNAKE, REEF_RESCUE, DRAW_IT, 32],
+  labels: ['Aims', 'Vocabulary', 'Practice', 'Speaking tips', 'Part 1', 'Part 2', 'Part 3', ...labelsOf([8, 15, 17, 21, 20, 29, WORD_RACE, WORD_SNAKE, REEF_RESCUE, DRAW_IT, 32])],
+  groupOf: (i) => (i >= 7 ? 'games' : i >= 4 ? 'class' : 'teach')
 };
 
 export function currentTrack(){

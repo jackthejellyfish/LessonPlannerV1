@@ -1159,7 +1159,7 @@ test('Quiz Show: a team buzzes, a wrong answer locks it out, another steals it, 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(33).evaluate((el) => el.click());
+  await page.locator('.step').nth(35).evaluate((el) => el.click());
   await page.click('#quizNewGameBtn');
   await page.click('#quizAddTeamBtn');
   await page.click('#quizStartBtn');

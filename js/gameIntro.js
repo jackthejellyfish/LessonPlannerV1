@@ -104,6 +104,8 @@ const TAGLINES = {
   bee: 'Fly through the flowers, catch the pollen, dodge the wasps.',
   shake: 'Make as many words as you can from the letters. One minute!',
   snake: 'Grow the snake: each word starts with the last letter.',
+  reef: 'Build a reef of sea friends and stop the sea baddies reaching your castle!',
+  draw: 'Copy the picture onto your whiteboard in 20 seconds!',
   sushi: 'Spell the word with the letters on the sushi plates.',
   deep: 'Spell the word with the letters the sea creatures carry.',
   quiz: 'Buzz in first with the right answer, or steal the points!'

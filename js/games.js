@@ -39,6 +39,8 @@ import { cancelSushiRound, renderSushiTeamInputs, ensureSushiLayout } from './st
 import { cancelDeepRound, renderDeepTeamInputs, ensureDeepLayout } from './stages/deepsea.js';
 import { cancelQuizRound, renderQuizTeamInputs, ensureQuizLayout } from './stages/quizshow.js';
 import { cancelSnakeRound, renderSnakeTeamInputs, ensureSnakeLayout } from './stages/wordsnake.js';
+import { cancelReefRound, renderReefTeamInputs, ensureReefLayout } from './stages/reef.js';
+import { cancelDrawRound, renderDrawTeamInputs, ensureDrawLayout } from './stages/drawit.js';
 import { stopGameMusic } from './music.js';
 
 export const GAMES = [
@@ -61,6 +63,9 @@ export const GAMES = [
   { stage: 31, prefix: 'deep',      ensureLayout: ensureDeepLayout,      cancelRound: cancelDeepRound,      renderTeamInputs: renderDeepTeamInputs },
   // Word Snake is stage 40 but plays before Quiz Show (js/track.js).
   { stage: 40, prefix: 'snake',     ensureLayout: ensureSnakeLayout,     cancelRound: cancelSnakeRound,     renderTeamInputs: renderSnakeTeamInputs },
+  // Reef Rescue (42) and Draw It! (43) too, after Word Snake.
+  { stage: 42, prefix: 'reef',      ensureLayout: ensureReefLayout,      cancelRound: cancelReefRound,      renderTeamInputs: renderReefTeamInputs },
+  { stage: 43, prefix: 'draw',      ensureLayout: ensureDrawLayout,      cancelRound: cancelDrawRound,      renderTeamInputs: renderDrawTeamInputs },
   { stage: 32, prefix: 'quiz',      ensureLayout: ensureQuizLayout,      cancelRound: cancelQuizRound,      renderTeamInputs: renderQuizTeamInputs }
 ];
 

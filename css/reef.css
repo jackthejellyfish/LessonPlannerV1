@@ -1,0 +1,100 @@
+/* =========================================================
+   REEF RESCUE (stage 42, js/stages/reef.js), 2026-12-08
+   Reuses .inv-play-area/.inv-canvas like every canvas game. Its own:
+   the shop bar UNDER the sea (so it never covers a spot by the path),
+   the Begin turn button, and the how-to's little pictures. Only
+   transform and opacity animate; lite mode drops the card bounce.
+========================================================= */
+.reef-legend{ display:block; width:44px; height:44px; }
+.reef-legend svg{ width:100%; height:100%; display:block; }
+.reef-legend-star{ display:grid; place-items:center; font-size:34px; color:#FFC21A; line-height:1; }
+/* A little coral castle. */
+.reef-legend-castle{
+  width:38px; height:34px; margin:5px auto 0;
+  background:
+    linear-gradient(#5A2E2A,#5A2E2A) 50% 100% / 10px 14px no-repeat,
+    linear-gradient(#FF9E80,#FF9E80) 50% 100% / 22px 30px no-repeat,
+    linear-gradient(#FF9E80,#FF9E80) 0 100% / 10px 22px no-repeat,
+    linear-gradient(#FF9E80,#FF9E80) 100% 100% / 10px 22px no-repeat;
+}
+
+/* The sea grows to fill the room the shop leaves (the shared fullscreen
+   rule gives a play area the whole height). */
+body.fullscreen-game #reefPlayArea{ height:auto; flex:1; }
+#reefPlayArea, #reefCanvas{ touch-action:none; user-select:none; -webkit-user-select:none; }
+#reefPlayArea.idle #reefCanvas{ cursor:default; }
+#reefPlayArea.building #reefCanvas, #reefPlayArea.waving #reefCanvas{ cursor:pointer; }
+
+#reefPlayArea #reefBeginTurnBtn{
+  position:absolute; top:46%; left:50%; translate:-50% -50%;
+  z-index:23; font-size:clamp(16px,2.2vh,22px); padding:clamp(12px,1.8vh,18px) clamp(24px,3vw,40px);
+}
+.inv-play-area:not(.idle) #reefBeginTurnBtn{ display:none; }
+.game-hint.reef-hint{ top:1.5%; }
+
+/* ---- The shop ---- */
+.reef-shop{
+  flex-shrink:0; display:flex; align-items:stretch; gap:clamp(8px,1vw,16px);
+  padding:clamp(6px,1vh,10px) clamp(8px,1vw,14px);
+  border-radius:16px; background:#0B3A66; box-shadow:inset 0 0 0 3px #1D5C94;
+  color:#fff;
+}
+.reef-purse{
+  flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-width:clamp(64px,6vw,96px); padding:0 6px; border-radius:12px; background:rgba(255,255,255,0.08);
+  font-family:var(--font-display); line-height:1;
+}
+.reef-purse b{ font-size:clamp(24px,3.6vh,40px); font-weight:800; margin-top:2px; }
+.reef-purse span{ font-size:clamp(11px,1.4vh,14px); font-weight:700; opacity:.8; text-transform:uppercase; letter-spacing:.06em; }
+.reef-pearl{
+  display:inline-block; width:0.9em; height:0.9em; border-radius:50%; flex-shrink:0;
+  background:radial-gradient(circle at 35% 35%, #FFFFFF 0 25%, #F3E6F7 45%, #CDB8DD 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,0.15);
+}
+.reef-purse .reef-pearl{ width:clamp(16px,2.2vh,22px); height:clamp(16px,2.2vh,22px); }
+
+.reef-cards{ flex:1; min-width:0; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:clamp(6px,0.8vw,12px); }
+.reef-card{
+  position:relative; display:flex; align-items:center; gap:clamp(6px,0.6vw,10px); min-width:0;
+  padding:clamp(4px,0.7vh,8px) clamp(6px,0.6vw,10px); border-radius:12px; cursor:pointer; text-align:left;
+  background:rgba(255,255,255,0.1); border:3px solid transparent; color:#fff;
+  transition:transform .15s ease, opacity .15s ease;
+}
+.reef-card:hover{ transform:translateY(-2px); }
+.reef-card.active{ border-color:var(--c); background:rgba(255,255,255,0.2); transform:translateY(-3px); }
+.reef-card[data-short]{ opacity:.55; }
+.reef-card.active[data-short]{ opacity:.8; }
+.reef-card-icon{ flex-shrink:0; width:clamp(34px,5vh,54px); height:clamp(34px,5vh,54px); }
+.reef-card-icon svg{ width:100%; height:100%; display:block; }
+.reef-card-text{ flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.15; }
+.reef-card-text b{ font-size:clamp(13px,1.8vh,19px); font-weight:800; }
+.reef-card-text small{ font-size:clamp(10px,1.35vh,14px); opacity:.8; font-weight:600; }
+.reef-cost{
+  flex-shrink:0; display:flex; align-items:center; gap:4px;
+  font-family:var(--font-display); font-weight:800; font-size:clamp(16px,2.3vh,24px);
+}
+
+.reef-shop-end{ flex-shrink:0; display:flex; flex-direction:column; justify-content:center; gap:4px; width:clamp(150px,15vw,240px); }
+.reef-msg{ margin:0; min-height:1.25em; font-size:clamp(11px,1.45vh,15px); font-weight:700; line-height:1.25; color:#BFE6FF; }
+.reef-msg.good{ color:#9CFFB0; }
+.reef-msg.bad{ color:#FFB3B3; }
+.reef-go{
+  background:#FFD23F; border-color:#FFD23F; color:#3A2A00; font-weight:800;
+  font-size:clamp(14px,2vh,20px); padding:clamp(8px,1.2vh,12px) 10px;
+}
+.reef-go:hover:not(:disabled){ background:#FFE070; border-color:#FFE070; }
+.reef-go:disabled{ opacity:.45; }
+
+/* Between turns, and while the class answers: the shop is shown (so
+   everyone sees the prices) but resting. */
+.reef-shop.closed .reef-cards, .reef-shop.closed .reef-purse{ opacity:.5; }
+.reef-shop.closed .reef-card{ pointer-events:none; }
+
+body.low-quality .reef-card{ transition:none; }
+body.low-quality .reef-card:hover, body.low-quality .reef-card.active{ transform:none; }
+
+/* A narrow screen: the cards two by two. */
+@media (max-width:1100px){
+  .reef-cards{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .reef-card-text small{ display:none; }
+}

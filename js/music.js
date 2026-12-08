@@ -166,6 +166,22 @@ export const TUNES = {
     bass: 'r . o . r . o r', bassWave: 'triangle', bassPeak: 0.24,
     drums: { kick: [0, 8], block: [6, 14], hat: OFFBEATS }, hatV: 0.4
   },
+  // Reef Rescue (2026-12-08): a sunny steel-drum calypso.
+  reef: {
+    bpm: 120, root: 65, scale: MAJOR, chords: [1, 4, 5, 1],
+    lead: ['5 . 5 6 5 . 3 .', '4 . 6 . 8 . 6 .', '5 . 3 . 2 . 3 5', '1 . . 3 1 . . .'],
+    leadInst: 'pluck', leadWave: 'sine', leadOct: 1, leadPeak: 0.14, leadDur: 0.28,
+    bass: 'r . . r f . r .', bassWave: 'triangle', bassPeak: 0.24,
+    drums: { kick: [0, 8], block: [3, 6, 11, 14], hat: OFFBEATS }, hatV: 0.4
+  },
+  // Draw It! (2026-12-08): a busy, bouncy pencil-scribble tune for the 20 seconds.
+  draw: {
+    bpm: 132, root: 67, scale: MAJOR, chords: [1, 5, 6, 4],
+    lead: ['1 3 5 3 1 3 5 .', '2 4 5 4 2 . 5 .', '3 5 6 5 3 . 1 .', '4 3 2 . 5 . . .'],
+    leadInst: 'pluck', leadWave: 'square', leadPeak: 0.05, leadDur: 0.12,
+    bass: 'r . o . r . o .', bassWave: 'triangle', bassPeak: 0.22,
+    drums: { kick: [0, 8], clap: [4, 12], hat: EVERY_8TH }, clapV: 0.35, hatV: 0.35
+  },
   // Sushi Spell (2026-12-06): a cheerful pentatonic kitchen bounce.
   sushi: {
     bpm: 120, root: 62, scale: MAJOR, chords: [1, 4, 6, 5],

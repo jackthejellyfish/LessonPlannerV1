@@ -6,6 +6,9 @@
    34 Vocabulary    one word a slide: picture, form, pronunciation (IPA
                     and stress), meaning, example and collocations; the
                     word can be covered to elicit it from the picture
+   41 Practice      the vocabulary handout's exercises with their
+                    answers, tap to show (numbered after the games; it
+                    comes after Vocabulary in the track)
    35 Speaking tips one tip a slide: phrases, and a weak and a better
                     answer to the same question
    36 Part 1        three sets of questions, phrases, a word bank and a
@@ -26,7 +29,7 @@ import { goStep } from '../navigation.js';
 import { escapeHtml } from '../utils.js';
 import { galleryPicture } from '../galleryArt.js';
 import { ieltsContent, ieltsParts } from '../ielts.js';
-import { currentTrack } from '../track.js';
+import { currentTrack, IELTS_PAGES, IELTS_PRACTICE } from '../track.js';
 import { printActivity } from './activityPrint.js';
 import { startClassTimer } from '../classTimer.js';
 import { showIeltsMenu } from '../ieltsMenu.js';
@@ -163,6 +166,149 @@ el('ieVocab').addEventListener('click', (e) => {
 });
 el('ieVocabPrevSlide').addEventListener('click', () => stepVocab(-1));
 el('ieVocabNextSlide').addEventListener('click', () => stepVocab(1));
+
+/* =========================================================
+   41  PRACTICE QUESTIONS (2026-12-08: "a questions and answers
+   section ... for the questions in the vocab handout, styled like the
+   one in the other part of the site")
+   The vocabulary handout's exercises on the board, in the lesson's
+   Practice questions style (css/stage9-questions.css: a column per
+   exercise, five-ish rows sharing its height). The class works on the
+   printed sheet; the teacher taps a question for its answer, or an
+   exercise's Show button for all of them. Two screens: 1 Match on its
+   own (ten words and ten meanings need the width), then 2 Complete,
+   3 Circle and 4 Stress side by side. 5 Your turn is free speaking,
+   on paper only.
+   The same items, in the same order, as the printout (vocabPractice).
+========================================================= */
+const ABC = 'abcdefghijklmnopqrstuvwxyz';
+const PRACTICE_PAGES = [['match'], ['gap', 'circle', 'stress']];
+// The gap-fill and "which is correct" prompts without their game wording.
+const gapPlain = (p) => p.replace(/^Complete the sentence:\s*/, '').replace(/^"|"$/g, '');
+const collPlain = (p) => p.replace(/^Which is correct\?\s*/, '').replace(/^'|'$/g, '');
+
+function practiceExercises(){
+  const { c, gaps, colls, order, stressWords } = vocabPractice();
+  const blank = (ans) => `<span class="ws-blank"><span class="ws-ans">${esc(ans)}</span></span>`;
+  return {
+    match: {
+      num: 1, title: 'Match the word to its meaning', desc: 'Which meaning (a-j) goes with each word?',
+      items: c.vocab.map((w, i) => `<span class="ipq-word">${esc(w.word)}</span><span class="ipq-letter"><span class="ws-ans">${ABC[order.indexOf(i)]}</span></span>`),
+      means: order.map((k, j) => ({ letter: ABC[j], word: k, text: c.vocab[k].meaning }))
+    },
+    gap: {
+      num: 2, title: 'Complete the sentences', desc: 'Use a word from the box.',
+      box: [...new Set(gaps.map(x => x.answer))].sort((x, y) => x.localeCompare(y)),
+      items: gaps.map(g => esc(gapPlain(g.prompt)).replace(/_{2,}/, blank(g.answer)))
+    },
+    circle: {
+      num: 3, title: 'Circle the correct word', desc: 'Which word is right in each sentence?',
+      items: colls.map(g => esc(collPlain(g.prompt)).replace(/(\S+) \/ (\S+)/, (m, a, b) =>
+        `<span class="ipq-opt${a === g.answer ? ' ok' : ''}">${a}</span><span class="ws-slash"> / </span><span class="ipq-opt${b === g.answer ? ' ok' : ''}">${b}</span>`))
+    },
+    stress: {
+      num: 4, title: 'Stress', desc: 'Say the word. Which syllable is strong?',
+      items: stressWords.map(w => `<span class="ipq-syls">${w.syl.map((x, k) => `<span class="ipq-syl${k === w.stress ? ' on' : ''}">${esc(x)}</span>`).join('')}</span>`)
+    }
+  };
+}
+
+function practiceColumn(key, ex){
+  const shown = state.ieltsPracticeShown;
+  const all = ex.items.every((_, i) => shown.has(`${key}:${i}`));
+  const item = (html, i) => {
+    const on = shown.has(`${key}:${i}`);
+    return `<li class="ws-item${on ? ' revealed' : ''}" data-key="${key}:${i}" tabindex="0" role="button" aria-pressed="${on}">
+      <span class="ws-item-num">${i + 1}</span><div class="ws-item-body"><p class="ws-item-text">${html}</p></div></li>`;
+  };
+  let body = `<ol class="ws-list">${ex.items.map(item).join('')}</ol>`;
+  if(key === 'match'){
+    const hit = new Set(ex.items.map((_, i) => i).filter(i => shown.has(`match:${i}`)));
+    body = `<div class="ipq-match-grid">${body}
+      <ol class="ipq-means" aria-label="The meanings">${ex.means.map(m => `
+        <li class="${hit.has(m.word) ? 'hit' : ''}" data-word="${m.word}"><span class="ipq-mean-letter">${m.letter}</span><span class="ipq-mean-text">${esc(m.text)}</span></li>`).join('')}</ol></div>`;
+  }
+  if(key === 'gap') body = `<p class="ipq-box">${ex.box.map(w => `<span>${esc(w)}</span>`).join('')}</p>${body}`;
+  return `
+    <section class="ws-col ipq-col ipq-${key}" data-ex="${key}">
+      <header class="ws-col-head">
+        <span class="ws-col-num">${ex.num}</span>
+        <div class="ws-col-titles">
+          <h3 class="ws-col-title">${esc(ex.title)}</h3>
+          <p class="ws-col-desc">${esc(ex.desc)}</p>
+        </div>
+        <button class="ws-col-reveal" type="button" data-ex="${key}">${all ? 'Hide' : 'Show'}</button>
+      </header>
+      ${body}
+    </section>`;
+}
+
+function renderPractice(){
+  const page = Math.min(state.ieltsPracticePage, PRACTICE_PAGES.length - 1);
+  const exs = practiceExercises();
+  const board = el('iePractice');
+  board.dataset.page = String(page);
+  board.innerHTML = PRACTICE_PAGES[page].map(k => practiceColumn(k, exs[k])).join('');
+  el('iePracticeCount').textContent = `${page + 1} / ${PRACTICE_PAGES.length}`;
+  el('iePracticePrevSlide').disabled = page === 0;
+  el('iePracticeNextSlide').disabled = page === PRACTICE_PAGES.length - 1;
+  el('iePracticeNextBtn').classList.toggle('nudge', page === PRACTICE_PAGES.length - 1);
+  syncPractice(exs);
+}
+// Classes and labels in place, so a reveal never rebuilds the board
+// (and never replays every answer's fade).
+function syncPractice(exs = practiceExercises()){
+  const shown = state.ieltsPracticeShown;
+  const board = el('iePractice');
+  board.querySelectorAll('.ws-item').forEach(li => {
+    const on = shown.has(li.dataset.key);
+    li.classList.toggle('revealed', on);
+    li.setAttribute('aria-pressed', String(on));
+  });
+  board.querySelectorAll('.ipq-means li').forEach(li => li.classList.toggle('hit', shown.has(`match:${li.dataset.word}`)));
+  const allOf = (k) => exs[k].items.every((_, i) => shown.has(`${k}:${i}`));
+  board.querySelectorAll('.ws-col-reveal').forEach(b => { b.textContent = allOf(b.dataset.ex) ? 'Hide' : 'Show'; });
+  el('iePracticeRevealAllBtn').textContent = Object.keys(exs).every(allOf) ? 'Hide all answers' : 'Show all answers';
+}
+function setExercise(exs, k, on){
+  exs[k].items.forEach((_, i) => (on ? state.ieltsPracticeShown.add(`${k}:${i}`) : state.ieltsPracticeShown.delete(`${k}:${i}`)));
+}
+function showPracticePage(page){
+  state.ieltsPracticePage = Math.max(0, Math.min(PRACTICE_PAGES.length - 1, page));
+  renderPractice();
+}
+function togglePracticeItem(li){
+  const k = li.dataset.key, shown = state.ieltsPracticeShown;
+  if(shown.has(k)) shown.delete(k); else shown.add(k);
+  syncPractice();
+}
+el('iePractice').addEventListener('click', (e) => {
+  const b = e.target.closest('.ws-col-reveal');
+  if(b){
+    const exs = practiceExercises();
+    const k = b.dataset.ex;
+    setExercise(exs, k, !exs[k].items.every((_, i) => state.ieltsPracticeShown.has(`${k}:${i}`)));
+    syncPractice(exs);
+    return;
+  }
+  const li = e.target.closest('.ws-item');
+  if(li) togglePracticeItem(li);
+});
+el('iePractice').addEventListener('keydown', (e) => {
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  const li = e.target.closest('.ws-item');
+  if(!li) return;
+  e.preventDefault();
+  togglePracticeItem(li);
+});
+el('iePracticeRevealAllBtn').addEventListener('click', () => {
+  const exs = practiceExercises();
+  const on = !Object.keys(exs).every(k => exs[k].items.every((_, i) => state.ieltsPracticeShown.has(`${k}:${i}`)));
+  Object.keys(exs).forEach(k => setExercise(exs, k, on));
+  syncPractice(exs);
+});
+el('iePracticePrevSlide').addEventListener('click', () => showPracticePage(state.ieltsPracticePage - 1));
+el('iePracticeNextSlide').addEventListener('click', () => showPracticePage(state.ieltsPracticePage + 1));
 
 /* =========================================================
    35  SPEAKING TIPS
@@ -354,15 +500,16 @@ function stepQuestion(num, d){
   el(`ieP${p}NextSlide`).addEventListener('click', () => stepQuestion(num, 1));
 });
 
-// Arrow keys: the slides on Vocabulary and Tips, the questions on
-// Parts 1 and 3.
+// Arrow keys: the slides on Vocabulary and Tips, the two screens of
+// Practice, the questions on Parts 1 and 3.
 window.addEventListener('keydown', (e) => {
   if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   const n = state.currentStage;
-  if(n < 34 || n > 38 || el(`stage${n}`).classList.contains('hidden')) return;
+  if(!IELTS_PAGES.includes(n) || el(`stage${n}`).classList.contains('hidden')) return;
   const d = e.key === 'ArrowRight' ? 1 : -1;
   if(n === 34) stepVocab(d);
+  else if(n === IELTS_PRACTICE) showPracticePage(state.ieltsPracticePage + d);
   else if(n === 35) stepTip(d);
   else if(n === 36 || n === 38) stepQuestion(n, d);
 });
@@ -371,6 +518,7 @@ export function renderIeltsStage(num){
   if(!lesson()) return;
   if(num === 33) renderAims();
   else if(num === 34) renderVocab();
+  else if(num === IELTS_PRACTICE) renderPractice();
   else if(num === 35) renderTips();
   else renderPart(num);
 }
@@ -379,7 +527,7 @@ export function renderIeltsStage(num){
    The pages walk the IELTS track (js/track.js); Back on the Aims page
    goes to the theme's bands. */
 el('ieAimsBackBtn').addEventListener('click', () => showIeltsMenu());
-[['ieAims', 0], ['ieVocab', 0], ['ieTips', 0], ['ieP1', 0], ['ieP2', 0], ['ieP3', 0]].forEach(([p]) => {
+[['ieAims', 0], ['ieVocab', 0], ['iePractice', 0], ['ieTips', 0], ['ieP1', 0], ['ieP2', 0], ['ieP3', 0]].forEach(([p]) => {
   const back = el(`${p}BackBtn`);
   if(back && p !== 'ieAims') back.addEventListener('click', () => goStep(-1));
   el(`${p}NextBtn`).addEventListener('click', () => goStep(1));
@@ -463,14 +611,9 @@ function vocabPractice(){
   const stressWords = c.vocab.filter(w => w.syl.length > 1);
   return { c, gaps, colls, order, stressWords };
 }
-function printVocab(){
-  const { c, gaps, colls, order, stressWords } = vocabPractice();
-  // A-Z, so the box doesn't give the answers away in order.
-  const box = [...new Set(gaps.map(x => x.answer))].sort((x, y) => x.localeCompare(y));
-  const gapText = (p) => esc(p.replace(/^Complete the sentence:\s*/, '').replace(/^"|"$/g, '')).replace(/_{2,}/, '<span class="ip-gap"></span>');
-  const collText = (p) => esc(p.replace(/^Which is correct\?\s*/, '').replace(/^'|'$/g, '')).replace(/(\S+) \/ (\S+)/, '<b>$1 / $2</b>');
-  const ABC = 'abcdefghijklmnopqrstuvwxyz';
-  printActivity(`
+function vocabReferencePage(){
+  const c = lesson();
+  return `
     <div class="ip-page">
       ${head('Vocabulary', c.title)}
       <table class="ip-table ip-vocab">
@@ -483,8 +626,18 @@ function printVocab(){
       </table>
       <div class="ip-box"><p class="ip-box-title">Words that go together</p>
         <p class="ip-colls">${c.vocab.map(w => w.collocations.map(esc).join(', ')).join(' &middot; ')}</p></div>
-    </div>
-    <div class="ip-page ip-break">
+    </div>`;
+}
+// The two practice pages. `first`: they start the printout (no page
+// break before them).
+function vocabPracticePages(first){
+  const { c, gaps, colls, order, stressWords } = vocabPractice();
+  // A-Z, so the box doesn't give the answers away in order.
+  const box = [...new Set(gaps.map(x => x.answer))].sort((x, y) => x.localeCompare(y));
+  const gapText = (p) => esc(gapPlain(p)).replace(/_{2,}/, '<span class="ip-gap"></span>');
+  const collText = (p) => esc(collPlain(p)).replace(/(\S+) \/ (\S+)/, '<b>$1 / $2</b>');
+  return `
+    <div class="ip-page${first ? '' : ' ip-break'}">
       ${head('Vocabulary practice', c.title)}
       <h2 class="ip-h2">1. Match the word to its meaning</h2>
       <div class="ip-match">
@@ -503,11 +656,12 @@ function printVocab(){
       <ol class="ip-stress">${stressWords.map(w => `<li>${w.syl.map(x => `<span>${esc(x)}</span>`).join('')}</li>`).join('')}</ol>
       <h2 class="ip-h2">5. Your turn: answer each question. Use a word from this lesson and say why.</h2>
       <ol class="ip-list ip-yours">${c.part1.map(set => set.questions[1]).map(qq => `<li>${esc(qq)}${lines(2)}</li>`).join('')}</ol>
-    </div>`);
+    </div>`;
 }
+function printVocab(){ printActivity(vocabReferencePage() + vocabPracticePages(false)); }
+function printPractice(){ printActivity(vocabPracticePages(true)); }
 function printVocabAnswers(){
   const { c, gaps, colls, order, stressWords } = vocabPractice();
-  const ABC = 'abcdefghijklmnopqrstuvwxyz';
   const letterOf = (wi) => ABC[order.indexOf(wi)];
   printActivity(`
     <div class="ip-page">
@@ -631,6 +785,7 @@ function printPart2(){
 
 el('ieltsPlanPrintBtn').addEventListener('click', printPlan);
 el('ieltsVocabPrintBtn').addEventListener('click', printVocab);
+el('ieltsPracticePrintBtn').addEventListener('click', printPractice);
 el('ieltsVocabAnswersPrintBtn').addEventListener('click', printVocabAnswers);
 el('ieltsTipsPrintBtn').addEventListener('click', printTips);
 el('ieltsP1PrintBtn').addEventListener('click', () => printSupport(36));
@@ -646,8 +801,11 @@ export const IELTS_PRINTABLES = [
     { btn: 'ieltsPlanPrintBtn', title: 'Lesson plan', what: 'The aims and every stage with what happens and a time, for you.', pages: '1 page' }
   ] },
   { stage: 34, name: 'Vocabulary', items: [
-    { btn: 'ieltsVocabPrintBtn', title: 'Vocabulary handout', what: 'The ten words (form, pronunciation, meaning, example), then two pages of practice: matching, gap fill, collocations, stress and your turn.', pages: '3 pages' },
-    { btn: 'ieltsVocabAnswersPrintBtn', title: 'Vocabulary answers', what: 'The answers to every practice exercise, for you.', pages: '1 page' }
+    { btn: 'ieltsVocabPrintBtn', title: 'Vocabulary handout', what: 'The ten words (form, pronunciation, meaning, example), then two pages of practice: matching, gap fill, collocations, stress and your turn.', pages: '3 pages' }
+  ] },
+  { stage: IELTS_PRACTICE, name: 'Practice questions', items: [
+    { btn: 'ieltsPracticePrintBtn', title: 'Practice worksheet', what: 'Just the two practice pages of the vocabulary handout, the same exercises as on the board.', pages: '2 pages' },
+    { btn: 'ieltsVocabAnswersPrintBtn', title: 'Practice answers', what: 'The answers to every practice exercise, for you.', pages: '1 page' }
   ] },
   { stage: 35, name: 'Speaking tips', items: [
     { btn: 'ieltsTipsPrintBtn', title: 'Tips and phrases', what: 'Every tip with its phrases, and a weak and a better answer.', pages: '1 page' }

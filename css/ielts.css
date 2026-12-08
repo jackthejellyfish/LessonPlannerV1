@@ -172,7 +172,12 @@
 /* ---- 34 Vocabulary ---- */
 .ie-vocab-layout{ display:grid; grid-template-columns:minmax(0, 0.85fr) minmax(0, 1.25fr); gap:clamp(16px, 2.2vw, 36px); align-items:stretch; }
 .ie-word-card{ display:flex; flex-direction:column; }
-.ie-vocab-layout > .ie-frame{ align-self:center; }
+/* The picture is sized by its column's width, and page fitting zooms
+   the column wider as it zooms down, so the picture never got shorter:
+   on a wide, short screen (1910x900) it pushed the word tiles past the
+   footer (2026-12-08). Capped by the screen height instead, which does
+   scale with the zoom. */
+.ie-vocab-layout > .ie-frame{ align-self:center; justify-self:center; width:100%; max-width:min(100%, 68vh); }
 .ie-word-head{ display:flex; align-items:center; gap:clamp(12px, 1.4vw, 22px); }
 .ie-word-main{ flex:1; min-width:0; }
 .ie-word{ font-size:clamp(38px, 8.4vh, 96px); font-weight:800; margin:0; line-height:1; color:var(--face-dark); }

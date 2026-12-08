@@ -99,7 +99,7 @@ quiz the same language.
 | `at-the-buffet` | At the Buffet: How Did It Taste? (What did you have for…? I had…, How did it taste? It / They tasted…, taste words; Unit 3 textbook pages) |
 | `at-the-market` | At the Market: Have You Got Any…? (have got / has got with some / any, Have you got any…? / Has he got any…? and short answers; Unit 3 textbook pages) |
 
-### Stages (34), from `js/stepper.js` (in track order: 1-31, then 39 and 40, then 32)
+### Stages (36), from `js/stepper.js` (in track order: 1-31, then 39, 40, 42, 43, then 32; 33-38 and 41 are the IELTS pages)
 
 | # | Stage | Kind |
 |---|---|---|
@@ -136,6 +136,8 @@ quiz the same language.
 | 31 | Deep Sea Spell | Team game, canvas, the other spelling game (same rules and engine as Sushi Spell). Fish, jellyfish and turtles swim past in four lanes (each lane one way at one speed, so nobody swims over anybody), each carrying a letter in a bubble; the treasure map at the top shows the word. A right letter's bubble floats up into the word and its creature zooms off; a wrong one PUFFS UP like a pufferfish. A finished word bursts gold coins out of the treasure (`js/stages/deepsea.js`, prefix `deep`). 2026-12-07: lanes about twice as fast (15, 12, 10.5, 13) and the same Begin turn fixes as Sushi Spell. Each letter bubble is drawn once into a little image and stamped (`badgeSprite`), and the creatures' eyes are drawn together: the rims and letters drawn fresh every frame had it at 25-27 fps at 4K on a 6x slower CPU, now 31-37 |
 | 39 | Word Race | Class page, DOM (added 2026-12-08: "a random word generator for that topic ... the word is displayed written vertically: students then have to write a word for each of the letters ... word length gives varying points"). It opens on an intro in the other games' look (Play / How to play: the steps, then the points; reworked the same day: "no need for how to play on the page: this should be before the game ... formatting issues where Score it is and dead space"); Play spins at once. A purple WORD MACHINE spins a reel of the lesson's word-search words (4-8 letters) and lands on one (ticks that slow down, lights that blink); its letters drop down the board, a colour each. Students write words on paper (Print answer sheets: 4 cards a page, 2 for 7+ letters; Start a 3-minute timer), then each comes to the board: name (the Pick a name names are offered). The board's rows share its height (the list is a size container), so a long word never pushes under Score it, a word for each letter, **Score it** (or Enter on the last). A word must start with its letter, be 3+ letters, real (Word Shake's dictionary; rude words never) and not used twice; one the list doesn't know is amber with **Allow ✓** for the teacher. 3 letters 1, 4 = 2, 5 = 3, 6 = 4, 7+ = 6. The scoreboard keeps every player (medals for the top three) until Clear scores or the lesson restarts (`js/stages/wordrace.js`, `css/wordrace.css`; `state.raceWord`, `state.raceScores`) |
 | 40 | Word Snake | Team game, DOM (added 2026-12-08: "get creative and design a new word game"). A word chain that grows into a snake winding across a garden: it starts as a lesson word; in 45 s a team types words that START with the snake's LAST letter (SNAKE, EGG, GREEN...). Each word adds its letters in the team's colour (every other word lighter, so the words read apart; a word's first letter is shared with the last); the head has eyes; every team carries on the same snake. Word Shake's points and dictionary (+5 for a lesson word); each word once a game; **New letter** once a turn swaps a hard letter for an easy one (the snake gets a gap). Tiles shrink as it grows (34-110 px); past that the oldest slide off. Made livelier the same day ("a bit bland"): a garden (sky, sun, drifting clouds, hills, flowers, two butterflies), the body ripples head to tail, the head flicks its tongue and chomps on each word, "+N" rises from the head, a long or lesson word gets a banner (SSSUPER!, LESSON WORD!) and a burst of leaves, and the letter box pulses red in the last 10 s; everything but the +N stops in lite mode (`js/stages/wordsnake.js`, `css/wordsnake.css`, prefix `snake`) |
+| 42 | Reef Rescue | Team game, canvas tower defence under the sea (added 2026-12-08: "Tower defense style in a team: you pick the tower and have to stop enemies getting to your tower ... underwater characters fun animations"). Each team has its own reef and castle; baddies (crab, jelly, angler fish, and a shark from wave 2) swim from a cave along a sandy path. A turn: answer (8 pearls to start, +5 a turn, +3 for a right answer), pick a sea friend from the shop bar and tap a glowing spot (tap again to level it up, max 3), then **Start the wave!** (friends can still be added during it). Inky Octopus (3, slows), Puffer Pop (4, hits all close by), Pearl Clam (5, long range), Zappy Eel (6, chains to 3). Each baddie stopped +1 (angler +2, shark +5), a leak −1, a perfect wave +3. Waves grow with the round (5 + 3k, `waveList(k)`). Leaving mid-turn gives back what was spent. Everything animates (idle bobs, firing, the castle shaking on a leak); the backdrop is cached and glows are off in lite mode (`js/stages/reef.js`, `css/reef.css`, prefix `reef`) |
+| 43 | Draw It! | Team game, DOM (added 2026-12-08: "Students are given whiteboards and have 20 seconds to draw the picture ... after the round each team needs to answer a question with team with the best picture wins the round"). Everybody draws at once: 3-2-1, then a simple picture is drawn onto the whiteboard stroke by stroke with its name (29 kinds with random details: balloons 1-4, a clock's time, a cloud's rain or storm..., `js/drawPictures.js`; every kind once before any repeats), and a 20 s clock (ticks in the last 5 s; Pens down now ends it early). Then each team's question (+1 if right), then the teacher taps the best picture (+3) among the teams that answered right (wrong answers can't win; No winner is allowed). A round is one picture; the rounds picker sets how many (`js/stages/drawit.js`, `css/drawit.css`, prefix `draw`) |
 | 32 | Quiz Show | Team game, DOM, a TV game show (added 2026-12-06: "timed gameshow mechanics"). Host Jack (bow tie) reads each question; the teams buzz (keys 1-6 or their podium's buzzer), then pick A-D (click or keys). A 20 s clock ring with thinking music and ticks. Right: 100 + a speed bonus of up to 50, double in the final round, +50 ON FIRE at 3 in a row, the podium counts up with confetti. Wrong: that team is locked out and the others can STEAL it. Time up or all out: the answer is revealed. Questions are the review mix as multiple choice (rounds x teams questions); End game / the last question goes to the victory screen. Ends with **Finish: choose a lesson** (`js/stages/quizshow.js`, `css/quizshow.css`, prefix `quiz`) |
 
 Every team game follows the same loop: a setup screen (rules plus teams and
@@ -172,7 +174,8 @@ js/stepper.js         the top step bar (it draws the current track's stages)
 js/track.js           TRACKS: STAGE_LABELS, the main track (1-32) and the IELTS track; resolveStage() maps Back/Next
 js/ielts.js           IELTS: the 12 themes, the 6 bands, lesson ids ielts-<theme>-<band>, ieltsMeta(), applyIeltsGames()
 js/ieltsMenu.js       the IELTS topic and band menu (#ieltsSelect)
-js/stages/ielts.js    the IELTS pages 33-38 (Aims, Vocabulary, Speaking tips, Parts 1-3) and their printouts
+js/stages/ielts.js    the IELTS pages 33-38 and 41 (Aims, Vocabulary, Practice, Speaking tips, Parts 1-3) and their printouts
+js/drawPictures.js    Draw It!'s 29 simple pictures (SVG strokes in a 200x150 box, random details)
 js/content/ielts<Theme>.js  an IELTS theme's lessons, keyed by band ('4' = 4.0-5.0)
 js/content/ieltsTheme.js    ieltsTheme(): joins a topic's shared EXAM to each band's support
 js/classTimer.js      the on-screen class timer (top-corner clock button; Part 2 starts it)
@@ -196,7 +199,7 @@ js/galleryArt.js      the Gallery walk's SVG scenes (people, animals, food, labe
                       Learn flashcards and the Picture Spinner's slices
 js/seaCharacters.js   Sea Ladders' eight characters (SVG, a colour and a catchphrase each)
 js/danceCharacters.js Jelly Dance's eight dancers (a colour and an outfit drawn inside the bell)
-js/pageFit.js         zooms a practice or class-activity page down when its content would clip (pages 3-9, 11, 12, 33-38); searches for the largest zoom that fits
+js/pageFit.js         zooms a practice or class-activity page down when its content would clip (pages 3-9, 11, 12, 33-38, 41); searches for the largest zoom that fits
 js/wordShakeGrid.js   Word Shake: the dictionary (data/words.txt), bad-word filter, trays, the word finder (no DOM)
 js/questionPictures.js a picture for a game question from what its prompt names (galleryArt parts)
 js/nameWheel.js       Pick a name: the top-bar name wheel overlay (names kept in localStorage `nameWheel.v1`)
@@ -352,10 +355,11 @@ archive/              original single-file app, and the full history doc
 **IELTS Speaking (2026-12-08).** The IELTS button under the lesson cards
 opens `#ieltsSelect`: 12 themes, then 6 bands (2.0-3.0 ... 7.0-8.0). Only
 Education 4.0-5.0 is written; every other band says Coming soon. An IELTS
-lesson is a TRACK (`js/track.js`), not the main 34 steps: its pages
-33-38, then Dice 8, Balloon Pop 15, Fruit Ninja 17, Jelly Dance 21,
-Zombie Dash 20, Word Shake 29, Word Race 39, Word Snake 40, Quiz Show 32.
-The step bar shows the track numbered 1-15;
+lesson is a TRACK (`js/track.js`), not the main 36 steps: its pages
+33, 34, 41 (Practice), 35-38, then Dice 8, Balloon Pop 15, Fruit Ninja 17,
+Jelly Dance 21, Zombie Dash 20, Word Shake 29, Word Race 39, Word Snake 40,
+Reef Rescue 42, Draw It! 43, Quiz Show 32. The step bar shows the track
+numbered 1-18;
 `goToStage(n)` from a Back/Next (n one away from the current stage) is
 mapped to the track's neighbour, so games need no IELTS code; a step bar
 or Printables jump passes `{ direct: true }`. Every Next button is
@@ -371,7 +375,15 @@ word. A tip builds up a tap at a time (question + too-short answer,
 better answer, phrases: dashed "Tap to show" boxes). Parts 1 and 3 show
 one question big with the phrases and word bank (or the model answer);
 Part 2 is the cue card beside one help view at a time (plan, phrases,
-model, follow-ups). Printouts (2026-12-08): the vocabulary handout is
+model, follow-ups). Practice (stage 41, added 2026-12-08: "a questions
+and answers section ... for the questions in the vocab handout", in the
+main Practice questions page's look, `ws-*` classes plus
+`css/ielts-practice.css`): the handout's exercises on two screens
+(matching; then gap fill, circle the word, stress), each answer hidden
+until tapped, Show per section, Show all answers, ←/→ between screens;
+Print worksheet and Print answers live there. The Vocabulary tiles are
+capped at 68vh wide so they never run under the footer. Printouts
+(2026-12-08): the vocabulary handout is
 the reference page and two pages of practice (match the meaning, gap
 fill, collocations, stress, your turn); its answers are their own
 printout (Print answers). Parts 1 and 3 print a page a set, each with
@@ -792,13 +804,15 @@ npm test                                         # serial (workers: 1); serves o
 | Spec | Covers |
 |---|---|
 | `full-regression` | every stage with zero console errors; modulepreload list matches `js/`; Gallery → Practice questions → Balloon Pop order; Role-play (lines uncover, four cards print, A's card never shows B's facts, the cards fit their printed page in every lesson); Word search (drag or tap first and last letter, two letters find nothing, Show answers, New puzzle asks then changes the grid, all found, the printout is the board's grid, the answers copy banded); Bingo (clues one at a time, the answer hidden until shown, Check a card: stamps, a line of four, full house, no card 33; 32 cards on 8 pages, card 5 on paper = card 5 on the board) |
-| `layout-fit` | every game's play area clears the step bar and footer at 1280x720, 1366x768, 1536x730; the game footer stays slim; all 34 steps fit beside the corner buttons without scrolling; lesson pages 1-14 clip nothing at 1920x1080, 1600x900, 1366x768, 1280x720 |
+| `layout-fit` | every game's play area clears the step bar and footer at 1280x720, 1366x768, 1536x730; the game footer stays slim; all 36 steps fit beside the corner buttons without scrolling; lesson pages 1-14 clip nothing at 1920x1080, 1600x900, 1366x768, 1280x720 |
 | `lessons` | every lesson through every stage; guided practice is one word per chip and accepts its `alts`; every lesson's role-play (six A/B lines, both cards filled), word search (ten different words, A-Z, 3-11 letters, they fit a grid) and bingo (20 different answers, no clue containing its answer) |
 | `question-banks` | 15+ questions per game per lesson, no repeats in a bank; the deck asks no repeats until a lesson's questions run out; no open question shows its answer in its label or hint |
 | `team-games`, `new-games` | real played turns through the result modal (incl. Balloon Pop's players, questions per player, Get ready / Go and the −3 bomb; Jelly Blaster's levels, Jelly Dance hits by key and by autoplay and its Expert moves, Whack's new creatures, the follow-up lines, Fruit Ninja's ice fruit slows everything; Rocket Road: every level won from the back headless (and the autopilot beats no input), hops / ramps / boxes / MEGA smashes / lane dodges / leapfrogs, a browser turn on the autopilot, lanes and hops by key, button and tap; Jelly Sledge: every level's stored solution reaches its star within the ink and outside no-draw zones, no level can be won without a line, drawing / no-draw / undo / miss / win / first-go bonus / level per lap); Pick a name opens from the top bar and closes by button and Escape; at 820x1180 the step bar scrolls with no circles overlapping and pages scroll; the worksheet's key is on its own page and the rules fit one; every game menu has its tagline |
 | `gallery` | the Gallery walk board (cards covered until uncovered, Show all / Hide all, reveal, step through, answers stay), fit at 1280x720, and its print: six full A4 posters, two answer sheets to a page |
 | `ielts-content` | every written IELTS band against IELTS_LESSON_TEMPLATE.md (counts, models, games, pictures, the shared exam) and its pages open |
 | `word-games` | Word Race: the machine lands on a lesson word, scoring by length, wrong letter / empty / unknown word, Allow, Next player, the scoreboard, the answer-sheet print; Word Snake: a wrong first letter refused, the snake grows by each word (a gap after New letter), a used word refused, time ends the turn and the next team carries on the same snake |
+| `ielts` | the IELTS menu, the 18-step track and its Back / Next, every page (vocabulary, Practice: reveal, Show, Show all, screens, prints; tips, parts), the pages fit 720p, the games' own questions, every printout |
+| `reef-draw` | Reef Rescue: pearls, build, upgrade, too few pearls, a wave played out by `debugReefSkip` (stopped + leaks = all, the score to the total), the next team's own reef, leaving gives back; waves grow. Draw It!: 3-2-1, the picture and clock, Pens down, each team's question, only right answers can win, +1 / +3, a new picture next round, leaving gives back; every picture kind valid and inside the board |
 | `rounds` | the rounds picker (shared, remembered), rounds x teams turns, the round box, End game in every game; the victory screen's winner and podium |
 | `music` | each game's loop starts with the play and stops with the turn, leaving and restart; the music button |
 | `quality` | lite mode off by default, forced on, auto-triggers, remembered / forgotten, level 2; `?fps` meter; Spin Wheel repaints after a resize |

@@ -63,6 +63,8 @@ function createState(lessonId, muted){
     ieltsSet: { 36: 0, 37: 0, 38: 0 }, // Parts 1-3: the set (or cue card) showing
     ieltsAsking: {},         // Parts 1 and 3: the question showing, per part and set ('36-0' -> index)
     ieltsModel: new Set(),   // Parts 1-3: which sets' model answers are showing ('36-0')
+    ieltsPracticePage: 0,    // Practice questions: 0 = exercise 1, 1 = exercises 2-4
+    ieltsPracticeShown: new Set(), // Practice questions: the answers showing ('match:3')
     popTeams: [],
     popCurrentTeam: 0,
     popQuestionOrder: [],  // the questions this game asks, one per turn (pickQuestions, js/questionDeck.js); every game's xQuestionOrder is the same
@@ -199,6 +201,27 @@ function createState(lessonId, muted){
     snakeScore: 0,
     snakeRoundActive: false,
     snakeRoundRAF: null,
+    // Reef Rescue (js/stages/reef.js), 2026-12-08: each team also has
+    // `towers` ([{ pad, kind, level }], its reef) and `pearls`.
+    reefTeams: [],
+    reefCurrentTeam: 0,
+    reefQuestionOrder: [],
+    reefQuestionsAsked: 0,
+    reefTurnsPlayed: 0,
+    reefPhase: 'idle',      // idle | question | build | wave | cheer
+    reefPick: 'octo',       // the sea friend picked in the shop
+    reefRoundActive: false,
+    reefRoundRAF: null,
+    // Draw It! (js/stages/drawit.js), 2026-12-08: a round is for every team.
+    drawTeams: [],
+    drawRound: 0,            // rounds finished
+    drawQuestionOrder: [],
+    drawQuestionsAsked: 0,
+    drawPhase: 'idle',       // idle | ready | drawing | down | questions | judge | won | over
+    drawDeck: [],            // the picture kinds still to come (indexes into js/drawPictures.js)
+    drawLastKind: -1,
+    drawPicture: null,       // { name, parts }, this round's
+    drawRight: [],           // per team, this round: true / false / null (not asked yet)
     shakeTeams: [],
     shakeCurrentTeam: 0,
     shakeQuestionOrder: [],

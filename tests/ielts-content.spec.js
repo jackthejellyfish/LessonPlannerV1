@@ -148,7 +148,7 @@ test('the exam is shared: every band of a topic asks the same questions', async 
   expect(r).toEqual([]);
 });
 
-test('every written IELTS lesson opens: its six pages, no errors', async ({ page }) => {
+test('every written IELTS lesson opens: its seven pages, no errors', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -161,10 +161,11 @@ test('every written IELTS lesson opens: its six pages, no errors', async ({ page
     await page.click(`[data-theme="${theme}"]`);
     await page.click(`[data-lesson="${id}"]`);
     await expect(page.locator('#stage33')).toBeVisible();
-    for (let i = 0; i < 6; i++) {
+    const pages = [33, 34, 41, 35, 36, 37, 38];
+    for (let i = 0; i < pages.length; i++) {
       await page.locator('.step').nth(i).evaluate((el) => el.click());
-      await expect(page.locator(`#stage${33 + i}`)).toBeVisible();
-      await expect(page.locator(`#stage${33 + i} .stage-body`)).not.toBeEmpty();
+      await expect(page.locator(`#stage${pages[i]}`)).toBeVisible();
+      await expect(page.locator(`#stage${pages[i]} .stage-body`)).not.toBeEmpty();
     }
   }
   expect(errors).toEqual([]);
