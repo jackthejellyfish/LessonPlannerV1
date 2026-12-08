@@ -26,7 +26,8 @@ quiz the same language.
   the person button in the top corner (next to the printer; every lesson
   page, hidden on the lesson picker and in a full-screen game) opens the
   name wheel over the page. Close, Escape or a click on the dark edge
-  shuts it; it is no longer on Spin the Wheel's menu (`js/nameWheel.js`:
+  shuts it; one slice for each name (2026-12-08); it is no longer on
+  Spin the Wheel's menu (`js/nameWheel.js`:
   `initNameWheelButton`, `openNameWheel`, `closeNameWheel`).
 - **Printing** (2026-12-07 review): every printout defaults to A4 portrait
   with 10mm margins (`@page` in `css/print.css`; the Bingo and Gallery

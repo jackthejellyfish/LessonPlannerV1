@@ -1706,13 +1706,12 @@ test('Pick a name: the name wheel (its own top-bar button) adds, removes, spins,
   await page.fill('#nwInput', 'Amy, Ben\nCara; Dev, amy');
   await page.press('#nwInput', 'Enter');
   await expect(page.locator('#nwNames .nw-chip')).toHaveCount(4);
-  // With only a few names each is on the wheel the same number of times
-  // (8 slices at least).
-  const onWheel = async () => [...new Set(await page.locator('#nwWheel .nw-slice text').allTextContents())].sort();
-  await expect(page.locator('#nwWheel .nw-slice')).toHaveCount(8);
+  // One slice for each name (2026-12-08).
+  const onWheel = async () => (await page.locator('#nwWheel .nw-slice text').allTextContents()).sort();
+  await expect(page.locator('#nwWheel .nw-slice')).toHaveCount(4);
   expect(await onWheel()).toEqual(['Amy', 'Ben', 'Cara', 'Dev']);
   await page.locator('#nwNames .nw-chip').filter({ hasText: 'Dev' }).locator('.nw-chip-x').click();
-  await expect(page.locator('#nwWheel .nw-slice')).toHaveCount(9);
+  await expect(page.locator('#nwWheel .nw-slice')).toHaveCount(3);
   expect(await onWheel()).toEqual(['Amy', 'Ben', 'Cara']);
   await page.click('#nwSpinBtn');
   await expect(page.locator('#nwResult')).toBeVisible({ timeout: 8000 });

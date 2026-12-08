@@ -20,9 +20,9 @@
 
    Reworked 2026-12-07 ("rework spin wheel, looks a bit janky"): a dark
    rim with pegs, a pin pointer, the wheel and the names side by side in
-   the middle, and with only a few names each one is on the wheel more
-   than once (the same number of times each, so it stays fair) so it
-   still looks and ticks like a wheel.
+   the middle. One slice for each name (2026-12-08: "there should be a
+   slice for each name, not just a default set of slices"); one name
+   alone fills the wheel.
 ========================================================= */
 import { beep, sfxRisingChime } from './audio.js';
 import { escapeHtml } from './utils.js';
@@ -34,7 +34,6 @@ const COLORS = ['#FF6B6B', '#FFA94D', '#FFD43B', '#69DB7C', '#38D9A9', '#4DABF7'
 const SPIN_MS = 5200;
 const R = 464;          // the slices; the rim is outside them
 const RIM = 481;        // the rim's middle (and the pegs')
-const MIN_SLICES = 8;
 const MAX_NAMES = 60;
 
 let names = [];      // everyone, in the order they were added
@@ -59,15 +58,8 @@ function save(){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify({ names, out, removePicked })); }catch(e){ /* this visit only */ }
 }
 const onWheel = () => names.filter(n => !out.includes(n));
-// The wheel's slices: every name on the wheel the same number of times,
-// at least MIN_SLICES slices in all.
-function slotsFor(list){
-  if(!list.length) return [];
-  const reps = Math.ceil(MIN_SLICES / list.length);
-  const slots = [];
-  for(let r = 0; r < reps; r++) slots.push(...list);
-  return slots;
-}
+// The wheel's slices: one for each name on the wheel.
+const slotsFor = (list) => list.slice();
 const el = (id) => document.getElementById(id);
 
 /* ---- The wheel ---- */
@@ -81,12 +73,21 @@ function wheelSvg(slots){
   const pt = (deg, r) => [f1(r * Math.sin(deg * Math.PI / 180)), f1(-r * Math.cos(deg * Math.PI / 180))];
   // The label runs from just outside the hub to just inside the rim.
   const room = R - 40 - 120;
-  const size = Math.max(20, Math.min(60, Math.floor(1500 / n), Math.floor(room / Math.max(...slots.map(s => s.length)) / 0.6)));
+  // and stays inside its slice: the slice is narrowest at the label's
+  // inner end (about 0.6em a letter), so the size is solved for that.
+  const longest = Math.max(...slots.map(s => s.length));
+  const half = Math.sin(Math.min(S, 180) * Math.PI / 360);
+  const fitWidth = n === 1 ? 60 : 0.85 * 2 * half * (R - 40) / (1 + 1.2 * half * longest);
+  const size = Math.max(16, Math.floor(Math.min(60, room / longest / 0.6, fitWidth)));
   const slices = slots.map((name, k) => {
     const color = COLORS[(k + (n % COLORS.length === 1 && k === n - 1 ? 3 : 0)) % COLORS.length];
     const a0 = k * S, a1 = (k + 1) * S, mid = a0 + S / 2;
-    const wedge = `<path d="M0 0 L${pt(a0, R).join(' ')} A${R} ${R} 0 ${S > 180 ? 1 : 0} 1 ${pt(a1, R).join(' ')} Z" fill="${color}"/>`;
-    return `<g class="nw-slice" data-k="${k}">${wedge}<text transform="rotate(${f1(mid - 90)})" x="${R - 40}" y="0" text-anchor="end" dominant-baseline="central" font-size="${size}">${escapeHtml(name)}</text></g>`;
+    const wedge = n === 1 ? `<circle r="${R}" fill="${color}"/>` : `<path d="M0 0 L${pt(a0, R).join(' ')} A${R} ${R} 0 ${S > 180 ? 1 : 0} 1 ${pt(a1, R).join(' ')} Z" fill="${color}"/>`;
+    // A lone name sits upright above the hub.
+    const label = n === 1
+      ? `<text x="0" y="-290" text-anchor="middle" dominant-baseline="central" font-size="${size}">${escapeHtml(name)}</text>`
+      : `<text transform="rotate(${f1(mid - 90)})" x="${R - 40}" y="0" text-anchor="end" dominant-baseline="central" font-size="${size}">${escapeHtml(name)}</text>`;
+    return `<g class="nw-slice" data-k="${k}">${wedge}${label}</g>`;
   }).join('');
   // A peg on the rim at every slice edge (not when they'd be a crowd).
   const pegs = n <= 48 ? slots.map((_, k) => { const [x, y] = pt(k * S, RIM); return `<circle cx="${x}" cy="${y}" r="8"/>`; }).join('') : '';
