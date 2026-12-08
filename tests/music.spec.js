@@ -99,7 +99,7 @@ test('the music button turns it off mid-turn, back on, and is remembered', async
 test('every game has its own tune', async ({ page }) => {
   await page.goto('/index.html');
   const keys = await page.evaluate(async () => Object.keys((await import('/js/music.js')).TUNES));
-  for (const k of ['pop', 'inv', 'wheel', 'billiards', 'neon', 'fruit', 'hoop', 'whack', 'jump', 'zombie', 'road', 'sled', 'frog', 'cake', 'seal', 'sea', 'bee', 'shake', 'sushi', 'deep', 'quiz']) {
+  for (const k of ['pop', 'wheel', 'fruit', 'whack', 'jump', 'zombie', 'road', 'sled', 'frog', 'cake', 'seal', 'sea', 'bee', 'shake', 'sushi', 'deep', 'quiz']) {
     expect(keys, k).toContain(k);
   }
 });
@@ -128,7 +128,7 @@ test("a loop is rendered once a game and kept for the visit; every game's loop h
   await page.click('#popStartBtn');
   await expect.poll(async () => (await status(page)).loops).toEqual(['pop']);
   // A second game renders its own; the first is still there.
-  await page.locator('.step').nth(19).evaluate((el) => el.click());
+  await page.locator('.step').nth(16).evaluate((el) => el.click());
   await page.click('#fruitNewGameBtn');
   await page.click('#fruitStartBtn');
   await expect.poll(async () => (await status(page)).loops).toEqual(['pop', 'fruit']);

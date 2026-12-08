@@ -8,12 +8,12 @@ const { test, expect } = require('@playwright/test');
 // clicked via locator.evaluate(el => el.click()) to bypass Playwright's
 // visibility gate rather than treating that as a bug.
 //
-// .wrap (stepper + all 36 stages) stays hidden behind the lesson-select
+// .wrap (stepper + all 32 stages) stays hidden behind the lesson-select
 // screen (js/lessons.js) until a lesson card is picked — every test clicks
 // the first card right after goto() purely to get past that gate; which
 // lesson is picked doesn't matter for these structural assertions.
 
-test('all 36 stages are reachable with zero console/page errors', async ({ page }) => {
+test('all 32 stages are reachable with zero console/page errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`CONSOLE: ${msg.text()}`); });
@@ -22,9 +22,9 @@ test('all 36 stages are reachable with zero console/page errors', async ({ page 
   await page.click('.lesson-card >> nth=0');
 
   const steps = page.locator('.step');
-  await expect(steps).toHaveCount(36);
+  await expect(steps).toHaveCount(32);
 
-  for (let i = 0; i < 36; i++) {
+  for (let i = 0; i < 32; i++) {
     await steps.nth(i).evaluate((el) => el.click());
     await page.waitForTimeout(150);
   }
@@ -123,60 +123,60 @@ test('the last stage has a Finish button that returns to the lesson picker', asy
   // Cake Tower and the Quiz Show, which has the Finish; and since later
   // that day Cake Tower leads on to Seal Sumo and Sea Ladders first,
   // then Busy Bees (also 2026-12-06), then the Quiz Show.
-  await steps.nth(23).evaluate((el) => el.click());
+  await steps.nth(19).evaluate((el) => el.click());
   await page.locator('#zombieNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage21')).not.toHaveClass(/hidden/);
   await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage26')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage22')).not.toHaveClass(/hidden/);
   await page.locator('#roadBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage21')).not.toHaveClass(/hidden/);
   await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
   await page.locator('#roadNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage27')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage23')).not.toHaveClass(/hidden/);
   await page.locator('#sledBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage26')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage22')).not.toHaveClass(/hidden/);
   await page.locator('#roadNextStageBtn').evaluate((el) => el.click());
   await page.locator('#sledNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage28')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
   await page.locator('#frogNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage29')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
   await page.locator('#cakeBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage28')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
   await page.locator('#frogNextStageBtn').evaluate((el) => el.click());
   await page.locator('#cakeNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage30')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage26')).not.toHaveClass(/hidden/);
   await page.locator('#sealBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage29')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
   await page.locator('#cakeNextStageBtn').evaluate((el) => el.click());
   await page.locator('#sealNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage31')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage27')).not.toHaveClass(/hidden/);
   await page.locator('#seaBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage30')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage26')).not.toHaveClass(/hidden/);
   await page.locator('#sealNextStageBtn').evaluate((el) => el.click());
   await page.locator('#seaNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage32')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage28')).not.toHaveClass(/hidden/);
   await page.locator('#beeBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage31')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage27')).not.toHaveClass(/hidden/);
   await page.locator('#seaNextStageBtn').evaluate((el) => el.click());
   await page.locator('#beeNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage33')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage29')).not.toHaveClass(/hidden/);
   await page.locator('#shakeBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage32')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage28')).not.toHaveClass(/hidden/);
   await page.locator('#beeNextStageBtn').evaluate((el) => el.click());
   await page.locator('#shakeNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage34')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage30')).not.toHaveClass(/hidden/);
   await page.locator('#sushiBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage33')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage29')).not.toHaveClass(/hidden/);
   await page.locator('#shakeNextStageBtn').evaluate((el) => el.click());
   await page.locator('#sushiNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage35')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage31')).not.toHaveClass(/hidden/);
   await page.locator('#deepBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage34')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage30')).not.toHaveClass(/hidden/);
   await page.locator('#sushiNextStageBtn').evaluate((el) => el.click());
   await page.locator('#deepNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage36')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage32')).not.toHaveClass(/hidden/);
   await page.locator('#quizBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage35')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#stage31')).not.toHaveClass(/hidden/);
   await page.locator('#deepNextStageBtn').evaluate((el) => el.click());
   await page.locator('#quizFinishBtn').evaluate((el) => el.click());
   await expect(page.locator('#lessonSelect')).not.toHaveClass(/hidden/);

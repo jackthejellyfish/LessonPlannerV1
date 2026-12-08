@@ -28,7 +28,7 @@ test('lite mode: off by default, forced on with ?lite=1, and games still run', a
 
   await page.goto('/index.html?lite=1');
   await expect(page.locator('body')).toHaveClass(/low-quality/);
-  await startTurn(page, 19, 'fruit');
+  await startTurn(page, 16, 'fruit');
   await page.waitForTimeout(1500);
   // Smaller canvas buffer in lite mode (70% of the usual 820px cap).
   const w = await page.locator('#fruitCanvas').evaluate((c) => c.width);
@@ -38,7 +38,7 @@ test('lite mode: off by default, forced on with ?lite=1, and games still run', a
 
 test('lite mode switches itself on when a PC cannot keep up', async ({ page }) => {
   await page.goto('/index.html');
-  await startTurn(page, 19, 'fruit');
+  await startTurn(page, 16, 'fruit');
   await expect(page.locator('body')).not.toHaveClass(/low-quality/);
   // A heavy throttle stands in for a weak machine (~30-45fps here).
   const cdp = await page.context().newCDPSession(page);
@@ -60,7 +60,7 @@ test('?fps shows the frame meter; without it there is none', async ({ page }) =>
 test('spin wheel: still drawn after the window is resized between turns', async ({ page }) => {
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(16).evaluate((el) => el.click());
+  await page.locator('.step').nth(15).evaluate((el) => el.click());
   await page.click('#wheelNewGameBtn');
   await page.click('#wheelStartBtn');
   await page.waitForTimeout(400);
@@ -79,7 +79,7 @@ test('spin wheel: still drawn after the window is resized between turns', async 
 test('lite mode: remembered across visits, forgotten with ?lite=0, level 2 shrinks further', async ({ page }) => {
   await page.goto('/index.html?lite=2');
   await expect(page.locator('body')).toHaveClass(/low-quality/);
-  await startTurn(page, 19, 'fruit');
+  await startTurn(page, 16, 'fruit');
   await page.waitForTimeout(800);
   const w = await page.locator('#fruitCanvas').evaluate((c) => c.width);
   expect(w).toBeLessThanOrEqual(Math.round(820 * 0.5) + 1);
@@ -106,7 +106,7 @@ test('lite mode button: only in games, switches lite mode both ways, remembered'
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
   await expect(page.locator('#liteModeBtn')).toBeHidden();
-  await page.locator('.step').nth(19).evaluate((el) => el.click());
+  await page.locator('.step').nth(16).evaluate((el) => el.click());
   const btn = page.locator('#liteModeBtn');
   await expect(btn).toBeVisible();
   await expect(btn).toHaveAttribute('aria-pressed', 'false');
@@ -123,44 +123,9 @@ test('lite mode button: only in games, switches lite mode both ways, remembered'
   await expect(page.locator('body')).toHaveClass(/low-quality/);
 
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(19).evaluate((el) => el.click());
+  await page.locator('.step').nth(16).evaluate((el) => el.click());
   await page.click('#liteModeBtn');
   await expect(page.locator('body')).not.toHaveClass(/low-quality/);
   await page.reload();
   await expect(page.locator('body')).not.toHaveClass(/low-quality/);
-});
-
-test('billiards: the rack stays on the table when the board is resized mid-turn', async ({ page }) => {
-  await page.goto('/index.html');
-  await startTurn(page, 17, 'billiards');
-
-  const snapshot = () => page.evaluate(async () => {
-    const { state } = await import('/js/state.js');
-    const c = document.getElementById('billiardsCanvas');
-    const [a, b] = state.billiardsBalls;
-    return {
-      w: c.width, h: c.height,
-      balls: state.billiardsBalls.map((x) => ({ x: x.x, y: x.y, r: x.r })),
-      // Scale-free shape of the rack: distance between two balls in
-      // units of ball radius. Must survive a resize unchanged.
-      shape: Math.hypot(a.x - b.x, a.y - b.y) / a.r,
-    };
-  });
-
-  const before = await snapshot();
-  // A shorter window (it was the compact-mode button until 2026-12-05).
-  const vp = page.viewportSize();
-  await page.setViewportSize({ width: vp.width, height: vp.height - 120 });
-  await page.waitForTimeout(400);
-  const after = await snapshot();
-
-  // The buffer width is capped (820px), so a resize may change only the height.
-  expect(after.w !== before.w || after.h !== before.h).toBe(true);
-  for (const b of after.balls) {
-    expect(b.x).toBeGreaterThan(0);
-    expect(b.x).toBeLessThan(after.w);
-    expect(b.y).toBeGreaterThan(0);
-    expect(b.y).toBeLessThan(after.h);
-  }
-  expect(after.shape).toBeCloseTo(before.shape, 3);
 });

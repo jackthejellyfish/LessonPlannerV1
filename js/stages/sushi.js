@@ -402,6 +402,6 @@ export function debugSushiInternals(){ return game.debug(); }
 export function debugSushiTap(letter){ return game.debugTap(letter); }
 export function debugSushiSkip(ms){ game.debugSkip(ms); }
 
-document.getElementById('sushiBackBtn').addEventListener('click', () => goToStage(33));
+document.getElementById('sushiBackBtn').addEventListener('click', () => goToStage(29));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('shakeNextStageBtn').addEventListener('click', () => goToStage(34));
+document.getElementById('shakeNextStageBtn').addEventListener('click', () => goToStage(30));

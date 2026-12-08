@@ -164,7 +164,7 @@ test('perf: Ball Pop holds its frame budget under CPU throttling', async ({ page
 
 test('perf: Fruit Ninja holds its frame budget under CPU throttling', async ({ page }) => {
   await throttle(page);
-  await openRound(page, { stepIndex: 19, prefix: 'fruit' });
+  await openRound(page, { stepIndex: 16, prefix: 'fruit' });
 
   const stats = summarise('Fruit Ninja', await sampleFrames(page, SAMPLE_MS));
   expect(stats.fps).toBeGreaterThan(MIN_FPS.fruit);

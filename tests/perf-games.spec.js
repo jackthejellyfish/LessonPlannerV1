@@ -100,8 +100,6 @@ async function beginTurn(page, prefix) {
   // "Get ready!" for the teacher's Go.
   if (prefix === 'whack' || prefix === 'frog' || prefix === 'cake' || prefix === 'seal' || prefix === 'bee') await page.click(`#${prefix}GoBtn`);
   if (prefix === 'pop' && await page.locator('#popGoBtn').isVisible()) await page.click('#popGoBtn');
-  // Star Defender asks "play now or bank the time?" before its round.
-  if (prefix === 'inv') await page.click('#confirmOkBtn');
   // Rocket Road: drive on the autopilot (the road and its pictures are the cost).
   // Jelly Sledge: lay down the level's solution and go (a run, not the
   // drawing screen).
@@ -122,24 +120,20 @@ const GAMES = [
   { name: 'Balloon Pop',   step: 14,  prefix: 'pop' },
   // Five players: the fullest sky (28 balloons at once).
   { name: 'Balloon Pop x5', step: 14, prefix: 'pop', setup: (page) => page.click('#popPlayers [data-players="5"]') },
-  { name: 'Star Defender', step: 15,  prefix: 'inv' },
-  { name: 'Billiards',     step: 17,  prefix: 'billiards' },
-  { name: 'Jelly Blaster', step: 18, prefix: 'neon' },
-  { name: 'Fruit Ninja',   step: 19, prefix: 'fruit' },
-  { name: 'Hoop Shot',     step: 20, prefix: 'hoop' },
-  { name: 'Whack-a-Jelly', step: 21, prefix: 'whack' },
-  { name: 'Ninja Jump',    step: 22, prefix: 'jump' },
-  { name: 'Zombie Dash',   step: 23, prefix: 'zombie' },
-  { name: 'Jelly Dance',   step: 24, prefix: 'dance' },
-  { name: 'Rocket Road',   step: 25, prefix: 'road' },
-  { name: 'Jelly Sledge',  step: 26, prefix: 'sled' },
-  { name: 'Frog Feast x4', step: 27, prefix: 'frog', setup: (page) => page.click('#frogPlayers [data-players="4"]') },
-  { name: 'Cake Tower x4', step: 28, prefix: 'cake', setup: (page) => page.click('#cakePlayers [data-players="4"]') },
-  { name: 'Seal Sumo x4',  step: 29, prefix: 'seal', setup: (page) => page.click('#sealPlayers [data-players="4"]') },
-  { name: 'Busy Bees x4',  step: 31, prefix: 'bee', setup: (page) => page.click('#beePlayers [data-players="4"]') },
-  { name: 'Word Shake',    step: 32, prefix: 'shake' },
-  { name: 'Sushi Spell',   step: 33, prefix: 'sushi' },
-  { name: 'Deep Sea Spell', step: 34, prefix: 'deep' },
+  { name: 'Fruit Ninja',   step: 16, prefix: 'fruit' },
+  { name: 'Whack-a-Jelly', step: 17, prefix: 'whack' },
+  { name: 'Ninja Jump',    step: 18, prefix: 'jump' },
+  { name: 'Zombie Dash',   step: 19, prefix: 'zombie' },
+  { name: 'Jelly Dance',   step: 20, prefix: 'dance' },
+  { name: 'Rocket Road',   step: 21, prefix: 'road' },
+  { name: 'Jelly Sledge',  step: 22, prefix: 'sled' },
+  { name: 'Frog Feast x4', step: 23, prefix: 'frog', setup: (page) => page.click('#frogPlayers [data-players="4"]') },
+  { name: 'Cake Tower x4', step: 24, prefix: 'cake', setup: (page) => page.click('#cakePlayers [data-players="4"]') },
+  { name: 'Seal Sumo x4',  step: 25, prefix: 'seal', setup: (page) => page.click('#sealPlayers [data-players="4"]') },
+  { name: 'Busy Bees x4',  step: 27, prefix: 'bee', setup: (page) => page.click('#beePlayers [data-players="4"]') },
+  { name: 'Word Shake',    step: 28, prefix: 'shake' },
+  { name: 'Sushi Spell',   step: 29, prefix: 'sushi' },
+  { name: 'Deep Sea Spell', step: 30, prefix: 'deep' },
 ];
 
 test.describe('at a 4K classroom-panel resolution', () => {

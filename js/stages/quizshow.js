@@ -430,7 +430,7 @@ el('quizOptions').addEventListener('click', (e) => {
 });
 window.addEventListener('keydown', (e) => {
   if(state.quizPhase !== 'live' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if(!document.getElementById('stage36') || document.getElementById('stage36').classList.contains('hidden')) return;
+  if(!document.getElementById('stage32') || document.getElementById('stage32').classList.contains('hidden')) return;
   const k = e.key.toLowerCase();
   if(/^[1-6]$/.test(k)){ e.preventDefault(); buzz(Number(k) - 1); return; }
   const opt = LETTERS.indexOf(k.toUpperCase());
@@ -495,6 +495,6 @@ wireTeamManagementButtons({
   beforePlayAgain: () => { cancelAnimationFrame(state.quizRAF); state.quizPhase = 'intro'; }
 });
 
-document.getElementById('quizBackBtn').addEventListener('click', () => goToStage(35));
+document.getElementById('quizBackBtn').addEventListener('click', () => goToStage(31));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('deepNextStageBtn').addEventListener('click', () => goToStage(36));
+document.getElementById('deepNextStageBtn').addEventListener('click', () => goToStage(32));

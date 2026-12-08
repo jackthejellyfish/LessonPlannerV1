@@ -21,12 +21,8 @@
    teamColorPicker.js and teamGameFlow.js also rely on.
 ========================================================= */
 import { cancelPopRound, renderPopTeamInputs, resizePopCanvas } from './stages/stage6-ballpop.js';
-import { cancelInvRound, renderInvTeamInputs, ensureInvLayout } from './stages/stage7-stardefender.js';
 import { cancelWheelRound, renderWheelTeamInputs, ensureWheelLayout } from './stages/stage8-spinwheel.js';
-import { cancelBilliardsRound, renderBilliardsTeamInputs, ensureBilliardsLayout } from './stages/stage10-billiards.js';
-import { cancelNeonRound, renderNeonTeamInputs, ensureNeonLayout } from './stages/stage11-neonarena.js';
 import { cancelFruitRound, renderFruitTeamInputs, ensureFruitLayout } from './stages/stage12-fruitninja.js';
-import { cancelHoopRound, renderHoopTeamInputs, ensureHoopLayout } from './stages/stage13-hoopshot.js';
 import { cancelWhackRound, renderWhackTeamInputs, ensureWhackLayout } from './stages/stage14-whack.js';
 import { cancelJumpRound, renderJumpTeamInputs, ensureJumpLayout } from './stages/stage16-ninjajump.js';
 import { cancelZombieRound, renderZombieTeamInputs, ensureZombieLayout } from './stages/stage17-zombies.js';
@@ -45,28 +41,24 @@ import { cancelQuizRound, renderQuizTeamInputs, ensureQuizLayout } from './stage
 import { stopGameMusic } from './music.js';
 
 export const GAMES = [
-  { stage: 15,  prefix: 'pop',       ensureLayout: resizePopCanvas,       cancelRound: cancelPopRound,       renderTeamInputs: renderPopTeamInputs },
-  { stage: 16,  prefix: 'inv',       ensureLayout: ensureInvLayout,       cancelRound: cancelInvRound,       renderTeamInputs: renderInvTeamInputs },
-  { stage: 17, prefix: 'wheel',     ensureLayout: ensureWheelLayout,     cancelRound: cancelWheelRound,     renderTeamInputs: renderWheelTeamInputs },
-  { stage: 18, prefix: 'billiards', ensureLayout: ensureBilliardsLayout, cancelRound: cancelBilliardsRound, renderTeamInputs: renderBilliardsTeamInputs },
-  { stage: 19, prefix: 'neon',      ensureLayout: ensureNeonLayout,      cancelRound: cancelNeonRound,      renderTeamInputs: renderNeonTeamInputs },
-  { stage: 20, prefix: 'fruit',     ensureLayout: ensureFruitLayout,     cancelRound: cancelFruitRound,     renderTeamInputs: renderFruitTeamInputs },
-  { stage: 21, prefix: 'hoop',      ensureLayout: ensureHoopLayout,      cancelRound: cancelHoopRound,      renderTeamInputs: renderHoopTeamInputs },
-  { stage: 22, prefix: 'whack',     ensureLayout: ensureWhackLayout,     cancelRound: cancelWhackRound,     renderTeamInputs: renderWhackTeamInputs },
-  { stage: 23, prefix: 'jump',      ensureLayout: ensureJumpLayout,      cancelRound: cancelJumpRound,      renderTeamInputs: renderJumpTeamInputs },
-  { stage: 24, prefix: 'zombie',    ensureLayout: ensureZombieLayout,    cancelRound: cancelZombieRound,    renderTeamInputs: renderZombieTeamInputs },
-  { stage: 25, prefix: 'dance',     ensureLayout: ensureDanceLayout,     cancelRound: cancelDanceRound,     renderTeamInputs: renderDanceTeamInputs },
-  { stage: 26, prefix: 'road',      ensureLayout: ensureRoadLayout,      cancelRound: cancelRoadRound,      renderTeamInputs: renderRoadTeamInputs },
-  { stage: 27, prefix: 'sled',      ensureLayout: ensureSledLayout,      cancelRound: cancelSledRound,      renderTeamInputs: renderSledTeamInputs },
-  { stage: 28, prefix: 'frog',      ensureLayout: ensureFrogLayout,      cancelRound: cancelFrogRound,      renderTeamInputs: renderFrogTeamInputs },
-  { stage: 29, prefix: 'cake',      ensureLayout: ensureCakeLayout,      cancelRound: cancelCakeRound,      renderTeamInputs: renderCakeTeamInputs },
-  { stage: 30, prefix: 'seal',      ensureLayout: ensureSealLayout,      cancelRound: cancelSealRound,      renderTeamInputs: renderSealTeamInputs },
-  { stage: 31, prefix: 'sea',       ensureLayout: ensureSeaLayout,       cancelRound: cancelSeaRound,       renderTeamInputs: renderSeaTeamInputs },
-  { stage: 32, prefix: 'bee',       ensureLayout: ensureBeeLayout,       cancelRound: cancelBeeRound,       renderTeamInputs: renderBeeTeamInputs },
-  { stage: 33, prefix: 'shake',     ensureLayout: ensureShakeLayout,     cancelRound: cancelShakeRound,     renderTeamInputs: renderShakeTeamInputs },
-  { stage: 34, prefix: 'sushi',     ensureLayout: ensureSushiLayout,     cancelRound: cancelSushiRound,     renderTeamInputs: renderSushiTeamInputs },
-  { stage: 35, prefix: 'deep',      ensureLayout: ensureDeepLayout,      cancelRound: cancelDeepRound,      renderTeamInputs: renderDeepTeamInputs },
-  { stage: 36, prefix: 'quiz',      ensureLayout: ensureQuizLayout,      cancelRound: cancelQuizRound,      renderTeamInputs: renderQuizTeamInputs }
+  { stage: 15, prefix: 'pop',       ensureLayout: resizePopCanvas,       cancelRound: cancelPopRound,       renderTeamInputs: renderPopTeamInputs },
+  { stage: 16, prefix: 'wheel',     ensureLayout: ensureWheelLayout,     cancelRound: cancelWheelRound,     renderTeamInputs: renderWheelTeamInputs },
+  { stage: 17, prefix: 'fruit',     ensureLayout: ensureFruitLayout,     cancelRound: cancelFruitRound,     renderTeamInputs: renderFruitTeamInputs },
+  { stage: 18, prefix: 'whack',     ensureLayout: ensureWhackLayout,     cancelRound: cancelWhackRound,     renderTeamInputs: renderWhackTeamInputs },
+  { stage: 19, prefix: 'jump',      ensureLayout: ensureJumpLayout,      cancelRound: cancelJumpRound,      renderTeamInputs: renderJumpTeamInputs },
+  { stage: 20, prefix: 'zombie',    ensureLayout: ensureZombieLayout,    cancelRound: cancelZombieRound,    renderTeamInputs: renderZombieTeamInputs },
+  { stage: 21, prefix: 'dance',     ensureLayout: ensureDanceLayout,     cancelRound: cancelDanceRound,     renderTeamInputs: renderDanceTeamInputs },
+  { stage: 22, prefix: 'road',      ensureLayout: ensureRoadLayout,      cancelRound: cancelRoadRound,      renderTeamInputs: renderRoadTeamInputs },
+  { stage: 23, prefix: 'sled',      ensureLayout: ensureSledLayout,      cancelRound: cancelSledRound,      renderTeamInputs: renderSledTeamInputs },
+  { stage: 24, prefix: 'frog',      ensureLayout: ensureFrogLayout,      cancelRound: cancelFrogRound,      renderTeamInputs: renderFrogTeamInputs },
+  { stage: 25, prefix: 'cake',      ensureLayout: ensureCakeLayout,      cancelRound: cancelCakeRound,      renderTeamInputs: renderCakeTeamInputs },
+  { stage: 26, prefix: 'seal',      ensureLayout: ensureSealLayout,      cancelRound: cancelSealRound,      renderTeamInputs: renderSealTeamInputs },
+  { stage: 27, prefix: 'sea',       ensureLayout: ensureSeaLayout,       cancelRound: cancelSeaRound,       renderTeamInputs: renderSeaTeamInputs },
+  { stage: 28, prefix: 'bee',       ensureLayout: ensureBeeLayout,       cancelRound: cancelBeeRound,       renderTeamInputs: renderBeeTeamInputs },
+  { stage: 29, prefix: 'shake',     ensureLayout: ensureShakeLayout,     cancelRound: cancelShakeRound,     renderTeamInputs: renderShakeTeamInputs },
+  { stage: 30, prefix: 'sushi',     ensureLayout: ensureSushiLayout,     cancelRound: cancelSushiRound,     renderTeamInputs: renderSushiTeamInputs },
+  { stage: 31, prefix: 'deep',      ensureLayout: ensureDeepLayout,      cancelRound: cancelDeepRound,      renderTeamInputs: renderDeepTeamInputs },
+  { stage: 32, prefix: 'quiz',      ensureLayout: ensureQuizLayout,      cancelRound: cancelQuizRound,      renderTeamInputs: renderQuizTeamInputs }
 ];
 
 export function gameForStage(num){

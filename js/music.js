@@ -3,8 +3,8 @@
    A short loop for each game, played while a team is playing its turn
    (not while the class is answering, so the teacher can be heard).
    Each game's tune suits it: a fairground waltz-ish bounce for Balloon
-   Pop, a space arpeggio for Star Defender, a game-show riff for the
-   wheel, lounge jazz for billiards, and so on. Jelly Dance has its own
+   Pop, a game-show riff for the wheel, a dojo tune for Fruit Ninja,
+   and so on. Jelly Dance has its own
    songs (js/stages/jellydance.js), built from the same instruments
    (js/synth.js).
 
@@ -47,15 +47,6 @@ export const TUNES = {
     bass: 'r . f . r . f .', bassWave: 'triangle', bassPeak: 0.24,
     drums: { kick: [0, 8], clap: [4, 12], hat: OFFBEATS }, clapV: 0.5
   },
-  // Star Defender: a space patrol, an arpeggio racing under a slow tune.
-  inv: {
-    bpm: 128, root: 62, scale: MINOR, chords: [1, 6, 7, 1],
-    lead: ['5 . . . 3 . . .', '6 . . . 5 . . .', '7 . . . 5 . . .', '8 . . . . . . .'],
-    leadInst: 'lead', leadWave: 'square', leadPeak: 0.05,
-    arp: { pattern: [0, 1, 2, 3, 2, 1, 2, 3], wave: 'square', oct: 1, peak: 0.035, dur: 0.09 },
-    bass: 'r r r r r r r r', bassWave: 'sawtooth', bassPeak: 0.16,
-    drums: { kick: [0, 8, 10], snare: [4, 12], hat: EVERY_8TH }
-  },
   // Spin the Wheel: a swinging game-show riff with brass stabs.
   wheel: {
     bpm: 116, root: 60, scale: MAJOR, chords: [1, 6, 2, 5], swing: 0.55,
@@ -65,24 +56,6 @@ export const TUNES = {
     bass: 'r . t . f . s .', bassWave: 'triangle', bassPeak: 0.24,
     drums: { kick: [0, 8], snare: [4, 12], hat: EVERY_8TH }
   },
-  // Billiards: slow lounge jazz, walking bass and soft vibes.
-  billiards: {
-    bpm: 92, root: 65, scale: MAJOR, chords: [2, 5, 1, 6], swing: 0.6,
-    lead: ['3 . . 5 . . 4 .', '2 . . . . . . .', '1 . . 3 . . 5 .', '6 . . . 5 . . .'],
-    leadInst: 'pluck', leadWave: 'sine', leadPeak: 0.12, leadDur: 0.7,
-    stabs: [0, 10], stabWave: 'triangle', stabPeak: 0.03,
-    bass: 'r . t . f . s .', bassWave: 'triangle', bassPeak: 0.26, bassCutoff: 600,
-    drums: { kick: [0], hat: [0, 4, 6, 8, 12, 14] }, hatV: 0.6
-  },
-  // Jelly Blaster: underwater, bubbly arpeggios in a minor key.
-  neon: {
-    bpm: 110, root: 69, scale: MINOR, chords: [1, 6, 3, 7],
-    lead: ['5 . . 8 . . 7 .', '6 . . . 5 . . .', '3 . . 5 . . 4 .', '2 . . . . . . .'],
-    leadInst: 'lead', leadWave: 'triangle', leadOct: -1, leadPeak: 0.07,
-    arp: { pattern: [0, 2, 1, 3], every: 2, wave: 'sine', oct: 0, peak: 0.07, dur: 0.18 },
-    bass: 'r . . r . . o .', bassWave: 'sine', bassPeak: 0.3,
-    drums: { kick: [0, 6, 10], snare: [4, 12], hat: OFFBEATS }, snareV: 0.6
-  },
   // Fruit Ninja: a dojo tune, koto plucks over taiko drums.
   fruit: {
     bpm: 112, root: 62, scale: PENTA_MINOR, chords: [1, 1, 4, 5],
@@ -90,14 +63,6 @@ export const TUNES = {
     leadInst: 'pluck', leadWave: 'triangle', leadOct: 1, leadPeak: 0.15, leadDur: 0.4,
     bass: 'r . . . f . . .', bassWave: 'triangle', bassPeak: 0.22,
     drums: { tom: [0, 6, 8, 12], hat: [4, 12] }, tomHz: 85
-  },
-  // Football: a stadium chant on a sports organ.
-  hoop: {
-    bpm: 120, root: 60, scale: MAJOR, chords: [1, 1, 4, 5],
-    lead: ['1 . 1 . 3 . 5 .', '5 . 3 . 1 . . .', '4 . 4 . 6 . 8 .', '7 . 5 . . . . .'],
-    leadInst: 'lead', leadWave: 'square', leadPeak: 0.06,
-    bass: 'r . r . f . f .', bassWave: 'triangle', bassPeak: 0.22,
-    drums: { tom: [0, 4, 8], clap: [12], hat: EVERY_8TH }, tomHz: 70, hatV: 0.5
   },
   // Whack-a-Jelly: a silly cartoon bounce, tuba and woodblock.
   whack: {

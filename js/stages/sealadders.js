@@ -747,6 +747,6 @@ wireTeamManagementButtons({
   beforePlayAgain: () => { animToken++; animating = false; state.seaPhase = 'intro'; ['seaRollBtn', 'seaNextBtn'].forEach(id => el(id).classList.add('hidden')); }
 });
 
-el('seaBackBtn').addEventListener('click', () => goToStage(30));
+el('seaBackBtn').addEventListener('click', () => goToStage(26));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-el('sealNextStageBtn').addEventListener('click', () => goToStage(31));
+el('sealNextStageBtn').addEventListener('click', () => goToStage(27));

@@ -1,5 +1,7 @@
 /* =========================================================
-   LESSON CONTENT — Stage 7 (Star Defender)
+   QUESTION BANK (was Star Defender's; the game was removed 2026-12-08)
+   Kept as part of the lesson's shared question pool: every game borrows
+   from these banks (js/questionDeck.js) and Zombie Dash asks them all.
 ========================================================= */
 const LESSON_CONTENT = {
   comparatives: {

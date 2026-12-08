@@ -1,0 +1,12 @@
+/* ---- Every canvas game's play area ----
+   The dark frame (.inv-play-area) and the canvas that fills it
+   (.inv-canvas). The "inv" prefix is from Star Defender, where these
+   started; that game was removed on 2026-12-08 and the shared rules
+   moved here. Most games paint over the dark background with their own. */
+.inv-play-area{
+  position:relative; flex:1; min-height:0; width:100%;
+  border-radius:16px; overflow:hidden;
+  background: radial-gradient(ellipse at 50% 20%, #1B1440 0%, #0A0820 70%);
+  box-shadow: inset 0 0 0 3px #2E2860;
+}
+.inv-canvas{ position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; }

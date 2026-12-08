@@ -966,6 +966,6 @@ wireTeamManagementButtons({
   cancelRound: cancelBeeRound
 });
 
-document.getElementById('beeBackBtn').addEventListener('click', () => goToStage(31));
+document.getElementById('beeBackBtn').addEventListener('click', () => goToStage(27));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('seaNextStageBtn').addEventListener('click', () => goToStage(32));
+document.getElementById('seaNextStageBtn').addEventListener('click', () => goToStage(28));

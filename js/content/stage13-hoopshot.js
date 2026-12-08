@@ -1,5 +1,7 @@
 /* =========================================================
-   LESSON CONTENT — Stage 13 (Hoop Shot)
+   QUESTION BANK (was Football (Hoop Shot)'s; the game was removed 2026-12-08)
+   Kept as part of the lesson's shared question pool: every game borrows
+   from these banks (js/questionDeck.js) and Zombie Dash asks them all.
 
    This game's angle is QUESTION FORMS: turning a statement into a
    question, or asking for information. No other stage drills that —

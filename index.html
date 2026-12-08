@@ -69,10 +69,7 @@
     <link rel="modulepreload" href="js/particles.js" />
     <link rel="modulepreload" href="js/quality.js" />
     <link rel="modulepreload" href="js/stages/stage1-aim.js" />
-    <link rel="modulepreload" href="js/stages/stage10-billiards.js" />
-    <link rel="modulepreload" href="js/stages/stage11-neonarena.js" />
     <link rel="modulepreload" href="js/stages/stage12-fruitninja.js" />
-    <link rel="modulepreload" href="js/stages/stage13-hoopshot.js" />
     <link rel="modulepreload" href="js/stages/stage14-whack.js" />
     <link rel="modulepreload" href="js/stages/stage16-ninjajump.js" />
     <link rel="modulepreload" href="js/stages/stage17-zombies.js" />
@@ -102,7 +99,6 @@
     <link rel="modulepreload" href="js/stages/stage3-controlled.js" />
     <link rel="modulepreload" href="js/stages/stage4-guided.js" />
     <link rel="modulepreload" href="js/stages/stage6-ballpop.js" />
-    <link rel="modulepreload" href="js/stages/stage7-stardefender.js" />
     <link rel="modulepreload" href="js/stages/stage8-spinwheel.js" />
     <link rel="modulepreload" href="js/stages/stage9-questions.js" />
     <link rel="modulepreload" href="js/stages/dictation.js" />
@@ -141,13 +137,10 @@
     <link rel="stylesheet" href="css/wordsearch-bingo.css" />
     <link rel="stylesheet" href="css/gallery.css" />
     <link rel="stylesheet" href="css/stage6-ballpop.css" />
-    <link rel="stylesheet" href="css/stage7-stardefender.css" />
+    <link rel="stylesheet" href="css/play-area.css" />
     <link rel="stylesheet" href="css/stage8-spinwheel.css" />
     <link rel="stylesheet" href="css/stage9-questions.css" />
-    <link rel="stylesheet" href="css/stage10-billiards.css" />
-    <link rel="stylesheet" href="css/stage11-neonarena.css" />
     <link rel="stylesheet" href="css/stage12-fruitninja.css" />
-    <link rel="stylesheet" href="css/stage13-hoopshot.css" />
     <link rel="stylesheet" href="css/stage14-whack.css" />
     <link rel="stylesheet" href="css/stage16-ninjajump.css" />
     <link rel="stylesheet" href="css/stage17-zombies.css" />
@@ -829,98 +822,14 @@
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
             <button class="btn btn-primary" id="popNextBtn">
-              Next: Star Defender →
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- STAGE 16: STAR DEFENDER -->
-      <section class="stage hidden" id="stage16">
-        <h2>Star Defender</h2>
-        <div class="stage-body">
-          <div id="invSetup"></div>
-
-          <div id="invGame" class="hidden pop-game-layout">
-            <div class="pop-sidebar">
-              <ul class="pop-team-list" id="invTeamList"></ul>
-              <div class="pop-turn-box">
-                <span id="invTurnBanner"></span>
-                <div class="inv-lives" id="invLivesDisplay"></div>
-                <div class="pop-sidebar-actions">
-                  <button
-                    class="pop-sidebar-reset"
-                    id="invResetScoresBtn"
-                    type="button"
-                  >
-                    Reset scores
-                  </button>
-                  <button
-                    class="pop-sidebar-reset"
-                    id="invChangeTeamsBtn"
-                    type="button"
-                  >
-                    Change teams
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="pop-main">
-              <div class="pop-hud-card">
-                <div class="pop-hud">
-                  <div>
-                    <span class="pop-hud-label">Time left</span
-                    ><span class="pop-hud-num" id="invTimeDisplay">--</span>
-                  </div>
-                  <div>
-                    <span class="pop-hud-label">Score</span
-                    ><span class="pop-hud-num" id="invScoreDisplay">0</span>
-                  </div>
-                </div>
-                <div class="timer-bar-track">
-                  <div class="timer-bar-fill" id="invTimerFill"></div>
-                </div>
-              </div>
-
-              <div id="invPlayArea" class="inv-play-area idle">
-                <canvas id="invCanvas" class="inv-canvas"></canvas>
-                <button
-                  class="btn btn-primary"
-                  id="invBeginTurnBtn"
-                  type="button"
-                >
-                  Begin turn
-                </button>
-                <div class="game-over-banner hidden" id="invGameOverBanner">
-                  <div class="game-over-title">Game over</div>
-                  <div class="game-over-winner" id="invGameOverWinner"></div>
-                </div>
-              </div>
-
-              <button
-                class="btn btn-primary hidden"
-                id="invPlayAgainBtn"
-                type="button"
-              >
-                Play again
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="stage-footer">
-          <button class="btn btn-ghost" id="invBackBtn">← Back</button>
-          <div class="footer-actions">
-            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="invNextBtn">
               Next: Spin the Wheel →
             </button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 17: SPIN THE WHEEL -->
-      <section class="stage hidden" id="stage17">
+      <!-- STAGE 16: SPIN THE WHEEL -->
+      <section class="stage hidden" id="stage16">
         <h2>Spin the Wheel</h2>
         <div class="stage-body">
           <div id="wheelSetup"></div>
@@ -994,206 +903,13 @@
           <button class="btn btn-ghost" id="wheelBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="wheelNextBtn">Next: Billiards →</button>
+            <button class="btn btn-primary" id="wheelNextBtn">Next: Fruit Ninja →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 18: BILLIARDS -->
-      <section class="stage hidden" id="stage18">
-        <h2>Billiards</h2>
-        <div class="stage-body">
-          <div id="billiardsSetup"></div>
-
-          <div id="billiardsGame" class="hidden pop-game-layout">
-            <div class="pop-sidebar">
-              <ul class="pop-team-list" id="billiardsTeamList"></ul>
-              <div class="pop-turn-box">
-                <span id="billiardsTurnBanner"></span>
-                <div class="pop-sidebar-actions">
-                  <button
-                    class="pop-sidebar-reset"
-                    id="billiardsResetScoresBtn"
-                    type="button"
-                  >
-                    Reset scores
-                  </button>
-                  <button
-                    class="pop-sidebar-reset"
-                    id="billiardsChangeTeamsBtn"
-                    type="button"
-                  >
-                    Change teams
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="pop-main">
-              <div class="pop-hud-card">
-                <div class="pop-hud">
-                  <div>
-                    <span class="pop-hud-label">Question</span
-                    ><span class="pop-hud-num" id="billiardsQDisplay"
-                      >1/10</span
-                    >
-                  </div>
-                  <div>
-                    <span class="pop-hud-label">Turn score</span
-                    ><span class="pop-hud-num" id="billiardsScoreDisplay"
-                      >0</span
-                    >
-                  </div>
-                </div>
-              </div>
-
-              <div id="billiardsPlayArea" class="inv-play-area idle">
-                <canvas id="billiardsCanvas" class="inv-canvas"></canvas>
-                <p class="game-hint billiards-hint hidden" id="billiardsHint">
-                  One shot — drag away from the cue ball, release to strike!
-                </p>
-                <button
-                  class="btn btn-primary"
-                  id="billiardsBeginTurnBtn"
-                  type="button"
-                >
-                  Begin turn
-                </button>
-                <div
-                  class="game-over-banner hidden"
-                  id="billiardsGameOverBanner"
-                >
-                  <div class="game-over-title">Game over</div>
-                  <div
-                    class="game-over-winner"
-                    id="billiardsGameOverWinner"
-                  ></div>
-                </div>
-              </div>
-
-              <button
-                class="btn btn-primary hidden"
-                id="billiardsPlayAgainBtn"
-                type="button"
-              >
-                Play again
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="stage-footer">
-          <button class="btn btn-ghost" id="billiardsBackBtn">← Back</button>
-          <div class="footer-actions">
-            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button
-              class="btn btn-primary"
-              id="billiardsNextStageBtn"
-              type="button"
-            >
-              Next: Jelly Blaster →
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- STAGE 19: NEON ARENA -->
-      <section class="stage hidden" id="stage19">
-        <h2>Jelly Blaster</h2>
-        <div class="stage-body">
-          <div id="neonSetup"></div>
-
-          <div id="neonGame" class="hidden pop-game-layout">
-            <div class="pop-sidebar">
-              <ul class="pop-team-list" id="neonTeamList"></ul>
-              <div class="pop-turn-box">
-                <span id="neonTurnBanner"></span>
-                <div class="inv-lives" id="neonLivesDisplay"></div>
-                <div class="pop-sidebar-actions">
-                  <button
-                    class="pop-sidebar-reset"
-                    id="neonResetScoresBtn"
-                    type="button"
-                  >
-                    Reset scores
-                  </button>
-                  <button
-                    class="pop-sidebar-reset"
-                    id="neonChangeTeamsBtn"
-                    type="button"
-                  >
-                    Change teams
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="pop-main">
-              <div class="pop-hud-card">
-                <div class="pop-hud">
-                  <div>
-                    <span class="pop-hud-label">Time left</span
-                    ><span class="pop-hud-num" id="neonTimeDisplay">--</span>
-                  </div>
-                  <div>
-                    <span class="pop-hud-label">Score</span
-                    ><span class="pop-hud-num" id="neonScoreDisplay">0</span>
-                  </div>
-                </div>
-                <div class="timer-bar-track">
-                  <div class="timer-bar-fill" id="neonTimerFill"></div>
-                </div>
-              </div>
-
-              <div id="neonPlayArea" class="inv-play-area idle">
-                <canvas id="neonCanvas" class="inv-canvas"></canvas>
-                <p class="game-hint neon-hint hidden" id="neonHint">
-                  Swim: WASD or arrow keys · Hold the mouse (or SPACE) to blow bubbles
-                </p>
-                <button
-                  class="btn btn-primary"
-                  id="neonBeginTurnBtn"
-                  type="button"
-                >
-                  Begin turn
-                </button>
-                <!-- The teacher's level picker (buttons added by the stage
-                     module, one per level), shown between turns only. -->
-                <div class="game-picker neon-level-picker" id="neonLevels" role="group" aria-label="Level">
-                  <span class="game-picker-label">Level</span>
-                </div>
-                <div class="game-over-banner hidden" id="neonGameOverBanner">
-                  <div class="game-over-title">Game over</div>
-                  <div class="game-over-winner" id="neonGameOverWinner"></div>
-                </div>
-              </div>
-
-              <button
-                class="btn btn-primary hidden"
-                id="neonPlayAgainBtn"
-                type="button"
-              >
-                Play again
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="stage-footer">
-          <button class="btn btn-ghost" id="neonBackBtn">← Back</button>
-          <div class="footer-actions">
-            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button
-              class="btn btn-primary"
-              id="neonNextStageBtn"
-              type="button"
-            >
-              Next: Fruit Ninja →
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- STAGE 20: FRUIT NINJA -->
-      <section class="stage hidden" id="stage20">
+      <!-- STAGE 17: FRUIT NINJA -->
+      <section class="stage hidden" id="stage17">
         <h2>Fruit Ninja</h2>
         <div class="stage-body">
           <div id="fruitSetup"></div>
@@ -1271,93 +987,13 @@
           <button class="btn btn-ghost" id="fruitBackBtn">← Back</button>
           <div class="footer-actions">
             <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="fruitNextStageBtn">Next: Football →</button>
+            <button class="btn btn-primary" id="fruitNextStageBtn">Next: Whack! →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 21: FOOTBALL (rebuilt from Hoop Shot; ids keep the hoop prefix) -->
-      <section class="stage hidden" id="stage21">
-        <h2>Football</h2>
-        <div class="stage-body">
-          <div id="hoopSetup"></div>
-
-          <div id="hoopGame" class="hidden pop-game-layout">
-            <div class="pop-sidebar">
-              <ul class="pop-team-list" id="hoopTeamList"></ul>
-              <div class="pop-turn-box">
-                <span id="hoopTurnBanner"></span>
-                <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="hoopResetScoresBtn" type="button">
-                    Reset scores
-                  </button>
-                  <button class="pop-sidebar-reset" id="hoopChangeTeamsBtn" type="button">
-                    Change teams
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="pop-main">
-              <div class="pop-hud-card">
-                <div class="pop-hud">
-                  <div>
-                    <span class="pop-hud-label">Kicks left</span
-                    ><span class="pop-hud-num" id="hoopShotsDisplay">3</span>
-                  </div>
-                  <div>
-                    <span class="pop-hud-label">Turn score</span
-                    ><span class="pop-hud-num" id="hoopScoreDisplay">0</span>
-                  </div>
-                </div>
-                <div class="timer-bar-track">
-                  <div class="timer-bar-fill" id="hoopTimerFill"></div>
-                </div>
-              </div>
-
-              <div id="hoopPlayArea" class="inv-play-area idle">
-                <canvas id="hoopCanvas" class="inv-canvas"></canvas>
-                <p class="game-hint hidden" id="hoopHint">Tap the goal to aim, then KICK!</p>
-                <!-- Fine aim for a board with no easy tap; tapping the goal is quicker. -->
-                <div class="hoop-controls" id="hoopControls">
-                  <div class="hoop-control-group">
-                    <button class="hoop-step-btn" id="hoopAngleDown" type="button" aria-label="Aim left">&#9664;</button>
-                    <span class="hoop-control-label">Aim</span>
-                    <button class="hoop-step-btn" id="hoopAngleUp" type="button" aria-label="Aim right">&#9654;</button>
-                  </div>
-                  <div class="hoop-control-group">
-                    <button class="hoop-step-btn" id="hoopPowerDown" type="button" aria-label="Aim lower">&#9660;</button>
-                    <span class="hoop-control-label">Height</span>
-                    <button class="hoop-step-btn" id="hoopPowerUp" type="button" aria-label="Aim higher">&#9650;</button>
-                  </div>
-                  <button class="hoop-shoot-btn" id="hoopShootBtn" type="button">Kick!</button>
-                </div>
-                <button class="btn btn-primary" id="hoopBeginTurnBtn" type="button">
-                  Begin turn
-                </button>
-                <div class="game-over-banner hidden" id="hoopGameOverBanner">
-                  <div class="game-over-title">Game over</div>
-                  <div class="game-over-winner" id="hoopGameOverWinner"></div>
-                </div>
-              </div>
-
-              <button class="btn btn-primary hidden" id="hoopPlayAgainBtn" type="button">
-                Play again
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="stage-footer">
-          <button class="btn btn-ghost" id="hoopBackBtn">← Back</button>
-          <div class="footer-actions">
-            <button class="btn btn-ghost restart-lesson-btn">↺ Restart lesson</button>
-            <button class="btn btn-primary" id="hoopNextStageBtn">Next: Whack! →</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- STAGE 22: WHACK-A-MONSTER -->
-      <section class="stage hidden" id="stage22">
+      <!-- STAGE 18: WHACK-A-MONSTER -->
+      <section class="stage hidden" id="stage18">
         <h2>Whack-a-Jelly</h2>
         <div class="stage-body">
           <div id="whackSetup"></div>
@@ -1437,8 +1073,8 @@
         </div>
       </section>
 
-      <!-- STAGE 23: NINJA JUMP -->
-      <section class="stage hidden" id="stage23">
+      <!-- STAGE 19: NINJA JUMP -->
+      <section class="stage hidden" id="stage19">
         <h2>Ninja Jump</h2>
         <div class="stage-body">
           <div id="jumpSetup"></div>
@@ -1515,8 +1151,8 @@
         </div>
       </section>
 
-      <!-- STAGE 24: ZOMBIE DASH -->
-      <section class="stage hidden" id="stage24">
+      <!-- STAGE 20: ZOMBIE DASH -->
+      <section class="stage hidden" id="stage20">
         <h2>Zombie Dash</h2>
         <div class="stage-body">
           <div id="zombieSetup"></div>
@@ -1577,7 +1213,7 @@
           </div>
         </div>
       </section>
-      <section class="stage hidden" id="stage25">
+      <section class="stage hidden" id="stage21">
         <h2>Jelly Dance</h2>
         <div class="stage-body">
           <div id="danceSetup"></div>
@@ -1657,7 +1293,7 @@
           </div>
         </div>
       </section>
-      <section class="stage hidden" id="stage26">
+      <section class="stage hidden" id="stage22">
         <h2>Rocket Road</h2>
         <div class="stage-body">
           <div id="roadSetup"></div>
@@ -1727,7 +1363,7 @@
         </div>
       </section>
 
-      <section class="stage hidden" id="stage27">
+      <section class="stage hidden" id="stage23">
         <h2>Jelly Sledge</h2>
         <div class="stage-body">
           <div id="sledSetup"></div>
@@ -1797,7 +1433,7 @@
         </div>
       </section>
 
-      <section class="stage hidden" id="stage28">
+      <section class="stage hidden" id="stage24">
         <h2>Frog Feast</h2>
         <div class="stage-body">
           <div id="frogSetup"></div>
@@ -1866,7 +1502,7 @@
           </div>
         </div>
       </section>
-      <section class="stage hidden" id="stage29">
+      <section class="stage hidden" id="stage25">
         <h2>Cake Tower</h2>
         <div class="stage-body">
           <div id="cakeSetup"></div>
@@ -1935,8 +1571,8 @@
           </div>
         </div>
       </section>
-      <!-- STAGE 30: SEAL SUMO (js/stages/sealsumo.js, css/sealsumo.css) -->
-      <section class="stage hidden" id="stage30">
+      <!-- STAGE 26: SEAL SUMO (js/stages/sealsumo.js, css/sealsumo.css) -->
+      <section class="stage hidden" id="stage26">
         <h2>Seal Sumo</h2>
         <div class="stage-body">
           <div id="sealSetup"></div>
@@ -2006,8 +1642,8 @@
         </div>
       </section>
 
-      <!-- STAGE 31: SEA LADDERS (js/stages/sealadders.js, css/sealadders.css) -->
-      <section class="stage hidden" id="stage31">
+      <!-- STAGE 27: SEA LADDERS (js/stages/sealadders.js, css/sealadders.css) -->
+      <section class="stage hidden" id="stage27">
         <h2>Sea Ladders</h2>
         <div class="stage-body">
           <div id="seaSetup"></div>
@@ -2070,8 +1706,8 @@
         </div>
       </section>
 
-      <!-- STAGE 32: BUSY BEES (js/stages/bees.js, css/bees.css) -->
-      <section class="stage hidden" id="stage32">
+      <!-- STAGE 28: BUSY BEES (js/stages/bees.js, css/bees.css) -->
+      <section class="stage hidden" id="stage28">
         <h2>Busy Bees</h2>
         <div class="stage-body">
           <div id="beeSetup"></div>
@@ -2141,8 +1777,8 @@
         </div>
       </section>
 
-      <!-- STAGE 33: WORD SHAKE (js/stages/wordshake.js, js/wordShakeGrid.js, css/wordshake.css) -->
-      <section class="stage hidden" id="stage33">
+      <!-- STAGE 29: WORD SHAKE (js/stages/wordshake.js, js/wordShakeGrid.js, css/wordshake.css) -->
+      <section class="stage hidden" id="stage29">
         <h2>Word Shake</h2>
         <div class="stage-body">
           <div id="shakeSetup"></div>
@@ -2221,8 +1857,8 @@
         </div>
       </section>
 
-      <!-- STAGE 34: SUSHI SPELL (js/stages/sushi.js, js/spellGame.js, css/spell.css) -->
-      <section class="stage hidden" id="stage34">
+      <!-- STAGE 30: SUSHI SPELL (js/stages/sushi.js, js/spellGame.js, css/spell.css) -->
+      <section class="stage hidden" id="stage30">
         <h2>Sushi Spell</h2>
         <div class="stage-body">
           <div id="sushiSetup"></div>
@@ -2287,8 +1923,8 @@
         </div>
       </section>
 
-      <!-- STAGE 35: DEEP SEA SPELL (js/stages/deepsea.js, js/spellGame.js, css/spell.css) -->
-      <section class="stage hidden" id="stage35">
+      <!-- STAGE 31: DEEP SEA SPELL (js/stages/deepsea.js, js/spellGame.js, css/spell.css) -->
+      <section class="stage hidden" id="stage31">
         <h2>Deep Sea Spell</h2>
         <div class="stage-body">
           <div id="deepSetup"></div>
@@ -2353,8 +1989,8 @@
         </div>
       </section>
 
-      <!-- STAGE 36: QUIZ SHOW (js/stages/quizshow.js, css/quizshow.css) -->
-      <section class="stage hidden" id="stage36">
+      <!-- STAGE 32: QUIZ SHOW (js/stages/quizshow.js, css/quizshow.css) -->
+      <section class="stage hidden" id="stage32">
         <h2>Quiz Show</h2>
         <div class="stage-body">
           <div id="quizSetup"></div>

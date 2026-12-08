@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 /* =========================================================
    GAMES FIT ON SMALLER SCREENS
    Classroom feedback (2026-11-18): on a work laptop the Star Defender
-   ship and the Hoop Shot ball were hidden. Both sit at the very bottom
+   ship and the Hoop Shot ball (both games since removed) were hidden. Both sit at the very bottom
    of their play area, and the fullscreen footer bar (team pills, timer,
    Back/Next) had wrapped onto two lines and grown taller than the fixed
    space reserved for it, so it covered the bottom of the game.
@@ -16,27 +16,23 @@ const { test, expect } = require('@playwright/test');
 
 const GAMES = [
   { step: 14, prefix: 'pop' },
-  { step: 15, prefix: 'inv' },
-  { step: 16, prefix: 'wheel' },
-  { step: 17, prefix: 'billiards' },
-  { step: 18, prefix: 'neon' },
-  { step: 19, prefix: 'fruit' },
-  { step: 20, prefix: 'hoop' },
-  { step: 21, prefix: 'whack' },
-  { step: 22, prefix: 'jump' },
-  { step: 23, prefix: 'zombie' },
-  { step: 24, prefix: 'dance' },
-  { step: 25, prefix: 'road' },
-  { step: 26, prefix: 'sled' },
-  { step: 27, prefix: 'frog' },
-  { step: 28, prefix: 'cake' },
-  { step: 29, prefix: 'seal' },
-  { step: 30, prefix: 'sea' },
-  { step: 31, prefix: 'bee' },
-  { step: 32, prefix: 'shake' },
-  { step: 33, prefix: 'sushi' },
-  { step: 34, prefix: 'deep' },
-  { step: 35, prefix: 'quiz' },
+  { step: 15, prefix: 'wheel' },
+  { step: 16, prefix: 'fruit' },
+  { step: 17, prefix: 'whack' },
+  { step: 18, prefix: 'jump' },
+  { step: 19, prefix: 'zombie' },
+  { step: 20, prefix: 'dance' },
+  { step: 21, prefix: 'road' },
+  { step: 22, prefix: 'sled' },
+  { step: 23, prefix: 'frog' },
+  { step: 24, prefix: 'cake' },
+  { step: 25, prefix: 'seal' },
+  { step: 26, prefix: 'sea' },
+  { step: 27, prefix: 'bee' },
+  { step: 28, prefix: 'shake' },
+  { step: 29, prefix: 'sushi' },
+  { step: 30, prefix: 'deep' },
+  { step: 31, prefix: 'quiz' },
 ];
 
 const VIEWPORTS = [
@@ -105,7 +101,7 @@ for (const vp of VIEWPORTS) {
     await page.setViewportSize(vp);
     await page.goto('/index.html');
     await page.locator('.lesson-card').nth(0).click();
-    for (const stage of [0, 8, 9, 10, 11, 22, 25, 28, 29, 30, 31, 32, 33, 34, 35]) {
+    for (const stage of [0, 8, 9, 10, 11, 18, 21, 24, 25, 26, 27, 28, 29, 30, 31]) {
       await page.locator('.step').nth(stage).evaluate((el) => el.click());
       await page.waitForTimeout(150);
       const r = await page.evaluate(() => {

@@ -158,6 +158,11 @@ body.fullscreen-game .shake-play-area{ height:100%; }
 .shake-buttons .shake-shuffle{ background:#FF9F43; color:#fff; border-color:#E07F1F; box-shadow:0 4px 0 #C96A12; }
 .shake-buttons .btn-ghost:hover{ transform:translateY(-2px); }
 .shake-buttons .btn-ghost:active{ transform:translateY(2px); box-shadow:none; }
+/* Shuffle used for this turn (one a turn, 2026-12-08). */
+.shake-buttons .shake-shuffle:disabled{
+  opacity:1; cursor:not-allowed; transform:none;
+  background:#E9E4F7; color:#9A90B8; border-color:#D6CFEA; box-shadow:none;
+}
 .shake-lesson{
   flex:none; margin:0; padding:clamp(6px, 1vh, 10px) 14px; border-radius:14px;
   background:#FFF6CC; border:2px dashed #E0A800; color:#6A4A00;

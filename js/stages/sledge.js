@@ -1107,6 +1107,6 @@ wireTeamManagementButtons({
   cancelRound: cancelSledRound
 });
 
-document.getElementById('sledBackBtn').addEventListener('click', () => goToStage(26));
+document.getElementById('sledBackBtn').addEventListener('click', () => goToStage(22));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('roadNextStageBtn').addEventListener('click', () => goToStage(27));
+document.getElementById('roadNextStageBtn').addEventListener('click', () => goToStage(23));

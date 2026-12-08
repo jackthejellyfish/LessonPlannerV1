@@ -29,6 +29,8 @@ import {
    - Tap the letters (tap a chosen one again to take it out) and Check;
      or type the word on the keyboard and press Enter.
    - Shuffle moves the same letters to new places (new words jump out).
+     Once a turn (2026-12-08: "you can only shuffle one time and it
+     resets that round"): the button greys out until the next shake.
    - Longer words score more: 3 letters 1, 4 = 2, 5 = 3, 6 = 5, 7 = 7,
      8 = 10, more = 12. A lesson word's letters are in every tray: +5.
    - When the time is up, the board shows the best words the team
@@ -59,7 +61,7 @@ renderGameIntro('shakeSetup', {
   steps: [
     'SHAKE! Sixteen letters tumble into the tray. You have ONE MINUTE.',
     'Make words from ANY of the letters, in any order: tap them, or type the word. Each letter once in a word.',
-    'Stuck? SHUFFLE the letters to see new words. Find as many words as you can!'
+    'Stuck? SHUFFLE the letters ONCE a turn to see new words. Find as many words as you can!'
   ],
   scoring: [
     { swatch: '<span class="shake-legend">CAT</span>', label: '3 letters', points: '+1' },
@@ -105,6 +107,7 @@ let found = [];            // words found this turn
 let endAt = 0;
 let locked = true;
 let shakeTimeout = null;   // the shake before play starts
+let shuffled = false;      // the one shuffle a turn is used
 
 el('shakeBeginTurnBtn').addEventListener('click', async () => {
   const btn = el('shakeBeginTurnBtn');
@@ -126,6 +129,7 @@ function startShakeRound(){
   grid = buildGrid(WORDSEARCH_WORDS);
   path = [];
   found = [];
+  setShuffled(false);
   state.shakeScore = 0;
   state.shakeRoundActive = true;
   locked = true;
@@ -360,8 +364,17 @@ el('shakeGrid').addEventListener('pointerdown', (e) => {
 });
 
 // Shuffle: the same letters, new places (the word so far is cleared).
+// One a turn; the next shake gives it back.
+function setShuffled(used){
+  shuffled = used;
+  const b = el('shakeShuffleBtn');
+  b.disabled = used;
+  b.textContent = used ? 'Shuffled' : 'Shuffle';
+  b.title = used ? 'One shuffle a turn: it comes back next turn' : 'Mix the letters up (once a turn)';
+}
 el('shakeShuffleBtn').addEventListener('click', () => {
-  if(locked || !grid) return;
+  if(locked || !grid || shuffled) return;
+  setShuffled(true);
   grid.cells = shuffleCells(grid.cells);
   path = [];
   renderTiles('hop');
@@ -378,7 +391,7 @@ el('shakeClearBtn').addEventListener('click', () => { if(!locked) clearPath(); }
 /* ---- Keyboard: type the word, Enter to check ---- */
 window.addEventListener('keydown', (e) => {
   if(locked || !state.shakeRoundActive || e.ctrlKey || e.metaKey || e.altKey) return;
-  if(!el('stage33') || el('stage33').classList.contains('hidden')) return;
+  if(!el('stage29') || el('stage29').classList.contains('hidden')) return;
   if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   const k = e.key;
   if(k === 'Enter'){ e.preventDefault(); submit(); return; }
@@ -489,7 +502,7 @@ export function debugShakeInternals(){
     cells: grid ? grid.cells.slice() : [],
     words: grid ? grid.words.slice() : [],
     lessonWord: grid ? grid.lessonWord : null,
-    found: found.slice(), path: path.slice(), score: state.shakeScore
+    found: found.slice(), path: path.slice(), score: state.shakeScore, shuffled
   };
 }
 export function debugShakeSkip(ms){ endAt -= ms; }
@@ -506,6 +519,6 @@ wireTeamManagementButtons({
   afterPlayAgain: () => { el('shakePlayArea').classList.remove('over'); renderIdle(); }
 });
 
-el('shakeBackBtn').addEventListener('click', () => goToStage(32));
+el('shakeBackBtn').addEventListener('click', () => goToStage(28));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-el('beeNextStageBtn').addEventListener('click', () => goToStage(33));
+el('beeNextStageBtn').addEventListener('click', () => goToStage(29));

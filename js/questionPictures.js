@@ -158,7 +158,7 @@ const cache = new Map();
 export function pictureFor(q, exclude = []){
   const text = String((q && q.prompt) || '');
   if(!text) return '';
-  const key = text + ' ' + exclude.join('|');
+  const key = text + '\u0000' + exclude.join('|');
   if(cache.has(key)) return cache.get(key);
   const things = pictureThings(text, exclude);
   let svg = '';

@@ -446,6 +446,6 @@ export function debugDeepInternals(){ return game.debug(); }
 export function debugDeepTap(letter){ return game.debugTap(letter); }
 export function debugDeepSkip(ms){ game.debugSkip(ms); }
 
-document.getElementById('deepBackBtn').addEventListener('click', () => goToStage(34));
+document.getElementById('deepBackBtn').addEventListener('click', () => goToStage(30));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('sushiNextStageBtn').addEventListener('click', () => goToStage(35));
+document.getElementById('sushiNextStageBtn').addEventListener('click', () => goToStage(31));

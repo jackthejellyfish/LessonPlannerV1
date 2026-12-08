@@ -1,5 +1,7 @@
 /* =========================================================
-   LESSON CONTENT — Stage 15 (Jelly Blaster, was Neon Arena)
+   QUESTION BANK (was Jelly Blaster's; the game was removed 2026-12-08)
+   Kept as part of the lesson's shared question pool: every game borrows
+   from these banks (js/questionDeck.js) and Zombie Dash asks them all.
 ========================================================= */
 const LESSON_CONTENT = {
   comparatives: {

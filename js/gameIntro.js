@@ -89,12 +89,8 @@ function scoringSlide(scoring, tip){
 // own rules; a game not listed shows none.
 const TAGLINES = {
   pop: 'Pop the balloons as they float up. Fast fingers win!',
-  inv: 'Fly your ship and blast everything before it gets past you.',
   wheel: 'Answer right, spin the wheel, win the points.',
-  billiards: 'One shot each. Aim, set the power and let it go.',
-  neon: 'Swim with Jack, blow bubbles and pop the sea creatures.',
   fruit: 'Slice the flying fruit. Watch out for the bombs!',
-  hoop: 'Three kicks to beat the goalie and the wall.',
   whack: 'Bop the jellyfish before they hide again.',
   jump: 'Run, double jump and collect every ninja star.',
   zombie: 'Grab the sweets and kick beach balls at the zombies.',

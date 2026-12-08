@@ -18,13 +18,13 @@ const LOG = process.env.SOAK_LOG;
 const log = (line) => { console.log(line); if(LOG) fs.appendFileSync(LOG, line + '\n'); };
 
 const GAMES = [
-  { step: 14, prefix: 'pop' }, { step: 15, prefix: 'inv' }, { step: 16, prefix: 'wheel' },
-  { step: 17, prefix: 'billiards' }, { step: 18, prefix: 'neon' }, { step: 19, prefix: 'fruit' },
-  { step: 20, prefix: 'hoop' }, { step: 21, prefix: 'whack' },
-  { step: 22, prefix: 'jump' }, { step: 23, prefix: 'zombie' }, { step: 24, prefix: 'dance' },
-  { step: 25, prefix: 'road' }, { step: 26, prefix: 'sled' },
-  { step: 27, prefix: 'frog' }, { step: 28, prefix: 'cake' }, { step: 29, prefix: 'seal' }, { step: 31, prefix: 'bee' },
-  { step: 32, prefix: 'shake' }, { step: 33, prefix: 'sushi' }, { step: 34, prefix: 'deep' }
+  { step: 14, prefix: 'pop' }, { step: 15, prefix: 'wheel' },
+  { step: 16, prefix: 'fruit' },
+  { step: 17, prefix: 'whack' },
+  { step: 18, prefix: 'jump' }, { step: 19, prefix: 'zombie' }, { step: 20, prefix: 'dance' },
+  { step: 21, prefix: 'road' }, { step: 22, prefix: 'sled' },
+  { step: 23, prefix: 'frog' }, { step: 24, prefix: 'cake' }, { step: 25, prefix: 'seal' }, { step: 27, prefix: 'bee' },
+  { step: 28, prefix: 'shake' }, { step: 29, prefix: 'sushi' }, { step: 30, prefix: 'deep' }
 ];
 const TURNS = Number(process.env.SOAK_TURNS || 3);
 
@@ -65,9 +65,6 @@ async function playTurn(page, prefix, { abandon = false } = {}){
   // ready!" for the teacher's Go.
   if(prefix === 'whack' || prefix === 'frog' || prefix === 'cake' || prefix === 'seal' || prefix === 'bee') await page.click(`#${prefix}GoBtn`);
   if(prefix === 'pop' && await page.locator('#popGoBtn').isVisible()) await page.click('#popGoBtn');
-  // Star Defender asks "play now or bank it?" after the question.
-  const playNow = page.locator('#confirmOverlay:not(.hidden) #confirmOkBtn');
-  if(await playNow.isVisible().catch(() => false)) await playNow.click();
   // Word Shake is tiles, not a canvas.
   const canvas = page.locator(prefix === 'shake' ? '#shakeGrid' : `#${prefix}Canvas`);
   // Word Shake and the spelling games have long turns (45-75 s): after a
@@ -80,22 +77,7 @@ async function playTurn(page, prefix, { abandon = false } = {}){
     if(await page.locator('#popResultOverlay').evaluate(el => !el.classList.contains('hidden'))) break;
     if(abandon && Date.now() - start > 3000) return 'abandoned';
     if(SKIP[prefix] && Date.now() - start > 5000) await page.evaluate(async ([m, f]) => (await import(`/js/stages/${m}.js`))[f](120000), SKIP[prefix]);
-    if(prefix === 'billiards'){
-      const cue = await page.evaluate(async () => {
-        const m = await import('/js/state.js');
-        const c = m.state.billiardsBalls.find(b => b.isCue);
-        return c ? { x: c.x, y: c.y } : null;
-      });
-      if(cue){
-        await page.mouse.move(box.x + cue.x, box.y + cue.y);
-        await page.mouse.down();
-        await page.mouse.move(box.x + cue.x - 80, box.y + cue.y + 20, { steps: 5 });
-        await page.mouse.up();
-      }
-    } else if(prefix === 'hoop'){
-      const btn = page.locator('#hoopShootBtn');
-      if(await btn.isEnabled()) await btn.click();
-    } else if(box){
+    if(box){
       // A scribble, a tap and a few keys: the way a class actually plays.
       const y = box.y + box.height * (0.2 + Math.random() * 0.6);
       await page.mouse.move(box.x + 20, y);

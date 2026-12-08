@@ -1061,6 +1061,6 @@ wireTeamManagementButtons({
   cancelRound: cancelSealRound
 });
 
-document.getElementById('sealBackBtn').addEventListener('click', () => goToStage(29));
+document.getElementById('sealBackBtn').addEventListener('click', () => goToStage(25));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('cakeNextStageBtn').addEventListener('click', () => goToStage(30));
+document.getElementById('cakeNextStageBtn').addEventListener('click', () => goToStage(26));

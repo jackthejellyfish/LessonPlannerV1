@@ -63,26 +63,6 @@ function createState(lessonId, muted){
     popRoundActive: false,
     popRoundRAF: null,
     popMultiplierUntil: 0,  // performance.now() timestamp — while in the future, all scoring doubles
-    invTeams: [],
-    invCurrentTeam: 0,
-    invQuestionOrder: [],
-    invTurnsPlayed: 0,
-    invScore: 0,
-    invLives: 3,
-    invRoundActive: false,
-    invRoundRAF: null,
-    invShip: { x: 90, targetX: 90, vx: 0 },  // world units: 100 tall, worldW wide
-    invProjectiles: [],
-    invEnemies: [],
-    invPickups: [],
-    invParticles: [],
-    invShockwaves: [],      // expanding rings fired on every enemy kill: { x, y, color, big, createdAt }
-    invStars: [],           // starfield background positions, generated once on first render
-    invRapidFireUntil: 0,
-    invSpreadUntil: 0,      // Spread Shot power-up: 3 bolts at once until this time (ms)
-    invLastShotAt: 0,
-    invBossSpawnedThisRound: false,
-    invBossTimeout: null,
     wheelTeams: [],
     wheelCurrentTeam: 0,
     wheelQuestionOrder: [],
@@ -91,38 +71,6 @@ function createState(lessonId, muted){
     wheelRoundActive: false, // true while the spin animation is running
     wheelRoundRAF: null,
     wheelParticles: [],
-    billiardsTeams: [],
-    billiardsCurrentTeam: 0,
-    billiardsQuestionOrder: [],
-    billiardsTurnsPlayed: 0,
-    billiardsTurnScore: 0,     // points earned so far in the shot currently in progress
-    billiardsBalls: [],        // cue ball + object balls this turn: {x,y,vx,vy,r,value,color,isCue,pocketed}
-    billiardsShotFired: false, // true once the cue ball is struck, until the shot resolves
-    billiardsRoundActive: false,
-    billiardsRoundRAF: null,
-    billiardsParticles: [],
-    neonTeams: [],
-    neonCurrentTeam: 0,
-    neonQuestionOrder: [],
-    neonTurnsPlayed: 0,
-    neonScore: 0,
-    neonLives: 3,
-    neonRoundActive: false,
-    neonRoundRAF: null,
-    neonPlayer: { x: 95, y: 55 },  // world units: the arena is 100 tall, worldW wide
-    neonBullets: [],
-    neonShrapnel: [],          // Nova Bomb's flying shrapnel — see triggerNeonNovaBomb
-    neonEnemies: [],
-    neonPickups: [],
-    neonParticles: [],
-    neonPowerUntil: 0,         // Power Core pickup — piercing, double-damage shots until this time (ms)
-    neonOverdriveUntil: 0,     // Overdrive pickup — faster fire and faster bolts until this time
-    neonSpreadUntil: 0,        // Spread Core pickup — 5-bolt fan until this time
-    neonLastShotAt: 0,
-    neonInvulnUntil: 0,        // brief invulnerability window after a life is lost
-    neonBossSpawnedThisRound: false,
-    neonBossTimeout: null,
-    neonLevel: 0,              // Jelly Blaster level up next (0-based); laps move it on, the teacher can pick
     fruitTeams: [],
     fruitCurrentTeam: 0,
     fruitQuestionOrder: [],
@@ -133,15 +81,6 @@ function createState(lessonId, muted){
     fruitShapes: [],           // live uncut shapes + flying cut halves this round
     fruitParticles: [],
     fruitSwipeTrail: [],       // recent blade-swipe points: { x, y, createdAt }, fades and is used for cut detection
-    // Stage 13 (Hoop Shot)
-    hoopTeams: [],
-    hoopCurrentTeam: 0,
-    hoopQuestionOrder: [],
-    hoopTurnsPlayed: 0,
-    hoopScore: 0,
-    hoopShotsLeft: 0,
-    hoopRoundActive: false,
-    hoopRoundRAF: null,
     // Stage 14 (Whack-a-Monster)
     whackTeams: [],
     whackCurrentTeam: 0,

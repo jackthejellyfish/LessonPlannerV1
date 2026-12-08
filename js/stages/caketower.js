@@ -812,5 +812,5 @@ wireTeamManagementButtons({
   cancelRound: cancelCakeRound
 });
 
-document.getElementById('cakeBackBtn').addEventListener('click', () => goToStage(28));
-document.getElementById('frogNextStageBtn').addEventListener('click', () => goToStage(29));
+document.getElementById('cakeBackBtn').addEventListener('click', () => goToStage(24));
+document.getElementById('frogNextStageBtn').addEventListener('click', () => goToStage(25));

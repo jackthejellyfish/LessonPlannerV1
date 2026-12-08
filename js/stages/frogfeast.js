@@ -920,6 +920,6 @@ wireTeamManagementButtons({
   cancelRound: cancelFrogRound
 });
 
-document.getElementById('frogBackBtn').addEventListener('click', () => goToStage(27));
+document.getElementById('frogBackBtn').addEventListener('click', () => goToStage(23));
 // A "Next" button's handler lives in the file for the stage it goes TO.
-document.getElementById('sledNextStageBtn').addEventListener('click', () => goToStage(28));
+document.getElementById('sledNextStageBtn').addEventListener('click', () => goToStage(24));

@@ -169,7 +169,6 @@ body.fullscreen-game .pop-turn-box{
   padding-top:0; border-top:none;
 }
 body.fullscreen-game .pop-turn-box > span[id$="TurnBanner"]{ display:none; }
-body.fullscreen-game .inv-lives{ font-size:clamp(15px,2vh,19px); }
 /* Reset scores / Change teams / End game in a short column, so the
    footer stays one line on a 1280px screen with the round box beside. */
 body.fullscreen-game .pop-sidebar-actions{

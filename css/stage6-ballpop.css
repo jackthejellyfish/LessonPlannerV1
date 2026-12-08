@@ -159,7 +159,6 @@
   }
   .pop-sidebar-reset:hover{ color:var(--error); }
   .pop-sidebar-actions #popChangeTeamsBtn:hover,
-  .pop-sidebar-actions #invChangeTeamsBtn:hover,
   .pop-sidebar-actions #bzChangeTeamsBtn:hover,
   .pop-sidebar-actions #plinkoChangeTeamsBtn:hover{ color:var(--primary); }
 
