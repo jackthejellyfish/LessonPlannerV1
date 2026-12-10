@@ -21,7 +21,8 @@
   .fd-grid{
     position:relative; z-index:1; width:100%; height:100%;
     display:grid; grid-template-columns:repeat(var(--n, 12), 1fr); grid-template-rows:repeat(var(--n, 12), 1fr);
-    font-size:calc(min(100cqh, 60cqw) * 0.047);
+    /* Sized for 12 across; a 10 or 14 grid scales its letters to match. */
+    font-size:calc(min(100cqh, 60cqw) * 0.047 * 12 / var(--n, 12));
     touch-action:none; cursor:pointer; user-select:none; -webkit-user-select:none;
   }
   .fd-cell{
@@ -41,7 +42,7 @@
   .fd-live{ stroke:var(--primary); opacity:0.35; }
   .fd-live.fd-miss{ stroke:var(--error); }
 
-  .fd-side{ flex:0 1 430px; min-width:0; display:flex; flex-direction:column; gap:clamp(8px,1.6vh,16px); }
+  .fd-side{ flex:0 1 430px; min-width:0; display:flex; flex-direction:column; gap:clamp(6px,1.3vh,16px); }
   .fd-side .act-eyebrow{ margin:0; }
   .fd-how{ margin:0; font-size:clamp(15px,2.2vh,21px); line-height:1.4; color:var(--ink); }
   .fd-progress{ display:flex; align-items:center; gap:12px; font-weight:700; font-size:clamp(14px,2vh,18px); color:var(--ink); }
@@ -50,7 +51,7 @@
   .fd-words{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(5px,1vh,10px) clamp(8px,1vw,14px); }
   .fd-word{
     display:flex; align-items:center; gap:10px; min-width:0;
-    padding:clamp(4px,0.9vh,9px) 12px; border-radius:10px;
+    padding:clamp(3px,0.75vh,9px) 12px; border-radius:10px;
     background:var(--surface); border:2px solid var(--line);
     font-family:var(--font-display); font-weight:700; font-size:clamp(14px,2.2vh,21px); letter-spacing:0.04em; color:var(--ink);
   }
@@ -67,11 +68,22 @@
     animation:fd-pop .5s cubic-bezier(.34,1.56,.64,1);
   }
   .fd-btns{ display:flex; flex-wrap:wrap; gap:10px; }
+  /* Easy / Medium / Hard (2026-12-10): one pill, the level lit. */
+  .fd-btns{ align-items:center; }
+  .fd-level{ display:flex; padding:3px; gap:3px; border-radius:99px; background:var(--line); align-self:flex-start; flex-shrink:0; }
+  .fd-level-btn{
+    border:0; border-radius:99px; padding:clamp(4px,0.8vh,9px) clamp(14px,1.6vw,22px); cursor:pointer;
+    background:transparent; color:var(--muted); font:inherit; font-weight:800; font-size:clamp(14px,1.9vh,18px);
+  }
+  .fd-level-btn:hover{ color:var(--ink); }
+  .fd-level-btn.active{ background:var(--surface); color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .fd-level-btn[data-level="easy"].active{ color:#2E8B57; }
+  .fd-level-btn[data-level="hard"].active{ color:#C0392B; }
 
   @media (max-width:900px){
     .fd-layout{ flex-direction:column; container-type:normal; }
     .fd-board{ width:min(92vw, 60vh); height:min(92vw, 60vh); }
-    .fd-grid{ font-size:calc(min(92vw, 60vh) * 0.047); }
+    .fd-grid{ font-size:calc(min(92vw, 60vh) * 0.047 * 12 / var(--n, 12)); }
   }
 
   /* ---- Bingo ----

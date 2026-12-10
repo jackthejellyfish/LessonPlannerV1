@@ -133,6 +133,8 @@ body.fullscreen-game .draw-play-area{ height:100%; }
 .draw-pick-btn:disabled span{ color:var(--muted); font-size:.75em; }
 .draw-pick-btn.chosen{ background:var(--tc, var(--primary)); color:var(--tc-on, #fff); }
 .draw-pick-btn.chosen span{ color:var(--tc-on, #fff); }
+.draw-award{ align-self:stretch; font-size:clamp(16px,2.3vh,22px); }
+.draw-award:disabled{ opacity:.5; cursor:not-allowed; }
 .draw-nobody{ align-self:center; }
 
 body.low-quality .draw-part, body.low-quality .draw-stamp, body.low-quality .draw-winner{ animation:none; }

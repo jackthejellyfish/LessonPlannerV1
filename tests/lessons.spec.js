@@ -137,7 +137,9 @@ test('every lesson has a well-formed role-play, word search and bingo', async ({
       const words = [...ws.WORDSEARCH_WORDS];
       if (words.length !== 10 || new Set(words).size !== 10) out.push(`${id}: word search needs 10 different words`);
       for (const w of words) if (!/^[A-Z]{3,11}$/.test(w)) out.push(`${id}: word search word "${w}"`);
-      try { buildWordsearch(words, `${id}:1`); } catch (e) { out.push(`${id}: ${e.message}`); }
+      for (const level of ['easy', 'medium', 'hard']) {
+        try { buildWordsearch(words, `${id}:1:${level}`, level); } catch (e) { out.push(`${id} (${level}): ${e.message}`); }
+      }
 
       // Bingo: twenty different answers (a card has 16 of them), each
       // with a clue that doesn't give it away.
@@ -203,4 +205,12 @@ test('guided practice uses one word per chip and accepts other right orders', as
   await page.click('#semiCheck');
   await expect(page.locator('#semiFeedback')).toHaveClass(/correct/);
   await expect(page.locator('#semiFeedback')).not.toHaveClass(/incorrect/);
+  // Done: only Next sentence shows (2026-12-10).
+  await expect(page.locator('#semiNext')).toBeVisible();
+  await expect(page.locator('#semiCheck')).toBeHidden();
+  await expect(page.locator('#semiReset')).toBeHidden();
+  await page.click('#semiNext');
+  await expect(page.locator('#semiCheck')).toBeVisible();
+  await expect(page.locator('#semiReset')).toBeVisible();
+  await expect(page.locator('#semiNext')).toBeHidden();
 });

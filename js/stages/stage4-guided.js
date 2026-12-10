@@ -58,6 +58,16 @@ function bumpSemiScore(){
   el.classList.add('pop');
 }
 
+// Once a sentence is done (right, or the time is up), only Next sentence
+// shows (2026-12-10: Check sentence and Clear still there "confuses the
+// students").
+function setSemiDone(done){
+  document.getElementById('semiReset').classList.toggle('hidden', done);
+  document.getElementById('semiCheck').classList.toggle('hidden', done);
+  document.getElementById('semiNext').classList.toggle('hidden', !done);
+  if(done) document.getElementById('semiNext').focus({ preventScroll: true });
+}
+
 export function loadSemiItem(){
   hidePracticeResults(document.querySelector('#stage4 .stage-body'));
   document.querySelector('#stage4 .semi-actions').classList.remove('hidden');
@@ -72,7 +82,7 @@ export function loadSemiItem(){
   document.getElementById('semiScoreDisplay').textContent = `Score: ${state.semiScore}`;
   document.getElementById('semiFeedback').textContent = '';
   document.getElementById('semiFeedback').className = 'semi-feedback';
-  document.getElementById('semiNext').classList.add('hidden');
+  setSemiDone(false);
   document.getElementById('answerStrip').classList.remove('correct', 'incorrect');
   renderSemi();
   startSemiTimer();
@@ -149,14 +159,14 @@ document.getElementById('semiCheck').addEventListener('click', () => {
     burstFromElement(strip, document.getElementById('stage4'), '#5C9C7C');
     bumpSemiScore();
 
-    feedback.textContent = '✓ Correct — nice work!';
+    feedback.textContent = 'Correct — nice work!';
     feedback.className = 'semi-feedback correct';
     strip.classList.add('correct');
     state.semiChecked = true;
-    document.getElementById('semiNext').classList.remove('hidden');
+    setSemiDone(true);
   } else {
     sfxIncorrect();
-    feedback.textContent = '✗ Not quite the right order yet — keep trying.';
+    feedback.textContent = 'Not quite the right order yet — keep trying.';
     feedback.className = 'semi-feedback incorrect';
     strip.classList.add('incorrect');
     setTimeout(() => strip.classList.remove('incorrect'), 500);
@@ -172,10 +182,10 @@ function handleSemiTimeout(){
   const feedback = document.getElementById('semiFeedback');
 
   strip.classList.add('incorrect');
-  feedback.textContent = `⏰ Time's up! The sentence was: "${item.chips.join(' ')}"`;
+  feedback.textContent = `Time's up! The sentence was: "${item.chips.join(' ')}"`;
   feedback.className = 'semi-feedback incorrect';
   sfxTimeUp();
-  document.getElementById('semiNext').classList.remove('hidden');
+  setSemiDone(true);
 }
 
 function logSemi(item, right){

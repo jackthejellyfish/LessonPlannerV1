@@ -15,18 +15,6 @@
 #stage39:has(#wrIntro:not(.hidden)) > h2{ display:none; }
 
 /* ---- The intro ---- */
-.wr-intro-demo{
-  display:grid; grid-template-columns:auto auto; gap:6px 14px; align-items:center;
-  margin:0 auto clamp(18px, 4vh, 44px); font-family:var(--font-display);
-}
-.wr-intro-demo span{
-  width:clamp(34px, 5.4vh, 56px); height:clamp(34px, 5.4vh, 56px); border-radius:22%;
-  display:flex; align-items:center; justify-content:center;
-  background:var(--c); color:#fff; font-weight:900; font-size:clamp(20px, 3.4vh, 34px);
-  box-shadow:inset 0 -4px 0 rgba(0,0,0,0.2);
-}
-.wr-intro-demo b{ font-size:clamp(20px, 3.4vh, 34px); color:var(--ink); }
-.wr-intro-demo b::first-letter{ color:#E8453C; }
 .wr-legend{
   display:inline-flex; padding:2px 8px; border-radius:8px; background:#EAF2FF; border:2px solid #3A86FF; border-bottom-width:4px;
   font:900 14px/1.2 var(--font-display); color:#2560C4; letter-spacing:.04em;

@@ -62,8 +62,8 @@ export function characterRows({ containerId, rowColors, chars, draw, title = 'Pi
   });
 
   // The hint over the rows says what to tap.
-  const hint = container()?.closest('.gi-setup-panel')?.querySelector('.gi-panel-hint');
-  if(hint) hint.textContent = 'tap a character to change it';
+  const hint = container()?.closest('.gi-row')?.querySelector('.gi-panel-hint');
+  if(hint) hint.textContent = 'Tap a character to change it';
   container()?.classList.add('char-rows');
 
   function decorate(){

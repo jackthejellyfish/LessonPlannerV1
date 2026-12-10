@@ -43,6 +43,12 @@ export function stopStageActivity(){
 // "Open page"). Without it, a move of one from the current stage is the
 // track's Back / Next (js/track.js), so a game's buttons work in any
 // track.
+// The step bar hidden or shown in a game (the corner button, js/main.js).
+export function setNavHidden(hidden){
+  document.body.classList.toggle('hide-nav', hidden);
+  document.getElementById('hideNavBtn')?.setAttribute('aria-label', hidden ? 'Show the top navigation bar' : 'Hide the top navigation bar for a distraction-free fullscreen game');
+}
+
 export function goToStage(num, { direct = false } = {}){
   num = resolveStage(num, direct);
   stopStageActivity();
@@ -58,6 +64,10 @@ export function goToStage(num, { direct = false } = {}){
   document.getElementById('stage' + num).classList.remove('hidden');
   document.body.classList.toggle('fullscreen-game', isFullscreenStage(num));
   if(isFullscreenStage(num)){
+    // A game opens on its start screen with the step bar showing; Let's
+    // play then goes full screen (js/main.js, 2026-12-10: "it should
+    // just happen when you click Let's play").
+    if(prevNum !== num) setNavHidden(false);
     enterFooterLayout(document.getElementById('stage' + num));
   }
   renderStepper();
@@ -100,10 +110,13 @@ export function goStep(step){
 }
 
 // A page's Next button names the next stage of ITS track: in an IELTS
-// lesson Balloon Pop's says "Next: Fruit Ninja", not "Spin the Wheel".
-// The normal lesson's wording is kept and put back. Every page's button
+// lesson Balloon Pop's says "Next: Draw It!", not "Spin the Wheel". Every page's button
 // is set on each move (a few dozen lookups), so none is left saying the
 // other track's next step.
+// The step bar's short labels, in full on a Next button.
+const LONG_LABEL = { 5: 'Running dictation', 6: 'Class survey', 8: 'Speaking dice', 13: 'Gallery walk', 14: 'Practice questions', 16: 'Spin the Wheel' };
+// The groups (2026-12-10) put the games in a new order, so every Next
+// button in a normal lesson is named from the track too.
 function relabelNextButtons(){
   const track = currentTrack();
   document.querySelectorAll('#wrap > .stage').forEach(stage => {
@@ -111,8 +124,12 @@ function relabelNextButtons(){
     if(!btn) return;
     if(btn.dataset.mainLabel === undefined) btn.dataset.mainLabel = btn.innerHTML;
     const i = track.stages.indexOf(Number(stage.id.slice(5)));
-    if(track.id === 'main' || i < 0){ if(btn.innerHTML !== btn.dataset.mainLabel) btn.innerHTML = btn.dataset.mainLabel; return; }
-    const label = i < track.stages.length - 1 ? `Next: ${track.labels[i + 1]} →` : 'Finish: IELTS topics ✓';
+    // The last step keeps its own Finish wording in a normal lesson.
+    if(i < 0 || (track.id === 'main' && i === track.stages.length - 1)){ if(btn.innerHTML !== btn.dataset.mainLabel) btn.innerHTML = btn.dataset.mainLabel; return; }
+    const next = track.stages[i + 1];
+    // A normal lesson's page whose next step is still the next stage keeps its own wording.
+    if(track.id === 'main' && next === Number(stage.id.slice(5)) + 1){ if(btn.innerHTML !== btn.dataset.mainLabel) btn.innerHTML = btn.dataset.mainLabel; return; }
+    const label = i < track.stages.length - 1 ? `Next: ${(track.id === 'main' && LONG_LABEL[next]) || track.labels[i + 1]} →` : 'Finish: IELTS topics ✓';
     if(btn.textContent !== label) btn.textContent = label;
   });
 }

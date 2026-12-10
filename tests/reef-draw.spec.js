@@ -55,7 +55,7 @@ test('Reef Rescue: pearls for the answer, build and upgrade, the wave scores, th
   test.setTimeout(60000);
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1280, height: 720 });
-  await openGame(page, 33, 'reef');
+  await openGame(page, 24, 'reef');
   await expect(page.locator('#stage42')).toBeVisible();
   await expect(page.locator('#reefShop')).toHaveClass(/closed/);
   await expect(page.locator('#reefCards .reef-card')).toHaveCount(4);
@@ -122,8 +122,8 @@ test('Reef Rescue: pearls for the answer, build and upgrade, the wave scores, th
   await page.click('#reefBeginTurnBtn');
   await answerQuestion(page, false);
   await reefBuild(page, 2, 'octo');
-  await page.locator('.step').nth(32).evaluate((el) => el.click());
-  await page.locator('.step').nth(33).evaluate((el) => el.click());
+  await page.locator('.step').nth(18).evaluate((el) => el.click());
+  await page.locator('.step').nth(24).evaluate((el) => el.click());
   s = await reef(page);
   expect(s.phase).toBe('idle');
   expect(s.towers).toEqual([]);
@@ -189,7 +189,10 @@ test('Draw It!: 3-2-1, the picture and the 20 second clock, questions, the best 
   }
   const winner = r1 ? 0 : r2 ? 1 : -1;
   if (winner >= 0) {
+    await expect(page.locator('#drawAwardBtn')).toBeDisabled();
     await picks.nth(winner).click();
+    await expect(page.locator('#drawAwardBtn')).toHaveText('Give +3 points');
+    await page.click('#drawAwardBtn');
     await expect(page.locator('#drawBoard .draw-winner')).toBeVisible();
   } else {
     await page.click('#drawSide .draw-nobody');
@@ -212,7 +215,7 @@ test('Draw It!: 3-2-1, the picture and the 20 second clock, questions, the best 
   await answerQuestion(page, true);
   await answerQuestion(page, true);
   expect((await draw(page)).phase).toBe('judge');
-  await page.locator('.step').nth(33).evaluate((el) => el.click());
+  await page.locator('.step').nth(24).evaluate((el) => el.click());
   await page.locator('.step').nth(34).evaluate((el) => el.click());
   d = await draw(page);
   expect(d.phase).toBe('idle');

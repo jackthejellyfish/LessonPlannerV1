@@ -1,7 +1,7 @@
 # Teacher Jack’s Lesson Planner — Project State
 
 > Handover summary: what the app is, how it's built, the rules that keep it
-> fast and stable, and how to change it. Current as of **v3.17 (2026-12-08)**, working towards prototype-v2
+> fast and stable, and how to change it. Current as of **v3.18 (2026-12-10)**, working towards prototype-v2
 > (`prototype-v1` is the git tag for the version before it).
 > The full design history (why things are the way they are, per-game deep
 > dives, superseded decisions) is in
@@ -99,7 +99,7 @@ quiz the same language.
 | `at-the-buffet` | At the Buffet: How Did It Taste? (What did you have for…? I had…, How did it taste? It / They tasted…, taste words; Unit 3 textbook pages) |
 | `at-the-market` | At the Market: Have You Got Any…? (have got / has got with some / any, Have you got any…? / Has he got any…? and short answers; Unit 3 textbook pages) |
 
-### Stages (36), from `js/stepper.js` (in track order: 1-31, then 39, 40, 42, 43, then 32; 33-38 and 41 are the IELTS pages)
+### Stages (36), from `js/stepper.js` (numbered by stage; the track order since 2026-12-10 is the lesson pages 1-14, the word games 29, 30, 31, 39, 40, the single-player games 17, 19, 20, 22, 23, 42, then the team games 15, 16, 18, 21, 24-28, 43, 32 (Jelly Dance moved to the team games later on 2026-12-10); 33-38 and 41 are the IELTS pages)
 
 | # | Stage | Kind |
 |---|---|---|
@@ -148,7 +148,7 @@ the result modal shows the standings → the next team → the game-over banner.
 picker on every game's team screen (1-10, default 5, remembered and shared
 by all games). A round is one turn per team, so a game is rounds x teams
 turns and every team gets the same number. The footer shows "Round 2/5"
-with a pip per round, and **End game** (under Reset scores / Change teams,
+with a pip per round, and **End game** (under Restart game,
 with a confirm) stops a game early: the team with most points wins. Each
 game bank holds **15 questions a lesson** (at least;
 `tests/question-banks.spec.js` checks), and the deck picks a game's
@@ -170,8 +170,8 @@ js/victory.js         the victory screen in every game's game-over banner (showV
 js/state.js           the single mutable `state`; createState() defines every field
 js/lessons.js         lesson registry (titles, print titles, MC template)
 js/navigation.js      goToStage(): cancels every game loop, fullscreen layout
-js/stepper.js         the top step bar (it draws the current track's stages)
-js/track.js           TRACKS: STAGE_LABELS, the main track (1-32) and the IELTS track; resolveStage() maps Back/Next
+js/stepper.js         the top step bar: the open group's steps as circles, every other group a drop-down menu
+js/track.js           TRACKS: STAGE_LABELS, GROUP_LABELS, the main and IELTS tracks in groups (lesson, word, solo, team); resolveStage() maps Back/Next
 js/ielts.js           IELTS: the 12 themes, the 6 bands, lesson ids ielts-<theme>-<band>, ieltsMeta(), applyIeltsGames()
 js/ieltsMenu.js       the IELTS topic and band menu (#ieltsSelect)
 js/stages/ielts.js    the IELTS pages 33-38 and 41 (Aims, Vocabulary, Practice, Speaking tips, Parts 1-3) and their printouts
@@ -191,6 +191,7 @@ js/hud.js             timer bars: createTimerHud(), setTimerFill()
 js/quality.js         adaptive lite mode: noteFrame(), particleCount(), isLowQuality()
 js/fpsMeter.js        on-screen meter, only when the URL has ?fps
 js/questionChoices.js multiple-choice versions of the turn questions (askTeamQuestion)
+js/questionMode.js    the Questions choice on every team screen: Lesson, Your own (one Right / Wrong tap) or None; localStorage `tj-question-mode`
 js/questionDeck.js    which questions a game asks: pickQuestions(), asked-this-lesson memory
 js/gameRounds.js      the rounds picker, rounds x teams turns, the footer's round box
 js/music.js           each game's background loop: startGameMusic(key), stopGameMusic(), the music button
@@ -210,11 +211,13 @@ data/words.txt        Word Shake's dictionary (ENABLE 3-8 letters, rude words re
 js/classroomGuard.js  no right-click menu, dev-tools keys or accidental Back; ?dev turns it off
 js/roadSim.js         Rocket Road's tracks, rules and autopilot (no DOM; Node can import it)
 js/sledgeSim.js       Jelly Sledge's levels, ink and physics (no DOM; Node can import it)
-js/wordsearchGrid.js  the Word search's grids: buildWordsearch(words, seed), findAll(), lineCells() (no DOM)
+js/wordsearchGrid.js  the Word search's grids: buildWordsearch(words, seed, level), LEVELS (easy 10x10 across / down; medium 12x12 + diagonals; hard 14x14 + backwards), findAll(), lineCells() (no DOM)
 js/timerRing.js, audio.js, particles.js, confirmDialog.js, icons.js, utils.js
 js/stages/stageN-*.js game and stage logic
 js/content/stageN-*.js lesson content (plain data, keyed by lesson id)
 img/jellyfish.svg     Jack the jellyfish: favicon and lesson-picker logo
+img/games/<prefix>.webp each game's start-screen picture (720x405, a real screenshot of the game; retake one after a big look change)
+css/practice-look.css the practice pages' look (pages 3, 4, 14 and IELTS 41): the bar, lettered answer tiles, chips, Show columns
 tests/                Playwright specs (section 7)
 LESSON_TEMPLATE.md    the form a teacher fills in to request a new lesson
 archive/              original single-file app, and the full history doc
@@ -279,8 +282,8 @@ archive/              original single-file app, and the full history doc
   2026-12-05 as "not useful", with Free practice and Jelly Maze.)
 - **The game footer is slim** (2026-12-05: "footer needs to be smaller
   during games"): one row of about 56-60px (two teams), smaller buttons
-  and pills, Restart as a ↺ icon, Reset / Change teams / End game in a
-  two-column block. `layout-fit` keeps it under 66px.
+  and pills, Restart as a ↺ icon, Restart game over End game in a
+  small column (since 2026-12-10). `layout-fit` keeps it under 66px.
 - **The victory screen** (`js/victory.js`, `css/victory.css`, 2026-12-05:
   "more exciting and fun"). `finishTeamGame()` calls `showVictory()`,
   which fills the game-over banner: turning rays, a trophy that drops in,
@@ -352,13 +355,62 @@ archive/              original single-file app, and the full history doc
 
 ## 4. Adding things
 
+**Later on 2026-12-10.** **Let's play goes full screen**: a game opens
+on its start screen with the step bar, and Let's play hides it
+(`setNavHidden()` in `js/navigation.js`, called from a click listener
+in `js/main.js`), the corner buttons in one row along the top
+(`css/fullscreen-game.css`, end); the ⛶ button shows the bar again. The team screen was simplified ("they look so convoluted
+now"; the start screen's game card was simplified too, then put back
+the same day: "you had really nice game cards before"): it is one card with a row each for
+Teams, Questions and Rounds, one line for the turns, and Back / Start
+game. Jelly Dance is a **team game** (1-4 players), after Whack!. Its
+scoring is fair: a missed bubble and a press with no bubble each cost a
+point (never below 0 in a turn), because a class won on the Expert song
+by mashing; three songs were added (13: hip-hop, swing, K-pop). Draw It!
+can give the +3 to several teams (a tie): tap each winner, then **Give
+the points** (`#drawAwardBtn`). Whack!'s picker says Players. The
+practice pages' answers and chips are one colour, with no star, tick,
+cross or clock symbols. Teams start with **no colour** (a dashed rainbow
+circle to tap), so team 1 can pick any colour; a team that picks none
+gets the first free one at Start game (`fillTeamColors()` in
+`js/teamColorPicker.js`, called by `readTeamsFromSetup`). The
+character games still give each team a character. Guided practice: once
+a sentence is right (or the time is up) only **Next sentence** shows;
+Check sentence and Clear hide. (Curly blonde hair for Jack was tried the
+same day and taken off again at the user's request.)
+
+**Groups, questions, restart and start screens (2026-12-10).** "The main
+bar is a bit crowded": a track is `makeTrack(id, groups, labelOf)` in
+`js/track.js`, groups `lesson`, `word`, `solo`, `team`. The step bar
+shows the current stage's group as circles; each other group is a button
+(name, done/total) whose menu is moved to `<body>` while open (z-index
+above the corner buttons) and closes on a pick, Escape, an outside click
+or a resize. A new game goes in a group in `js/track.js` and in
+`GAME_INFO` in `js/gameIntro.js` (its kind and accent colour), and needs
+a picture `img/games/<prefix>.webp`. Next buttons name the next step
+(`relabelNextButtons()`): a page whose next stage is its own number + 1
+keeps its own wording. Every team screen has **Questions** (Lesson / Your
+own / None, `js/questionMode.js`, shared by every game and remembered),
+because a lesson's questions were too hard and took too many clicks:
+`askTeamQuestion` returns at once for None and shows one Right / Wrong
+tap for Your own; Draw It! with None lets every team win the picture.
+Word Shake, Word Snake and the Quiz Show ask no turn questions, so they
+have no picker. The game footer's Reset scores and Change teams became
+one **Restart game** (asks first, then the team screen with the teams
+kept, scores back to 0). The start screen (menu view) is a hero: the
+picture, the kind (Team / Single-player / Word game), the title, the
+tagline and **Let's play!**. The Word search has Easy / Medium / Hard
+(`lessonPlanner.findLevel`, kept across lessons; Medium keeps the old
+seeds).
+
 **IELTS Speaking (2026-12-08).** The IELTS button under the lesson cards
 opens `#ieltsSelect`: 12 themes, then 6 bands (2.0-3.0 ... 7.0-8.0). Only
 Education 4.0-5.0 is written; every other band says Coming soon. An IELTS
 lesson is a TRACK (`js/track.js`), not the main 36 steps: its pages
-33, 34, 41 (Practice), 35-38, then Dice 8, Balloon Pop 15, Fruit Ninja 17,
-Jelly Dance 21, Zombie Dash 20, Word Shake 29, Word Race 39, Word Snake 40,
-Reef Rescue 42, Draw It! 43, Quiz Show 32. The step bar shows the track
+33, 34, 41 (Practice), 35-38, Dice 8, then the games in the main track's
+groups: Word Shake 29, Word Race 39, Word Snake 40; Fruit Ninja 17,
+Zombie Dash 20, Reef Rescue 42; Balloon Pop 15, Jelly Dance 21, Draw It!
+43, Quiz Show 32. The step bar shows the track
 numbered 1-18;
 `goToStage(n)` from a Back/Next (n one away from the current stage) is
 mapped to the track's neighbour, so games need no IELTS code; a step bar
@@ -803,16 +855,17 @@ npm test                                         # serial (workers: 1); serves o
 
 | Spec | Covers |
 |---|---|
-| `full-regression` | every stage with zero console errors; modulepreload list matches `js/`; Gallery → Practice questions → Balloon Pop order; Role-play (lines uncover, four cards print, A's card never shows B's facts, the cards fit their printed page in every lesson); Word search (drag or tap first and last letter, two letters find nothing, Show answers, New puzzle asks then changes the grid, all found, the printout is the board's grid, the answers copy banded); Bingo (clues one at a time, the answer hidden until shown, Check a card: stamps, a line of four, full house, no card 33; 32 cards on 8 pages, card 5 on paper = card 5 on the board) |
-| `layout-fit` | every game's play area clears the step bar and footer at 1280x720, 1366x768, 1536x730; the game footer stays slim; all 36 steps fit beside the corner buttons without scrolling; lesson pages 1-14 clip nothing at 1920x1080, 1600x900, 1366x768, 1280x720 |
+| `full-regression` | every stage with zero console errors; modulepreload list matches `js/`; Gallery → Practice questions → Word Shake; the whole track walked Next and Back to the Quiz Show's Finish; Role-play (lines uncover, four cards print, A's card never shows B's facts, the cards fit their printed page in every lesson); Word search (drag or tap first and last letter, two letters find nothing, Show answers, New puzzle asks then changes the grid, all found, the printout is the board's grid, the answers copy banded); Bingo (clues one at a time, the answer hidden until shown, Check a card: stamps, a line of four, full house, no card 33; 32 cards on 8 pages, card 5 on paper = card 5 on the board) |
+| `layout-fit` | every game's play area clears the step bar and footer at 1280x720, 1366x768, 1536x730; the game footer stays slim; the step bar (open group and menu buttons) fits beside the corner buttons; lesson pages 1-14 clip nothing at 1920x1080, 1600x900, 1366x768, 1280x720 |
 | `lessons` | every lesson through every stage; guided practice is one word per chip and accepts its `alts`; every lesson's role-play (six A/B lines, both cards filled), word search (ten different words, A-Z, 3-11 letters, they fit a grid) and bingo (20 different answers, no clue containing its answer) |
 | `question-banks` | 15+ questions per game per lesson, no repeats in a bank; the deck asks no repeats until a lesson's questions run out; no open question shows its answer in its label or hint |
-| `team-games`, `new-games` | real played turns through the result modal (incl. Balloon Pop's players, questions per player, Get ready / Go and the −3 bomb; Jelly Blaster's levels, Jelly Dance hits by key and by autoplay and its Expert moves, Whack's new creatures, the follow-up lines, Fruit Ninja's ice fruit slows everything; Rocket Road: every level won from the back headless (and the autopilot beats no input), hops / ramps / boxes / MEGA smashes / lane dodges / leapfrogs, a browser turn on the autopilot, lanes and hops by key, button and tap; Jelly Sledge: every level's stored solution reaches its star within the ink and outside no-draw zones, no level can be won without a line, drawing / no-draw / undo / miss / win / first-go bonus / level per lap); Pick a name opens from the top bar and closes by button and Escape; at 820x1180 the step bar scrolls with no circles overlapping and pages scroll; the worksheet's key is on its own page and the rules fit one; every game menu has its tagline |
+| `team-games`, `new-games` | real played turns through the result modal (incl. Balloon Pop's players, questions per player, Get ready / Go and the −3 bomb; Jelly Blaster's levels, Jelly Dance hits by key and by autoplay and its Expert moves, Whack's new creatures, the follow-up lines, Fruit Ninja's ice fruit slows everything; Rocket Road: every level won from the back headless (and the autopilot beats no input), hops / ramps / boxes / MEGA smashes / lane dodges / leapfrogs, a browser turn on the autopilot, lanes and hops by key, button and tap; Jelly Sledge: every level's stored solution reaches its star within the ink and outside no-draw zones, no level can be won without a line, drawing / no-draw / undo / miss / win / first-go bonus / level per lap); Pick a name opens from the top bar and closes by button and Escape; at 820x1180 the open group's circles scroll without overlapping, the menu buttons clear the corner buttons, and pages scroll; the worksheet's key is on its own page and the rules fit one; every game menu has its tagline |
 | `gallery` | the Gallery walk board (cards covered until uncovered, Show all / Hide all, reveal, step through, answers stay), fit at 1280x720, and its print: six full A4 posters, two answer sheets to a page |
 | `ielts-content` | every written IELTS band against IELTS_LESSON_TEMPLATE.md (counts, models, games, pictures, the shared exam) and its pages open |
 | `word-games` | Word Race: the machine lands on a lesson word, scoring by length, wrong letter / empty / unknown word, Allow, Next player, the scoreboard, the answer-sheet print; Word Snake: a wrong first letter refused, the snake grows by each word (a gap after New letter), a used word refused, time ends the turn and the next team carries on the same snake |
 | `ielts` | the IELTS menu, the 18-step track and its Back / Next, every page (vocabulary, Practice: reveal, Show, Show all, screens, prints; tips, parts), the pages fit 720p, the games' own questions, every printout |
 | `reef-draw` | Reef Rescue: pearls, build, upgrade, too few pearls, a wave played out by `debugReefSkip` (stopped + leaks = all, the score to the total), the next team's own reef, leaving gives back; waves grow. Draw It!: 3-2-1, the picture and clock, Pens down, each team's question, only right answers can win, +1 / +3, a new picture next round, leaving gives back; every picture kind valid and inside the board |
+| `menus-options` | the step bar's groups and menus (open, Escape, outside click, pick), each Next names the next step; Word search levels (easy small and across / down only, hard 14 and backwards, asks before changing a started puzzle, remembered); Questions: Lesson / Your own / None shared and remembered, Your own's one tap, None goes straight to the turn, Draw It! with None; Restart game back to the team screen with scores at 0; every game's start-screen picture, kind and Let's play; Let's play goes full screen with the corner buttons in one row; Draw It! with a tie; teams start with no colour, team 1 can take any, the rest get one at Start |
 | `rounds` | the rounds picker (shared, remembered), rounds x teams turns, the round box, End game in every game; the victory screen's winner and podium |
 | `music` | each game's loop starts with the play and stops with the turn, leaving and restart; the music button |
 | `quality` | lite mode off by default, forced on, auto-triggers, remembered / forgotten, level 2; `?fps` meter; Spin Wheel repaints after a resize |

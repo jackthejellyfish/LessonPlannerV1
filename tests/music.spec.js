@@ -34,7 +34,7 @@ async function answerQuestion(page) {
 async function startPop(page) {
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.locator('.step').nth(25).evaluate((el) => el.click());
   await page.click('#popNewGameBtn');
   await page.click('#popStartBtn');
   // One player: one question, then the balloons (no "Get ready!").
@@ -66,7 +66,7 @@ test('a turn plays its game\'s music; it stops when the turn ends and when the c
   await page.click('#popBeginTurnBtn');
   await answerQuestion(page);
   await expect.poll(async () => (await status(page)).playing).toBe('pop');
-  await page.locator('.step').nth(15).evaluate((el) => el.click());
+  await page.locator('.step').nth(26).evaluate((el) => el.click());
   expect((await status(page)).playing).toBe(null);
   expect(errors).toEqual([]);
 });
@@ -90,7 +90,7 @@ test('the music button turns it off mid-turn, back on, and is remembered', async
 
   await page.reload();
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.locator('.step').nth(25).evaluate((el) => el.click());
   await expect(page.locator('#musicBtn')).toHaveAttribute('aria-pressed', 'false');
   expect((await status(page)).enabled).toBe(false);
   expect(errors).toEqual([]);
@@ -123,12 +123,12 @@ test("a loop is rendered once a game and kept for the visit; every game's loop h
   }
   await page.reload();
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.locator('.step').nth(25).evaluate((el) => el.click());
   await page.click('#popNewGameBtn');
   await page.click('#popStartBtn');
   await expect.poll(async () => (await status(page)).loops).toEqual(['pop']);
   // A second game renders its own; the first is still there.
-  await page.locator('.step').nth(16).evaluate((el) => el.click());
+  await page.locator('.step').nth(19).evaluate((el) => el.click());
   await page.click('#fruitNewGameBtn');
   await page.click('#fruitStartBtn');
   await expect.poll(async () => (await status(page)).loops).toEqual(['pop', 'fruit']);

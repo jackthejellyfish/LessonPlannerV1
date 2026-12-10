@@ -117,23 +117,23 @@ async function beginTurn(page, prefix) {
 }
 
 const GAMES = [
-  { name: 'Balloon Pop',   step: 14,  prefix: 'pop' },
+  { name: 'Balloon Pop',   step: 25,  prefix: 'pop' },
   // Five players: the fullest sky (28 balloons at once).
-  { name: 'Balloon Pop x5', step: 14, prefix: 'pop', setup: (page) => page.click('#popPlayers [data-players="5"]') },
-  { name: 'Fruit Ninja',   step: 16, prefix: 'fruit' },
-  { name: 'Whack-a-Jelly', step: 17, prefix: 'whack' },
-  { name: 'Ninja Jump',    step: 18, prefix: 'jump' },
-  { name: 'Zombie Dash',   step: 19, prefix: 'zombie' },
-  { name: 'Jelly Dance',   step: 20, prefix: 'dance' },
-  { name: 'Rocket Road',   step: 21, prefix: 'road' },
-  { name: 'Jelly Sledge',  step: 22, prefix: 'sled' },
-  { name: 'Frog Feast x4', step: 23, prefix: 'frog', setup: (page) => page.click('#frogPlayers [data-players="4"]') },
-  { name: 'Cake Tower x4', step: 24, prefix: 'cake', setup: (page) => page.click('#cakePlayers [data-players="4"]') },
-  { name: 'Seal Sumo x4',  step: 25, prefix: 'seal', setup: (page) => page.click('#sealPlayers [data-players="4"]') },
-  { name: 'Busy Bees x4',  step: 27, prefix: 'bee', setup: (page) => page.click('#beePlayers [data-players="4"]') },
-  { name: 'Word Shake',    step: 28, prefix: 'shake' },
-  { name: 'Sushi Spell',   step: 29, prefix: 'sushi' },
-  { name: 'Deep Sea Spell', step: 30, prefix: 'deep' },
+  { name: 'Balloon Pop x5', step: 25, prefix: 'pop', setup: (page) => page.click('#popPlayers [data-players="5"]') },
+  { name: 'Fruit Ninja',   step: 19, prefix: 'fruit' },
+  { name: 'Whack-a-Jelly', step: 27, prefix: 'whack' },
+  { name: 'Ninja Jump',    step: 20, prefix: 'jump' },
+  { name: 'Zombie Dash',   step: 21, prefix: 'zombie' },
+  { name: 'Jelly Dance',   step: 28, prefix: 'dance' },
+  { name: 'Rocket Road',   step: 22, prefix: 'road' },
+  { name: 'Jelly Sledge',  step: 23, prefix: 'sled' },
+  { name: 'Frog Feast x4', step: 29, prefix: 'frog', setup: (page) => page.click('#frogPlayers [data-players="4"]') },
+  { name: 'Cake Tower x4', step: 30, prefix: 'cake', setup: (page) => page.click('#cakePlayers [data-players="4"]') },
+  { name: 'Seal Sumo x4',  step: 31, prefix: 'seal', setup: (page) => page.click('#sealPlayers [data-players="4"]') },
+  { name: 'Busy Bees x4',  step: 33, prefix: 'bee', setup: (page) => page.click('#beePlayers [data-players="4"]') },
+  { name: 'Word Shake',    step: 14, prefix: 'shake' },
+  { name: 'Sushi Spell',   step: 15, prefix: 'sushi' },
+  { name: 'Deep Sea Spell', step: 16, prefix: 'deep' },
 ];
 
 test.describe('at a 4K classroom-panel resolution', () => {

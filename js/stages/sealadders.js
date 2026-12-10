@@ -227,7 +227,7 @@ renderGameIntro('seaSetup', {
   tip: 'A wrong answer? The current holds you still: no roll this turn.'
 });
 const hint = document.querySelector('#seaSetup .gi-panel-hint');
-if(hint) hint.textContent = 'tap a character to change it';
+if(hint) hint.textContent = 'Tap a character to change it';
 
 function rowChar(i){ return charByColor(seaRowColors[i]); }
 

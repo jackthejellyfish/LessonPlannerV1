@@ -13,6 +13,7 @@ import { burstFromElement } from '../particles.js';
 import { startGameMusic, stopGameMusic } from '../music.js';
 import { escapeHtml, shuffle } from '../utils.js';
 import { PICTURES } from '../drawPictures.js';
+import { questionMode } from '../questionMode.js';
 
 /* =========================================================
    STAGE 43 — DRAW IT! (added 2026-12-08)
@@ -118,7 +119,7 @@ function toIdle(){
   el('Board').innerHTML = `<div class="draw-cover"><span class="draw-cover-q">?</span><p>What will you draw?</p></div>`;
   el('Side').innerHTML = `
     <p class="draw-side-title">Round ${state.drawRound + 1}</p>
-    <ol class="draw-how"><li>Whiteboards and pens ready!</li><li>Copy the picture: ${DRAW_S} seconds.</li><li>Answer a question.</li><li>Best picture wins.</li></ol>`;
+    <ol class="draw-how"><li>Whiteboards and pens ready!</li><li>Copy the picture: ${DRAW_S} seconds.</li>${questionMode() === 'none' ? '' : '<li>Answer a question.</li>'}<li>Best picture wins.</li></ol>`;
   el('BeginTurnBtn').disabled = false;
   el('TimeDisplay').textContent = String(DRAW_S);
   setTimerFill(el('TimerFill'), 1);
@@ -195,6 +196,8 @@ async function pensDown(my){
   el('Side').innerHTML = '<p class="draw-side-title">Pens down!</p><p class="draw-side-note">Hold up your boards.</p>';
   await wait(1400);
   if(my !== token) return;
+  // Questions off (js/questionMode.js): every team can win the picture.
+  if(questionMode() === 'none'){ state.drawRight = state.drawTeams.map(() => true); judge(my); return; }
   askQuestions(my);
 }
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -230,44 +233,72 @@ function renderSideQuestions(now){
     }).join('')}</ul>`;
 }
 
-// The teacher picks the best picture.
+// The teacher picks the best picture: one team, or several for a tie
+// (2026-12-10: "I should be able to give points to more than one team,
+// for example if it's a tie"). Tap each winner, then Give the points.
 function judge(my){
   setPhase('judge');
   renderScoreboard();
   const any = state.drawRight.some(Boolean);
   el('Side').innerHTML = `
     <p class="draw-side-title">Who drew it best?</p>
-    <p class="draw-side-note">${any ? 'Compare the boards with the picture. Tap the winner.' : 'Nobody answered right, so nobody wins this round.'}</p>
+    <p class="draw-side-note">${any ? 'Compare the boards with the picture. Tap the winner, or every team in a tie.' : 'Nobody answered right, so nobody wins this round.'}</p>
     <div class="draw-pick">${state.drawTeams.map((t, i) => `
-      <button class="draw-pick-btn" type="button" data-team="${i}" style="${teamColorVars(t.color)}" ${state.drawRight[i] ? '' : 'disabled'}>
+      <button class="draw-pick-btn" type="button" data-team="${i}" aria-pressed="false" style="${teamColorVars(t.color)}" ${state.drawRight[i] ? '' : 'disabled'}>
         <i></i><b>${escapeHtml(t.name)}</b><span>${state.drawRight[i] ? `+${WIN_PTS}` : 'Wrong answer'}</span>
       </button>`).join('')}</div>
-    <button class="btn btn-ghost draw-nobody" type="button" data-team="-1">${any ? 'No winner this round' : 'Next round'}</button>`;
+    ${any ? `<button class="btn btn-primary draw-award" id="drawAwardBtn" type="button" disabled>Pick the winner</button>` : ''}
+    <button class="btn btn-ghost draw-nobody" type="button">${any ? 'No winner this round' : 'Next round'}</button>`;
+  const chosen = () => Array.from(el('Side').querySelectorAll('.draw-pick-btn.chosen')).map(b => Number(b.dataset.team));
   el('Side').onclick = (e) => {
-    const b = e.target.closest('[data-team]');
-    if(!b || b.disabled || my !== token || state.drawPhase !== 'judge') return;
-    el('Side').onclick = null;
-    win(Number(b.dataset.team), b, my);
+    if(my !== token || state.drawPhase !== 'judge') return;
+    const pick = e.target.closest('.draw-pick-btn');
+    if(pick){
+      if(pick.disabled) return;
+      const on = !pick.classList.contains('chosen');
+      pick.classList.toggle('chosen', on);
+      pick.setAttribute('aria-pressed', String(on));
+      const n = chosen().length;
+      const award = el('AwardBtn');
+      award.disabled = n === 0;
+      award.textContent = n === 0 ? 'Pick the winner' : n === 1 ? `Give +${WIN_PTS} points` : `Give +${WIN_PTS} to ${n} teams`;
+      return;
+    }
+    if(e.target.closest('.draw-award')){
+      const winners = chosen();
+      if(!winners.length) return;
+      el('Side').onclick = null;
+      win(winners, my);
+      return;
+    }
+    if(e.target.closest('.draw-nobody')){
+      el('Side').onclick = null;
+      win([], my);
+    }
   };
 }
 
-async function win(i, btn, my){
+async function win(winners, my){
   setPhase('won');
-  if(i >= 0){
-    const t = state.drawTeams[i];
-    t.total += WIN_PTS;
-    btn.classList.add('chosen');
-    burstFromElement(btn, el('PlayArea'), t.color);
+  if(winners.length){
+    for(const i of winners){
+      const t = state.drawTeams[i];
+      t.total += WIN_PTS;
+      const btn = el('Side').querySelector(`.draw-pick-btn[data-team="${i}"]`);
+      if(btn) burstFromElement(btn, el('PlayArea'), t.color);
+    }
     sfxCorrect();
-    el('Board').insertAdjacentHTML('beforeend', `<div class="draw-winner" style="${teamColorVars(t.color)}"><span>Best picture</span><b>${escapeHtml(t.name)}</b><em>+${WIN_PTS}</em></div>`);
-    renderScoreboard(i);
+    const first = state.drawTeams[winners[0]];
+    const names = winners.map(i => escapeHtml(state.drawTeams[i].name)).join(' &amp; ');
+    el('Board').insertAdjacentHTML('beforeend', `<div class="draw-winner" style="${teamColorVars(first.color)}"><span>${winners.length > 1 ? 'A tie!' : 'Best picture'}</span><b>${names}</b><em>+${WIN_PTS}</em></div>`);
+    renderScoreboard(winners[0]);
     await wait(1500);
   }
   if(my !== token) return;
   snapshot = null;
   state.drawRound++;
   // The scores, with the winner's pill lit (no pill, with no winner).
-  await showTurnResultModal(`${P}NextTeamBtn`, { teams: state.drawTeams, currentTeamIndex: i >= 0 ? i : undefined });
+  await showTurnResultModal(`${P}NextTeamBtn`, { teams: state.drawTeams, currentTeamIndex: winners.length === 1 ? winners[0] : undefined });
   if(my !== token) return;
   if(state.drawRound >= roundsOf(P)){ endGame(); return; }
   toIdle();

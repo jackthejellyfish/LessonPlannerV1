@@ -101,9 +101,9 @@ renderGameIntro('whackSetup', {
   prefix: 'whack',
   title: 'Whack-a-Jelly',
   steps: [
-    'Each player in the team answers a question: one for each lane.',
-    'Then everyone plays together, one per lane. Tap the jellyfish before they hide again!',
-    'Bop as many as you can in 15 seconds. The teacher picks 1 to 5 lanes.'
+    'The teacher picks 1 to 5 players. Each player answers a question.',
+    'Then all the players play together, side by side. Tap the jellyfish before they hide again!',
+    'Bop as many as you can in 15 seconds.'
   ],
   scoring: [
     { swatch: '<span class="whack-legend-swatch jelly"></span>', label: 'Jellyfish', points: '+1' },
@@ -179,7 +179,7 @@ async function askWhackQuestions(){
   const count = lanes();
   for(let i = 0; i < count; i++){
     const { q, n } = nextWhackQuestion();
-    await askTeamQuestion(q, WHACK_QUESTIONS, n, { label: count > 1 ? `Lane ${i + 1} of ${count}` : '' });
+    await askTeamQuestion(q, WHACK_QUESTIONS, n, { label: count > 1 ? `Player ${i + 1} of ${count}` : '' });
   }
 }
 
@@ -192,8 +192,8 @@ function showWhackReady(on){
   if(on){
     const n = lanes();
     document.getElementById('whackReadySub').textContent = n > 1
-      ? `${n} players: one on each lane.`
-      : 'One player, one lane.';
+      ? `${n} players: one each, side by side.`
+      : 'One player.';
     document.getElementById('whackGoBtn').focus({ preventScroll: true });
   }
 }

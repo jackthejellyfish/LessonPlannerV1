@@ -318,7 +318,10 @@
   .round-pips i.done{ background:var(--primary); }
   .round-pips i.now{ background:var(--timer); transform:scale(1.35); }
   .round-box.over .round-pips i{ background:var(--primary); transform:none; }
-  .pop-sidebar-reset.pop-end-game{
+  .pop-sidebar-reset.pop-end-game,
+  .pop-sidebar-reset.pop-restart{
     text-decoration:none; color:var(--error); font-weight:700;
     border:1.5px solid currentColor; border-radius:999px; padding:3px 10px;
   }
+  .pop-sidebar-reset.pop-restart{ color:var(--primary); }
+  .pop-sidebar-reset.pop-restart:hover{ background:var(--primary); border-color:var(--primary); color:#fff; }

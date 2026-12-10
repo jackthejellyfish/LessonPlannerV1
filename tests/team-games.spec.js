@@ -15,7 +15,7 @@ test('Fruit Ninja: a swipe across the play area slices shapes and scores', async
 
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(16).evaluate((el) => el.click());
+  await page.locator('.step').nth(19).evaluate((el) => el.click());
   // The setup screen opens on a menu now (New game / How to play).
   await page.click('#fruitNewGameBtn');
   await page.click('#fruitStartBtn');

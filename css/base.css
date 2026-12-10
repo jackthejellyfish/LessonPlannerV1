@@ -190,18 +190,18 @@
   }
   .step.active .step-label{ color:var(--ink); font-weight:600; }
   /* 44-56px a step: smaller labels. */
-  .stepper.labels-small .step .step-label{ font-size:10px; }
+  .stepper.labels-small .sg-steps .step .step-label{ font-size:10px; }
   /* Under 44px a step: only the current step's label, floating under its
      circle over its (label-less) neighbours, and the one under the
      pointer while it's there. */
-  .stepper.labels-active .step .step-label{ visibility:hidden; font-size:11px; }
-  .stepper.labels-active .step.active .step-label,
-  .stepper.labels-active .step:hover .step-label{
+  .stepper.labels-active .sg-steps .step .step-label{ visibility:hidden; font-size:11px; }
+  .stepper.labels-active .sg-steps .step.active .step-label,
+  .stepper.labels-active .sg-steps .step:hover .step-label{
     visibility:visible; position:absolute; top:calc(clamp(28px, 4vh, 38px) + 4px); left:50%;
     transform:translateX(-50%); max-width:none; width:max-content; min-height:0;
     background:var(--surface); padding:0 4px; border-radius:6px; z-index:2;
   }
-  .stepper.labels-active:hover .step.active:not(:hover) .step-label{ visibility:hidden; }
+  .stepper.labels-active .sg-steps:hover .step.active:not(:hover) .step-label{ visibility:hidden; }
   .step-line{
     position:absolute; top:calc(clamp(28px, 4vh, 38px) / 2 - 1px); left:-50%; width:100%; height:2px;
     background:var(--line); z-index:0;
@@ -210,19 +210,66 @@
   .step.done .step-line, .step.active .step-line{ background:var(--primary); }
   /* Too narrow for every step (js/stepper.js fitStepLabels): fixed-size
      steps in a bar that scrolls sideways. */
-  .stepper.steps-scroll{
-    overflow-x:auto; overflow-y:hidden; justify-content:flex-start; scrollbar-width:thin;
-    /* The steps stop short of the corner buttons instead of scrolling
-       under them; the bar's white and its bottom line still run on
-       to the edge (the two shadows). */
-    padding-right:10px; margin-right:clamp(176px, 13vw, 196px);
-    box-shadow:220px 0 0 var(--surface), 220px 1px 0 var(--line);
+  .stepper.steps-scroll .sg-steps{ overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
+  .stepper.steps-scroll .sg-steps .step{ flex:0 0 calc(clamp(28px, 4vh, 38px) + 6px); }
+
+  /* ---- Groups (2026-12-10, js/stepper.js) ----
+     The open group: its name, then its numbered circles. Every other
+     group: one button that drops down its steps as a list. */
+  .stepper{ gap:clamp(6px,0.8vw,12px); }
+  .sg{ flex:none; display:flex; align-items:flex-start; position:relative; }
+  .sg-open{ flex:1 1 auto; min-width:0; gap:clamp(4px,0.6vw,10px); }
+  .sg-steps{ flex:1; min-width:0; display:flex; align-items:flex-start; }
+  .sg-tag, .sg-btn{
+    height:clamp(28px, 4vh, 38px); display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+    border-radius:99px; font-family:var(--font-display); font-weight:800; font-size:clamp(11px,1.5vh,13px);
   }
-  .stepper.steps-scroll .step{ flex:0 0 calc(clamp(28px, 4vh, 38px) + 6px); }
-  /* The three parts of a lesson (Teach / Class activities / Team games):
-     the first step of a part starts after a short break in the line. */
-  .step.group-start .step-line{ width:calc(100% - 14px); left:calc(-50% + 7px); }
-  .step[data-group="games"]:not(.active):not(.done) .circle{ border-color:color-mix(in srgb, var(--rule-b) 35%, var(--line)); }
+  .sg-tag{
+    padding:0 12px; color:var(--primary); letter-spacing:.04em; text-transform:uppercase;
+    background:color-mix(in srgb, var(--primary) 12%, var(--surface));
+  }
+  .sg-btn{
+    padding:0 10px 0 14px; cursor:pointer; color:var(--ink);
+    background:var(--surface); border:2px solid var(--line);
+    transition:border-color .15s ease, background-color .15s ease, transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .sg-btn:hover, .sg-btn:focus-visible, .sg.menu-open .sg-btn{ border-color:var(--primary); outline:none; }
+  .sg-btn:hover{ transform:translateY(-1px); }
+  .sg-count{
+    min-width:20px; padding:1px 7px; border-radius:99px; text-align:center;
+    background:var(--paper); color:var(--muted); font-size:.9em;
+  }
+  .sg-count.all-done{ background:var(--success); color:#fff; }
+  .sg-chev{ width:11px; height:8px; color:var(--muted); transition:transform .2s ease; }
+  .sg.menu-open .sg-chev{ transform:rotate(180deg); }
+
+  /* The drop-down: fixed, so the bar can't clip it (js/stepper.js
+     openMenu places it). Two columns from seven steps. */
+  .sg-menu{
+    display:none; position:fixed; z-index:60;
+    grid-template-columns:1fr; gap:2px; min-width:230px;
+    max-height:calc(100vh - 140px); overflow-y:auto;
+    padding:8px; border-radius:16px;
+    background:var(--surface); border:1px solid var(--line);
+    box-shadow:0 18px 44px rgba(0,0,0,.18);
+  }
+  .sg-menu:has(> .step:nth-child(7)){ grid-template-columns:1fr 1fr; }
+  /* Open, it's moved to <body> (over the corner buttons and the game). */
+  .sg-menu.open{ display:grid; z-index:80; animation:sg-drop .16s ease-out; }
+  @keyframes sg-drop{ from{ opacity:0; transform:translateY(-6px); } }
+  .sg-menu .step{
+    flex-direction:row; justify-content:flex-start; gap:10px; width:100%;
+    padding:7px 12px 7px 8px; border-radius:11px;
+  }
+  .sg-menu .step:hover, .sg-menu .step:focus-visible{ background:var(--paper); }
+  .sg-menu .step:hover .circle{ transform:none; box-shadow:none; }
+  .sg-menu .step-line{ display:none; }
+  .sg-menu .step .circle{ width:32px; height:32px; font-size:13px; }
+  .sg-menu .step .step-label{
+    min-height:0; text-align:left; white-space:nowrap;
+    font-family:var(--font-display); font-weight:700; font-size:clamp(14px,1.9vh,17px); color:var(--ink);
+  }
+  body.low-quality .sg-menu.open{ animation:none; }
 
   /* ---- Stage panels ----
      Each stage fills all remaining vertical space after the stepper.

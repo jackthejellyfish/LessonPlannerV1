@@ -81,7 +81,7 @@ test('stage 11 Balloon Pop starts a round without errors', async ({ page }) => {
 
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.locator('.step').nth(25).evaluate((el) => el.click());
   // The setup screen opens on a menu now (New game / How to play).
   await page.click('#popNewGameBtn');
   await page.click('#popStartBtn');
@@ -116,89 +116,34 @@ test('stage 10 shows the worksheet on one screen and reveals answers on tap', as
 test('the last stage has a Finish button that returns to the lesson picker', async ({ page }) => {
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
-  const steps = page.locator('.step');
-  // Zombie Dash leads on to Jelly Dance (2026-12-02), Jelly Dance to
-  // Rocket Road (was Jelly Moto) and Rocket Road to Jelly Sledge
-  // (2026-12-04); since 2026-12-06 Jelly Sledge leads on to Frog Feast,
-  // Cake Tower and the Quiz Show, which has the Finish; and since later
-  // that day Cake Tower leads on to Seal Sumo and Sea Ladders first,
-  // then Busy Bees (also 2026-12-06), then the Quiz Show.
-  await steps.nth(19).evaluate((el) => el.click());
-  await page.locator('#zombieNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage21')).not.toHaveClass(/hidden/);
-  await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage22')).not.toHaveClass(/hidden/);
-  await page.locator('#roadBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage21')).not.toHaveClass(/hidden/);
-  await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#roadNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage23')).not.toHaveClass(/hidden/);
-  await page.locator('#sledBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage22')).not.toHaveClass(/hidden/);
-  await page.locator('#roadNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#sledNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
-  await page.locator('#frogNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
-  await page.locator('#cakeBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage24')).not.toHaveClass(/hidden/);
-  await page.locator('#frogNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#cakeNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage26')).not.toHaveClass(/hidden/);
-  await page.locator('#sealBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage25')).not.toHaveClass(/hidden/);
-  await page.locator('#cakeNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#sealNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage27')).not.toHaveClass(/hidden/);
-  await page.locator('#seaBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage26')).not.toHaveClass(/hidden/);
-  await page.locator('#sealNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#seaNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage28')).not.toHaveClass(/hidden/);
-  await page.locator('#beeBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage27')).not.toHaveClass(/hidden/);
-  await page.locator('#seaNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#beeNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage29')).not.toHaveClass(/hidden/);
-  await page.locator('#shakeBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage28')).not.toHaveClass(/hidden/);
-  await page.locator('#beeNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#shakeNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage30')).not.toHaveClass(/hidden/);
-  await page.locator('#sushiBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage29')).not.toHaveClass(/hidden/);
-  await page.locator('#shakeNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#sushiNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage31')).not.toHaveClass(/hidden/);
-  await page.locator('#deepBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage30')).not.toHaveClass(/hidden/);
-  await page.locator('#sushiNextStageBtn').evaluate((el) => el.click());
-  // Deep Sea -> Word Race (39) -> Word Snake (40) -> Reef Rescue (42) -> Draw It! (43) -> Quiz Show (32), by the track.
-  await page.locator('#deepNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage39')).not.toHaveClass(/hidden/);
-  await page.locator('#wrBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage31')).not.toHaveClass(/hidden/);
-  await page.locator('#deepNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#wrNextBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage40')).not.toHaveClass(/hidden/);
-  await page.locator('#snakeBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage39')).not.toHaveClass(/hidden/);
-  await page.locator('#wrNextBtn').evaluate((el) => el.click());
-  await page.locator('#snakeNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage42')).not.toHaveClass(/hidden/);
-  await page.locator('#reefBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage40')).not.toHaveClass(/hidden/);
-  await page.locator('#snakeNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#reefNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage43')).not.toHaveClass(/hidden/);
-  await page.locator('#drawBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage42')).not.toHaveClass(/hidden/);
-  await page.locator('#reefNextStageBtn').evaluate((el) => el.click());
-  await page.locator('#drawNextStageBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage32')).not.toHaveClass(/hidden/);
-  await page.locator('#quizBackBtn').evaluate((el) => el.click());
-  await expect(page.locator('#stage43')).not.toHaveClass(/hidden/);
-  await page.locator('#drawNextStageBtn').evaluate((el) => el.click());
+  // Since 2026-12-10 the games come in groups after the lesson pages:
+  // word games, single-player games, then team games (Jelly Dance among
+  // them, after Whack!), ending on the Quiz Show, which has the Finish. Each Next goes one step on, each
+  // Back one step back.
+  const walk = [
+    [14, 'qsNextStageBtn', 'qsBackBtn'],
+    [29, 'shakeNextStageBtn', 'shakeBackBtn'], [30, 'sushiNextStageBtn', 'sushiBackBtn'], [31, 'deepNextStageBtn', 'deepBackBtn'],
+    [39, 'wrNextBtn', 'wrBackBtn'], [40, 'snakeNextStageBtn', 'snakeBackBtn'],
+    [17, 'fruitNextStageBtn', 'fruitBackBtn'], [19, 'jumpNextStageBtn', 'jumpBackBtn'], [20, 'zombieNextStageBtn', 'zombieBackBtn'],
+    [22, 'roadNextStageBtn', 'roadBackBtn'], [23, 'sledNextStageBtn', 'sledBackBtn'],
+    [42, 'reefNextStageBtn', 'reefBackBtn'],
+    [15, 'popNextBtn', 'popBackBtn'], [16, 'wheelNextBtn', 'wheelBackBtn'], [18, 'whackNextStageBtn', 'whackBackBtn'],
+    [21, 'danceNextStageBtn', 'danceBackBtn'],
+    [24, 'frogNextStageBtn', 'frogBackBtn'], [25, 'cakeNextStageBtn', 'cakeBackBtn'], [26, 'sealNextStageBtn', 'sealBackBtn'],
+    [27, 'seaNextStageBtn', 'seaBackBtn'], [28, 'beeNextStageBtn', 'beeBackBtn'], [43, 'drawNextStageBtn', 'drawBackBtn'],
+    [32, null, 'quizBackBtn']
+  ];
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
+  await expect(page.locator('#stage14')).not.toHaveClass(/hidden/);
+  for (let i = 0; i < walk.length - 1; i++) {
+    const [from, next] = walk[i];
+    const [to, , back] = walk[i + 1];
+    await page.locator(`#${next}`).evaluate((el) => el.click());
+    await expect(page.locator(`#stage${to}`), `${from} -> ${to}`).not.toHaveClass(/hidden/);
+    await page.locator(`#${back}`).evaluate((el) => el.click());
+    await expect(page.locator(`#stage${from}`), `${to} <- back`).not.toHaveClass(/hidden/);
+    await page.locator(`#${next}`).evaluate((el) => el.click());
+  }
   await page.locator('#quizFinishBtn').evaluate((el) => el.click());
   await expect(page.locator('#lessonSelect')).not.toHaveClass(/hidden/);
   await expect(page.locator('#wrap')).toHaveClass(/hidden/);
@@ -206,7 +151,7 @@ test('the last stage has a Finish button that returns to the lesson picker', asy
 
 // Practice questions moved to just after the Gallery walk, and Free
 // practice and Jelly Maze went (2026-12-05).
-test('the gallery leads to the practice questions, and they lead to Balloon Pop', async ({ page }) => {
+test('the gallery leads to the practice questions, and they lead to the word games', async ({ page }) => {
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
   await page.locator('.step').nth(12).evaluate((el) => el.click());
@@ -218,8 +163,8 @@ test('the gallery leads to the practice questions, and they lead to Balloon Pop'
   await expect(page.locator('#stage13')).toBeVisible();
   await page.click('#galleryNextBtn');
   await page.click('#qsNextStageBtn');
-  await expect(page.locator('#stage15')).toBeVisible();
-  await expect(page.locator('#popSetup')).toBeVisible();
+  await expect(page.locator('#stage29')).toBeVisible();
+  await expect(page.locator('#shakeSetup')).toBeVisible();
   // The guided practice leads straight on to the running dictation.
   await page.locator('.step').nth(3).evaluate((el) => el.click());
   await expect(page.locator('#guidedNextBtn')).toContainText('Running dictation');
@@ -382,7 +327,7 @@ test('speaking dice: a roll opens its question with help; the same number twice 
   await expect(page.locator('.dq.done')).toHaveAttribute('data-n', '4');
   // Leaving mid-roll stops it (no landing over the next stage).
   await page.click('#diceRollBtn');
-  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.locator('.step').nth(25).evaluate((el) => el.click());
   const rolling = await page.evaluate(async () => (await import('/js/stages/dice.js')).debugDice().rolling);
   expect(rolling).toBe(false);
 });

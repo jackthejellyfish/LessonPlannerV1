@@ -58,6 +58,14 @@ import { characterRows } from '../characterPicker.js';
    150ms. A press with no bubble near breaks the combo (mashing every
    arrow is not a strategy).
 
+   FAIR SCORING (2026-12-10: "students picked the hardest level and got
+   the most points despite missing a load of notes; they could just
+   spam. There should be punishment for missing notes"). A missed bubble
+   costs a point, and so does a press with no bubble on its arrow, so
+   mashing loses points and a hard song only pays if it is played well.
+   A player's points never go below 0 in a turn. Three new songs the
+   same day: hip-hop, swing and K-pop.
+
    PLAYERS (2026-12-06: "we need a player count selector, as multiple
    people can play this"). The teacher picks 1-4 players between turns,
    like Whack-a-Jelly's lanes. One player is the original game. With
@@ -111,6 +119,8 @@ const POINTS_PERFECT = 2;
 const POINTS_GOOD = 1;
 const COMBO_BONUS_EVERY = 10;
 const COMBO_BONUS = 3;
+const MISS_PENALTY = 1;        // a bubble that got away
+const WHIFF_PENALTY = 1;       // a press with no bubble on its arrow
 const FEVER_AT = 20;
 const LEAD_IN_S = 0.35;        // from Begin to the first beat of the count-in
 
@@ -195,6 +205,28 @@ const SONGS = [
     A: ['1 . 3 5 8 . 5 3', '6 . 8 6 5 3 . 5', '4 . 6 8 9 . 8 6', '5 7 5 3 2 . 3 5'],
     B: ['8 7 8 . 5 6 5 .', '6 5 6 . 3 4 3 .', '4 3 4 6 8 9 8 6', '7 . 5 . 2 . 1 .'],
     form: 'ABA'
+  },
+  // The three added 2026-12-10 ("a few new songs would be good too").
+  {
+    name: 'Octopus Hip-Hop', diff: 'easy', bpm: 88, root: 57, scale: MINOR, chords: [1, 6, 4, 5], style: 'hiphop', scroll: 1.75,
+    colors: ['#8338EC', '#140D2B', '#3A86FF'],
+    A: ['1 . 3 . 5 . 3 .', '6 . 5 . 3 . . .', '1 . 3 . 5 . 8 .', '7 . 5 . 4 . . .'],
+    B: ['8 . . . 7 . 5 .', '6 . . . 5 . 3 .', '4 . 5 . 6 . 5 .', '3 . 2 . 1 . . .'],
+    form: 'AB'
+  },
+  {
+    name: 'Seahorse Swing', diff: 'medium', bpm: 112, root: 60, scale: MAJOR, chords: [1, 6, 2, 5], style: 'swing', scroll: 1.5,
+    colors: ['#FFB703', '#3A1C5C', '#FB8500'],
+    A: ['5 . 3 . 5 . 6 .', '5 . 3 . 1 . . .', '2 . 4 . 6 . 4 5', '5 . 7 . 5 . . .'],
+    B: ['8 . 7 . 6 . 5 .', '6 . 5 . 4 . 3 .', '4 . 6 . 8 . 6 5', '5 . 2 . 1 . . .'],
+    form: 'ABA'
+  },
+  {
+    name: 'Starfish K-Pop', diff: 'hard', bpm: 128, root: 62, scale: MAJOR, chords: [6, 4, 1, 5], style: 'kpop', scroll: 1.3,
+    colors: ['#FF66C4', '#2D1B69', '#7DF9FF'],
+    A: ['3 5 6 . 5 3 2 .', '3 5 6 8 6 . 5 .', '1 3 5 . 3 5 6 .', '5 . 3 . 2 . 3 .'],
+    B: ['8 . 8 9 8 . 6 .', '6 . 6 8 6 . 5 .', '4 5 6 . 8 . 9 8', '6 . 5 . 3 . 1 .'],
+    form: 'ABA'
   }
 ];
 const DIFF_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' };
@@ -270,10 +302,16 @@ const STYLES = {
   salsa:  { kick: [0, 8], snare: [], clap: [], hat: [0, 2, 4, 6, 8, 10, 12, 14], open: [], block: [0, 3, 6, 10, 12], tom: [7, 14, 15], bass: 'r . . f . . o .', stabs: [2, 5, 9, 12], wave: 'square' },
   rock:   { kick: [0, 6, 8], snare: [4, 12], clap: [], hat: [0, 2, 4, 6, 8, 10, 12, 14], open: [14], bass: 'r r r r r r r r', stabs: [0, 8], stabWave: 'sawtooth', wave: 'sawtooth' },
   techno: { kick: [0, 4, 8, 12], snare: [], clap: [4, 12], hat: [0, 4, 8, 12], open: [2, 6, 10, 14], bass: '. r . r . r . r', stabs: [3, 11], wave: 'square' },
-  dnb:    { kick: [0, 10], snare: [4, 12], clap: [], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], open: [], bass: 'r . . . o . r .', stabs: [], wave: 'sawtooth' }
+  dnb:    { kick: [0, 10], snare: [4, 12], clap: [], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], open: [], bass: 'r . . . o . r .', stabs: [], wave: 'sawtooth' },
+  // 2026-12-10. Hip-hop: a laid-back beat with a late kick. Swing: a
+  // shuffled hat and a walking bass. K-pop: four on the floor, bright
+  // stabs and a bouncing bass.
+  hiphop: { kick: [0, 7, 10], snare: [4, 12], clap: [], hat: [0, 2, 4, 6, 8, 10, 12, 14], open: [], bass: 'r . . r . . f .', stabs: [0], wave: 'triangle' },
+  swing:  { kick: [0, 8], snare: [], clap: [4, 12], hat: [0, 3, 4, 7, 8, 11, 12, 15], open: [], bass: 'r . f . o . f .', stabs: [4, 12], wave: 'triangle' },
+  kpop:   { kick: [0, 4, 8, 12], snare: [], clap: [4, 12], hat: [2, 6, 10, 14], open: [14], bass: 'r o r o f . r .', stabs: [0, 3, 6, 10], wave: 'square' }
 };
 
-const STYLE_NAMES = { pop: 'Pop', funk: 'Funk', twist: 'Twist', disco: 'Disco', jam: 'Party', reggae: 'Reggae', salsa: 'Salsa', rock: 'Rock', techno: 'Techno', dnb: 'Drum & bass' };
+const STYLE_NAMES = { pop: 'Pop', funk: 'Funk', twist: 'Twist', disco: 'Disco', jam: 'Party', reggae: 'Reggae', salsa: 'Salsa', rock: 'Rock', techno: 'Techno', dnb: 'Drum & bass', hiphop: 'Hip-hop', swing: 'Swing', kpop: 'K-pop' };
 
 // Schedules every sixteenth whose time falls before `until` (audio time).
 function scheduleMusic(ctx, until){
@@ -378,9 +416,11 @@ renderGameIntro('danceSetup', {
     { swatch: '<span class="dance-legend-swatch perfect"></span>', label: 'Perfect timing', points: '+2' },
     { swatch: '<span class="dance-legend-swatch good"></span>', label: 'Good timing', points: '+1' },
     { swatch: '<span class="dance-legend-swatch combo"></span>', label: 'Every 10 in a row', points: '+3', tone: 'bonus' },
-    { swatch: '<span class="dance-legend-swatch fever"></span>', label: 'FEVER: 20 in a row', points: 'double points', tone: 'bonus' }
+    { swatch: '<span class="dance-legend-swatch fever"></span>', label: 'FEVER: 20 in a row', points: 'double points', tone: 'bonus' },
+    { swatch: '<span class="dance-legend-swatch miss"></span>', label: 'A bubble you miss', points: '−1', tone: 'bad' },
+    { swatch: '<span class="dance-legend-swatch whiff"></span>', label: 'Pressing with no bubble there', points: '−1', tone: 'bad' }
   ],
-  tip: 'Listen to the beat! Pressing an arrow when there is no bubble on it breaks your combo, so don’t just press everything.'
+  tip: 'Listen to the beat! Pressing everything loses points: only press when a bubble lands on its arrow.'
 });
 
 // A dancer for each team, in place of a colour (js/characterPicker.js).
@@ -686,7 +726,7 @@ function songTime(now = performance.now()){
 function newDancer(plan){
   return {
     chart: plan.chart.map(n => ({ ...n })),
-    score: 0, combo: 0, best: 0, perfect: 0, good: 0, missed: 0,
+    score: 0, combo: 0, best: 0, perfect: 0, good: 0, missed: 0, whiffs: 0,
     fever: false,
     padFlash: [-9, -9, -9, -9], padPress: [-9, -9, -9, -9], padWhiff: [-9, -9, -9, -9],
     move: { lane: -1, at: -9, name: '' }, missAt: -9, spinAt: -9, flip: false,
@@ -695,7 +735,9 @@ function newDancer(plan){
   };
 }
 
+// A player's points never go below 0 in a turn.
 function addScore(p, n){
+  n = Math.max(-p.score, n);
   p.score += n;
   round.score += n;
   state.danceScore = round.score;
@@ -717,9 +759,12 @@ function hitLane(pi, lane){
     if(n.t - t > WINDOW_S) break;
   }
   if(!best || bestD > WINDOW_S){
-    // Nothing there: a whiff breaks the combo (no points lost).
+    // Nothing there: a whiff breaks the combo and costs a point.
     p.padWhiff[lane] = t;
+    p.whiffs++;
     if(p.combo > 0){ p.combo = 0; p.fever = false; }
+    addScore(p, -WHIFF_PENALTY);
+    p.judge = { text: 'NO BUBBLE −1', color: '#FF8A8A', at: t };
     return;
   }
   best.judged = true;
@@ -754,7 +799,8 @@ function missNote(p, t, n){
   p.combo = 0;
   p.fever = false;
   p.missAt = t;
-  p.judge = { text: 'MISS', color: '#FF8A8A', at: t };
+  addScore(p, -MISS_PENALTY);
+  p.judge = { text: 'MISS −1', color: '#FF8A8A', at: t };
   sfxMiss();
 }
 function judgeMisses(t){
@@ -1456,7 +1502,7 @@ export function debugDanceInternals(){
     song: state.danceSong, songs: SONGS.length, active: state.danceRoundActive,
     notes: round ? round.plan.chart.length : 0, songTime: round ? songTime() : 0,
     score: round ? round.score : 0, combo: p ? p.combo : 0, best: p ? p.best : 0,
-    perfect: p ? p.perfect : 0, good: p ? p.good : 0, missed: p ? p.missed : 0,
+    perfect: p ? p.perfect : 0, good: p ? p.good : 0, missed: p ? p.missed : 0, whiffs: p ? p.whiffs : 0,
     next: p ? (p.chart.find(n => !n.judged) || null) : null,
     move: p && p.move ? p.move.name : '',
     players: round && round.players ? round.players.map(x => ({ score: x.score, combo: x.combo, missed: x.missed, perfect: x.perfect })) : [],

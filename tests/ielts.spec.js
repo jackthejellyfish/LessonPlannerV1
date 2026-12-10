@@ -59,8 +59,10 @@ test('IELTS lesson: its own 18-step track, Back and Next through the pages and g
   const errors = watchErrors(page);
   await openEducation(page);
   const labels = await page.locator('.step .step-label').allTextContents();
-  expect(labels).toEqual(['Aims', 'Vocabulary', 'Practice', 'Speaking tips', 'Part 1', 'Part 2', 'Part 3', 'Dice', 'Balloon Pop', 'Fruit Ninja', 'Jelly Dance', 'Zombie Dash', 'Word Shake', 'Word Race', 'Word Snake', 'Reef Rescue', 'Draw It!', 'Quiz Show']);
+  expect(labels).toEqual(['Aims', 'Vocabulary', 'Practice', 'Speaking tips', 'Part 1', 'Part 2', 'Part 3', 'Dice', 'Word Shake', 'Word Race', 'Word Snake', 'Fruit Ninja', 'Zombie Dash', 'Reef Rescue', 'Balloon Pop', 'Jelly Dance', 'Draw It!', 'Quiz Show']);
   await expect(page).toHaveTitle(/IELTS Speaking: Education/);
+  // The step bar's groups (2026-12-10): the lesson, word, single-player and team games.
+  expect(await page.locator('#stepper .sg').evaluateAll((g) => g.map((x) => x.dataset.group))).toEqual(['lesson', 'word', 'solo', 'team']);
 
   // Next, page by page, into the games; each Next names the next step.
   const order = ['stage33', 'stage34', 'stage41', 'stage35', 'stage36', 'stage37', 'stage38', 'stage8'];
@@ -71,40 +73,48 @@ test('IELTS lesson: its own 18-step track, Back and Next through the pages and g
   }
   expect(await visibleStage(page)).toBe('stage8');
   // The games' own Back and Next follow the track (Dice -> Part 3 and
-  // Dice -> Balloon Pop, not stages 7 and 9).
-  await expect(page.locator('#diceNextBtn')).toHaveText('Next: Balloon Pop →');
+  // Dice -> Word Shake, not stages 7 and 9).
+  await expect(page.locator('#diceNextBtn')).toHaveText('Next: Word Shake →');
   await page.click('#diceBackBtn');
   expect(await visibleStage(page)).toBe('stage38');
   await page.locator('#stage38 .footer-actions .btn-primary').click();
   await page.click('#diceNextBtn');
-  expect(await visibleStage(page)).toBe('stage15');
+  expect(await visibleStage(page)).toBe('stage29');
 
-  // Jelly Dance (21) comes before Zombie Dash (20) in this track.
-  await page.locator('.step').nth(10).evaluate((el) => el.click());
-  expect(await visibleStage(page)).toBe('stage21');
-  await expect(page.locator('#danceNextStageBtn')).toHaveText('Next: Zombie Dash →');
-  await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
-  expect(await visibleStage(page)).toBe('stage20');
-
-  // Word Shake -> Word Race -> Word Snake -> Reef Rescue -> Draw It! -> Quiz Show.
-  await page.locator('.step').nth(12).evaluate((el) => el.click());
+  // Word Shake -> Word Race -> Word Snake -> Fruit Ninja.
   await expect(page.locator('#shakeNextStageBtn')).toHaveText('Next: Word Race →');
   await page.locator('#shakeNextStageBtn').evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage39');
   await expect(page.locator('#wrNextBtn')).toHaveText('Next: Word Snake →');
   await page.locator('#wrBackBtn').evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage29');
-  await page.locator('.step').nth(14).evaluate((el) => el.click());
+  await page.locator('.step').nth(10).evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage40');
-  await expect(page.locator('#snakeNextStageBtn')).toHaveText('Next: Reef Rescue →');
+  await expect(page.locator('#snakeNextStageBtn')).toHaveText('Next: Fruit Ninja →');
   await page.locator('#snakeNextStageBtn').evaluate((el) => el.click());
+  expect(await visibleStage(page)).toBe('stage17');
+
+  // Fruit Ninja -> Zombie Dash -> Reef Rescue (single-player).
+  await page.locator('#fruitNextStageBtn').evaluate((el) => el.click());
+  expect(await visibleStage(page)).toBe('stage20');
+  await expect(page.locator('#zombieNextStageBtn')).toHaveText('Next: Reef Rescue →');
+
+  // Reef Rescue -> Balloon Pop -> Jelly Dance -> Draw It! -> Quiz Show
+  // (Jelly Dance is a team game since 2026-12-10).
+  await page.locator('.step').nth(13).evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage42');
-  await expect(page.locator('#reefNextStageBtn')).toHaveText('Next: Draw It! →');
+  await expect(page.locator('#reefNextStageBtn')).toHaveText('Next: Balloon Pop →');
   await page.locator('#reefNextStageBtn').evaluate((el) => el.click());
+  expect(await visibleStage(page)).toBe('stage15');
+  await expect(page.locator('#popNextBtn')).toHaveText('Next: Jelly Dance →');
+  await page.locator('#popNextBtn').evaluate((el) => el.click());
+  expect(await visibleStage(page)).toBe('stage21');
+  await expect(page.locator('#danceNextStageBtn')).toHaveText('Next: Draw It! →');
+  await page.locator('#danceNextStageBtn').evaluate((el) => el.click());
   expect(await visibleStage(page)).toBe('stage43');
   await expect(page.locator('#drawNextStageBtn')).toHaveText('Next: Quiz Show →');
   await page.locator('#drawBackBtn').evaluate((el) => el.click());
-  expect(await visibleStage(page)).toBe('stage42');
+  expect(await visibleStage(page)).toBe('stage21');
 
   // The last step finishes back at the topic's bands.
   await page.locator('.step').nth(17).evaluate((el) => el.click());
@@ -118,7 +128,7 @@ test('IELTS lesson: its own 18-step track, Back and Next through the pages and g
   await page.click('[data-back="lessons"]');
   await page.locator('.lesson-card').first().click();
   await expect(page.locator('.step')).toHaveCount(36);
-  await expect(page.locator('#diceNextBtn')).not.toHaveText(/Balloon Pop/);
+  await expect(page.locator('#diceNextBtn')).not.toHaveText(/Word Shake/);
   expect(errors).toEqual([]);
 });
 

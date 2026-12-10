@@ -59,6 +59,7 @@
     <link rel="modulepreload" href="js/fullscreenLayout.js" />
     <link rel="modulepreload" href="js/gameIntro.js" />
     <link rel="modulepreload" href="js/gameRounds.js" />
+    <link rel="modulepreload" href="js/questionMode.js" />
     <link rel="modulepreload" href="js/music.js" />
     <link rel="modulepreload" href="js/synth.js" />
     <link rel="modulepreload" href="js/games.js" />
@@ -179,6 +180,7 @@
     <link rel="stylesheet" href="css/reef.css" />
     <link rel="stylesheet" href="css/drawit.css" />
     <link rel="stylesheet" href="css/class-timer.css" />
+    <link rel="stylesheet" href="css/practice-look.css" />
     <link rel="stylesheet" href="css/print.css" />
   </head>
   <body>
@@ -577,7 +579,11 @@
               <svg class="fd-lines" id="findLines" aria-hidden="true"></svg>
             </div>
             <div class="fd-side">
-              <p class="act-eyebrow">How to play</p>
+              <div class="fd-level" id="findLevel" role="group" aria-label="Level">
+                <button class="fd-level-btn" type="button" data-level="easy" aria-pressed="false">Easy</button>
+                <button class="fd-level-btn active" type="button" data-level="medium" aria-pressed="true">Medium</button>
+                <button class="fd-level-btn" type="button" data-level="hard" aria-pressed="false">Hard</button>
+              </div>
               <p class="fd-how">Find the words! They go <b>across</b>, <b>down</b> and <b>diagonally</b>. Drag across a word, or tap its first and last letter.</p>
               <div class="fd-progress">
                 <span id="findCount"></span>
@@ -776,18 +782,11 @@
                 <span id="popTurnBanner"></span>
                 <div class="pop-sidebar-actions">
                   <button
-                    class="pop-sidebar-reset"
-                    id="popResetScoresBtn"
-                    type="button"
-                  >
-                    Reset scores
-                  </button>
-                  <button
-                    class="pop-sidebar-reset"
+                    class="pop-sidebar-reset pop-restart"
                     id="popChangeTeamsBtn"
                     type="button"
                   >
-                    Change teams
+                    Restart game
                   </button>
                 </div>
               </div>
@@ -877,18 +876,11 @@
                 <span id="wheelTurnBanner"></span>
                 <div class="pop-sidebar-actions">
                   <button
-                    class="pop-sidebar-reset"
-                    id="wheelResetScoresBtn"
-                    type="button"
-                  >
-                    Reset scores
-                  </button>
-                  <button
-                    class="pop-sidebar-reset"
+                    class="pop-sidebar-reset pop-restart"
                     id="wheelChangeTeamsBtn"
                     type="button"
                   >
-                    Change teams
+                    Restart game
                   </button>
                 </div>
               </div>
@@ -957,18 +949,11 @@
                 <span id="fruitTurnBanner"></span>
                 <div class="pop-sidebar-actions">
                   <button
-                    class="pop-sidebar-reset"
-                    id="fruitResetScoresBtn"
-                    type="button"
-                  >
-                    Reset scores
-                  </button>
-                  <button
-                    class="pop-sidebar-reset"
+                    class="pop-sidebar-reset pop-restart"
                     id="fruitChangeTeamsBtn"
                     type="button"
                   >
-                    Change teams
+                    Restart game
                   </button>
                 </div>
               </div>
@@ -1040,11 +1025,8 @@
               <div class="pop-turn-box">
                 <span id="whackTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="whackResetScoresBtn" type="button">
-                    Reset scores
-                  </button>
-                  <button class="pop-sidebar-reset" id="whackChangeTeamsBtn" type="button">
-                    Change teams
+                  <button class="pop-sidebar-reset pop-restart" id="whackChangeTeamsBtn" type="button">
+                    Restart game
                   </button>
                 </div>
               </div>
@@ -1070,9 +1052,9 @@
               <div id="whackPlayArea" class="whack-play-area idle">
                 <canvas id="whackCanvas" class="whack-canvas"></canvas>
                 <p class="game-hint whack-hint hidden" id="whackHint">Tap the jellyfish! Not the spiky pufferfish!</p>
-                <!-- The teacher's lane picker, shown between turns only. -->
-                <div class="game-picker" id="whackLanes" role="group" aria-label="How many lanes">
-                  <span class="game-picker-label">Lanes</span>
+                <!-- The teacher's player picker (one lane of jellyfish each), shown between turns only. -->
+                <div class="game-picker" id="whackLanes" role="group" aria-label="How many players">
+                  <span class="game-picker-label">Players</span>
                   <button type="button" data-lanes="1">1</button>
                   <button type="button" data-lanes="2">2</button>
                   <button type="button" data-lanes="3">3</button>
@@ -1121,8 +1103,7 @@
               <div class="pop-turn-box">
                 <span id="jumpTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="jumpResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="jumpChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="jumpChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1199,8 +1180,7 @@
               <div class="pop-turn-box">
                 <span id="zombieTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="zombieResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="zombieChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="zombieChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1260,8 +1240,7 @@
               <div class="pop-turn-box">
                 <span id="danceTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="danceResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="danceChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="danceChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1340,8 +1319,7 @@
               <div class="pop-turn-box">
                 <span id="roadTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="roadResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="roadChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="roadChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1410,8 +1388,7 @@
               <div class="pop-turn-box">
                 <span id="sledTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="sledResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="sledChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="sledChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1480,8 +1457,7 @@
               <div class="pop-turn-box">
                 <span id="frogTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="frogResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="frogChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="frogChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1549,8 +1525,7 @@
               <div class="pop-turn-box">
                 <span id="cakeTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="cakeResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="cakeChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="cakeChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1619,8 +1594,7 @@
               <div class="pop-turn-box">
                 <span id="sealTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="sealResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="sealChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="sealChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1690,8 +1664,7 @@
               <div class="pop-turn-box">
                 <span id="seaTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="seaResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="seaChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="seaChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1754,8 +1727,7 @@
               <div class="pop-turn-box">
                 <span id="beeTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="beeResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="beeChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="beeChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1825,8 +1797,7 @@
               <div class="pop-turn-box">
                 <span id="shakeTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="shakeResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="shakeChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="shakeChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1905,8 +1876,7 @@
               <div class="pop-turn-box">
                 <span id="sushiTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="sushiResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="sushiChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="sushiChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -1971,8 +1941,7 @@
               <div class="pop-turn-box">
                 <span id="deepTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="deepResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="deepChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="deepChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -2037,8 +2006,7 @@
               <div class="pop-turn-box">
                 <span id="quizTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="quizResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="quizChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="quizChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -2100,19 +2068,11 @@
           <!-- Before the game: the name, Play, and How to play (the
                other games' intro look, css/game-intro.css). -->
           <div class="game-intro wr-intro" id="wrIntro" data-view="menu">
+            <!-- The picture, kind and name come from js/gameIntro.js gameHeroHtml() (js/stages/wordrace.js). -->
             <section class="gi-view gi-menu">
-              <h2 class="gi-game-title">Word Race</h2>
-              <p class="gi-tagline">Spin a word. Write a word for every letter. Long words win!</p>
-              <div class="wr-intro-demo" aria-hidden="true">
-                <span style="--c:#E8453C">S</span><b>special</b>
-                <span style="--c:#F28C28">N</span><b>noodle</b>
-                <span style="--c:#E5A50A">A</span><b>apple</b>
-                <span style="--c:#2FA866">K</span><b>kite</b>
-                <span style="--c:#3A86FF">E</span><b>elephant</b>
-              </div>
               <div class="gi-menu-actions">
                 <button class="gi-menu-btn gi-menu-btn-primary" id="wrPlayBtn" type="button">
-                  <span class="gi-menu-btn-label">Play</span>
+                  <span class="gi-menu-btn-label">Let’s play!</span>
                   <span class="gi-menu-btn-sub">Spin the word machine</span>
                 </button>
                 <button class="gi-menu-btn" id="wrHowToBtn" type="button">
@@ -2181,8 +2141,7 @@
               <div class="pop-turn-box">
                 <span id="snakeTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="snakeResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="snakeChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="snakeChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -2265,8 +2224,7 @@
               <div class="pop-turn-box">
                 <span id="reefTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="reefResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="reefChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="reefChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>
@@ -2336,8 +2294,7 @@
               <div class="pop-turn-box">
                 <span id="drawTurnBanner"></span>
                 <div class="pop-sidebar-actions">
-                  <button class="pop-sidebar-reset" id="drawResetScoresBtn" type="button">Reset scores</button>
-                  <button class="pop-sidebar-reset" id="drawChangeTeamsBtn" type="button">Change teams</button>
+                  <button class="pop-sidebar-reset pop-restart" id="drawChangeTeamsBtn" type="button">Restart game</button>
                 </div>
               </div>
             </div>

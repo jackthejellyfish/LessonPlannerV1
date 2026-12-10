@@ -22,7 +22,7 @@ test('Word Race: the machine lands on a lesson word, words score by length, the 
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(31).evaluate((el) => el.click());
+  await page.locator('.step').nth(17).evaluate((el) => el.click());
   await expect(page.locator('#stage39')).toBeVisible();
   // The intro first: How to play (two slides), then Play spins at once.
   await expect(page.locator('#wrIntro')).toBeVisible();
@@ -109,7 +109,7 @@ test('Word Snake: each word starts with the last letter, the snake grows, the tu
   const errors = watchErrors(page);
   await page.goto('/index.html');
   await page.locator('.lesson-card').nth(0).click();
-  await page.locator('.step').nth(32).evaluate((el) => el.click());
+  await page.locator('.step').nth(18).evaluate((el) => el.click());
   await expect(page.locator('#stage40')).toBeVisible();
   await page.click('#snakeNewGameBtn');
   await page.click('#snakeStartBtn');

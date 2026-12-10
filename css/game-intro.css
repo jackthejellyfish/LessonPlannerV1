@@ -202,132 +202,215 @@
 
 
 /* =========================================================
-   TEAMS AND ROUNDS (reworked 2026-12-06: "game start / round selection
-   page needs a rework")
-   Two panels side by side: the team cards on the left (two to a row,
-   with an "Add team" tile in the next free spot) and, on the right, the
-   rounds, a live "teams x rounds = turns" sum and a big Start button.
-   Fits six teams at 1280x720 without scrolling.
+   TEAMS, QUESTIONS AND ROUNDS (reworked again 2026-12-10: "game start
+   screens ... look so convoluted now"). One card, one row per choice:
+   the name on the left, the choices on the right, and Back / Start game
+   along the bottom. No numbered badges and no sums: one line says how
+   many turns the game will be.
 ========================================================= */
 .game-intro[data-view="teams"] .gi-teams{ justify-content:flex-start; padding-top:clamp(4px,1.5vh,20px); }
-.gi-teams-head{ display:flex; flex-direction:column; align-items:center; margin-bottom:clamp(10px,2.2vh,26px); }
+.gi-teams-head{ display:flex; flex-direction:column; align-items:center; margin-bottom:clamp(10px,2vh,24px); }
 .gi-eyebrow{
   font-family:var(--font-display); font-weight:800; letter-spacing:.08em; text-transform:uppercase;
-  font-size:clamp(12px,1.7vh,16px); color:var(--primary);
-  background:color-mix(in srgb, var(--primary) 12%, var(--surface));
-  padding:4px 14px; border-radius:999px; margin-bottom:clamp(4px,1vh,10px);
+  font-size:clamp(12px,1.7vh,16px); color:var(--muted); margin-bottom:clamp(2px,.6vh,6px);
 }
 .gi-teams-head .gi-slide-title{ margin:0; font-size:clamp(26px,5vh,46px); }
 
-.gi-setup{
-  width:100%; max-width:1240px;
-  display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(280px, 1fr);
-  gap:clamp(14px,2vw,28px); align-items:start;
-}
-.gi-setup-panel{
+.gi-form{
+  width:100%; max-width:min(1360px, 100%);
   background:var(--surface); border:2px solid var(--line); border-radius:22px;
-  padding:clamp(14px,2.2vh,24px) clamp(14px,1.6vw,24px);
   box-shadow:0 10px 30px rgba(0,0,0,0.06);
+  padding:0 clamp(16px,2vw,32px);
 }
-.gi-panel-label{
-  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
-  margin:0 0 clamp(10px,1.8vh,18px);
+.gi-row{
+  display:grid; grid-template-columns:clamp(150px,14vw,230px) minmax(0, 1fr);
+  gap:clamp(12px,1.6vw,24px); align-items:start;
+  padding:clamp(12px,2.2vh,24px) 0;
+}
+.gi-row + .gi-row{ border-top:2px solid var(--paper); }
+.gi-row-label{
+  margin:0; padding-top:clamp(6px,1vh,12px);
+  display:flex; flex-direction:column; gap:4px;
   font-family:var(--font-display); font-weight:800; font-size:clamp(17px,2.6vh,24px); color:var(--ink);
 }
-.gi-panel-num{
-  width:clamp(26px,3.6vh,34px); height:clamp(26px,3.6vh,34px); border-radius:50%;
-  display:inline-flex; align-items:center; justify-content:center;
-  background:var(--primary); color:#fff; font-size:clamp(14px,2vh,18px);
-}
-.gi-panel-hint{ font-family:var(--font-body); font-weight:600; font-size:clamp(12px,1.6vh,14px); color:var(--muted); }
+.gi-panel-hint{ font-family:var(--font-body); font-weight:600; font-size:clamp(12px,1.5vh,14px); color:var(--muted); line-height:1.25; }
+.gi-row-body{ min-width:0; }
 
 /* The team cards: the rows renderTeamSetupRows builds become grid cells
    (display:contents on their container), with the Add tile after them. */
 .gi-team-grid{
-  display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.6vh,16px);
+  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:clamp(8px,1.4vh,14px);
 }
 .game-intro .gi-team-grid .pop-team-inputs{ display:contents; }
 .game-intro .gi-team-grid .pop-team-row{
-  min-width:0; padding:clamp(8px,1.4vh,14px) clamp(10px,1vw,14px);
-  gap:clamp(8px,0.9vw,12px);
+  min-width:0; padding:clamp(6px,1.1vh,12px) clamp(8px,0.9vw,12px);
+  gap:clamp(8px,0.8vw,10px);
 }
 .game-intro .gi-team-grid .pop-team-row input{
-  min-width:0; font-size:clamp(15px,2.3vh,20px); padding:clamp(8px,1.2vh,12px) 12px;
+  min-width:0; font-size:clamp(15px,2.2vh,20px); padding:clamp(7px,1vh,10px) 10px;
 }
 .gi-add-team{
   display:flex; align-items:center; justify-content:center; gap:10px;
-  min-height:clamp(58px,8.6vh,84px);
+  min-height:clamp(52px,7.6vh,76px);
   border:2.5px dashed var(--line); border-radius:18px; background:transparent;
-  font-family:var(--font-display); font-weight:800; font-size:clamp(16px,2.4vh,21px); color:var(--muted);
-  cursor:pointer; transition:border-color .15s ease, color .15s ease, background-color .15s ease, transform .2s cubic-bezier(.34,1.56,.64,1);
+  font-family:var(--font-display); font-weight:800; font-size:clamp(15px,2.2vh,20px); color:var(--muted);
+  cursor:pointer; transition:border-color .15s ease, color .15s ease, background-color .15s ease;
 }
 .gi-add-team:hover, .gi-add-team:focus-visible{
   border-color:var(--primary); color:var(--primary); outline:none;
-  background:color-mix(in srgb, var(--primary) 6%, transparent); transform:translateY(-2px);
+  background:color-mix(in srgb, var(--primary) 6%, transparent);
 }
 .gi-add-plus{
-  width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
-  background:var(--paper); font-size:22px; line-height:1;
+  width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  background:var(--paper); font-size:20px; line-height:1;
 }
 /* Six teams is the most: the tile goes once the last one is added. */
 .gi-add-team:disabled{ display:none; }
 
-/* Rounds: the chips in a block of four a row. */
-.gi-setup-side{ display:flex; flex-direction:column; align-items:stretch; }
+/* Rounds and Questions: one row of chips each. */
 .gi-rounds{ display:block; margin:0; }
-.gi-setup-side .gi-rounds-label, .gi-setup-side .gi-rounds-note{ display:none; }
-.gi-rounds-choices{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
-.gi-round-btn{
-  height:clamp(40px,6vh,54px); padding:0 6px;
+.gi-rounds-label, .gi-rounds-note{ display:none; }
+.gi-rounds-choices{ display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:8px; max-width:640px; }
+.gi-round-btn, .gi-qmode-btn{
+  height:clamp(40px,5.8vh,52px); padding:0 6px;
   border-radius:14px; border:2px solid var(--line); background:var(--surface);
-  font-family:var(--font-display); font-weight:800; font-size:clamp(17px,2.7vh,24px);
+  font-family:var(--font-display); font-weight:800; font-size:clamp(16px,2.5vh,22px);
   color:var(--muted); cursor:pointer;
-  transition:border-color .15s ease, background-color .15s ease, color .15s ease, transform .2s cubic-bezier(.34,1.56,.64,1);
+  transition:border-color .15s ease, background-color .15s ease, color .15s ease;
 }
-.gi-round-btn:hover, .gi-round-btn:focus-visible{ border-color:var(--primary); color:var(--ink); outline:none; transform:translateY(-2px); }
-.gi-round-btn.active{
-  background:var(--primary); border-color:var(--primary); color:#fff;
-  box-shadow:0 6px 16px color-mix(in srgb, var(--primary) 40%, transparent); transform:scale(1.06);
-}
-.gi-rounds-label{ font-family:var(--font-display); font-weight:800; }
-.gi-rounds-note{ font-size:13px; font-weight:600; color:var(--muted); }
+.gi-qmode-btn{ font-size:clamp(14px,2.1vh,19px); }
+.gi-round-btn:hover, .gi-round-btn:focus-visible,
+.gi-qmode-btn:hover, .gi-qmode-btn:focus-visible{ border-color:var(--primary); color:var(--ink); outline:none; }
+.gi-round-btn.active, .gi-qmode-btn.active{ background:var(--primary); border-color:var(--primary); color:#fff; }
 
-/* "2 teams x 4 rounds = 8 turns", then the turn order as team dots. */
 .gi-summary{
-  margin:clamp(12px,2vh,20px) 0;
-  padding:clamp(10px,1.6vh,16px) 12px; border-radius:16px;
-  background:var(--paper); text-align:center;
+  margin:clamp(8px,1.4vh,14px) 0 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  font-size:clamp(13px,1.9vh,17px); font-weight:600; color:var(--muted);
 }
-.gi-sum-maths{ display:flex; align-items:flex-end; justify-content:center; gap:clamp(6px,0.8vw,12px); }
-.gi-sum-n{
-  display:flex; flex-direction:column; align-items:center; line-height:1;
-  font-size:clamp(11px,1.5vh,13px); font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;
-}
-.gi-sum-n b{ font-family:var(--font-display); font-size:clamp(24px,4vh,38px); color:var(--ink); margin-bottom:2px; letter-spacing:0; }
-.gi-sum-total b{ color:var(--primary); }
-.gi-sum-op{ font-family:var(--font-display); font-weight:800; font-size:clamp(18px,2.8vh,26px); color:var(--muted); padding-bottom:clamp(10px,1.7vh,16px); }
-.gi-sum-order{
-  margin:clamp(6px,1.2vh,12px) 0 0; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
-  font-size:clamp(13px,1.8vh,16px); font-weight:600; color:var(--muted);
-}
+.gi-summary b{ color:var(--ink); }
 .gi-sum-dots{ display:inline-flex; gap:4px; }
 .gi-sum-dots i{ width:14px; height:14px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,0.18); }
 
-.game-intro .gi-setup-side .gi-start{
-  width:100%; font-size:clamp(18px,3vh,26px); padding:clamp(12px,2.2vh,20px) 16px;
+/* Questions: Lesson / Your own / None (js/questionMode.js), with a line
+   saying what the choice does. */
+.gi-qmode-choices{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; max-width:480px; }
+.gi-qmode-note{ display:block; margin-top:clamp(6px,1vh,10px); font-size:clamp(13px,1.8vh,16px); font-weight:600; color:var(--muted); line-height:1.3; }
+
+.gi-form-foot{
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  border-top:2px solid var(--paper); padding:clamp(12px,2vh,20px) 0;
+}
+.game-intro .gi-start{
+  min-width:min(320px, 50%); font-size:clamp(18px,3vh,26px); padding:clamp(10px,1.9vh,18px) 28px;
   border-radius:16px; box-shadow:0 8px 22px color-mix(in srgb, var(--primary) 35%, transparent);
 }
-.game-intro .gi-setup-side .gi-start span{ font-size:.7em; margin-left:6px; vertical-align:middle; }
+.game-intro .gi-start span{ font-size:.7em; margin-left:6px; vertical-align:middle; }
 .gi-back-link{
-  align-self:center; margin-top:clamp(8px,1.6vh,16px);
   background:none; border:none; cursor:pointer;
   font-family:var(--font-body); font-weight:600;
-  font-size:clamp(13px,1.9vh,17px); color:var(--muted);
+  font-size:clamp(14px,2vh,18px); color:var(--muted);
   padding:8px 14px; border-radius:10px;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 .gi-back-link:hover{ color:var(--ink); background:var(--paper); }
 
 @media (max-width: 900px){
-  .gi-setup{ grid-template-columns:1fr; }
+  .gi-row{ grid-template-columns:1fr; }
+  .gi-team-grid{ grid-template-columns:1fr 1fr; }
 }
+
+/* =========================================================
+   THE START SCREEN (2026-12-10: "game start needs to show what the
+   game is ... to get the students excited"). A picture of the game
+   being played in a tilted frame that floats, the kind of game, the
+   name, the line under it and Let's play!, washed in the game's own
+   colour (--accent, js/gameIntro.js GAME_INFO). Only transform and
+   opacity move, and nothing does in lite mode. (Simplified and put back
+   the same day: "you had really nice game cards before".)
+========================================================= */
+.gi-menu{
+  background:
+    radial-gradient(60% 70% at 28% 50%, color-mix(in srgb, var(--accent, var(--primary)) 16%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 85% 20%, color-mix(in srgb, var(--accent, var(--primary)) 9%, transparent), transparent 70%);
+  border-radius:var(--radius);
+}
+.gi-hero{
+  width:100%; max-width:1400px; margin:0 auto;
+  display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items:center; gap:clamp(24px,4.5vw,72px);
+  padding:clamp(8px,2vh,24px) clamp(12px,2.5vw,40px);
+}
+.gi-hero-art{ position:relative; margin:0; justify-self:end; width:100%; max-width:min(100%, calc(62vh * 16 / 9)); }
+.gi-hero-blob{
+  position:absolute; inset:-9% -7%; border-radius:44% 56% 52% 48% / 52% 44% 56% 48%;
+  background:color-mix(in srgb, var(--accent, var(--primary)) 22%, transparent);
+  transform:rotate(-6deg);
+}
+.gi-hero-frame{
+  position:relative; aspect-ratio:16 / 9; overflow:hidden;
+  border-radius:clamp(14px,2vh,24px); border:clamp(5px,0.8vh,9px) solid #fff;
+  box-shadow:0 22px 50px rgba(20,20,40,.22), 0 0 0 2px color-mix(in srgb, var(--accent, var(--primary)) 45%, transparent);
+  transform:rotate(-2.2deg); background:#e9ecef;
+  animation:gi-float 5s ease-in-out infinite;
+}
+.gi-hero-frame img{ display:block; width:100%; height:100%; object-fit:cover; animation:gi-pan 12s ease-in-out infinite alternate; transform-origin:60% 50%; }
+/* A shine passes over the picture now and then. */
+.gi-hero-frame::after{
+  content:''; position:absolute; top:0; bottom:0; left:0; width:35%;
+  background:linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+  transform:translateX(-120%) skewX(-12deg); animation:gi-shine 5.5s ease-in-out 1.2s infinite;
+}
+@keyframes gi-float{ 0%,100%{ transform:rotate(-2.2deg) translateY(0); } 50%{ transform:rotate(-1.2deg) translateY(-8px); } }
+@keyframes gi-pan{ from{ transform:scale(1); } to{ transform:scale(1.09); } }
+@keyframes gi-shine{ 0%{ transform:translateX(-120%) skewX(-12deg); } 30%,100%{ transform:translateX(320%) skewX(-12deg); } }
+
+.gi-hero-copy{ display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
+.gi-kicker{
+  display:inline-flex; align-items:center; gap:8px; margin-bottom:clamp(8px,1.6vh,16px);
+  padding:6px 14px; border-radius:99px; background:var(--accent, var(--primary)); color:#fff;
+  font-family:var(--font-display); font-weight:800; font-size:clamp(12px,1.7vh,15px); letter-spacing:.06em; text-transform:uppercase;
+}
+.gi-kicker::before{ content:''; width:8px; height:8px; border-radius:50%; background:#fff; opacity:.85; }
+.gi-hero .gi-game-title{
+  text-align:left; margin:0 0 clamp(8px,1.6vh,16px);
+  font-size:clamp(40px,9vh,96px); line-height:1; letter-spacing:-.01em;
+}
+.gi-hero .gi-tagline{
+  text-align:left; margin:0 0 clamp(18px,3.4vh,40px); max-width:30ch;
+  font-size:clamp(17px,2.8vh,28px); color:var(--ink); opacity:.78;
+}
+.gi-hero .gi-menu-actions{ justify-content:flex-start; gap:clamp(10px,1.4vw,18px); }
+.gi-hero .gi-menu-btn{ flex:1 1 200px; max-width:300px; padding:clamp(14px,2.6vh,30px) clamp(16px,1.8vw,28px); }
+.gi-hero .gi-menu-btn-primary{
+  background:var(--accent, var(--primary)); border-color:var(--accent, var(--primary));
+  box-shadow:0 12px 28px color-mix(in srgb, var(--accent, var(--primary)) 40%, transparent);
+}
+.gi-hero .gi-menu-btn-primary:hover{ background:color-mix(in srgb, var(--accent, var(--primary)) 86%, #000); border-color:transparent; }
+.gi-hero .gi-menu-btn:not(.gi-menu-btn-primary):hover{ border-color:var(--accent, var(--primary)); }
+
+/* Coming in: the picture swings in, the words rise, one after another. */
+.game-intro[data-view="menu"] .gi-hero-art{ animation:gi-in-art .6s cubic-bezier(.34,1.4,.64,1) both; }
+.game-intro[data-view="menu"] .gi-hero-copy > *{ animation:gi-in-up .5s ease-out both; }
+.game-intro[data-view="menu"] .gi-hero-copy > :nth-child(2){ animation-delay:.08s; }
+.game-intro[data-view="menu"] .gi-hero-copy > :nth-child(3){ animation-delay:.16s; }
+.game-intro[data-view="menu"] .gi-hero-copy > :nth-child(4){ animation-delay:.24s; }
+@keyframes gi-in-art{ from{ opacity:0; transform:scale(.92) rotate(3deg); } }
+@keyframes gi-in-up{ from{ opacity:0; transform:translateY(14px); } }
+
+body.low-quality .gi-hero-frame, body.low-quality .gi-hero-frame img, body.low-quality .gi-hero-frame::after,
+body.low-quality .game-intro .gi-hero-art, body.low-quality .game-intro .gi-hero-copy > *{ animation:none; }
+body.low-quality .gi-hero-frame::after{ display:none; }
+@media (prefers-reduced-motion: reduce){
+  .gi-hero-frame, .gi-hero-frame img, .gi-hero-frame::after, .game-intro .gi-hero-art, .game-intro .gi-hero-copy > *{ animation:none; }
+}
+/* A narrow screen: the picture over the words. */
+@media (max-width:900px){
+  .gi-hero{ grid-template-columns:1fr; justify-items:center; text-align:center; }
+  .gi-hero-art{ justify-self:center; max-width:min(560px, 92vw); }
+  .gi-hero-copy{ align-items:center; }
+  .gi-hero .gi-game-title, .gi-hero .gi-tagline{ text-align:center; }
+  .gi-hero .gi-menu-actions{ justify-content:center; }
+}
+/* The page heading's underline: under the start of the name, in the game's colour. */
+.gi-hero .gi-game-title::after{ margin-left:0; margin-right:auto; background:var(--accent, var(--primary)); }
+@media (max-width:900px){ .gi-hero .gi-game-title::after{ margin-left:auto; } }

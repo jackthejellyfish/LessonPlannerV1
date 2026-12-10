@@ -402,3 +402,9 @@
 .prt-print{ flex:none; display:inline-flex; align-items:center; gap:8px; padding:10px 18px; }
 .prt-print.done{ background:var(--success, #2F9E44); border-color:var(--success, #2F9E44); }
 .printables-toggle svg{ display:block; }
+
+/* "Your own question" (js/questionMode.js): a title and Right / Wrong. */
+.modal-own-question{ text-align:center; }
+.own-q-label{ margin:0 0 6px; font-weight:800; color:var(--muted); font-size:clamp(14px,2vh,18px); text-transform:uppercase; letter-spacing:.05em; }
+.own-q-title{ margin:0; font-family:var(--font-display); font-weight:800; font-size:clamp(30px,6vh,56px); color:var(--ink); line-height:1.1; }
+.own-q-sub{ margin:clamp(6px,1.2vh,12px) 0 clamp(18px,3.4vh,34px); font-weight:600; color:var(--muted); font-size:clamp(16px,2.4vh,22px); }

@@ -20,6 +20,7 @@ import { pictureFor } from './questionPictures.js';
 import { shuffle, showQuestionModal, escapeHtml } from './utils.js';
 import { markAsked, homeBank } from './questionDeck.js';
 import { getCurrentLesson } from './lessons.js';
+import { questionMode, askOwnQuestion } from './questionMode.js';
 
 const norm = (t) => String(t).toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;:"]/g, '').replace(/\s+/g, ' ').trim();
 // The answer without a teacher's note in brackets: "Pizza is better
@@ -329,7 +330,12 @@ export function followupFor(q){
 // for "Lane 2 of 4": one question per student before the team plays).
 // A question borrowed from another game's bank (js/questionDeck.js) takes
 // its wrong options from that bank, where the answers look like its own.
+// The teacher can swap the lesson's questions for their own, or for
+// none (js/questionMode.js): then nothing is asked from the bank.
 export function askTeamQuestion(q, bank, turnIndex, { label = '' } = {}){
+  const m = questionMode();
+  if(m === 'none') return Promise.resolve(true);
+  if(m === 'own') return askOwnQuestion(label);
   markAsked(q);
   const choices = turnIndex % 2 === 1 ? buildChoices(q, homeBank(q) || bank) : null;
   const parts = promptParts(q);

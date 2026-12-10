@@ -18,13 +18,13 @@ const LOG = process.env.SOAK_LOG;
 const log = (line) => { console.log(line); if(LOG) fs.appendFileSync(LOG, line + '\n'); };
 
 const GAMES = [
-  { step: 14, prefix: 'pop' }, { step: 15, prefix: 'wheel' },
-  { step: 16, prefix: 'fruit' },
-  { step: 17, prefix: 'whack' },
-  { step: 18, prefix: 'jump' }, { step: 19, prefix: 'zombie' }, { step: 20, prefix: 'dance' },
-  { step: 21, prefix: 'road' }, { step: 22, prefix: 'sled' },
-  { step: 23, prefix: 'frog' }, { step: 24, prefix: 'cake' }, { step: 25, prefix: 'seal' }, { step: 27, prefix: 'bee' },
-  { step: 28, prefix: 'shake' }, { step: 29, prefix: 'sushi' }, { step: 30, prefix: 'deep' }
+  { step: 25, prefix: 'pop' }, { step: 26, prefix: 'wheel' },
+  { step: 19, prefix: 'fruit' },
+  { step: 27, prefix: 'whack' },
+  { step: 20, prefix: 'jump' }, { step: 21, prefix: 'zombie' }, { step: 28, prefix: 'dance' },
+  { step: 22, prefix: 'road' }, { step: 23, prefix: 'sled' },
+  { step: 29, prefix: 'frog' }, { step: 30, prefix: 'cake' }, { step: 31, prefix: 'seal' }, { step: 33, prefix: 'bee' },
+  { step: 14, prefix: 'shake' }, { step: 15, prefix: 'sushi' }, { step: 16, prefix: 'deep' }
 ];
 const TURNS = Number(process.env.SOAK_TURNS || 3);
 

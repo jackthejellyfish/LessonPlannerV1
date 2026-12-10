@@ -1,7 +1,7 @@
 import { escapeHtml } from './utils.js';
 import { sfxFanfare, beep } from './audio.js';
 import { confirmDialog } from './confirmDialog.js';
-import { renderResultStandings, teamColorVars, renderTeamScoreboard, scoreboardOf } from './teamColorPicker.js';
+import { renderResultStandings, teamColorVars, renderTeamScoreboard, scoreboardOf, fillTeamColors } from './teamColorPicker.js';
 import { showGameIntroMenu } from './gameIntro.js';
 import { burstFromElement } from './particles.js';
 import { setTimerFill } from './hud.js';
@@ -49,10 +49,13 @@ import { showVictory } from './victory.js';
    only the DOM work is shared. */
 
 // The team rows on a game's setup screen, as fresh team objects.
+// A team that picked no colour gets one now (js/teamColorPicker.js).
 export function readTeamsFromSetup(prefix, rowColors){
-  return Array.from(document.querySelectorAll(`#${prefix}TeamInputs input`)).map((input, i) => ({
+  const inputs = Array.from(document.querySelectorAll(`#${prefix}TeamInputs input`));
+  const colors = fillTeamColors(inputs.map((_, i) => rowColors[i] || null));
+  return inputs.map((input, i) => ({
     name: input.value.trim() || 'Team',
-    color: rowColors[i],
+    color: colors[i],
     total: 0
   }));
 }
@@ -279,16 +282,17 @@ export function wireTeamManagementButtons({ prefix, getTeams, renderScoreboard, 
     });
   }
 
-  document.getElementById(`${prefix}ResetScoresBtn`).addEventListener('click', async () => {
-    if(!await confirmDialog('Reset all team scores to 0?', { confirmLabel: 'Reset', danger: true })) return;
-    getTeams().forEach(t => { t.total = 0; lastShownTotal.delete(t); });
-    renderScoreboard();
-  });
-
+  // Restart game (2026-12-10, "the menu needs simplifying: a button that
+  // is just restart game, so teams and rounds can be selected"): it took
+  // the place of Reset scores and Change teams. It ends the game and
+  // opens the team screen straight away (the teams as they were, the
+  // rounds picker); Start game begins again from 0.
   document.getElementById(`${prefix}ChangeTeamsBtn`).addEventListener('click', async () => {
-    if(!await confirmDialog('Go back and change teams? This will end the current game.', { confirmLabel: 'Change teams', danger: true })) return;
+    if(!await confirmDialog('Restart the game? You can change the teams and rounds, and every score starts again at 0.', { confirmLabel: 'Restart game', danger: true })) return;
     cancelRound();
+    getTeams().forEach(t => lastShownTotal.delete(t));
     document.getElementById(`${prefix}PlayAgainBtn`).click();
+    document.getElementById(`${prefix}NewGameBtn`)?.click();
   });
 
   document.getElementById(`${prefix}PlayAgainBtn`).addEventListener('click', () => {

@@ -118,15 +118,13 @@ function handleMcAnswer(btn, q){
     el.disabled = true;
     if(el.dataset.opt === q.correct){
       el.classList.add('correct');
-      el.textContent = '✓ ' + el.textContent;
     } else if(el === btn){
       el.classList.add('incorrect');
-      el.textContent = '✗ ' + el.textContent;
     }
   });
 
   const feedback = document.getElementById('mcFeedback');
-  feedback.textContent = isCorrect ? '✓ Correct!' : `✗ Not quite — the answer is '${q.correct}'.`;
+  feedback.textContent = isCorrect ? 'Correct!' : `Not quite — the answer is '${q.correct}'.`;
   feedback.style.color = isCorrect ? 'var(--success)' : 'var(--error)';
   bumpMcScore();
 
@@ -143,12 +141,11 @@ function handleMcTimeout(){
     el.disabled = true;
     if(el.dataset.opt === q.correct){
       el.classList.add('correct');
-      el.textContent = '✓ ' + el.textContent;
     }
   });
 
   const feedback = document.getElementById('mcFeedback');
-  feedback.textContent = `⏰ Time's up! The answer was '${q.correct}'.`;
+  feedback.textContent = `Time's up! The answer was '${q.correct}'.`;
   feedback.style.color = 'var(--error)';
   sfxTimeUp();
 

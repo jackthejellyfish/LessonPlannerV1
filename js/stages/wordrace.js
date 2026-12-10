@@ -28,6 +28,19 @@
 ========================================================= */
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
+import { gameHeroHtml, heroAccent } from '../gameIntro.js';
+
+// The start screen's picture and name, as every game's (js/gameIntro.js).
+{
+  const menu = document.querySelector('#wrIntro .gi-menu');
+  const actions = menu.querySelector('.gi-menu-actions');
+  const hero = document.createElement('div');
+  hero.className = 'gi-hero';
+  hero.innerHTML = gameHeroHtml('wr', 'Word Race');
+  hero.querySelector('.gi-hero-copy').appendChild(actions);
+  menu.style.setProperty('--accent', heroAccent('wr'));
+  menu.appendChild(hero);
+}
 import { escapeHtml } from '../utils.js';
 import { beep, sfxRisingChime, ensureAudio } from '../audio.js';
 import { WORDSEARCH_WORDS } from '../content/wordsearch.js';

@@ -7,13 +7,24 @@ import { seededRandom, shuffle } from './utils.js';
    board and the printed copies on the desks match (and match again
    after a refresh). No DOM here.
 
-   Words read forwards only, in four directions: across, down, and
-   diagonally down or up to the right (backwards words are too hard for
-   young classes). A grid where a word turns up twice by chance (the
-   filler letters spelling it again) is thrown away and built again.
+   Three levels (2026-12-10, "easy shouldn't have diagonal words or
+   backwards words and should be smaller"):
+     easy    a 10 x 10 grid (bigger only if a word needs it), across and
+             down only
+     medium  12 x 12, across, down and diagonally, forwards only (the
+             only level before)
+     hard    14 x 14, all eight directions, backwards too
+   A grid where a word turns up twice by chance (the filler letters
+   spelling it again) is thrown away and built again.
 ========================================================= */
 export const GRID_SIZE = 12;
 const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+const BACK = [[-1, 0], [0, -1], [-1, -1], [-1, 1]];
+export const LEVELS = {
+  easy: { size: 10, dirs: DIRS.slice(0, 2), plan: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1] },
+  medium: { size: GRID_SIZE, dirs: DIRS, plan: [0, 0, 0, 1, 1, 1, 2, 2, 3, 3] },
+  hard: { size: 14, dirs: [...DIRS, ...BACK], plan: [0, 1, 2, 3, 4, 5, 6, 7, 2, 6] }
+};
 const FILL = 'ABCDEFGHIKLMNOPRSTUWY'; // the common letters: Q, X, Z... make filler stand out
 
 // Every place `word` can be read in `grid` (rows of letters), in all
@@ -35,7 +46,10 @@ export function findAll(grid, word){
   return hits;
 }
 
-export function buildWordsearch(words, seedText, size = GRID_SIZE){
+export function buildWordsearch(words, seedText, level = 'medium'){
+  const L = LEVELS[level] || LEVELS.medium;
+  const dirs = L.dirs;
+  const size = Math.max(L.size, ...words.map(w => w.length));
   const order = words.map((_, i) => i).sort((a, b) => words[b].length - words[a].length);
   for(let attempt = 0; attempt < 60; attempt++){
     const rand = seededRandom(`${seedText}#${attempt}`);
@@ -43,12 +57,12 @@ export function buildWordsearch(words, seedText, size = GRID_SIZE){
     const placed = [];
     // A planned mix of directions (three across, three down, two each
     // diagonal, repeating): picking any free spot put most words across.
-    const plan = shuffle([0, 0, 0, 1, 1, 1, 2, 2, 3, 3], rand);
+    const plan = shuffle(L.plan.slice(), rand);
     let ok = true;
     for(const [n, wi] of order.entries()){
       const word = words[wi];
-      const spots = spotsFor(grid, word, [DIRS[plan[n % plan.length]]]);
-      if(!spots.length) spots.push(...spotsFor(grid, word, DIRS));
+      const spots = spotsFor(grid, word, [dirs[plan[n % plan.length] % dirs.length]]);
+      if(!spots.length) spots.push(...spotsFor(grid, word, dirs));
       if(!spots.length){ ok = false; break; }
       const s = spots[Math.floor(rand() * spots.length)];
       for(let k = 0; k < word.length; k++) grid[s.y + s.dy * k][s.x + s.dx * k] = word[k];
@@ -58,7 +72,7 @@ export function buildWordsearch(words, seedText, size = GRID_SIZE){
     for(const row of grid) for(let x = 0; x < size; x++) if(!row[x]) row[x] = FILL[Math.floor(rand() * FILL.length)];
     const rows = grid.map(r => r.join(''));
     if(words.some(w => findAll(rows, w).length !== 1)) continue;
-    return { size, rows, placed };
+    return { size, rows, placed, level: L === LEVELS[level] ? level : 'medium' };
   }
   throw new Error(`Word search: couldn't fit ${words.join(', ')}`);
 }

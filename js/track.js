@@ -3,12 +3,12 @@
    (2026-12-08, the IELTS section)
 
    Every stage is one <section id="stageN"> in index.html, and every
-   Back / Next button calls goToStage(N ± 1). A normal lesson walks
-   stages 1-31, then Word Race (39), Word Snake (40), Reef Rescue (42)
-   and Draw It! (43), then Quiz Show (32): 36 steps. An IELTS lesson
-   walks its own list: its seven pages (33-38, and Practice, 41, after
-   Vocabulary), then eleven of the games, in an order that isn't their
-   stage numbers (Jelly Dance, 21, comes before Zombie Dash, 20). So:
+   Back / Next button calls goToStage(N ± 1). A normal lesson walks 36
+   steps in four groups (2026-12-10): the lesson pages 1-14, the word
+   games, the single-player games, then the team games, ending on Quiz
+   Show (32). An IELTS lesson walks its own 18: its seven pages (33-38,
+   and Practice, 41, after Vocabulary) and Dice, then eleven of the
+   games in the same groups. Neither is in stage-number order. So:
    - the step bar shows the track's stages, numbered 1, 2, 3... in
      track order (js/stepper.js);
    - goToStage(N) from a Back / Next button (N is one away from the
@@ -27,28 +27,48 @@ export const STAGE_LABELS = ["Aim", "Learn", "Controlled", "Guided", "Dictation"
 // it in both tracks, so nothing after them needed renumbering.
 export const WORD_RACE = 39, WORD_SNAKE = 40, REEF_RESCUE = 42, DRAW_IT = 43;
 const LABEL_OF = { ...Object.fromEntries(STAGE_LABELS.map((l, i) => [i + 1, l])), [WORD_RACE]: 'Word Race', [WORD_SNAKE]: 'Word Snake', [REEF_RESCUE]: 'Reef Rescue', [DRAW_IT]: 'Draw It!' };
-const labelsOf = (stages) => stages.map(n => LABEL_OF[n]);
 
-// A track: its stages in order, their labels, and which part of the
-// lesson each is in (teach / class / games: the step bar tints them).
-const MAIN_STAGES = [...STAGE_LABELS.slice(0, 31).map((_, i) => i + 1), WORD_RACE, WORD_SNAKE, REEF_RESCUE, DRAW_IT, 32];
-const MAIN = {
-  id: 'main',
-  stages: MAIN_STAGES,
-  labels: labelsOf(MAIN_STAGES),
-  groupOf: (i) => (i >= 14 ? 'games' : i >= 4 ? 'class' : 'teach')
-};
+// A track is a list of GROUPS (2026-12-10, "so many games now that the
+// main bar is a bit crowded: sub menus for the lesson materials, the
+// single-player games, the team games and the word games"). The step bar
+// shows the group you're in as numbered circles and every other group
+// as a menu (js/stepper.js); a group's stages sit together in the track,
+// so Next walks through a group before the next one. Quiz Show holds
+// the Finish button, so it's always last.
+//   Single-player: one student at the board plays the turn.
+//   Team games: several play at once (Balloon Pop's players, Whack!'s
+//   players, Jelly Dance's 1-4 players: moved here 2026-12-10), or the
+//   whole team (the wheel, the board game, Draw It!, the quiz).
+export const GROUP_LABELS = { lesson: 'Lesson', word: 'Word games', solo: 'Single-player', team: 'Team games' };
+function makeTrack(id, groups, labelOf = (n) => LABEL_OF[n]){
+  const stages = groups.flatMap(g => g.stages);
+  const groupIds = groups.flatMap(g => g.stages.map(() => g.id));
+  return {
+    id, stages, groups,
+    labels: stages.map(labelOf),
+    groupOf: (i) => groupIds[i]
+  };
+}
+
+const MAIN = makeTrack('main', [
+  { id: 'lesson', stages: STAGE_LABELS.slice(0, 14).map((_, i) => i + 1) },
+  { id: 'word', stages: [29, 30, 31, WORD_RACE, WORD_SNAKE] },
+  { id: 'solo', stages: [17, 19, 20, 22, 23, REEF_RESCUE] },
+  { id: 'team', stages: [15, 16, 18, 21, 24, 25, 26, 27, 28, DRAW_IT, 32] }
+]);
 
 // The IELTS pages are stages 33-38, and Practice questions (41, added
-// later, after Vocabulary): js/stages/ielts.js.
+// later, after Vocabulary): js/stages/ielts.js. Dice is a class activity,
+// so it ends the lesson group.
 export const IELTS_PRACTICE = 41;
 export const IELTS_PAGES = [33, 34, IELTS_PRACTICE, 35, 36, 37, 38];
-const IELTS = {
-  id: 'ielts',
-  stages: [...IELTS_PAGES, 8, 15, 17, 21, 20, 29, WORD_RACE, WORD_SNAKE, REEF_RESCUE, DRAW_IT, 32],
-  labels: ['Aims', 'Vocabulary', 'Practice', 'Speaking tips', 'Part 1', 'Part 2', 'Part 3', ...labelsOf([8, 15, 17, 21, 20, 29, WORD_RACE, WORD_SNAKE, REEF_RESCUE, DRAW_IT, 32])],
-  groupOf: (i) => (i >= 7 ? 'games' : i >= 4 ? 'class' : 'teach')
-};
+const IELTS_PAGE_LABELS = { 33: 'Aims', 34: 'Vocabulary', [IELTS_PRACTICE]: 'Practice', 35: 'Speaking tips', 36: 'Part 1', 37: 'Part 2', 38: 'Part 3' };
+const IELTS = makeTrack('ielts', [
+  { id: 'lesson', stages: [...IELTS_PAGES, 8] },
+  { id: 'word', stages: [29, WORD_RACE, WORD_SNAKE] },
+  { id: 'solo', stages: [17, 20, REEF_RESCUE] },
+  { id: 'team', stages: [15, 21, DRAW_IT, 32] }
+], (n) => IELTS_PAGE_LABELS[n] || LABEL_OF[n]);
 
 export function currentTrack(){
   return /^ielts-/.test(String(state.currentLesson || '')) ? IELTS : MAIN;

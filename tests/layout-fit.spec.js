@@ -15,25 +15,25 @@ const { test, expect } = require('@playwright/test');
 ========================================================= */
 
 const GAMES = [
-  { step: 14, prefix: 'pop' },
-  { step: 15, prefix: 'wheel' },
-  { step: 16, prefix: 'fruit' },
-  { step: 17, prefix: 'whack' },
-  { step: 18, prefix: 'jump' },
-  { step: 19, prefix: 'zombie' },
-  { step: 20, prefix: 'dance' },
-  { step: 21, prefix: 'road' },
-  { step: 22, prefix: 'sled' },
-  { step: 23, prefix: 'frog' },
-  { step: 24, prefix: 'cake' },
-  { step: 25, prefix: 'seal' },
-  { step: 26, prefix: 'sea' },
-  { step: 27, prefix: 'bee' },
-  { step: 28, prefix: 'shake' },
-  { step: 29, prefix: 'sushi' },
-  { step: 30, prefix: 'deep' },
-  { step: 32, prefix: 'snake' },
-  { step: 33, prefix: 'reef' },
+  { step: 25, prefix: 'pop' },
+  { step: 26, prefix: 'wheel' },
+  { step: 19, prefix: 'fruit' },
+  { step: 27, prefix: 'whack' },
+  { step: 20, prefix: 'jump' },
+  { step: 21, prefix: 'zombie' },
+  { step: 28, prefix: 'dance' },
+  { step: 22, prefix: 'road' },
+  { step: 23, prefix: 'sled' },
+  { step: 29, prefix: 'frog' },
+  { step: 30, prefix: 'cake' },
+  { step: 31, prefix: 'seal' },
+  { step: 32, prefix: 'sea' },
+  { step: 33, prefix: 'bee' },
+  { step: 14, prefix: 'shake' },
+  { step: 15, prefix: 'sushi' },
+  { step: 16, prefix: 'deep' },
+  { step: 18, prefix: 'snake' },
+  { step: 24, prefix: 'reef' },
   { step: 34, prefix: 'draw' },
   { step: 35, prefix: 'quiz' },
 ];
@@ -104,7 +104,7 @@ for (const vp of VIEWPORTS) {
     await page.setViewportSize(vp);
     await page.goto('/index.html');
     await page.locator('.lesson-card').nth(0).click();
-    for (const stage of [0, 8, 9, 10, 11, 18, 21, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]) {
+    for (const stage of [0, 8, 9, 10, 11, 20, 23, 30, 31, 32, 33, 14, 15, 16, 17, 18, 25, 34, 35]) {
       await page.locator('.step').nth(stage).evaluate((el) => el.click());
       await page.waitForTimeout(150);
       const r = await page.evaluate(() => {

@@ -5,7 +5,7 @@ import { getCurrentLesson } from '../lessons.js';
 import { confirmDialog } from '../confirmDialog.js';
 import { sfxCorrect, sfxFanfare } from '../audio.js';
 import { WORDSEARCH_WORDS } from '../content/wordsearch.js';
-import { buildWordsearch, lineCells } from '../wordsearchGrid.js';
+import { buildWordsearch, lineCells, LEVELS } from '../wordsearchGrid.js';
 import { printActivity } from './activityPrint.js';
 
 /* =========================================================
@@ -16,7 +16,9 @@ import { printActivity } from './activityPrint.js';
    puzzle" gives the same grid on paper: the puzzle is built from the
    lesson and the puzzle number, so the board and the printouts always
    match. "New puzzle" moves to the next number; "Print answers" gives
-   the teacher's key.
+   the teacher's key. Easy / Medium / Hard (2026-12-10) pick the grid's
+   size and directions (js/wordsearchGrid.js LEVELS); the teacher's
+   choice is remembered on this computer.
 ========================================================= */
 const COLORS = ['#F2994A', '#56CCF2', '#6FCF97', '#BB6BD9', '#EB5757', '#F2C94C', '#2D9CDB', '#3DBB7A', '#FF8FB1', '#9B8AFB'];
 
@@ -25,10 +27,30 @@ const linesEl = document.getElementById('findLines');
 
 let puzzle = null;
 let puzzleKey = '';
+// Medium keeps the seed it always had, so its puzzles didn't change.
 function currentPuzzle(){
-  const key = `${state.currentLesson}:${state.findPuzzle}`;
-  if(key !== puzzleKey){ puzzle = buildWordsearch(WORDSEARCH_WORDS, key); puzzleKey = key; }
+  const level = findLevel;
+  const key = `${state.currentLesson}:${state.findPuzzle}${level === 'medium' ? '' : `:${level}`}`;
+  if(key !== puzzleKey){ puzzle = buildWordsearch(WORDSEARCH_WORDS, key, level); puzzleKey = key; }
   return puzzle;
+}
+const HOW = {
+  easy: 'They go <b>across</b> and <b>down</b>.',
+  medium: 'They go <b>across</b>, <b>down</b> and <b>diagonally</b>.',
+  hard: '<b>Across</b>, <b>down</b>, <b>diagonally</b> and <b>backwards</b>!'
+};
+const HOW_PRINT = { easy: 'They go across and down.', medium: 'They go across, down and diagonally.', hard: 'They go across, down, diagonally and backwards.' };
+const LEVEL_KEY = 'lessonPlanner.findLevel';
+// The level lives here, not in state, so a lesson restart keeps it.
+let findLevel = 'medium';
+try { const saved = localStorage.getItem(LEVEL_KEY); if(LEVELS[saved]) findLevel = saved; } catch(e){ /* private mode */ }
+function renderLevel(){
+  document.querySelectorAll('#findLevel [data-level]').forEach(b => {
+    const on = b.dataset.level === findLevel;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  document.querySelector('#stage10 .fd-how').innerHTML = `Find the words! ${HOW[findLevel]} Drag across a word or tap its first and last letter.`;
 }
 
 // A band over a word: from the middle of its first letter to the middle of its last.
@@ -60,6 +82,7 @@ function renderWords(){
 
 export function renderWordsearch(){
   const p = currentPuzzle();
+  renderLevel();
   gridEl.style.setProperty('--n', p.size);
   gridEl.innerHTML = p.rows.map((row, y) => [...row].map((ch, x) =>
     `<span class="fd-cell" data-x="${x}" data-y="${y}">${ch}</span>`).join('')).join('');
@@ -167,6 +190,19 @@ document.getElementById('findShowBtn').addEventListener('click', () => {
   drawBands();
   renderWords();
 });
+// A level is a new puzzle, so ask first if words have been found.
+document.getElementById('findLevel').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-level]');
+  if(!b || b.dataset.level === findLevel) return;
+  const found = state.findFound.size;
+  if(found > 0 && found < WORDSEARCH_WORDS.length
+    && !(await confirmDialog('Change the level? The words found so far will be cleared.', { confirmLabel: 'Change level' }))) return;
+  findLevel = b.dataset.level;
+  try { localStorage.setItem(LEVEL_KEY, findLevel); } catch(err){ /* private mode */ }
+  state.findFound = new Set();
+  state.findShowAll = false;
+  renderWordsearch();
+});
 document.getElementById('findNewBtn').addEventListener('click', async () => {
   const found = state.findFound.size;
   if(found > 0 && found < WORDSEARCH_WORDS.length
@@ -189,10 +225,10 @@ function printPuzzle(answers){
   printActivity(`
     <div class="pa-fd">
       <h1>Word search${answers ? ': answers' : ''}</h1>
-      <p class="pa-subtitle">${escapeHtml(lesson.title)} &middot; puzzle ${state.findPuzzle}</p>
+      <p class="pa-subtitle">${escapeHtml(lesson.title)} &middot; puzzle ${state.findPuzzle} &middot; ${findLevel}</p>
       ${answers ? '' : '<p class="pa-line">Name: ______________________________</p>'}
       ${printGrid(p, answers)}
-      <p class="pa-fd-how">Find these ${WORDSEARCH_WORDS.length} words. They go across, down and diagonally.</p>
+      <p class="pa-fd-how">Find these ${WORDSEARCH_WORDS.length} words. ${HOW_PRINT[p.level] || HOW_PRINT.medium}</p>
       <ul class="pa-fd-words">${WORDSEARCH_WORDS.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>
       <p class="pa-footer">${lesson.printFooter}</p>
     </div>`);

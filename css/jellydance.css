@@ -31,6 +31,20 @@
     box-shadow:0 0 10px rgba(255,124,240,0.8);
   }
 
+  /* A missed bubble: faded, crossed. No bubble: an arrow pad pressed on its own. */
+  .dance-legend-swatch.miss{
+    width:28px; height:28px; border-radius:50%; background:#FF6FB5; opacity:.45;
+    box-shadow:inset 0 0 0 2px #fff;
+  }
+  .dance-legend-swatch.miss::after{
+    content:''; position:absolute; left:-3px; right:-3px; top:12px; height:4px; border-radius:2px;
+    background:#E5484D; transform:rotate(-35deg); opacity:1;
+  }
+  .dance-legend-swatch.whiff{
+    width:28px; height:28px; border-radius:50%;
+    border:3px dashed #E5484D; background:transparent;
+  }
+
   #dancePlayArea #danceBeginTurnBtn{
     position:absolute; top:50%; left:50%; translate:-50% -50%;
     z-index:23; font-size:clamp(15px,2vh,18px); padding:clamp(10px,1.6vh,16px) clamp(20px,3vw,32px);

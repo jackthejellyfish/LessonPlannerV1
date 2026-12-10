@@ -261,9 +261,11 @@ body.fullscreen-game .round-pips i{ background:rgba(255,255,255,0.22); }
 body.fullscreen-game .round-pips i.done{ background:rgba(255,255,255,0.7); }
 body.fullscreen-game .round-pips i.now{ background:#FFC94A; }
 body.fullscreen-game .round-box.over .round-pips i{ background:rgba(255,255,255,0.7); }
-body.fullscreen-game .pop-sidebar-reset.pop-end-game{
+body.fullscreen-game .pop-sidebar-reset.pop-end-game,
+body.fullscreen-game .pop-sidebar-reset.pop-restart{
   color:#fff; border-color:rgba(255,255,255,0.45); padding:1px 9px; margin-top:1px;
 }
+body.fullscreen-game .pop-sidebar-reset.pop-restart:hover{ background:var(--primary); border-color:var(--primary); }
 body.fullscreen-game .pop-sidebar-reset.pop-end-game:hover{ background:var(--hazard); border-color:var(--hazard); }
 
 /* ---- A slimmer footer in games (2026-12-05: "footer needs to be
@@ -295,13 +297,11 @@ body.fullscreen-game .pop-team-list .name{ font-size:12px; max-width:9em; overfl
 body.fullscreen-game .pop-team-list .pop-score{ font-size:clamp(16px,2.3vh,22px); }
 body.fullscreen-game .pop-team-list:has(> li:nth-child(5)) .name{ max-width:6.5em; }
 body.fullscreen-game .pop-team-list:has(> li:nth-child(5)) li{ padding:3px 8px 3px 7px; }
-/* Reset scores and Change teams side by side, End game under them:
-   two short lines instead of three. */
+/* Restart game over End game (2026-12-10): two small pills. */
 body.fullscreen-game .pop-sidebar-actions{
-  display:grid; grid-template-columns:auto auto; gap:3px 10px; align-items:center;
+  display:flex; flex-direction:column; gap:4px; align-items:stretch;
 }
-body.fullscreen-game .pop-sidebar-actions > :not(.pop-sidebar-reset){ grid-column:1 / -1; }
-body.fullscreen-game .pop-sidebar-actions .pop-end-game{ grid-column:1 / -1; justify-self:start; }
+body.fullscreen-game .pop-sidebar-actions .pop-sidebar-reset{ text-align:center; }
 body.fullscreen-game .pop-hud-card{ gap:clamp(10px,1.4vw,18px); }
 body.fullscreen-game .pop-hud{ gap:clamp(10px,1.6vw,22px); }
 body.fullscreen-game .pop-hud-label{ font-size:9px; }
@@ -353,3 +353,18 @@ body.fullscreen-game .pop-team-list li:not(.active) .team-penalty-btn{ opacity:0
   font:800 30px/1 var(--font-display); color:#FF6B5B;
   text-shadow:0 2px 0 #7A1022, 0 0 14px rgba(255,80,60,0.6);
 }
+
+/* ---- Games open full screen (2026-12-10) ----
+   "Games should default to full screen", "when you click Let's play":
+   Let's play hides the step bar (js/main.js). The corner buttons would
+   then sit on the game, so they go in one row along the top edge and
+   the game starts just under them: a band half the step bar's height.
+   The ⛶ button brings the bar (and the usual two rows) back. */
+body.fullscreen-game.hide-nav .mute-toggle{ top:8px; width:38px; height:38px; font-size:15px; }
+body.fullscreen-game.hide-nav #muteBtn{ right:12px; }
+body.fullscreen-game.hide-nav #hideNavBtn{ right:56px; }
+body.fullscreen-game.hide-nav #liteModeBtn{ right:100px; }
+body.fullscreen-game.hide-nav #musicBtn{ right:144px; }
+body.fullscreen-game.hide-nav #printablesBtn{ right:188px; }
+body.fullscreen-game.hide-nav #changeLessonBtn{ right:232px; }
+body.fullscreen-game.hide-nav .stage:not(.hidden) .stage-body{ padding-top:36px; }

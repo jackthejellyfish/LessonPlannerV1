@@ -17,6 +17,17 @@
   box-shadow:0 0 0 2px currentColor, 0 0 0 6px color-mix(in srgb, currentColor 30%, transparent), 0 6px 14px rgba(0,0,0,0.28);
 }
 .team-color-swatch:focus-visible{ outline:2px solid var(--primary); outline-offset:3px; }
+/* No colour picked yet (2026-12-10): a dashed rainbow ring to tap. */
+.team-color-swatch.unset{
+  background:var(--surface) !important; border:3px dashed #B8C0C8;
+  box-shadow:0 2px 6px rgba(0,0,0,0.12);
+  position:relative;
+}
+.team-color-swatch.unset::after{
+  content:''; position:absolute; inset:22%; border-radius:50%;
+  background:conic-gradient(#E01B24, #F59F00, #FFD93D, #2F9E44, #22C3DD, #1C64D6, #8B5CF6, #E8366F, #E01B24);
+}
+.team-color-swatch.unset:hover{ transform:scale(1.12); box-shadow:0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent), 0 4px 10px rgba(0,0,0,0.2); }
 
 .team-color-popover{
   position:fixed; z-index:70;

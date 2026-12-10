@@ -8,7 +8,7 @@
 ========================================================= */
 import { state, resetLessonState } from './state.js';
 import { renderStepper, watchStepperFit } from './stepper.js';
-import { goToStage, stopStageActivity } from './navigation.js';
+import { goToStage, stopStageActivity, setNavHidden } from './navigation.js';
 import { speakerIconSVG, gaugeIconSVG, musicIconSVG } from './icons.js';
 import { applyMuteState } from './audio.js';
 import { musicEnabled, setMusicEnabled } from './music.js';
@@ -132,14 +132,17 @@ function resizeCurrentStageCanvas(){
   if(game) game.ensureLayout();
 }
 
-// Hide-nav: lets a teacher opt back out of the always-visible fullscreen
-// stepper (see css/fullscreen-game.css) for a fully edge-to-edge game
-// with no chrome at all. Persists as you move between games until
-// toggled off again.
+// Hide-nav: the step bar over a game. Since 2026-12-10 a game goes full
+// screen (the bar hidden) when the teacher presses Let's play; this
+// corner button shows it again (and hides it) for the game that is open.
+document.addEventListener('click', (e) => {
+  if(!document.body.classList.contains('fullscreen-game')) return;
+  if(!e.target.closest('[id$="NewGameBtn"], #wrPlayBtn')) return;
+  setNavHidden(true);
+  resizeCurrentStageCanvas();
+});
 document.getElementById('hideNavBtn').addEventListener('click', () => {
-  const hidden = document.body.classList.toggle('hide-nav');
-  const btn = document.getElementById('hideNavBtn');
-  btn.setAttribute('aria-label', hidden ? 'Show the top navigation bar' : 'Hide the top navigation bar for a distraction-free fullscreen game');
+  setNavHidden(!document.body.classList.contains('hide-nav'));
   resizeCurrentStageCanvas();
 });
 

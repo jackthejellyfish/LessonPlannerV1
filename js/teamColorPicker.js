@@ -29,11 +29,24 @@ export const TEAM_COLOR_PALETTE = [
   "#E8366F", "#FF8FA3", "#A9714B", "#5D4037", "#64E3C2", "#495057"
 ];
 
-// Up to 6 teams per game (raised from 4 on 2026-11-19). The two extra
-// defaults (violet, cyan) are as far from the first four as the palette
-// allows, so six teams are still tellable apart at a glance.
+// Up to 6 teams per game (raised from 4 on 2026-11-19).
 export const MAX_TEAMS = 6;
+// Teams start with NO colour (2026-12-10: "don't give the teams a default
+// colour, so team 1 can always pick any colour; sometimes they want one
+// that has defaulted to team 3 and it gets clumsy"). A team that hasn't
+// picked one by Start game gets the first of these nobody has
+// (fillTeamColors), so every team still has a colour in the game.
 const DEFAULT_TEAM_COLORS = ["#1C64D6", "#E01B24", "#2F9E44", "#F59F00", "#8B5CF6", "#22C3DD"];
+export function fillTeamColors(colors){
+  const out = colors.slice();
+  out.forEach((c, i) => {
+    if(c) return;
+    out[i] = DEFAULT_TEAM_COLORS.find(d => !out.includes(d))
+      || TEAM_COLOR_PALETTE.find(d => !out.includes(d))
+      || TEAM_COLOR_PALETTE[i % TEAM_COLOR_PALETTE.length];
+  });
+  return out;
+}
 
 /* Text in a team's colour has to stay readable (feedback 2026-12-02:
    "when the user selects the white team you cannot see their points").
@@ -155,7 +168,6 @@ function createColorSwatchButton(initialColor, onChange, getUsedColors){
   btn.type = 'button';
   btn.className = 'team-color-swatch';
   setSwatchColor(btn, initialColor);
-  btn.setAttribute('aria-label', 'Choose team color');
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     if(openAnchor === btn){ closeOpenPopover(); return; }
@@ -170,10 +182,13 @@ function createColorSwatchButton(initialColor, onChange, getUsedColors){
 // `color` also becomes the swatch's own text color, so the popover-ring
 // CSS (`box-shadow: 0 0 0 2px currentColor`) always matches without the
 // two ever being able to drift out of sync.
+// No colour yet: an empty dashed circle that says "pick".
 function setSwatchColor(btn, color){
-  btn.style.background = color;
-  btn.style.color = color;
-  btn.dataset.color = color;
+  btn.classList.toggle('unset', !color);
+  btn.style.background = color || '';
+  btn.style.color = color || '';
+  btn.dataset.color = color || '';
+  btn.setAttribute('aria-label', color ? 'Choose team color' : 'Pick a team colour');
 }
 
 // A team's row previews its own chosen color live (tinted background +
@@ -184,6 +199,12 @@ function setSwatchColor(btn, color){
 // own CSS can derive further color-mix() effects — its hover/focus glow
 // — from one source instead of duplicating the color in JS per effect.
 function applyRowColorStyle(row, color){
+  if(!color){
+    ['--tc', '--tc-ink'].forEach(p => row.style.removeProperty(p));
+    row.style.borderColor = '';
+    row.style.background = '';
+    return;
+  }
   row.style.setProperty('--tc', color);
   row.style.setProperty('--tc-ink', teamInk(color));
   row.style.borderColor = teamInk(color);
@@ -203,11 +224,6 @@ export function renderTeamSetupRows(containerId, addBtnId, count, rowColors, ren
   const wrap = document.getElementById(containerId);
   wrap.innerHTML = '';
   for(let i = 0; i < count; i++){
-    if(!rowColors[i]){
-      rowColors[i] = DEFAULT_TEAM_COLORS.find(c => !rowColors.includes(c))
-        || TEAM_COLOR_PALETTE.find(c => !rowColors.includes(c))
-        || TEAM_COLOR_PALETTE[i % TEAM_COLOR_PALETTE.length];
-    }
     const row = document.createElement('div');
     row.className = 'pop-team-row';
     applyRowColorStyle(row, rowColors[i]);
@@ -215,7 +231,7 @@ export function renderTeamSetupRows(containerId, addBtnId, count, rowColors, ren
     const swatch = createColorSwatchButton(rowColors[i], (color) => {
       rowColors[i] = color;
       applyRowColorStyle(row, color);
-    }, () => rowColors.map((color, idx) => ({ color, team: idx + 1 })).filter((_, idx) => idx !== i));
+    }, () => rowColors.map((color, idx) => ({ color, team: idx + 1 })).filter((u, idx) => idx !== i && u.color));
 
     const input = document.createElement('input');
     input.type = 'text';
