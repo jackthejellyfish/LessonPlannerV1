@@ -231,6 +231,60 @@ const LESSON_CONTENT = {
       { prompt: "Put the words in order: hasn't / Tom / got / any lamb", answer: "Tom hasn't got any lamb." },
       { prompt: "Put the words in order: got / some milk / we've", answer: "We've got some milk." }
     ]
+  },
+
+  'misunderstood-animals': {
+    JUMP_QUESTIONS: [
+      { prompt: "Put the words in order: have stung / a wasp / him / must", answer: "A wasp must have stung him." },
+      { prompt: "Put the words in order: might / he / a jellyfish / have seen", answer: "He might have seen a jellyfish." },
+      { prompt: "Put the words in order: been / it / a bat / must have", answer: "It must have been a bat." },
+      { prompt: "Put the words in order: could / her / a snake / have bitten", answer: "A snake could have bitten her." },
+      { prompt: "Put the words in order: to see / would love / I / a seal", answer: "I would love to see a seal." },
+      { prompt: "Put the words in order: make me / please / look / don't / at them", answer: "Please don't make me look at them." },
+      { prompt: "Put the words in order: the lion / we / roar / heard", answer: "We heard the lion roar." },
+      { prompt: "Put the words in order: hold / let me / the snake", answer: "Let me hold the snake." },
+      { prompt: "Put the words in order: to help / decided / she / the bats", answer: "She decided to help the bats." },
+      { prompt: "Put the words in order: to stay alive / lick blood / bats", answer: "Bats lick blood to stay alive." },
+      { prompt: "Put the words in order: may / scared / the spider / have been", answer: "The spider may have been scared." },
+      { prompt: "Put the words in order: to be / promise / calm / I", answer: "I promise to be calm." },
+      { prompt: "Put the words in order: swim / the seal / watched / we", answer: "We watched the seal swim." },
+      { prompt: "Put the words in order: eaten / must have / the penguins / the seal", answer: "The seal must have eaten the penguins." },
+      { prompt: "Put the words in order: hard / to believe / it's", answer: "It's hard to believe." }
+    ]
+  },
+
+  'hello-abc': {
+    JUMP_QUESTIONS: [
+      { prompt: "Put the words in order: name / my / is Amy", answer: "My name is Amy.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["person",200,262,2.2,{"shirt":"#FF6FB5","dress":true,"hairStyle":"long","hair":"#E8C15A","face":"happy","arms":"wave"}],["label",200,296,1,{"text":"Amy","size":18}]]} },
+      { prompt: "Put the words in order: your / what's / name / ?", answer: "What's your name?" },
+      { prompt: "Put the words in order: is / it / red", answer: "It is red.",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFE9F0"},"items":[["apple",200,292,5,{"color":"#E84A4A"}]]} },
+      { prompt: "Put the words in order: for apple / A / is", answer: "A is for apple.",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Aa","size":34}],["apple",285,281.6,3.4,{}]]} },
+      { prompt: "Put the words in order: is for / B / bear", answer: "B is for bear.",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Bb","size":34}],["bear",285,263.1,2.5,{}]]} },
+      { prompt: "Put the words in order: blue / it / is", answer: "It is blue.",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["car",197.2,274.8,2.8,{"color":"#3D7BFF"}]]} },
+      { prompt: "Put the words in order: is Nick / name / my", answer: "My name is Nick.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["person",200,262,2.2,{"shirt":"#FFC93C","hairStyle":"curly","hair":"#2B2B2B","skin":"#8A5A38","face":"happy","arms":"wave"}],["label",200,296,1,{"text":"Nick","size":18}]]} },
+      { prompt: "Put the words in order: three / stars / I see", answer: "I see three stars.",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["star",110,138.3,1.9,{}],["star",290,138.3,1.9,{}],["star",200,263.3,1.9,{}]]} },
+      { prompt: "Put the words in order: green / it / is", answer: "It is green.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["bag",200,272,4.6,{"color":"#2EC27E"}]]} },
+      { prompt: "Put the words in order: C / for car / is", answer: "C is for car.",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Cc","size":34}],["car",283.4,269.6,1.6,{"color":"#FFC93C"}]]} },
+      { prompt: "Put the words in order: yellow / is / it", answer: "It is yellow.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["star",200,263.2,4.4,{"color":"#FFC93C"}]]} },
+      { prompt: "Put the words in order: I see / two / dogs", answer: "I see two dogs.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["dog",192,145.5,1.8,{}],["dog",192,270.5,1.8,{}]]} },
+      { prompt: "Put the words in order: is / for dog / D", answer: "D is for dog.",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Dd","size":34}],["dog",275.8,272.1,2,{}]]} },
+      { prompt: "Put the words in order: five / I see / balloons", answer: "I see five balloons.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["balloon",56,267,1.6,{"color":"#FF5A8A"}],["balloon",128,267,1.6,{"color":"#FF5A8A"}],["balloon",200,267,1.6,{"color":"#FF5A8A"}],["balloon",272,267,1.6,{"color":"#FF5A8A"}],["balloon",344,267,1.6,{"color":"#FF5A8A"}]]} },
+      { prompt: "Put the words in order: is Mia / my / name", answer: "My name is Mia.",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["person",200,262,2.2,{"face":"happy","arms":"wave","shirt":"#8E5CF5","dress":true,"hairStyle":"bunches","hair":"#2B2B2B"}],["label",200,296,1,{"text":"Mia","size":18}]]} }
+    ]
   }
 };
 

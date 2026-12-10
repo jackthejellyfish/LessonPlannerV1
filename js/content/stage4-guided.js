@@ -177,6 +177,36 @@ const LESSON_CONTENT = {
       { chips: ["She's", "got", "some", "cucumbers"] },
       { chips: ["Has", "Tom", "got", "any", "yoghurt"] }
     ]
+  },
+
+  'misunderstood-animals': {
+    SEMI_ITEMS: [
+      { chips: ["A", "wasp", "must", "have", "stung", "him"] },
+      { chips: ["He", "might", "have", "seen", "a", "jellyfish"] },
+      { chips: ["It", "could", "have", "been", "a", "spider"] },
+      { chips: ["The", "snake", "may", "have", "been", "scared"] },
+      { chips: ["I", "would", "love", "to", "see", "a", "bat"] },
+      { chips: ["Please", "don't", "make", "me", "look", "at", "them"] },
+      { chips: ["We", "heard", "the", "lion", "roar"] },
+      { chips: ["Let", "me", "hold", "the", "snake"] },
+      { chips: ["She", "decided", "to", "help", "the", "bats"] },
+      { chips: ["Bats", "lick", "blood", "to", "stay", "alive"] }
+    ]
+  },
+
+  'hello-abc': {
+    SEMI_ITEMS: [
+      { chips: ["My", "name", "is", "Amy"] },
+      { chips: ["What's", "your", "name"] },
+      { chips: ["It", "is", "red"] },
+      { chips: ["A", "is", "for", "apple"] },
+      { chips: ["B", "is", "for", "bear"] },
+      { chips: ["It", "is", "blue"] },
+      { chips: ["My", "name", "is", "Nick"] },
+      { chips: ["I", "see", "three", "stars"] },
+      { chips: ["The", "sun", "is", "yellow"] },
+      { chips: ["C", "is", "for", "car"] }
+    ]
   }
 };
 

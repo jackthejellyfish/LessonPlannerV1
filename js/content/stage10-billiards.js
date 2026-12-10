@@ -231,6 +231,61 @@ const LESSON_CONTENT = {
       { prompt: "Short answer, no: 'Has the shop got any beef?'", answer: "No, it hasn't." },
       { prompt: "Short answer, yes: 'Have you and Sam got any cheese?'", answer: "Yes, we have." }
     ]
+  },
+
+  'misunderstood-animals': {
+    BILLIARDS_QUESTIONS: [
+      { prompt: "Add mis- or un-: 'popular'", answer: "unpopular", choices: ["unpopular","mispopular"] },
+      { prompt: "Add mis- or un-: 'true'", answer: "untrue", choices: ["untrue","mistrue"] },
+      { prompt: "Add mis- or un-: 'understood'", answer: "misunderstood", choices: ["misunderstood","ununderstood"] },
+      { prompt: "Add mis- or un-: 'conception'", answer: "misconception", choices: ["misconception","unconception"] },
+      { prompt: "Add mis- or un-: 'friendly'", answer: "unfriendly", choices: ["unfriendly","misfriendly"] },
+      { prompt: "Add mis- or un-: 'behave'", answer: "misbehave", choices: ["misbehave","unbehave"] },
+      { prompt: "Add mis- or un-: 'kind'", answer: "unkind", choices: ["unkind","miskind"] },
+      { prompt: "Add mis- or un-: 'spell'", answer: "misspell", choices: ["misspell","unspell"] },
+      { prompt: "Add mis- or un-: 'safe'", answer: "unsafe", choices: ["unsafe","missafe"] },
+      { prompt: "Add mis- or un-: 'lead'", answer: "mislead", choices: ["mislead","unlead"] },
+      { prompt: "Add mis- or un-: 'usual'", answer: "unusual", choices: ["unusual","misusual"] },
+      { prompt: "Add mis- or un-: 'judge'", answer: "misjudge", choices: ["misjudge","unjudge"] },
+      { prompt: "Add mis- or un-: 'fair'", answer: "unfair", choices: ["unfair","misfair"] },
+      { prompt: "Add mis- or un-: 'take'", answer: "mistake", choices: ["mistake","untake"] },
+      { prompt: "Add mis- or un-: 'healthy'", answer: "unhealthy", choices: ["unhealthy","mishealthy"] }
+    ]
+  },
+
+  'hello-abc': {
+    BILLIARDS_QUESTIONS: [
+      { prompt: "A is for…?", answer: "apple",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Aa","size":34}],["apple",285,281.6,3.4,{}]]} },
+      { prompt: "B is for…?", answer: "bear",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Bb","size":34}],["bear",285,263.1,2.5,{}]]} },
+      { prompt: "C is for…?", answer: "car",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Cc","size":34}],["car",283.4,269.6,1.6,{"color":"#3D7BFF"}]]} },
+      { prompt: "D is for…?", answer: "dog",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Dd","size":34}],["dog",275.8,272.1,2,{}]]} },
+      { prompt: "E is for…?", answer: "egg",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Ee","size":34}],["egg",285,274.8,3.4,{}]]} },
+      { prompt: "F is for…?", answer: "fish",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Ff","size":34}],["fish",302,268,3.4,{"color":"#FF9142"}]]} },
+      { prompt: "G is for…?", answer: "girl",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Gg","size":34}],["person",285,268,2.2,{"shirt":"#FF6FB5","dress":true,"hairStyle":"long","hair":"#E8C15A","face":"happy","arms":"wave"}]]} },
+      { prompt: "H is for…?", answer: "hat",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Hh","size":34}],["hat",285,265.8,2.2,{}]]} },
+      { prompt: "L is for…?", answer: "lion",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Ll","size":34}],["lion",267.7,263.4,2.3,{}]]} },
+      { prompt: "M is for…?", answer: "milk",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Mm","size":34}],["milk",285,268,3.4,{}]]} },
+      { prompt: "O is for…?", answer: "octopus",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Oo","size":34}],["octopus",283.8,258.7,2.3,{}]]} },
+      { prompt: "P is for…?", answer: "pencil",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Pp","size":34}],["pencil",325.8,254.4,3.4,{"color":"#E84A4A"}]]} },
+      { prompt: "S is for…?", answer: "sun",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Ss","size":34}],["sun",285,244.8,1.9,{}]]} },
+      { prompt: "U is for…?", answer: "umbrella",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Uu","size":34}],["umbrella",285,268,1.9,{"color":"#2EC27E"}]]} },
+      { prompt: "Z is for…?", answer: "zebra",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Zz","size":34}],["zebra",275,271.1,1.5,{}]]} }
+    ]
   }
 };
 

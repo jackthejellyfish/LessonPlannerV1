@@ -200,6 +200,34 @@ export const SPINNER = {
       { word: 'oranges', say: 'Has he got any oranges? No, he hasn’t.', scene: pic(PEACH, [I('orange', 140, 240, 3), I('orange', 260, 240, 3)]) },
       { word: 'mushrooms', say: 'Have you got any mushrooms? Yes, I have.', scene: pic(SKY, [I('mushroom', 140, 250, 3.4), I('mushroom', 260, 250, 3)]) }
     ]
+  },
+
+  'misunderstood-animals': {
+    frame: ['It *must have been* a ___!', 'It *might have been* a ___.'],
+    note: 'must have = I’m sure · might have = maybe',
+    task: 'Spin! Something made a noise in the dark. Guess what it was.',
+    slices: [
+      { word: 'snake', say: 'It might have been a snake.', scene: pic(MINT, [I('snake', 190, 230, 2.6)]) },
+      { word: 'wasp', say: 'It must have been a wasp. Bzzz!', scene: pic(LEMON, [I('wasp', 200, 240, 3)]) },
+      { word: 'bat', say: 'It might have been a bat.', scene: pic(LILAC, [I('bat', 200, 250, 2.8)]) },
+      { word: 'spider', say: 'It could have been a spider.', scene: pic(PEACH, [I('spider', 200, 250, 3.2)]) },
+      { word: 'cockroach', say: 'It must have been a cockroach!', scene: pic(ROSE, [I('cockroach', 190, 240, 3.2)]) },
+      { word: 'seal', say: 'It might have been a seal.', scene: pic(SKY, [I('seal', 210, 250, 2.4)]) }
+    ]
+  },
+
+  'hello-abc': {
+    frame: ['*What colour* is it?', 'It is *red*!'],
+    note: 'red · yellow · green · blue',
+    task: 'Spin! Point to the picture and say the colour.',
+    slices: [
+      { word: 'apple', say: 'It is red. A red apple!', scene: pic(ROSE, [I('apple', 200, 250, 4.4)]) },
+      { word: 'sun', say: 'It is yellow. The sun is yellow!', scene: pic(SKY, [I('sun', 200, 250, 2.4)]) },
+      { word: 'car', say: 'It is green. A green car!', scene: pic(MINT, [I('car', 200, 250, 2.6, { color: GREEN })]) },
+      { word: 'fish', say: 'It is blue. A blue fish!', scene: pic(LILAC, [I('fish', 205, 230, 5, { color: BLUE })]) },
+      { word: 'balloon', say: 'It is red. A red balloon!', scene: pic(LEMON, [I('balloon', 200, 270, 3, { color: RED })]) },
+      { word: 'star', say: 'It is yellow. A yellow star!', scene: pic(PEACH, [I('star', 200, 260, 3.6, { color: YELLOW })]) }
+    ]
   }
 };
 

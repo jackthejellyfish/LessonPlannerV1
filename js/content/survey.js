@@ -54,6 +54,16 @@ const LESSON_CONTENT = {
   'at-the-market': {
     questions: ['What fruit have you got at home?', 'Have you got any milk or cheese in your fridge?'],
     example: { name: 'Mai', answers: ['Mai has got some grapes and some lemons.', 'Yes, she has. She’s got some milk, but she hasn’t got any cheese.'] }
+  },
+
+  'misunderstood-animals': {
+    questions: ['Which animal do you think is the most misunderstood?', 'Which animal would you love to see up close?'],
+    example: { name: 'Leo', answers: ['Leo thinks wasps are misunderstood: most of them don’t sting.', 'He would love to see a leopard seal.'] }
+  },
+
+  'hello-abc': {
+    questions: ['What’s your name?', 'What colour do you like?'],
+    example: { name: 'Amy', answers: ['Her name is Amy.', 'She likes red.'] }
   }
 };
 

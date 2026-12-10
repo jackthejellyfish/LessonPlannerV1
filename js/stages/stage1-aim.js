@@ -1,6 +1,7 @@
 import { goToStage } from '../navigation.js';
 import { getCurrentLesson } from '../lessons.js';
 import { AIM_EXAMPLES } from '../content/stage1-aim.js';
+import { partIcon } from '../questionPictures.js';
 
 document.getElementById('aimNextBtn').addEventListener('click', () => goToStage(2));
 
@@ -234,7 +235,8 @@ function buildAimIcon(type){
       </g>`).join('')}
     </svg>`;
   }
-  return '';
+  // Anything else the Gallery walk can draw (a snake, a bear...).
+  return partIcon(type);
 }
 
 export function renderAimHeader(){

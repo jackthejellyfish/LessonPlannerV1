@@ -167,5 +167,27 @@ export const LEARN_PICTURES = {
       scene: { bg: 'market', items: [P(85, 262, 1.45, { shirt: ORANGE, face: 'think' }), P(315, 262, 1.45, { shirt: GREEN, hairStyle: 'curly', hair: BLACK, face: 'happy', arms: 'carry', holding: ['basket', 0.8, { items: ['grapes', 'grapes'] }], flip: true }), B('Have you got\nany grapes?', 135, 106), B('Yes, I have!', 282, 106, { tail: 'right' })] } },
     { alt: 'A sad boy with an empty basket thinks of lemons, with a cross',
       scene: { bg: 'market', items: [P(110, 262, 1.6, { shirt: TEAL, face: 'sad', arms: 'carry', holding: ['basket', 0.8, { items: [] }] }), T(260, 130, 1.1, { item: ['lemon', 1.3], tail: 'left' }), NO(262, 104, 1.1), I('question', 360, 230, 1)] } }
+  ],
+
+  'misunderstood-animals': [
+    { alt: 'A boy with a sore red arm; a wasp flies away',
+      scene: { bg: 'park', items: [P(130, 262, 1.6, { shirt: BLUE, hairStyle: 'spiky', hair: BROWN, face: 'sad', arms: 'cheek' }), I('zigzag', 168, 168, 1.4), I('wasp', 300, 130, 1.7), I('sparkle', 350, 92, 0.8), B('Ouch!', 92, 104)] } },
+    { alt: 'A surprised girl looks at the long grass and thinks of a snake',
+      scene: { bg: 'park', items: [P(100, 262, 1.6, { shirt: PINK, hairStyle: 'long', hair: BLONDE, face: 'surprised', arms: 'out' }), I('flower', 250, 262, 1.4), I('flower', 300, 262, 1.2), I('flower', 350, 262, 1.4), T(290, 140, 1.15, { item: ['snake', 0.55], tail: 'left' }), I('question', 360, 70, 0.9)] } },
+    { alt: 'At night a small bat flies near a sleeping horse',
+      scene: { bg: 'night', items: [I('horse', 150, 252, 1.4), I('zzz', 232, 120, 1), I('bat', 310, 120, 1.3), I('moon', 60, 80, 0.8)] } },
+    { alt: 'A guide lets a brave boy hold a snake',
+      scene: { bg: 'park', items: [P(110, 262, 1.4, { adult: true, shirt: GREEN, hat: 'farmer', hairStyle: 'pony', hair: BROWN, face: 'happy', arms: 'point' }), P(270, 262, 1.6, { shirt: ORANGE, face: 'excited', arms: 'hold', holding: ['snake', 0.7], flip: true }), B('You can hold it!', 120, 66)] } }
+  ],
+
+  'hello-abc': [
+    { alt: 'Amy and Nick say hello. Amy: Hello! What’s your name? Nick: My name is Nick.',
+      scene: { bg: 'park', items: [P(95, 262, 1.6, { shirt: PINK, dress: true, hairStyle: 'long', hair: BLONDE, face: 'happy', arms: 'wave' }), P(305, 262, 1.6, { shirt: YELLOW, hairStyle: 'curly', hair: BLACK, skin: '#8A5A38', face: 'happy', arms: 'wave', flip: true }), B('Hello! What’s\nyour name?', 120, 86), B('My name\nis Nick.', 290, 86, { tail: 'right' }), L('Amy', 95, 294, 16), L('Nick', 305, 294, 16)] } },
+    { alt: 'Big letters A, B and C with an apple, a bear and a car',
+      scene: { bg: 'plain', bgOpts: { color: '#FFF4D6' }, items: [I('tile', 70, 120, 1.2, { text: 'Aa', size: 34 }), I('tile', 200, 120, 1.2, { text: 'Bb', size: 34 }), I('tile', 330, 120, 1.2, { text: 'Cc', size: 34 }), I('apple', 70, 250, 2.4), I('bear', 200, 268, 1.3), I('car', 330, 252, 1.05, { color: BLUE })] } },
+    { alt: 'Three balloons with the numbers 1, 2 and 3',
+      scene: { bg: 'sky', items: [I('balloon', 100, 210, 2, { color: RED }), I('balloon', 200, 210, 2, { color: YELLOW }), I('balloon', 300, 210, 2, { color: GREEN }), L('1  one', 100, 268, 20), L('2  two', 200, 268, 20), L('3  three', 300, 268, 20)] } },
+    { alt: 'Four splats of paint: red, yellow, green and blue',
+      scene: { bg: 'plain', bgOpts: { color: '#F6F7FB' }, items: [I('paint', 105, 120, 1.6, { color: RED }), I('paint', 295, 120, 1.6, { color: YELLOW }), I('paint', 105, 250, 1.6, { color: GREEN }), I('paint', 295, 250, 1.6, { color: BLUE }), L('red', 105, 146, 18), L('yellow', 295, 146, 18), L('green', 105, 276, 18), L('blue', 295, 276, 18)] } }
   ]
 };

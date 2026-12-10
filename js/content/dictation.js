@@ -101,6 +101,24 @@ const LESSON_CONTENT = {
     'Has she got any milk? Yes, she has.',
     'The farmer has got some big pumpkins.',
     'We haven’t got any butter, but we’ve got some cheese.'
+  ],
+
+  'misunderstood-animals': [
+    'A wasp must have stung him.',
+    'It might have been a harmless snake.',
+    'Most wasps don’t sting people.',
+    'Vampire bats lick blood from sleeping animals.',
+    'Please don’t make me look at the spider!',
+    'I would love to see a leopard seal up close.'
+  ],
+
+  'hello-abc': [
+    'Hello! My name is Amy.',
+    'A is for apple.',
+    'B is for bear.',
+    'It is red.',
+    'One, two, three.',
+    'The sun is yellow.'
   ]
 };
 

@@ -26,7 +26,7 @@ test('every lesson renders every stage with no console errors', async ({ page })
 
   await page.goto('/index.html');
   const lessonCount = await page.locator('.lesson-card').count();
-  expect(lessonCount).toBe(12);
+  expect(lessonCount).toBe(14);
 
   for (let lesson = 0; lesson < lessonCount; lesson++) {
     await page.goto('/index.html');

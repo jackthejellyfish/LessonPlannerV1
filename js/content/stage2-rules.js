@@ -379,6 +379,61 @@ const LESSON_CONTENT = {
     COMPARE_ICON_COLORS: {
       grapes: "#8E5BB5", lemon: "#F2C94C", cheese: "#F2C94C", water: "#F4F1EA", tick: "var(--success)"
     }
+  },
+
+  'misunderstood-animals': {
+    // Past speculation (must / might / may / could have + past participle)
+    // and infinitives with and without to.
+    RULES: [
+      { name: "must have = I’m sure", formula: "must have + past participle · I’m sure it happened", color: "var(--rule-a)",
+        examples: [["A wasp"," must have stung him."],["She"," must have been scared."],["The bat"," must have flown away."]] },
+      { name: "might / may / could have = maybe", formula: "might / may / could have + past participle · maybe it happened", color: "var(--rule-b)",
+        examples: [["He"," might have seen a jellyfish."],["It"," may have been a spider."],["A snake"," could have bitten her."]] },
+      { name: "have + past participle", formula: "seen · been · bitten · stung · eaten · taken · flown", color: "var(--rule-c)",
+        examples: [["It must have"," been a bat."],["It might have"," bitten him."],["The seal could have"," eaten it."]] },
+      { name: "verb + to + verb", formula: "want / decide / promise / would love + to + verb", color: "var(--rule-d)",
+        examples: [["I would love"," to see a bat."],["She decided"," to hold the snake."],["We promised"," to be calm."]] },
+      { name: "to for a reason, and after adjectives", formula: "to + verb = why · hard / happy + to + verb", color: "var(--rule-a)",
+        examples: [["Bats lick blood"," to stay alive."],["It’s hard"," to believe!"],["I’m happy"," to help."]] },
+      { name: "no to: modals, let, make, see, hear", formula: "can / must · let / make · see / hear / watch + verb", color: "var(--rule-c)",
+        examples: [["Please don’t make me"," look at them."],["Let me"," hold it."],["We heard the lion"," roar."]] }
+    ],
+    COMPARE_DEMOS: [
+      { labelA: "a red arm", labelB: "a wasp", valueA: 75, valueB: 75, iconA: "tick", iconB: "tick",
+        caption: 'His arm is red and sore. A wasp <span class="hl">must have stung</span> him.' },
+      { labelA: "something in the grass", labelB: "a snake?", valueA: 75, valueB: 50, iconA: "tick", iconB: "tick",
+        caption: 'Something moved in the grass. It <span class="hl">might have been</span> a snake.' },
+      { labelA: "a vampire bat", labelB: "a sleeping horse", valueA: 75, valueB: 75, iconA: "tick", iconB: "tick",
+        caption: 'Vampire bats lick blood <span class="hl">to stay</span> alive. They don’t attack people.' },
+      { labelA: "the guide", labelB: "the snake", valueA: 75, valueB: 75, iconA: "tick", iconB: "tick",
+        caption: 'The guide <span class="hl">let</span> him <span class="hl">hold</span> the snake. He decided <span class="hl">to be</span> brave!' }
+    ],
+    COMPARE_ICON_COLORS: { tick: "var(--success)" }
+  },
+
+  'hello-abc': {
+    // A first lesson: hello and names, the ABC, 1-10 and colours.
+    RULES: [
+      { name: "Hello!", formula: "Hello! What’s your name? · My name is ___.", color: "var(--rule-a)",
+        examples: [["Hello!"," What’s your name?"],["My name"," is Amy."],["My name"," is Nick."]] },
+      { name: "The ABC", formula: "A a · B b · C c · D d · E e · F f · G g …", color: "var(--rule-b)",
+        examples: [["A"," is for apple."],["B"," is for bear."],["C"," is for car."]] },
+      { name: "1 to 10", formula: "one · two · three · four · five · six · seven · eight · nine · ten", color: "var(--rule-c)",
+        examples: [["1"," = one"],["5"," = five"],["10"," = ten"]] },
+      { name: "Colours", formula: "red · yellow · green · blue", color: "var(--rule-d)",
+        examples: [["It is"," red."],["It is"," blue."],["The sun is"," yellow."]] }
+    ],
+    COMPARE_DEMOS: [
+      { labelA: "Hello!", labelB: "My name is Amy.", valueA: 75, valueB: 75, iconA: "tick", iconB: "tick",
+        caption: '<span class="hl">Hello!</span> What’s your name? — <span class="hl">My name is</span> Amy.' },
+      { labelA: "A", labelB: "apple", valueA: 75, valueB: 75, iconA: "apple", iconB: "apple",
+        caption: '<span class="hl">A</span> is for apple. <span class="hl">B</span> is for bear. <span class="hl">C</span> is for car.' },
+      { labelA: "1, 2, 3", labelB: "three", valueA: 75, valueB: 75, iconA: "balloons", iconB: "balloons",
+        caption: '<span class="hl">One</span>, <span class="hl">two</span>, <span class="hl">three</span> balloons!' },
+      { labelA: "red", labelB: "blue", valueA: 75, valueB: 75, iconA: "tick", iconB: "tick",
+        caption: '<span class="hl">Red</span>, <span class="hl">yellow</span>, <span class="hl">green</span> and <span class="hl">blue</span>.' }
+    ],
+    COMPARE_ICON_COLORS: { tick: "var(--success)", apple: "#E84A4A", balloons: "#FF5A8A" }
   }
 };
 

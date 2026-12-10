@@ -237,6 +237,57 @@ const LESSON_CONTENT = {
       { prompt: "Ask what they have got.", answer: "What have they got?" },
       { prompt: "Ask if she has got any lamb.", answer: "Has she got any lamb?" }
     ]
+  },
+
+  'misunderstood-animals': {
+    HOOP_QUESTIONS: [
+      { prompt: "Which word means 'very important'?", answer: "crucial" },
+      { prompt: "Which word means 'very, very dirty'?", answer: "filthy" },
+      { prompt: "Which word means 'ready to attack or fight'?", answer: "aggressive" },
+      { prompt: "Which word means 'good for you, or helpful'?", answer: "beneficial" },
+      { prompt: "Which word means 'false'?", answer: "untrue" },
+      { prompt: "Which word means 'wet and slippery'?", answer: "slimy" },
+      { prompt: "Which word means 'tiny living things that make you ill'?", answer: "germs" },
+      { prompt: "Which word means 'a wrong idea that many people believe'?", answer: "misconception" },
+      { prompt: "Which word means 'an animal that people don't want in their home'?", answer: "pest" },
+      { prompt: "Which word means 'not liked by many people'?", answer: "unpopular" },
+      { prompt: "Which word means 'to break down slowly, like old fruit'?", answer: "decay" },
+      { prompt: "Which word means 'the poison in a snake's bite'?", answer: "venom" },
+      { prompt: "Which word means 'a long, sharp tooth'?", answer: "fang" },
+      { prompt: "Which word means 'it can kill you'?", answer: "lethal" },
+      { prompt: "Which word means 'so horrible it makes you feel sick'?", answer: "disgusting" }
+    ]
+  },
+
+  'hello-abc': {
+    HOOP_QUESTIONS: [
+      { prompt: "Say hello!", answer: "Hello!",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["person",200,262,2.2,{"shirt":"#FFC93C","hairStyle":"curly","hair":"#2B2B2B","skin":"#8A5A38","face":"happy","arms":"wave"}],["label",200,296,1,{"text":"Nick","size":18}]]} },
+      { prompt: "Ask his name.", answer: "What's your name?",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFEFDF"},"items":[["person",200,262,2.2,{"face":"think","arms":"down","shirt":"#3D7BFF"}],["question",290,110,1.4,{}]]} },
+      { prompt: "She is Amy. What does she say?", answer: "My name is Amy.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["person",200,262,2.2,{"shirt":"#FF6FB5","dress":true,"hairStyle":"long","hair":"#E8C15A","face":"happy","arms":"wave"}],["label",200,296,1,{"text":"Amy","size":18}]]} },
+      { prompt: "He is Nick. What does he say?", answer: "My name is Nick.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["person",200,262,2.2,{"shirt":"#FFC93C","hairStyle":"curly","hair":"#2B2B2B","skin":"#8A5A38","face":"happy","arms":"wave"}],["label",200,296,1,{"text":"Nick","size":18}]]} },
+      { prompt: "He is Tom. What does he say?", answer: "My name is Tom.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["person",200,262,2.2,{"face":"happy","arms":"wave","shirt":"#2EC27E","hairStyle":"spiky","hair":"#C8642A"}],["label",200,296,1,{"text":"Tom","size":18}]]} },
+      { prompt: "She is Mia. What does she say?", answer: "My name is Mia.",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["person",200,262,2.2,{"face":"happy","arms":"wave","shirt":"#8E5CF5","dress":true,"hairStyle":"bunches","hair":"#2B2B2B"}],["label",200,296,1,{"text":"Mia","size":18}]]} },
+      { prompt: "Say hello to Amy!", answer: "Hello, Amy!",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFE9F0"},"items":[["person",200,262,2.2,{"shirt":"#FF6FB5","dress":true,"hairStyle":"long","hair":"#E8C15A","face":"happy","arms":"wave"}],["label",200,296,1,{"text":"Amy","size":18}]]} },
+      { prompt: "Say hello to Nick!", answer: "Hello, Nick!",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["person",200,262,2.2,{"shirt":"#FFC93C","hairStyle":"curly","hair":"#2B2B2B","skin":"#8A5A38","face":"happy","arms":"wave"}],["label",200,296,1,{"text":"Nick","size":18}]]} },
+      { prompt: "Tell me your name!", answer: "My name is ___." },
+      { prompt: "Say goodbye!", answer: "Goodbye!",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFEFDF"},"items":[["person",200,262,2.2,{"face":"happy","arms":"wave","shirt":"#8E5CF5","dress":true,"hairStyle":"bunches","hair":"#2B2B2B"}],["label",200,296,1,{"text":"Mia","size":18}],["bubble",300,70,1,{"text":"Bye!","size":16}]]} },
+      { prompt: "The teacher says 'Hello!' What do you say?", answer: "Hello!" },
+      { prompt: "Nick asks 'What's your name?' What does Amy say?", answer: "My name is Amy." },
+      { prompt: "Say hello to your teacher!", answer: "Hello, teacher!" },
+      { prompt: "She is Sara. What does she say?", answer: "My name is Sara.",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["person",200,262,2.2,{"face":"happy","arms":"wave","shirt":"#FFC93C","dress":true,"hairStyle":"pony","hair":"#5B3A29"}],["label",200,296,1,{"text":"Sara","size":18}]]} },
+      { prompt: "He is Ben. What does he say?", answer: "My name is Ben.",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["person",200,262,2.2,{"face":"happy","arms":"wave","shirt":"#E84A4A","hair":"#E8C15A"}],["label",200,296,1,{"text":"Ben","size":18}]]} }
+    ]
   }
 };
 

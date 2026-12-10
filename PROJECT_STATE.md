@@ -82,7 +82,7 @@ quiz the same language.
 - **Hardware target:** weak classroom PCs driving large displays. Frame rate
   matters more than visual polish (see section 5).
 
-### Lessons (12), from `js/lessons.js`
+### Lessons (14), from `js/lessons.js`
 
 | id | Title |
 |---|---|
@@ -98,6 +98,8 @@ quiz the same language.
 | `food-drink` | Food and Drink: Some and Any (countable / uncountable nouns, a / an, some / any, there is / are, ordering in a restaurant) |
 | `at-the-buffet` | At the Buffet: How Did It Taste? (What did you have for…? I had…, How did it taste? It / They tasted…, taste words; Unit 3 textbook pages) |
 | `at-the-market` | At the Market: Have You Got Any…? (have got / has got with some / any, Have you got any…? / Has he got any…? and short answers; Unit 3 textbook pages) |
+| `misunderstood-animals` | Misunderstood Animals: It Must Have Been… (must / might / may / could have + past participle, infinitives with and without to, mis- / un- word building; snakes, wasps, cockroaches, vampire bats, the leopard seal) |
+| `hello-abc` | Hello! ABC, 1 to 10 and Colours (Grade 1 first lesson: Hello / What’s your name? / My name is…, A is for apple, one to ten, red / yellow / green / blue; nearly every game question has its own picture) |
 
 ### Stages (36), from `js/stepper.js` (numbered by stage; the track order since 2026-12-10 is the lesson pages 1-14, the word games 29, 30, 31, 39, 40, the single-player games 17, 19, 20, 22, 23, 42, then the team games 15, 16, 18, 21, 24-28, 43, 32 (Jelly Dance moved to the team games later on 2026-12-10); 33-38 and 41 are the IELTS pages)
 
@@ -354,6 +356,21 @@ archive/              original single-file app, and the full history doc
 ---
 
 ## 4. Adding things
+
+**Two new lessons (2026-12-10).** `misunderstood-animals` (a B1+
+unit: past speculation and infinitives) and `hello-abc` (a Grade 1 first
+lesson: "more pictures and super simple questions"). A game question can
+now carry its own `scene` (a Gallery walk scene), drawn instead of the
+picture found from its words (`pictureFor()` in
+`js/questionPictures.js`): the Grade 1 banks use it for "What colour is
+the car?" (a blue car), "How many stars?" (five stars), "B is for…?" (a
+letter card and a bear) and the number cards. New picture parts in
+`js/galleryArt.js`: snake, wasp, cockroach, bat, seal, penguin, spider,
+jellyfish, bear, lion, octopus, zebra, `tile` (a letter or number card),
+`paint`, `hat`, `box`, `star`, each with its `BOX` in
+`js/questionPictures.js`; the animal and thing names also find pictures
+for any lesson's prompts ("lunch box" is left out). An Aim example's
+icon falls back to any picture part (`partIcon()`).
 
 **Later on 2026-12-10.** **Let's play goes full screen**: a game opens
 on its start screen with the step bar, and Let's play hides it
@@ -674,7 +691,8 @@ worst frame, and whether lite mode is on.
   `game-intro.css` / `modals.css`). Every game is still 10 turns, so with
   6 teams some teams get one more turn than others.
 - **Lesson picker** wraps 5 cards a row once there are 9 lessons (5 + 4),
-  so it stays two rows on a 720p board.
+  6 from 11 (6 + 6) and 7 from 13 (7 + 7), so it stays two rows with
+  the IELTS card in view at 1366 x 768 (`css/lesson-select.css`).
 - **Teacher pickers on a play area** (`.game-picker` in `css/base.css`):
   Whack-a-Jelly's lanes, Balloon Pop's players and Ninja Jump's round
   length (`state.jumpSeconds`). Shown only while the play area is `.idle`.

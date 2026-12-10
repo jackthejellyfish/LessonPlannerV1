@@ -269,6 +269,52 @@ export const LESSONS = [
       "Now say what your friend has got for lunch.",
       "Now ask your partner: “Have you got any cheese at home?”"
     ]
+  },
+  {
+    // Misunderstood animals unit (2026-12-10): snakes, wasps, cockroaches,
+    // vampire bats and the leopard seal; past speculation and infinitives.
+    id: 'misunderstood-animals',
+    title: 'Misunderstood Animals: It Must Have Been…',
+    tagline: 'The truth about snakes, wasps and bats, with must have / might have and infinitives.',
+    objective: 'By the end of this lesson, you will be able to guess what happened with must have / might have / could have + past participle (A wasp must have stung him.) and use infinitives with and without to (I would love to see it. Let me hold it.)',
+    pageTitle: 'Misunderstood Animals: It Must Have Been… — Teacher Jack’s Lesson Planner',
+    printRulesTitle: 'Misunderstood Animals — Rules Reference',
+    printRulesSubtitle: 'must / might / may / could have + past participle, and infinitives with and without to',
+    printWorksheetTitle: 'Misunderstood Animals — Practice Worksheet',
+    printFooter: 'Misunderstood Animals: It Must Have Been… — Teacher Jack’s Lesson Planner',
+    mcQuestionTemplate: (word) => word,
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now name an animal you think is misunderstood, and say why.",
+      "Now guess: your friend has a red, itchy arm. What might have happened?",
+      "Now react to a surprising fact: “No way!” or “Are you serious?”",
+      "Now say one animal you would love to see up close.",
+      "Now say an animal that scares you. What makes you scared of it?",
+      "Now say why one “pest” is crucial for the ecosystem."
+    ]
+  },
+  {
+    // Grade 1, the very first lesson (2026-12-10): hello and names, the
+    // ABC, numbers 1-10 and four colours. Lots of pictures, tiny questions.
+    id: 'hello-abc',
+    title: 'Hello! ABC, 1 to 10 and Colours',
+    tagline: 'A first lesson: hello and your name, the ABC, 1 to 10 and four colours.',
+    objective: 'By the end of this lesson, you will be able to say Hello! What’s your name? My name is…, say A is for apple, count to ten, and name red, yellow, green and blue.',
+    pageTitle: 'Hello! ABC, 1 to 10 and Colours — Teacher Jack’s Lesson Planner',
+    printRulesTitle: 'Hello! ABC, 1 to 10 and Colours — Rules Reference',
+    printRulesSubtitle: 'Hello / What’s your name?, A is for apple, one to ten, and four colours',
+    printWorksheetTitle: 'Hello! ABC, 1 to 10 and Colours — Practice Worksheet',
+    printFooter: 'Hello! ABC, 1 to 10 and Colours — Teacher Jack’s Lesson Planner',
+    mcQuestionTemplate: (word) => word,
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say hello to your partner!",
+      "Now ask your partner: “What’s your name?”",
+      "Now count to ten together!",
+      "Now point to something red in the classroom.",
+      "Now say the ABC together!",
+      "Now find something blue, yellow or green."
+    ]
   }
 ];
 

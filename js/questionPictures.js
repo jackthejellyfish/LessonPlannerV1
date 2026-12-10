@@ -14,7 +14,7 @@
    something the question doesn't already say. pictureFor() returns an
    SVG string, or '' for a question with nothing to draw.
 ========================================================= */
-import { galleryPicture } from './galleryArt.js';
+import { galleryPicture, drawPart } from './galleryArt.js';
 
 // Each part's box at scale 1, standing at (0, 0) (measured once from
 // galleryArt.js: x, y, width, height). Used to make every thing fill
@@ -45,7 +45,12 @@ const BOX = {
   fridge: [-34, -130, 68, 130], trophy: [-26, -60, 52, 60], computer: [-34, -62, 68, 56], guitar: [-16, -90, 32, 80],
   football: [-14, -28, 28, 28], pool: [-70, -70, 140, 70], school: [-60, -104, 120, 104], tower: [-22, -160, 44, 160],
   rocket: [-30, -116, 60, 116], planet: [-40, -80, 80, 80], medal: [-16, -62, 32, 60], paintbrush: [-22, -49, 29, 56],
-  rice: [-26, -38, 52, 38], ticket: [-30, -24, 60, 24], tooth: [-18, -54, 36, 53], speaker: [-37, -76, 75, 76]
+  rice: [-26, -38, 52, 38], ticket: [-30, -24, 60, 24], tooth: [-18, -54, 36, 53], speaker: [-37, -76, 75, 76],
+  // 2026-12-10: Misunderstood Animals and the Grade 1 first lesson.
+  snake: [-46, -43, 114, 39], wasp: [-32, -51, 62, 51], cockroach: [-26, -27, 76, 29], bat: [-52, -62, 104, 47],
+  seal: [-62, -51, 122, 57], penguin: [-24, -62, 49, 63], spider: [-42, -41, 84, 45], jellyfish: [-24, -62, 48, 62],
+  bear: [-26, -83, 52, 85], lion: [-29, -89, 73, 91], octopus: [-36, -80, 73, 84], zebra: [-49, -93, 111, 91],
+  tile: [-32, -64, 64, 64], paint: [-42, -53, 89, 54], hat: [-38, -38, 76, 39], box: [-34, -63, 68, 63], star: [-28, -50, 56, 52]
 };
 
 // Words (and short phrases) in a prompt -> the part that draws them.
@@ -64,6 +69,7 @@ const WORDS = {
   'winter': 'snowman', 'summer': 'sun', 'autumn': 'leaf', 'spring': 'flower',
   'birthday': 'cake', 'party': 'balloons', 'balloon': 'balloons', 'cinema': 'popcorn', 'film': 'popcorn', 'movie': 'popcorn',
   'swim': 'pool', 'swimming': 'pool', 'holiday': 'suitcase', 'homework': 'notebook', 'football': 'football',
+  'lunch box': null, 'jellyfish': 'jellyfish', 'cockroaches': 'cockroach', 'octopuses': 'octopus', 'leopard seal': 'seal',
   'feet': null, 'mice': 'mouse', 'fish': 'fish', 'sheep': null, 'potato': null, 'tomatoes': 'tomato', 'potatoes': null
 };
 // Parts whose own name (or its plural) counts as a word too.
@@ -73,7 +79,8 @@ const NAMED = ['giraffe', 'dog', 'cat', 'elephant', 'mouse', 'dolphin', 'bird', 
   'mushroom', 'carrot', 'tomato', 'cheese', 'butter', 'popcorn', 'chicken', 'water', 'bag', 'book', 'cap', 'shoes',
   'thermometer', 'calendar', 'clock', 'bed', 'pencil', 'notebook', 'ruler', 'suitcase', 'passport', 'keys', 'robot',
   'house', 'basket', 'fridge', 'trophy', 'computer', 'guitar', 'school', 'tower', 'rocket', 'planet', 'medal',
-  'paintbrush', 'rice', 'ticket', 'tooth', 'speaker'];
+  'paintbrush', 'rice', 'ticket', 'tooth', 'speaker',
+  'snake', 'wasp', 'cockroach', 'bat', 'seal', 'penguin', 'spider', 'bear', 'lion', 'octopus', 'zebra', 'hat', 'box', 'star'];
 for(const k of NAMED){
   if(!(k in WORDS)) WORDS[k] = k;
   for(const pl of [k + 's', k + 'es', k.replace(/y$/, 'ies'), k.replace(/f$/, 'ves')]) if(!(pl in WORDS)) WORDS[pl] = k;
@@ -158,6 +165,9 @@ const cache = new Map();
 export function pictureFor(q, exclude = []){
   const text = String((q && q.prompt) || '');
   if(!text) return '';
+  // A question can bring its own picture (2026-12-10, the Grade 1 lesson:
+  // "What colour is it?" needs a red balloon, "How many?" three stars).
+  if(q.scene) return galleryPicture(q.scene, q.alt || '');
   const key = text + '\u0000' + exclude.join('|');
   if(cache.has(key)) return cache.get(key);
   const things = pictureThings(text, exclude);
@@ -169,4 +179,13 @@ export function pictureFor(q, exclude = []){
   }
   cache.set(key, svg);
   return svg;
+}
+
+// One part alone, fitted to a small icon (the Aim page's examples fall
+// back to this for a thing they have no icon of their own for).
+export function partIcon(kind, o = {}, cls = 'aim-example-svg'){
+  const b = BOX[kind];
+  if(!b) return '';
+  const pad = Math.max(b[2], b[3]) * 0.08;
+  return `<svg viewBox="${b[0] - pad} ${b[1] - pad} ${b[2] + pad * 2} ${b[3] + pad * 2}" class="${cls}" aria-hidden="true">${drawPart(kind, 0, 0, 1, o)}</svg>`;
 }

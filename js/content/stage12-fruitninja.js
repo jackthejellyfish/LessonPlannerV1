@@ -229,6 +229,61 @@ const LESSON_CONTENT = {
       { prompt: "Is this correct? 'Have you got any lamb? — No, I hasn't.'", answer: "No — 'No, I haven't.'" },
       { prompt: "Is this correct? 'Has she got any grape?'", answer: "No — 'Has she got any grapes?'" }
     ]
+  },
+
+  'misunderstood-animals': {
+    FRUIT_QUESTIONS: [
+      { prompt: "Is this correct? 'He must have saw a snake.'", answer: "No — 'He must have seen a snake.'" },
+      { prompt: "Is this correct? 'It might have been a bat.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'I would love to see a seal.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'Please don't make me to look!'", answer: "No — 'Please don't make me look!'" },
+      { prompt: "Is this correct? 'A wasp must have stinged him.'", answer: "No — 'A wasp must have stung him.'" },
+      { prompt: "Is this correct? 'Let me hold the snake.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'She decided hold the spider.'", answer: "No — 'She decided to hold the spider.'" },
+      { prompt: "Is this correct? 'We heard the lion roar.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'A snake could has bitten her.'", answer: "No — 'A snake could have bitten her.'" },
+      { prompt: "Is this correct? 'Bats lick blood to stay alive.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'I want see a vampire bat.'", answer: "No — 'I want to see a vampire bat.'" },
+      { prompt: "Is this correct? 'He may have been scared.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'You can to touch the penguin.'", answer: "No — 'You can touch the penguin.'" },
+      { prompt: "Is this correct? 'They might have ate the fish.'", answer: "No — 'They might have eaten the fish.'" },
+      { prompt: "Is this correct? 'I promise to be calm.'", answer: "Yes — that's correct!" }
+    ]
+  },
+
+  'hello-abc': {
+    FRUIT_QUESTIONS: [
+      { prompt: "Is this correct? 'It is red.'", answer: "Yes — that's correct!",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFE9F0"},"items":[["apple",200,292,5,{"color":"#E84A4A"}]]} },
+      { prompt: "Is this correct? 'It is blue.'", answer: "No — 'It is yellow.'",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["sun",200,239.1,2.7,{}]]} },
+      { prompt: "Is this correct? 'B is for bear.'", answer: "Yes — that's correct!",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Bb","size":34}],["bear",285,263.1,2.5,{}]]} },
+      { prompt: "Is this correct? 'C is for dog.'", answer: "No — 'D is for dog.'",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Dd","size":34}],["dog",275.8,272.1,2,{}]]} },
+      { prompt: "Is this correct? 'Three apples.'", answer: "Yes — that's correct!",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFE9F0"},"items":[["apple",110,152.8,2.7,{}],["apple",290,152.8,2.7,{}],["apple",200,277.8,2.7,{}]]} },
+      { prompt: "Is this correct? 'Two balloons.'", answer: "No — 'Four balloons.'",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["balloon",65,267,2,{"color":"#FF5A8A"}],["balloon",155,267,2,{"color":"#FF5A8A"}],["balloon",245,267,2,{"color":"#FF5A8A"}],["balloon",335,267,2,{"color":"#FF5A8A"}]]} },
+      { prompt: "Is this correct? 'My name is Amy.'", answer: "Yes — that's correct!",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["person",200,262,2.2,{"shirt":"#FF6FB5","dress":true,"hairStyle":"long","hair":"#E8C15A","face":"happy","arms":"wave"}],["label",200,296,1,{"text":"Amy","size":18}]]} },
+      { prompt: "Is this correct? 'It is green.'", answer: "Yes — that's correct!",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["car",197.2,274.8,2.8,{"color":"#2EC27E"}]]} },
+      { prompt: "Is this correct? 'S is for sun.'", answer: "Yes — that's correct!",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Ss","size":34}],["sun",285,244.8,1.9,{}]]} },
+      { prompt: "Is this correct? 'Five stars.'", answer: "Yes — that's correct!",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["star",80,138.7,1.7,{}],["star",200,138.7,1.7,{}],["star",320,138.7,1.7,{}],["star",140,263.7,1.7,{}],["star",260,263.7,1.7,{}]]} },
+      { prompt: "Is this correct? 'It is yellow.'", answer: "No — 'It is blue.'",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["fish",225,272,5,{"color":"#3D7BFF"}]]} },
+      { prompt: "Is this correct? 'L is for lion.'", answer: "Yes — that's correct!",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Ll","size":34}],["lion",267.7,263.4,2.3,{}]]} },
+      { prompt: "Is this correct? 'One car.'", answer: "No — 'Two cars.'",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["car",198.2,143.8,1.8,{"color":"#E84A4A"}],["car",198.2,268.8,1.8,{"color":"#E84A4A"}]]} },
+      { prompt: "Is this correct? 'My name is Nick.'", answer: "No — 'My name is Tom.'",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["person",200,262,2.2,{"face":"happy","arms":"wave","shirt":"#2EC27E","hairStyle":"spiky","hair":"#C8642A"}],["label",200,296,1,{"text":"Tom","size":18}]]} },
+      { prompt: "Is this correct? 'E is for egg.'", answer: "Yes — that's correct!",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Ee","size":34}],["egg",285,274.8,3.4,{}]]} }
+    ]
   }
 };
 

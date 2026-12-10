@@ -274,6 +274,44 @@ const LESSON_CONTENT = {
     ['Has she got', '___ any eggs? No, she hasn’t.'],
     ['haven’t got', 'No, I haven’t. I ___ any bread.'],
     ['has got', 'Farmer Jo ___ lots of pumpkins. (have got)']
+  ],
+
+  'misunderstood-animals': [
+    ['aggressive', 'Ready to attack or fight.'],
+    ['beneficial', 'Good for you, or helpful.'],
+    ['crucial', 'Very, very important.'],
+    ['decay', 'Dead plants and animals do this slowly: they break down.'],
+    ['disgusting', 'Very horrible. It makes you feel sick!'],
+    ['ecosystem', 'All the plants and animals in one place, and how they live together.'],
+    ['filthy', 'Very, very dirty.'],
+    ['germs', 'Tiny living things that can make you ill.'],
+    ['misconception', 'A wrong idea or belief about something.'],
+    ['pest', 'An animal or insect that people don’t want in their homes or fields.'],
+    ['poisonous', 'If you eat it, it can make you very ill.'],
+    ['slimy', 'Wet and slippery, like a snail.'],
+    ['sting', 'A wasp or a bee can do this to you. Ouch!'],
+    ['unpopular', 'Not liked by many people.'],
+    ['untrue', 'Not correct; false.'],
+    ['venom', 'The poison in a snake’s bite.'],
+    ['fang', 'A long, sharp tooth.'],
+    ['lethal', 'It can kill you.'],
+    ['myth', 'A story many people tell, but it isn’t true.'],
+    ['lick', 'A dog does this with its tongue. Vampire bats do it too.']
+  ],
+
+  'hello-abc': [
+    ['one', '1'], ['two', '2'], ['three', '3'], ['four', '4'], ['five', '5'],
+    ['six', '6'], ['seven', '7'], ['eight', '8'], ['nine', '9'], ['ten', '10'],
+    ['red', 'The colour of an apple.'],
+    ['yellow', 'The colour of the sun.'],
+    ['green', 'The colour of grass and leaves.'],
+    ['blue', 'The colour of the sky.'],
+    ['apple', 'A is for ___.'],
+    ['bear', 'B is for ___.'],
+    ['car', 'C is for ___.'],
+    ['dog', 'D is for ___.'],
+    ['egg', 'E is for ___.'],
+    ['Hello', 'You say it when you meet a friend.']
   ]
 };
 

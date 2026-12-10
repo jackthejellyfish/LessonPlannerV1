@@ -304,6 +304,56 @@ const LESSON_CONTENT = {
       ['B', 'OK. Let’s buy *some* at the shop!']
     ],
     phrases: ['Have you got any…?', 'Yes, I have. I’ve got some…', 'No, I haven’t. I haven’t got any…', 'We need some…', 'Let’s buy some…']
+  },
+
+  'misunderstood-animals': {
+    title: 'Myth or fact?',
+    scene: 'You are wildlife guides at a nature park. Each of you knows the truth about two animals.',
+    a: {
+      role: 'Guide: snakes and wasps',
+      know: ['Snakes have dry skin. They aren’t slimy.', 'Snakes don’t want to fight. They try to get away.', 'Most kinds of wasp don’t sting people.', 'Wasps eat pests, so farmers like them.'],
+      find: ['Are cockroaches dirty?', 'Where do most cockroaches live?', 'Do vampire bats suck blood?', 'Why do scientists study bat saliva?']
+    },
+    b: {
+      role: 'Guide: cockroaches and bats',
+      know: ['Cockroaches clean themselves all the time, like cats.', 'Most cockroaches live in forests, not in houses.', 'Vampire bats lick blood. They don’t suck it.', 'Scientists study bat saliva to make medicine.'],
+      find: ['Are snakes slimy?', 'Do snakes want to attack people?', 'Do all wasps sting?', 'Why do farmers like wasps?']
+    },
+    together: 'Choose the most misunderstood animal. Write two sentences: the myth, and the truth.',
+    dialogue: [
+      ['A', 'Did you know that most sharks *don’t want to* eat people?'],
+      ['B', 'No way! *Are you serious?*'],
+      ['A', 'Yes! A shark *might have bitten* a surfer by mistake. It *must have thought* he was a seal.'],
+      ['B', 'That’s hard to believe. Sharks *make me feel* scared.'],
+      ['A', 'Not me. I *would love to see* one up close.'],
+      ['B', 'Well, please don’t *make me go* in the sea with you!']
+    ],
+    phrases: ['No way! / Are you serious?', 'That’s hard to believe!', 'It must have… / It might have…', 'I would love to…', 'Did you know that…?']
+  },
+
+  'hello-abc': {
+    title: 'Hello, new friend!',
+    scene: 'It’s the first day at school. Say hello and find out about your new friend.',
+    a: {
+      role: 'You are Amy',
+      know: ['Your name is Amy.', 'You like red.', 'Your letter is A: A is for apple.', 'Your number is three.'],
+      find: ['What’s your friend’s name?', 'What colour does your friend like?', 'What is your friend’s letter?', 'What is your friend’s number?']
+    },
+    b: {
+      role: 'You are Nick',
+      know: ['Your name is Nick.', 'You like blue.', 'Your letter is D: D is for dog.', 'Your number is seven.'],
+      find: ['What’s your friend’s name?', 'What colour does your friend like?', 'What is your friend’s letter?', 'What is your friend’s number?']
+    },
+    together: 'Draw your new friend. Write their name and their colour.',
+    dialogue: [
+      ['A', '*Hello!* *What’s your name?*'],
+      ['B', '*My name is* Tom. What’s your name?'],
+      ['A', '*My name is* Mia.'],
+      ['B', 'Hello, Mia! I like *green*.'],
+      ['A', 'I like *yellow*. *Y is for* yo-yo!'],
+      ['B', 'Let’s count to *ten*!']
+    ],
+    phrases: ['Hello!', 'What’s your name?', 'My name is…', 'I like red / blue.', '___ is for ___.']
   }
 };
 

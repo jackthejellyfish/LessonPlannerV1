@@ -231,6 +231,61 @@ const LESSON_CONTENT = {
       { prompt: "Haven't or hasn't? 'We ___ got any grapes.'", answer: "haven't" },
       { prompt: "Haven't or hasn't? 'The shop ___ got any milk.'", answer: "hasn't" }
     ]
+  },
+
+  'misunderstood-animals': {
+    INV_QUESTIONS: [
+      { prompt: "Past participle: 'A wasp must have ___ him.' (sting)", answer: "stung" },
+      { prompt: "Past participle: 'He might have ___ a jellyfish.' (see)", answer: "seen" },
+      { prompt: "Past participle: 'A snake could have ___ her.' (bite)", answer: "bitten" },
+      { prompt: "Past participle: 'It must have ___ a bat.' (be)", answer: "been" },
+      { prompt: "Past participle: 'The seal must have ___ the fish.' (eat)", answer: "eaten" },
+      { prompt: "Past participle: 'A monkey might have ___ my hat.' (take)", answer: "taken" },
+      { prompt: "Past participle: 'The dog may have ___ a noise.' (hear)", answer: "heard" },
+      { prompt: "Past participle: 'The bat must have ___ away.' (fly)", answer: "flown" },
+      { prompt: "Past participle: 'The spider might have ___ in my shoe.' (hide)", answer: "hidden" },
+      { prompt: "Past participle: 'The snake must have ___ back to the forest.' (go)", answer: "gone" },
+      { prompt: "Past participle: 'The penguin could have ___ away.' (swim)", answer: "swum" },
+      { prompt: "Past participle: 'The cat might have ___ a cockroach.' (find)", answer: "found" },
+      { prompt: "Past participle: 'The bees must have ___ this honey.' (make)", answer: "made" },
+      { prompt: "Past participle: 'The octopus might have ___ a crab.' (catch)", answer: "caught" },
+      { prompt: "Past participle: 'He must have ___ a fright.' (get)", answer: "got" }
+    ]
+  },
+
+  'hello-abc': {
+    INV_QUESTIONS: [
+      { prompt: "How many apples?", answer: "three",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFE9F0"},"items":[["apple",110,152.8,2.7,{}],["apple",290,152.8,2.7,{}],["apple",200,277.8,2.7,{}]]} },
+      { prompt: "How many stars?", answer: "five",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["star",80,138.7,1.7,{}],["star",200,138.7,1.7,{}],["star",320,138.7,1.7,{}],["star",140,263.7,1.7,{}],["star",260,263.7,1.7,{}]]} },
+      { prompt: "How many balloons?", answer: "four",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["balloon",65,267,2,{"color":"#FF5A8A"}],["balloon",155,267,2,{"color":"#FF5A8A"}],["balloon",245,267,2,{"color":"#FF5A8A"}],["balloon",335,267,2,{"color":"#FF5A8A"}]]} },
+      { prompt: "How many fish?", answer: "six",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["fish",126,100.3,3.2,{"color":"#FF9142"}],["fish",306,100.3,3.2,{"color":"#FF9142"}],["fish",126,183.7,3.2,{"color":"#FF9142"}],["fish",306,183.7,3.2,{"color":"#FF9142"}],["fish",126,267,3.2,{"color":"#FF9142"}],["fish",306,267,3.2,{"color":"#FF9142"}]]} },
+      { prompt: "How many eggs?", answer: "two",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["egg",110,273.4,3.2,{}],["egg",290,273.4,3.2,{}]]} },
+      { prompt: "How many cars?", answer: "one",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["car",197.4,269.6,2.6,{"color":"#E84A4A"}]]} },
+      { prompt: "How many pencils?", answer: "seven",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["pencil",88.4,134.2,2,{"color":"#3D7BFF"}],["pencil",178.4,134.2,2,{"color":"#3D7BFF"}],["pencil",268.4,134.2,2,{"color":"#3D7BFF"}],["pencil",358.4,134.2,2,{"color":"#3D7BFF"}],["pencil",133.4,259.2,2,{"color":"#3D7BFF"}],["pencil",223.4,259.2,2,{"color":"#3D7BFF"}],["pencil",313.4,259.2,2,{"color":"#3D7BFF"}]]} },
+      { prompt: "How many books?", answer: "eight",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFEFDF"},"items":[["book",65,142,1.8,{"color":"#2EC27E"}],["book",155,142,1.8,{"color":"#2EC27E"}],["book",245,142,1.8,{"color":"#2EC27E"}],["book",335,142,1.8,{"color":"#2EC27E"}],["book",65,267,1.8,{"color":"#2EC27E"}],["book",155,267,1.8,{"color":"#2EC27E"}],["book",245,267,1.8,{"color":"#2EC27E"}],["book",335,267,1.8,{"color":"#2EC27E"}]]} },
+      { prompt: "How many birds?", answer: "nine",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["bird",65.3,103,2.7,{}],["bird",185.3,103,2.7,{}],["bird",305.3,103,2.7,{}],["bird",65.3,186.3,2.7,{}],["bird",185.3,186.3,2.7,{}],["bird",305.3,186.3,2.7,{}],["bird",65.3,269.7,2.7,{}],["bird",185.3,269.7,2.7,{}],["bird",305.3,269.7,2.7,{}]]} },
+      { prompt: "How many flowers?", answer: "ten",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["flower",55,142,2,{}],["flower",127,142,2,{}],["flower",199,142,2,{}],["flower",271,142,2,{}],["flower",343,142,2,{}],["flower",55,267,2,{}],["flower",127,267,2,{}],["flower",199,267,2,{}],["flower",271,267,2,{}],["flower",343,267,2,{}]]} },
+      { prompt: "How many cats?", answer: "two",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["cat",89.1,271.9,2.5,{}],["cat",269.1,271.9,2.5,{}]]} },
+      { prompt: "How many bears?", answer: "three",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["bear",80,263.4,1.8,{}],["bear",200,263.4,1.8,{}],["bear",320,263.4,1.8,{}]]} },
+      { prompt: "How many hats?", answer: "four",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFE9F0"},"items":[["hat",110,140.2,1.8,{"color":"#3D7BFF"}],["hat",290,140.2,1.8,{"color":"#3D7BFF"}],["hat",110,265.2,1.8,{"color":"#3D7BFF"}],["hat",290,265.2,1.8,{"color":"#3D7BFF"}]]} },
+      { prompt: "How many boxes?", answer: "five",
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["box",80,142,1.4,{}],["box",200,142,1.4,{}],["box",320,142,1.4,{}],["box",140,267,1.4,{}],["box",260,267,1.4,{}]]} },
+      { prompt: "How many carrots?", answer: "six",
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["carrot",80,142,2,{}],["carrot",200,142,2,{}],["carrot",320,142,2,{}],["carrot",80,267,2,{}],["carrot",200,267,2,{}],["carrot",320,267,2,{}]]} }
+    ]
   }
 };
 

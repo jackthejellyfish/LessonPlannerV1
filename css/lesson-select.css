@@ -102,3 +102,12 @@ body:not(.fullscreen-game) .change-lesson-toggle{ top:20px; right:74px; }
 .lesson-cards:has(> :nth-child(11)) .lesson-card{ flex-basis:170px; padding:16px 16px 14px; gap:8px; }
 .lesson-cards:has(> :nth-child(11)) .lesson-card h2{ font-size:clamp(17px, 2.4vh, 20px); }
 .lesson-cards:has(> :nth-child(11)) .lesson-card p{ font-size:clamp(12px, 1.7vh, 14px); line-height:1.45; }
+
+/* Fourteen lessons (2026-12-10, Misunderstood Animals and the Grade 1
+   first lesson): seven a row, 7 + 7. Six a row left a third row of two
+   whose cards ran off the bottom of a 1366 x 768 laptop. */
+.lesson-select-inner:has(.lesson-cards > :nth-child(13)){ max-width:1240px; }
+.lesson-cards:has(> :nth-child(13)){ gap:12px; }
+.lesson-cards:has(> :nth-child(13)) .lesson-card{ flex-basis:150px; padding:14px 14px 12px; gap:7px; }
+.lesson-cards:has(> :nth-child(13)) .lesson-card h2{ font-size:clamp(16px, 2.3vh, 19px); }
+.lesson-cards:has(> :nth-child(13)) .lesson-card p{ font-size:clamp(12px, 1.65vh, 13.5px); line-height:1.4; }

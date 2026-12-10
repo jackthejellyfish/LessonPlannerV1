@@ -233,6 +233,48 @@ const LESSON_CONTENT = {
       { prompt: "What’s your favourite fruit? Have you got any today?", answer: "e.g. Watermelon! No, I haven’t got any today." },
       { prompt: "Be the farmer! Answer: 'Have you got any watermelons?'", answer: "e.g. Yes, I have. They’re big and sweet!" }
     ]
+  },
+
+  'misunderstood-animals': {
+    WHEEL_QUESTIONS: [
+      { prompt: "Which animal do you think is the most misunderstood? Why?", answer: "e.g. Snakes. People think they’re slimy, but their skin is dry." },
+      { prompt: "React with surprise: 'Most wasps don’t sting!'", answer: "e.g. No way! / Are you serious? / That’s hard to believe!" },
+      { prompt: "Your friend screamed in the garden. What might have happened?", answer: "e.g. She might have seen a spider." },
+      { prompt: "Name four animals people are scared of!", answer: "e.g. snakes, spiders, wasps, sharks" },
+      { prompt: "Which animal would you love to see up close?", answer: "e.g. I’d love to see a leopard seal." },
+      { prompt: "What do your parents make you do at home?", answer: "e.g. They make me tidy my room." },
+      { prompt: "What do your parents let you do at the weekend?", answer: "e.g. They let me stay up late." },
+      { prompt: "Why are wasps crucial for the ecosystem?", answer: "e.g. They eat pests and help flowers grow." },
+      { prompt: "Which word is NOT about snakes: venom, fang or fur?", answer: "fur", choices: ["fur","venom","fang"] },
+      { prompt: "Which one is the myth: 'snakes are slimy' or 'snakes have dry skin'?", answer: "snakes are slimy", choices: ["snakes are slimy","snakes have dry skin"] },
+      { prompt: "The window is broken and there are feathers everywhere. What must have happened?", answer: "e.g. A bird must have flown into it." },
+      { prompt: "Tell the class something you decided to do this year.", answer: "e.g. I decided to learn the guitar." },
+      { prompt: "Which is correct: 'It must have been' or 'It must have was'?", answer: "It must have been", choices: ["It must have been","It must have was","It must be have"] },
+      { prompt: "Describe a cockroach in three words!", answer: "e.g. fast, brown and clean!" },
+      { prompt: "What did you hear an animal do last night?", answer: "e.g. I heard a dog bark." }
+    ]
+  },
+
+  'hello-abc': {
+    WHEEL_QUESTIONS: [
+      { prompt: "Say hello to the class!", answer: "e.g. Hello!" },
+      { prompt: "What's your name?", answer: "e.g. My name is Amy." },
+      { prompt: "Count to five!", answer: "one, two, three, four, five" },
+      { prompt: "Count to ten!", answer: "one, two, three, four, five, six, seven, eight, nine, ten" },
+      { prompt: "Sing the ABC song!", answer: "A, B, C, D, E, F, G…" },
+      { prompt: "Say four colours!", answer: "red, yellow, green, blue" },
+      { prompt: "Point to something red!", answer: "e.g. It is red! (a pen, a bag…)" },
+      { prompt: "Point to something blue!", answer: "e.g. It is blue! (a book, a chair…)" },
+      { prompt: "Ask a friend: 'What's your name?'", answer: "e.g. What's your name? — My name is Nick." },
+      { prompt: "Say A, B, C, D, E!", answer: "A, B, C, D, E" },
+      { prompt: "What colour is your bag?", answer: "e.g. It is green." },
+      { prompt: "Show me five fingers!", answer: "one, two, three, four, five!" },
+      { prompt: "What letter is this?", answer: "G", choices: ["G","C","O"],
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",200,250,3.1,{"text":"Gg","size":34}]]} },
+      { prompt: "Count the stars!", answer: "seven", choices: ["seven","five","ten"],
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["star",80,97.8,1.3,{}],["star",200,97.8,1.3,{}],["star",320,97.8,1.3,{}],["star",80,181.2,1.3,{}],["star",200,181.2,1.3,{}],["star",320,181.2,1.3,{}],["star",200,264.5,1.3,{}]]} },
+      { prompt: "Say goodbye to your friend!", answer: "e.g. Goodbye, Amy!" }
+    ]
   }
 };
 

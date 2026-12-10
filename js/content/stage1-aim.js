@@ -89,6 +89,22 @@ const LESSON_CONTENT = {
       { icon: 'cheese', sentenceHtml: '<span class="hl">Have</span> you <span class="hl">got any</span> cheese? Yes, I <span class="hl">have</span>.' },
       { icon: 'milk', sentenceHtml: '<span class="hl">Has</span> she <span class="hl">got any</span> milk? No, she <span class="hl">hasn’t</span>.' }
     ]
+  },
+
+  'misunderstood-animals': {
+    AIM_EXAMPLES: [
+      { icon: 'wasp', sentenceHtml: 'His arm is red. A wasp <span class="hl">must have stung</span> him.' },
+      { icon: 'jellyfish', sentenceHtml: 'I’m not sure. He <span class="hl">might have seen</span> a jellyfish.' },
+      { icon: 'bat', sentenceHtml: 'I would love <span class="hl">to see</span> a bat, but don’t <span class="hl">make me touch</span> it!' }
+    ]
+  },
+
+  'hello-abc': {
+    AIM_EXAMPLES: [
+      { icon: 'person', sentenceHtml: '<span class="hl">Hello!</span> What’s your name? <span class="hl">My name is</span> Amy.' },
+      { icon: 'tile', sentenceHtml: '<span class="hl">A</span> is for apple. <span class="hl">B</span> is for bear.' },
+      { icon: 'apple', sentenceHtml: '<span class="hl">One</span>, <span class="hl">two</span>, <span class="hl">three</span>! Three <span class="hl">red</span> apples.' }
+    ]
   }
 };
 

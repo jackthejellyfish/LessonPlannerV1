@@ -231,6 +231,61 @@ const LESSON_CONTENT = {
       { prompt: "Make it negative: 'They've got some mushrooms.'", answer: "They haven't got any mushrooms." },
       { prompt: "Make it negative: 'Mia has got some grapes.'", answer: "Mia hasn't got any grapes." }
     ]
+  },
+
+  'misunderstood-animals': {
+    NEON_QUESTIONS: [
+      { prompt: "Use must have: 'I'm sure a wasp stung him.'", answer: "A wasp must have stung him." },
+      { prompt: "Use might have: 'Maybe he saw a jellyfish.'", answer: "He might have seen a jellyfish." },
+      { prompt: "Use must have: 'I'm sure it was a bat.'", answer: "It must have been a bat." },
+      { prompt: "Use could have: 'Perhaps a snake bit her.'", answer: "A snake could have bitten her." },
+      { prompt: "Use may have: 'Maybe the spider was scared.'", answer: "The spider may have been scared." },
+      { prompt: "Use must have: 'I'm sure the seal ate the fish.'", answer: "The seal must have eaten the fish." },
+      { prompt: "Use might have: 'Perhaps the dog heard a noise.'", answer: "The dog might have heard a noise." },
+      { prompt: "Use must have: 'I'm sure they saw a cockroach.'", answer: "They must have seen a cockroach." },
+      { prompt: "Use could have: 'Maybe the bat flew away.'", answer: "The bat could have flown away." },
+      { prompt: "Use might have: 'Perhaps she was upset.'", answer: "She might have been upset." },
+      { prompt: "Use must have: 'I'm sure the penguin swam away.'", answer: "The penguin must have swum away." },
+      { prompt: "Use may have: 'Maybe a fox took the eggs.'", answer: "A fox may have taken the eggs." },
+      { prompt: "Use must have: 'I'm sure he was scared.'", answer: "He must have been scared." },
+      { prompt: "Use might have: 'Perhaps the octopus hid.'", answer: "The octopus might have hidden." },
+      { prompt: "Use could have: 'Maybe the lion was hungry.'", answer: "The lion could have been hungry." }
+    ]
+  },
+
+  'hello-abc': {
+    NEON_QUESTIONS: [
+      { prompt: "One, two, ___?", answer: "three",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"1","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"2","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "Two, three, ___?", answer: "four",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"2","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"3","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "Three, four, ___?", answer: "five",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"3","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"4","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "Four, five, ___?", answer: "six",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"4","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"5","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "Five, six, ___?", answer: "seven",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"5","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"6","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "Six, seven, ___?", answer: "eight",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"6","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"7","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "Seven, eight, ___?", answer: "nine",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"7","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"8","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "Eight, nine, ___?", answer: "ten",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"8","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"9","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "___, two, three?", answer: "one",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"?","color":"#FFE9F0"}],["tile",200,190,1.3,{"text":"2","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"3","color":"#FFF4C2"}]]} },
+      { prompt: "One, ___, three?", answer: "two",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"1","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"?","color":"#FFE9F0"}],["tile",292,190,1.3,{"text":"3","color":"#FFF4C2"}]]} },
+      { prompt: "Four, ___, six?", answer: "five",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"4","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"?","color":"#FFE9F0"}],["tile",292,190,1.3,{"text":"6","color":"#FFF4C2"}]]} },
+      { prompt: "Seven, ___, nine?", answer: "eight",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"7","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"?","color":"#FFE9F0"}],["tile",292,190,1.3,{"text":"9","color":"#FFF4C2"}]]} },
+      { prompt: "Ten, nine, eight, ___?", answer: "seven",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",62,190,1.3,{"text":"10","color":"#FFF4C2"}],["tile",154,190,1.3,{"text":"9","color":"#FFF4C2"}],["tile",246,190,1.3,{"text":"8","color":"#FFF4C2"}],["tile",338,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "Five, four, three, ___?", answer: "two",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",62,190,1.3,{"text":"5","color":"#FFF4C2"}],["tile",154,190,1.3,{"text":"4","color":"#FFF4C2"}],["tile",246,190,1.3,{"text":"3","color":"#FFF4C2"}],["tile",338,190,1.3,{"text":"?","color":"#FFE9F0"}]]} },
+      { prompt: "Three, two, ___?", answer: "one",
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"3","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"2","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} }
+    ]
   }
 };
 

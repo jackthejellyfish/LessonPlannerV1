@@ -179,6 +179,36 @@ const LESSON_CONTENT = {
       { word: "They’re big and orange: ___", correct: "pumpkins", options: ["pumpkins", "cucumbers", "grapes"] },
       { word: "Cheese and butter come from ___.", correct: "milk", options: ["milk", "lamb", "lemons"] }
     ]
+  },
+
+  'misunderstood-animals': {
+    MC_QUESTIONS: [
+      { word: "He might have ___ a jellyfish.", correct: "seen", options: ["seen", "saw", "see"] },
+      { word: "A snake could have ___ her.", correct: "bitten", options: ["bit", "bitten", "bite"] },
+      { word: "A wasp must have ___ him.", correct: "stung", options: ["stinged", "sting", "stung"] },
+      { word: "I’m not sure. It ___ have been a spider.", correct: "might", options: ["might", "must", "mustn’t"] },
+      { word: "I’m sure it was a bat. It ___ have been a bat.", correct: "must", options: ["could", "must", "might"] },
+      { word: "I would love ___ a vampire bat.", correct: "to see", options: ["see", "seeing", "to see"] },
+      { word: "Please don’t make me ___ at them!", correct: "look", options: ["look", "to look", "looking"] },
+      { word: "We heard the lion ___.", correct: "roar", options: ["to roar", "roar", "roared"] },
+      { word: "Snakes don’t want ___ people.", correct: "to hurt", options: ["to hurt", "hurt", "hurting"] },
+      { word: "Bats lick blood ___ alive.", correct: "to stay", options: ["stay", "for stay", "to stay"] }
+    ]
+  },
+
+  'hello-abc': {
+    MC_QUESTIONS: [
+      { word: "A is for ___.", correct: "apple", options: ["apple", "bear", "car"] },
+      { word: "B is for ___.", correct: "bear", options: ["dog", "bear", "egg"] },
+      { word: "one, two, ___", correct: "three", options: ["six", "three", "ten"] },
+      { word: "What’s your ___?", correct: "name", options: ["red", "five", "name"] },
+      { word: "My name ___ Amy.", correct: "is", options: ["is", "it", "a"] },
+      { word: "The sun is ___.", correct: "yellow", options: ["blue", "yellow", "green"] },
+      { word: "D is for ___.", correct: "dog", options: ["dog", "sun", "hat"] },
+      { word: "8 is ___.", correct: "eight", options: ["four", "nine", "eight"] },
+      { word: "___! What’s your name?", correct: "Hello", options: ["Hello", "Ten", "Blue"] },
+      { word: "The sky is ___.", correct: "blue", options: ["red", "blue", "yellow"] }
+    ]
   }
 };
 

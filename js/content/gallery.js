@@ -197,6 +197,36 @@ const LESSON_CONTENT = {
       scene: { bg: 'market', items: [P(70, 262, 1.4, { shirt: ORANGE }), P(150, 262, 1.4, { shirt: TEAL, hairStyle: 'long', hair: BLACK }), I('cheese', 260, 150, 2.2), YES(345, 150, 1.4), I('butter', 260, 250, 2.4), NO(345, 250, 1.4)] } },
     { q: 'Look at Ben’s list. What hasn’t he got?', a: 'He hasn’t got any eggs.', alt: 'Ben’s shopping list: apples tick, bananas tick, eggs cross',
       scene: { bg: 'market', items: [P(110, 262, 1.6, { shirt: YELLOW, hairStyle: 'curly', hair: BROWN, face: 'think' }), I('list', 285, 260, 1.5, { title: 'Ben’s list', rows: [['apples', true], ['bananas', true], ['eggs', false]] }), L('Ben', 110, 296, 16)] } }
+  ],
+
+  'misunderstood-animals': [
+    { q: 'Look at his arm. What must have happened?', a: 'A wasp must have stung him.', alt: 'A boy with a sore red arm and a wasp flying away',
+      scene: { bg: 'park', items: [P(130, 262, 1.6, { shirt: BLUE, face: 'sad', arms: 'cheek' }), I('zigzag', 168, 168, 1.4), I('wasp', 300, 130, 1.7), L('Sam', 130, 296, 16)] } },
+    { q: 'What might the noise in the grass have been?', a: 'It might have been a snake.', alt: 'A surprised girl, long grass and a question mark',
+      scene: { bg: 'park', items: [P(100, 262, 1.6, { shirt: PINK, hairStyle: 'long', hair: BLONDE, face: 'surprised', arms: 'out' }), I('flower', 250, 262, 1.4), I('flower', 300, 262, 1.2), I('flower', 350, 262, 1.4), I('question', 300, 140, 1.2), C('Ssss…', 300, 190, 22)] } },
+    { q: 'How does a vampire bat get its food?', a: 'It licks blood from a sleeping animal.', alt: 'A bat at night near a sleeping horse',
+      scene: { bg: 'night', items: [I('horse', 150, 252, 1.4), I('zzz', 232, 120, 1), I('bat', 310, 120, 1.3), I('moon', 60, 80, 0.8)] } },
+    { q: 'What did the guide let him do?', a: 'She let him hold the snake.', alt: 'A guide and a boy holding a snake',
+      scene: { bg: 'park', items: [P(110, 262, 1.4, { adult: true, shirt: GREEN, hat: 'farmer', hairStyle: 'pony', hair: BROWN, arms: 'point' }), P(270, 262, 1.6, { shirt: ORANGE, face: 'excited', arms: 'hold', holding: ['snake', 0.7], flip: true })] } },
+    { q: 'What did they hear the lion do?', a: 'They heard the lion roar.', alt: 'Two scared children and a lion saying ROAR',
+      scene: { bg: 'park', items: [P(70, 262, 1.4, { shirt: TEAL, face: 'scared' }), P(140, 262, 1.4, { shirt: YELLOW, hairStyle: 'bunches', hair: BLACK, face: 'scared', dress: true }), I('lion', 290, 262, 1.7), ['bubble', 300, 80, 1, { text: 'ROAR!', size: 20 }]] } },
+    { q: 'What did the leopard seal try to do?', a: 'It tried to give the photographer a penguin.', alt: 'A diver with a camera, a leopard seal and a penguin in the sea',
+      scene: { bg: 'sea', items: [P(90, 262, 1.4, { adult: true, shirt: BLACK, glasses: true, face: 'surprised', arms: 'point' }), I('seal', 260, 250, 1.6), I('penguin', 350, 210, 1.1), I('hearts', 260, 150, 1)] } }
+  ],
+
+  'hello-abc': [
+    { q: 'What’s her name?', a: 'Her name is Amy.', alt: 'A girl waving, with the name Amy',
+      scene: { bg: 'park', items: [P(200, 262, 1.9, { shirt: PINK, dress: true, hairStyle: 'long', hair: BLONDE, arms: 'wave' }), L('Amy', 200, 296, 18)] } },
+    { q: 'How many balloons?', a: 'Five balloons.', alt: 'Five balloons',
+      scene: { bg: 'sky', items: [I('balloon', 60, 240, 1.8, { color: RED }), I('balloon', 130, 210, 1.8, { color: YELLOW }), I('balloon', 200, 240, 1.8, { color: GREEN }), I('balloon', 270, 210, 1.8, { color: BLUE }), I('balloon', 340, 240, 1.8, { color: RED })] } },
+    { q: 'What colour is the car?', a: 'It is blue.', alt: 'A blue car',
+      scene: { bg: 'park', items: [I('car', 200, 262, 2.6, { color: BLUE })] } },
+    { q: 'B is for…?', a: 'B is for bear.', alt: 'The letter B and a bear',
+      scene: { bg: 'plain', bgOpts: { color: '#FFF4D6' }, items: [I('tile', 110, 200, 2, { text: 'Bb', size: 34 }), I('bear', 290, 262, 2.4)] } },
+    { q: 'What colour is the sun?', a: 'It is yellow.', alt: 'A sunny sky over a park',
+      scene: { bg: 'park', items: [I('sun', 200, 200, 1.9), I('tree', 60, 262, 0.9), I('flower', 330, 262, 1.4)] } },
+    { q: 'How many apples? What colour are they?', a: 'Three apples. They are red.', alt: 'Three red apples on a table',
+      scene: { bg: 'kitchen', items: [I('table', 200, 262, 1.6), I('apple', 130, 182, 1.8), I('apple', 200, 182, 1.8), I('apple', 270, 182, 1.8)] } }
   ]
 };
 

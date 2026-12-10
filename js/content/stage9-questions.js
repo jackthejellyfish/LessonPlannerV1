@@ -411,6 +411,76 @@ const LESSON_CONTENT = {
           {prompt:"Write a conversation at a market stall. Use ‘Have you got any…?’ and short answers."},
         ]},
     ]
+  },
+
+  'misunderstood-animals': {
+    QS_SETS: [
+      { label:"Gap Fill", type:"gap", desc:"Complete each sentence with must, might, to, or the right form of the verb.",
+        questions:[
+          {prompt:"I’m sure a wasp stung him. A wasp ___ have stung him.", answer:"must"},
+          {prompt:"Maybe he saw a jellyfish. He ___ have seen a jellyfish.", answer:"might (may / could)"},
+          {prompt:"A snake could have ___ her. (bite)", answer:"bitten"},
+          {prompt:"I would love ___ hold a snake.", answer:"to"},
+          {prompt:"Please let me ___ at the bat!", answer:"look"},
+        ]},
+      { label:"Unscramble", type:"scramble", desc:"Put the words in the correct order to make a sentence.",
+        questions:[
+          {chips:["It","must","have","been","a","bat","."],answer:"It must have been a bat ."},
+          {chips:["She","might","have","seen","a","snake","."],answer:"She might have seen a snake ."},
+          {chips:["I","want","to","learn","about","wasps","."],answer:"I want to learn about wasps ."},
+          {chips:["Don't","make","me","touch","it","!"],answer:"Don't make me touch it !"},
+          {chips:["We","watched","the","seal","swim","."],answer:"We watched the seal swim ."},
+        ]},
+      { label:"Sentences", type:"sentence", desc:"Write a full sentence: guess what happened, or use an infinitive.",
+        questions:[
+          {prompt:'Your friend’s leg is red and itchy. Guess what happened.', hint:'Something must have / might have ___.'},
+          {prompt:'Your dog is hiding under the bed. Guess why.',           hint:'It might have seen / heard ___.'},
+          {prompt:'Write an animal you would love to see.',               hint:'I would love to see ___.'},
+          {prompt:'Write something your parents make you do.',            hint:'My parents make me ___.'},
+          {prompt:'Write something you saw or heard an animal do.',       hint:'I saw / heard a ___ ___.'},
+        ]},
+      { label:"Free Writing", type:"free", desc:"Write 3–5 sentences about misunderstood animals.",
+        questions:[
+          {prompt:"Choose an animal people misunderstand. What is the myth? What is the truth?"},
+          {prompt:"Your lunch has disappeared! Write what might have, could have and must have happened."},
+          {prompt:"Write about a scary moment with an animal. Use ‘I wanted to’, ‘make me’ and ‘let me’."},
+        ]},
+    ]
+  },
+
+  'hello-abc': {
+    QS_SETS: [
+      { label:"Gap Fill", type:"gap", desc:"Write the missing word.",
+        questions:[
+          {prompt:"A is for ___. (a red fruit)", answer:"apple"},
+          {prompt:"one, two, ___", answer:"three"},
+          {prompt:"My ___ is Amy.", answer:"name"},
+          {prompt:"The sun is ___.", answer:"yellow"},
+          {prompt:"B is for ___. (a big animal)", answer:"bear"},
+        ]},
+      { label:"Unscramble", type:"scramble", desc:"Put the words in order.",
+        questions:[
+          {chips:["My","name","is","Amy","."],answer:"My name is Amy ."},
+          {chips:["What's","your","name","?"],answer:"What's your name ?"},
+          {chips:["It","is","red","."],answer:"It is red ."},
+          {chips:["A","is","for","apple","."],answer:"A is for apple ."},
+          {chips:["I","see","two","dogs","."],answer:"I see two dogs ."},
+        ]},
+      { label:"Sentences", type:"sentence", desc:"Write a sentence.",
+        questions:[
+          {prompt:'Write your name.',             hint:'My name is ___.'},
+          {prompt:'Write a colour.',              hint:'It is ___.'},
+          {prompt:'Write the numbers 1 to 5.',    hint:'one, two, ___'},
+          {prompt:'Write a letter and a word.',   hint:'___ is for ___.'},
+          {prompt:'Say hello to a friend.',       hint:'Hello, ___!'},
+        ]},
+      { label:"Free Writing", type:"free", desc:"Draw and write.",
+        questions:[
+          {prompt:"Draw yourself. Write: Hello! My name is ___."},
+          {prompt:"Draw three things. Write their colours."},
+          {prompt:"Write the ABC from A to J."},
+        ]},
+    ]
   }
 };
 

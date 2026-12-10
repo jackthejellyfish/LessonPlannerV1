@@ -231,6 +231,97 @@ const ANIMALS = {
       <path d="M26 -58 L40 -92 Q52 -96 62 -80 L56 -74 L44 -76 L38 -52 Z" fill="${c}" ${S}/>
       <path d="M36 -88 Q26 -80 26 -60" fill="none" stroke="#3B2A1E" stroke-width="6" stroke-linecap="round"/>${dot(48, -86, 2.4)}
       <path d="M-38 -50 Q-52 -40 -48 -22" fill="none" stroke="#3B2A1E" stroke-width="6" stroke-linecap="round"/>`;
+  },
+  // Added 2026-12-10 for Misunderstood Animals: the animals people get wrong.
+  snake(o){
+    const c = o.color || '#5DBB63';
+    const body = 'M-46 -6 Q-34 -30 -14 -12 Q4 4 20 -14 Q30 -26 38 -30';
+    return `<path d="${body}" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="${body}" fill="none" stroke="${c}" stroke-width="10.4" stroke-linecap="round"/>
+      <path d="M-40 -12 L-36 -16 M-24 -20 L-20 -20 M-6 -6 L-2 -4 M12 -8 L16 -12" stroke="#2F7D3A" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="44" cy="-34" rx="12" ry="9" fill="${c}" ${S}/>${dot(47, -38, 2.4)}
+      <path d="M55 -31 L64 -31 L68 -35 M64 -31 L68 -27" fill="none" stroke="#E8352E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  },
+  wasp(){
+    return `<ellipse cx="-6" cy="-36" rx="8" ry="13" fill="#DDF3FF" opacity="0.9" ${S1} transform="rotate(-20 -6 -36)"/><ellipse cx="6" cy="-34" rx="7" ry="11" fill="#DDF3FF" opacity="0.9" ${S1} transform="rotate(16 6 -34)"/>
+      <path d="M-22 -16 L-32 -14 L-22 -11 Z" fill="${INK}"/>
+      <ellipse cx="-4" cy="-16" rx="19" ry="11" fill="#FFC93C" ${S}/>
+      <path d="M-12 -26 Q-15 -16 -12 -6 M-2 -27 Q-5 -16 -2 -5" fill="none" stroke="${INK}" stroke-width="5"/>
+      <circle cx="20" cy="-19" r="8" fill="#FFC93C" ${S}/>${dot(23, -21, 2.2)}<path d="M22 -26 Q24 -34 30 -36 M18 -26 Q16 -34 20 -38" fill="none" ${S1}/>
+      <path d="M-8 -6 L-10 0 M2 -6 L4 0" ${S1}/>`;
+  },
+  cockroach(){
+    const c = '#8B4A2B';
+    return `<path d="M-14 -10 L-24 0 M-2 -8 L-4 2 M10 -10 L18 0 M-14 -14 L-26 -22 M-2 -16 L-6 -26 M10 -14 L18 -24" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="-2" cy="-12" rx="22" ry="10" fill="${c}" ${S}/><path d="M-2 -21 L-2 -3" stroke="#5E2F1A" stroke-width="2"/>
+      <ellipse cx="22" cy="-12" rx="7" ry="6" fill="#5E2F1A" ${S}/>${dot(25, -14, 1.6, '#fff')}
+      <path d="M27 -16 Q40 -30 50 -26 M27 -10 Q42 -6 50 -12" fill="none" ${S1}/>`;
+  },
+  bat(o){
+    const c = o.color || '#4A3B5C';
+    const wing = 'M-6 -36 Q-26 -50 -52 -42 Q-46 -34 -44 -24 Q-36 -30 -28 -22 Q-20 -30 -10 -22 Z';
+    return `<path d="${wing}" fill="${c}" ${S}/><path d="${wing}" fill="${c}" ${S} transform="scale(-1 1)"/>
+      <ellipse cx="0" cy="-28" rx="10" ry="13" fill="${c}" ${S}/>
+      <path d="M-8 -50 L-10 -62 L-2 -54 Z M8 -50 L10 -62 L2 -54 Z" fill="${c}" ${S1}/><circle cx="0" cy="-46" r="10" fill="${c}" ${S}/>
+      ${dot(-4, -48, 2.2, '#fff')}${dot(4, -48, 2.2, '#fff')}<path d="M-3 -40 L-2 -37 L-1 -40 M1 -40 L2 -37 L3 -40" fill="#fff" stroke="#fff" stroke-width="1"/>`;
+  },
+  seal(o){
+    const c = o.color || '#8C97A6';
+    return `<path d="M-48 -4 Q-42 -30 -8 -32 Q20 -34 32 -46 Q44 -56 52 -44 Q56 -30 42 -20 Q22 -4 -20 -2 Z" fill="${c}" ${S}/>
+      <path d="M-46 -6 L-62 -16 L-58 -2 L-62 6 Z" fill="${c}" ${S}/><path d="M8 -12 Q14 0 26 2 Q16 -2 14 -14" fill="${c}" ${S1}/>
+      ${o.spots === false ? '' : [[-26, -18], [-12, -24], [2, -16], [-34, -10], [14, -26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#4A5260"/>`).join('')}
+      ${dot(42, -46, 2.6)}<ellipse cx="54" cy="-42" rx="3" ry="2.4" fill="${INK}"/><path d="M48 -38 L60 -36 M48 -36 L58 -32" ${S1}/>`;
+  },
+  penguin(){
+    return `<ellipse cx="-8" cy="-2" rx="8" ry="3.4" fill="#FF9F1C" ${S1}/><ellipse cx="8" cy="-2" rx="8" ry="3.4" fill="#FF9F1C" ${S1}/>
+      <ellipse cx="0" cy="-32" rx="19" ry="30" fill="#2B2D3A" ${S}/><ellipse cx="0" cy="-28" rx="12" ry="22" fill="#fff"/>
+      <path d="M-18 -40 Q-28 -26 -22 -14 M18 -40 Q28 -26 22 -14" fill="none" stroke="#2B2D3A" stroke-width="6" stroke-linecap="round"/>
+      ${dot(-5, -48, 2.4, '#fff')}${dot(5, -48, 2.4, '#fff')}${dot(-5, -48, 1.2)}${dot(5, -48, 1.2)}<path d="M-5 -42 L0 -36 L5 -42 Z" fill="#FF9F1C" ${S1}/>`;
+  },
+  spider(){
+    // Four legs a side: out from the body, up to a knee, down to the ground.
+    const legs = 'M-8 -22 L-30 -34 L-40 -20 M-9 -18 L-34 -22 L-42 -4 M-9 -14 L-28 -8 L-32 2 M-7 -10 L-20 -2 L-22 4';
+    const leg = `<path d="${legs}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return leg + `<g transform="scale(-1 1)">${leg}</g>` +
+      `<circle cx="0" cy="-18" r="12" fill="#3A3340" ${S}/><circle cx="0" cy="-34" r="7" fill="#3A3340" ${S}/>${dot(-3, -35, 1.8, '#fff')}${dot(3, -35, 1.8, '#fff')}`;
+  },
+  jellyfish(o){
+    const c = o.color || '#FF8FC8';
+    return `<path d="M-14 -30 Q-18 -16 -12 -4 M-4 -30 Q-8 -14 -2 0 M6 -30 Q2 -14 8 -2 M16 -30 Q12 -18 18 -6" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-24 -30 Q-24 -62 0 -62 Q24 -62 24 -30 Q12 -26 0 -30 Q-12 -26 -24 -30 Z" fill="${c}" ${S}/>${dot(-7, -44, 2.4)}${dot(7, -44, 2.4)}<path d="M-4 -38 Q0 -35 4 -38" fill="none" ${S1}/>`;
+  },
+  // Added 2026-12-10 for the Grade 1 first lesson (A is for apple...).
+  bear(o){
+    const c = o.color || '#A0673A', l = '#D9A86C';
+    return `<ellipse cx="0" cy="-26" rx="26" ry="24" fill="${c}" ${S}/><ellipse cx="0" cy="-22" rx="15" ry="15" fill="${l}"/>
+      <ellipse cx="-16" cy="-4" rx="10" ry="6" fill="${c}" ${S}/><ellipse cx="16" cy="-4" rx="10" ry="6" fill="${c}" ${S}/>
+      <circle cx="-15" cy="-76" r="7" fill="${c}" ${S}/><circle cx="15" cy="-76" r="7" fill="${c}" ${S}/>
+      <circle cx="0" cy="-62" r="19" fill="${c}" ${S}/><ellipse cx="0" cy="-55" rx="9" ry="7" fill="${l}" ${S1}/>
+      ${dot(-7, -66, 2.4)}${dot(7, -66, 2.4)}<ellipse cx="0" cy="-58" rx="3.4" ry="2.6" fill="${INK}"/><path d="M-3 -52 Q0 -49 3 -52" fill="none" ${S1}/>`;
+  },
+  lion(){
+    const c = '#F2B84B';
+    return `<path d="M22 -16 Q40 -16 40 -34" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M22 -16 Q40 -16 40 -34" fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="round"/>${dot(40, -36, 4, '#B5651D')}
+      <ellipse cx="0" cy="-22" rx="24" ry="20" fill="${c}" ${S}/><ellipse cx="-12" cy="-3" rx="9" ry="5" fill="${c}" ${S}/><ellipse cx="12" cy="-3" rx="9" ry="5" fill="${c}" ${S}/>
+      <circle cx="0" cy="-60" r="29" fill="#C9752B" ${S}/>
+      <circle cx="0" cy="-58" r="18" fill="${c}" ${S}/><circle cx="-14" cy="-72" r="5" fill="${c}" ${S1}/><circle cx="14" cy="-72" r="5" fill="${c}" ${S1}/>
+      ${dot(-6, -62, 2.4)}${dot(6, -62, 2.4)}<path d="M-3 -55 L3 -55 L0 -51 Z" fill="${INK}"/><path d="M0 -51 Q-4 -46 -7 -49 M0 -51 Q4 -46 7 -49" fill="none" ${S1}/>`;
+  },
+  octopus(o){
+    const c = o.color || '#FF8A65';
+    const arms = [-24, -14, -4, 6, 16, 26].map((x, i) => { const d = `M${x * 0.8} -34 Q${x} -14 ${x + (i % 2 ? 8 : -8)} -6 Q${x + (i % 2 ? 14 : -14)} -2 ${x + (i % 2 ? 10 : -10)} 4`; return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`; }).join('');
+    return `${arms}<ellipse cx="0" cy="-54" rx="26" ry="26" fill="${c}" ${S}/>
+      <circle cx="-9" cy="-56" r="6" fill="#fff" ${S1}/><circle cx="9" cy="-56" r="6" fill="#fff" ${S1}/>${dot(-8, -55, 2.6)}${dot(10, -55, 2.6)}<path d="M-6 -44 Q0 -40 6 -44" fill="none" ${S1}/>`;
+  },
+  zebra(){
+    const c = '#FFFFFF';
+    return `<path d="M-30 -38 L-30 -2 M-18 -38 L-18 -2 M18 -38 L18 -2 M30 -38 L30 -2" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
+      <path d="M-30 -38 L-30 -2 M-18 -38 L-18 -2 M18 -38 L18 -2 M30 -38 L30 -2" stroke="${c}" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="0" cy="-48" rx="38" ry="18" fill="${c}" ${S}/>
+      <path d="M-22 -64 Q-18 -48 -24 -32 M-8 -66 Q-4 -48 -10 -30 M6 -66 Q10 -48 4 -30 M20 -62 Q22 -50 18 -36" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M26 -58 L40 -92 Q52 -96 62 -80 L56 -74 L44 -76 L38 -52 Z" fill="${c}" ${S}/>
+      <path d="M34 -66 L44 -64 M38 -76 L48 -74" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M36 -88 Q26 -80 26 -60" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>${dot(48, -86, 2.4)}
+      <path d="M-38 -50 Q-52 -40 -48 -22" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
   }
 };
 
@@ -486,7 +577,21 @@ const THINGS = {
       `<path d="M-5 -11 Q-6 2 0 6 Q6 2 5 -11 Z" fill="${c}" ${S1}/></g>`; },
   rice(){ return `<path d="M-22 -20 Q-18 -38 0 -38 Q18 -38 22 -20 Z" fill="#F7E4A0" ${S1}/>` +
       [[-10, -26, '#3FAE5A'], [4, -30, '#E8352E'], [12, -24, '#3FAE5A'], [-2, -22, '#FF9F1C']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('') + FOOD.bowl({ color: '#fff' }); },
-  ticket(o){ return `<path d="M-30 -24 L30 -24 L30 -16 Q24 -12 30 -8 L30 0 L-30 0 L-30 -8 Q-24 -12 -30 -16 Z" fill="#FFC93C" ${S}/>${text(o.text || 'TICKET', 0, -7, 10)}`; }
+  ticket(o){ return `<path d="M-30 -24 L30 -24 L30 -16 Q24 -12 30 -8 L30 0 L-30 0 L-30 -8 Q-24 -12 -30 -16 Z" fill="#FFC93C" ${S}/>${text(o.text || 'TICKET', 0, -7, 10)}`; },
+  // Added 2026-12-10 for the Grade 1 first lesson: a big letter or
+  // number card, a splat of paint in a colour, a sun hat, a box, a star.
+  tile(o){ const t = String(o.text || 'A'); const size = o.size || (t.length > 2 ? 26 : t.length > 1 ? 34 : 42);
+    return `<rect x="-32" y="-64" width="64" height="64" rx="12" fill="${o.color || '#FFF4C2'}" ${S}/>${text(t, 0, -32 + size * 0.36, size, o.ink || INK)}`; },
+  paint(o){ const c = o.color || '#E84A4A';
+    return `<path d="M-30 -10 Q-38 -30 -18 -36 Q-12 -54 8 -46 Q28 -52 30 -32 Q44 -20 28 -6 Q18 4 0 -2 Q-20 6 -30 -10 Z" fill="${c}" ${S}/>` +
+      `<circle cx="38" cy="-48" r="5" fill="${c}" ${S1}/><circle cx="-38" cy="-44" r="4" fill="${c}" ${S1}/><circle cx="44" cy="-4" r="3.4" fill="${c}" ${S1}/>` +
+      `<path d="M-14 -30 Q-10 -38 -2 -38" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity="0.7"/>`; },
+  hat(o){ const c = o.color || '#E8B04B';
+    return `<ellipse cx="0" cy="-8" rx="38" ry="9" fill="${c}" ${S}/><path d="M-20 -10 Q-22 -38 0 -38 Q22 -38 20 -10 Z" fill="${c}" ${S}/><path d="M-20 -16 Q0 -10 20 -16 L20 -10 Q0 -4 -20 -10 Z" fill="${o.band || '#E84A4A'}" ${S1}/>`; },
+  box(o){ const c = o.color || '#FF8FC8';
+    return `<rect x="-30" y="-44" width="60" height="44" rx="3" fill="${c}" ${S}/><rect x="-34" y="-54" width="68" height="12" rx="3" fill="${c}" ${S}/><path d="M0 -54 L0 0" stroke="#fff" stroke-width="6"/><path d="M0 -54 Q-16 -70 -12 -58 Q-8 -52 0 -54 Q8 -52 12 -58 Q16 -70 0 -54 Z" fill="#fff" ${S1}/>`; },
+  star(o){ const c = o.color || '#FFC93C';
+    return `<path d="M0 -50 L8 -32 L28 -31 L13 -18 L18 2 L0 -9 L-18 2 L-13 -18 L-28 -31 L-8 -32 Z" fill="${c}" ${S}/>`; }
 };
 
 /* =========================================================
@@ -541,6 +646,9 @@ function place(kind, x, y, s = 1, o = {}){
   const sx = o.flip ? -s : s;
   return `<g transform="translate(${x} ${y}) scale(${sx} ${s})">${fn(o)}</g>`;
 }
+
+// One part on its own (the Aim page's example icons, js/questionPictures.js).
+export function drawPart(kind, x = 0, y = 0, s = 1, o = {}){ return place(kind, x, y, s, o); }
 
 /* =========================================================
    BACKGROUNDS (400 x 300)

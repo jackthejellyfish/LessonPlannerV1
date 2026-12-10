@@ -101,6 +101,24 @@ const LESSON_CONTENT = {
     q('Ask your partner: Have you got any…?', ['Have you got any ___?', 'Yes, I have. / No, I haven’t.'], ['mushrooms', 'cucumbers', 'pumpkins', 'beef']),
     q('What’s your favourite fruit or vegetable?', ['My favourite is ___.', 'I’ve got some at home. / I haven’t got any.'], ['watermelons', 'grapes', 'cucumbers', 'mushrooms']),
     q('Be a farmer! What have you got at your stall?', ['I’ve got some ___.', 'I haven’t got any ___.'], ['pumpkins', 'lemons', 'lamb', 'cheese'])
+  ],
+
+  'misunderstood-animals': [
+    q('Your friend has a red, itchy arm. What might have happened?', ['A ___ must have stung him.', 'He might have touched a ___.'], ['wasp', 'bee', 'plant', 'jellyfish']),
+    q('Which animal would you love to see up close?', ['I would love to see a ___.', 'I’d love to learn about ___.'], ['leopard seal', 'snake', 'octopus', 'bat']),
+    q('Which animal scares you?', ['___ make me feel scared.', 'I don’t want to touch a ___.'], ['Spiders', 'Snakes', 'Wasps', 'Cockroaches']),
+    q('Tell your partner a surprising fact!', ['Did you know that ___?', 'No way! / Are you serious?'], ['most wasps don’t sting', 'snakes are dry', 'cockroaches clean themselves', 'bats lick blood']),
+    q('Your lunch has gone! What might have happened?', ['Someone might have ___ it.', 'A ___ could have taken it.'], ['eaten', 'dog', 'seagull', 'monkey']),
+    q('Why are these animals crucial?', ['___ are crucial because they ___.', 'Without them, the ecosystem would ___.'], ['Bees', 'Wasps', 'Snakes', 'Bats'])
+  ],
+
+  'hello-abc': [
+    q('What’s your name?', ['My name is ___.', 'Hello! I’m ___.'], ['Amy', 'Nick', 'Tom', 'Mia']),
+    q('What colour is it?', ['It is ___.', 'It’s ___!'], ['red', 'yellow', 'green', 'blue']),
+    q('Count!', ['One, two, ___!', 'I can count to ___!'], ['three', 'five', 'eight', 'ten']),
+    q('Say a letter and a word!', ['___ is for apple.', 'B is for ___.'], ['A', 'bear', 'car', 'dog']),
+    q('Say hello!', ['Hello, ___!', 'What’s your name?'], ['teacher', 'Amy', 'Nick', 'friend']),
+    q('Point and say!', ['It’s ___.', 'I see ___.'], ['a red pen', 'a blue bag', 'two books', 'a yellow sun'])
   ]
 };
 

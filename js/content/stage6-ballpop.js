@@ -229,6 +229,61 @@ const LESSON_CONTENT = {
       { prompt: "Some or any? 'He hasn't got ___ cheese.'", answer: "any" },
       { prompt: "Some or any? 'You've got ___ lemons.'", answer: "some" }
     ]
+  },
+
+  'misunderstood-animals': {
+    POP_QUESTIONS: [
+      { prompt: "Must or might? 'I'm sure it was a bat. It ___ have been a bat.'", answer: "must" },
+      { prompt: "Must or might? 'I'm not sure. It ___ have been a spider.'", answer: "might" },
+      { prompt: "Must or might? 'His arm is red and there's a wasp on it. A wasp ___ have stung him.'", answer: "must" },
+      { prompt: "Must or might? 'Maybe she saw a jellyfish. She ___ have seen one.'", answer: "might" },
+      { prompt: "Must or might? 'There are snake tracks everywhere! A snake ___ have been here.'", answer: "must" },
+      { prompt: "Must or might? 'I don't know why the dog barked. It ___ have heard a cat.'", answer: "might" },
+      { prompt: "Must or might? 'The cake has gone and the dog is licking its lips. The dog ___ have eaten it.'", answer: "must" },
+      { prompt: "Must or might? 'Perhaps the bat was scared. It ___ have been scared.'", answer: "might" },
+      { prompt: "Must or might? 'Everyone is screaming! They ___ have seen the cockroach.'", answer: "must" },
+      { prompt: "Must or might? 'I'm not certain, but a wasp ___ have stung her.'", answer: "might" },
+      { prompt: "Must or might? 'All the fish have gone. The seal ___ have eaten them.'", answer: "must" },
+      { prompt: "Must or might? 'It's possible the snake was asleep. It ___ have been asleep.'", answer: "might" },
+      { prompt: "Must or might? 'He's wet from head to toe. He ___ have fallen in the river.'", answer: "must" },
+      { prompt: "Must or might? 'Who knows? A fox ___ have taken the eggs.'", answer: "might" },
+      { prompt: "Must or might? 'I'm certain I heard a lion. It ___ have been a lion.'", answer: "must" }
+    ]
+  },
+
+  'hello-abc': {
+    POP_QUESTIONS: [
+      { prompt: "What colour is the balloon?", answer: "red",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["balloon",200,272,3,{"color":"#E84A4A"}]]} },
+      { prompt: "What colour is the car?", answer: "blue",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["car",197.2,274.8,2.8,{"color":"#3D7BFF"}]]} },
+      { prompt: "What colour is the bag?", answer: "green",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["bag",200,272,4.6,{"color":"#2EC27E"}]]} },
+      { prompt: "What colour is the book?", answer: "yellow",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["book",200,272,5,{"color":"#FFC93C"}]]} },
+      { prompt: "What colour is the star?", answer: "yellow",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["star",200,263.2,4.4,{"color":"#FFC93C"}]]} },
+      { prompt: "What colour is the hat?", answer: "red",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["hat",200,268.1,3.9,{"color":"#E84A4A","band":"#2B2B2B"}]]} },
+      { prompt: "What colour is the box?", answer: "blue",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["box",200,272,3.7,{"color":"#3D7BFF"}]]} },
+      { prompt: "What colour is the fish?", answer: "green",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["fish",225,272,5,{"color":"#2EC27E"}]]} },
+      { prompt: "What colour is the bird?", answer: "blue",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["bird",172.5,277,5,{"color":"#3D7BFF"}]]} },
+      { prompt: "What colour is the pencil?", answer: "red",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["pencil",255.2,253.6,4.6,{"color":"#E84A4A"}]]} },
+      { prompt: "What colour is the paint?", answer: "green",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["paint",191.6,268.6,3.4,{"color":"#2EC27E"}]]} },
+      { prompt: "What colour is the apple?", answer: "red",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["apple",200,292,5,{"color":"#E84A4A"}]]} },
+      { prompt: "What colour is the umbrella?", answer: "yellow",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["umbrella",200,272,2.3,{"color":"#FFC93C"}]]} },
+      { prompt: "What colour is the school bag?", answer: "blue",
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["schoolbag",200,272,3.7,{"color":"#3D7BFF"}]]} },
+      { prompt: "What colour is the sun?", answer: "yellow",
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["sun",200,239.1,2.7,{}]]} }
+    ]
   }
 };
 

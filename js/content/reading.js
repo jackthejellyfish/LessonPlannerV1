@@ -187,6 +187,38 @@ const LESSON_CONTENT = {
       { q: 'Has the woman got any milk today?', a: 'No, she hasn’t. But she’s got some yoghurt, cheese and butter.' },
       { q: 'What have you got in your fridge at home?', a: `${OWN}, e.g. I’ve got some milk and some cheese.` }
     ]
+  },
+
+  'misunderstood-animals': {
+    title: 'Vampire Bats: The Truth Exposed!',
+    paragraphs: [
+      'Vampire bats have a terrible name. In films they attack people and suck their blood. But that is a myth. There are about 1,200 kinds of bat in the world, and only three of them drink blood. Most bats eat insects or fruit.',
+      'Vampire bats don’t suck blood, either. At night, a bat finds a sleeping farm animal, like a cow. It makes a tiny cut with its sharp fangs and gently licks the blood. The cow usually doesn’t wake up! Scientists even study bat saliva to make new medicine. So next time you see a bat, keep an open mind.'
+    ],
+    questions: [
+      { q: 'What do vampire bats do in films?', a: 'They attack people and suck their blood.' },
+      { q: 'How many kinds of bat are there?', a: 'About 1,200.' },
+      { q: 'How many kinds of bat drink blood?', a: 'Only three.' },
+      { q: 'Do vampire bats suck blood?', a: 'No, they don’t. They lick it.' },
+      { q: 'Why do scientists study bat saliva?', a: 'To make new medicine.' },
+      { q: 'Which animal do you think is misunderstood? Why?', a: `${OWN}, e.g. Sharks. Most sharks never attack people.` }
+    ]
+  },
+
+  'hello-abc': {
+    title: 'Hello, I’m Amy!',
+    paragraphs: [
+      'Hello! My name is Amy. I am six. I like red. I have a red bag.',
+      'This is my friend. His name is Nick. Nick likes blue. He has a dog. We can count to ten: one, two, three, four, five, six, seven, eight, nine, ten!'
+    ],
+    questions: [
+      { q: 'What is her name?', a: 'Amy.' },
+      { q: 'What colour does Amy like?', a: 'Red.' },
+      { q: 'What is her friend’s name?', a: 'Nick.' },
+      { q: 'What colour does Nick like?', a: 'Blue.' },
+      { q: 'What has Nick got?', a: 'A dog.' },
+      { q: 'What colour do you like?', a: `${OWN}, e.g. I like green.` }
+    ]
   }
 };
 

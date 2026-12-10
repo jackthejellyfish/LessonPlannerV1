@@ -239,6 +239,60 @@ const LESSON_CONTENT = {
       { prompt: "Which is correct? 'What have / has they got?'", answer: "have" },
       { prompt: "Which is correct? 'She hasn't / haven't got any cucumbers.'", answer: "hasn't" }
     ]
+  },
+
+  'misunderstood-animals': {
+    WHACK_QUESTIONS: [
+      { prompt: "Which is correct? 'I would love to see / see a bat.'", answer: "to see", choices: ["to see","see"] },
+      { prompt: "Which is correct? 'Please don't make me to look / look at it.'", answer: "look", choices: ["look","to look"] },
+      { prompt: "Which is correct? 'We heard the lion to roar / roar.'", answer: "roar", choices: ["roar","to roar"] },
+      { prompt: "Which is correct? 'She decided to hold / hold the snake.'", answer: "to hold", choices: ["to hold","hold"] },
+      { prompt: "Which is correct? 'Let me to help / help you.'", answer: "help", choices: ["help","to help"] },
+      { prompt: "Which is correct? 'You must to be / be calm near the bees.'", answer: "be", choices: ["be","to be"] },
+      { prompt: "Which is correct? 'Bats lick blood to stay / stay alive.'", answer: "to stay", choices: ["to stay","stay"] },
+      { prompt: "Which is correct? 'It must have been / must have be a spider.'", answer: "must have been", choices: ["must have been","must have be"] },
+      { prompt: "Which is correct? 'A wasp might have stung / might have stang him.'", answer: "might have stung", choices: ["might have stung","might have stang"] },
+      { prompt: "Which is correct? 'I'm sure it was a bat. It must / might have been a bat.'", answer: "must", choices: ["must","might"] },
+      { prompt: "Which is correct? 'I'm not sure. It must / might have been a mouse.'", answer: "might", choices: ["might","must"] },
+      { prompt: "Which is correct? 'I watched the seal swim / to swim.'", answer: "swim", choices: ["swim","to swim"] },
+      { prompt: "Which is correct? 'Snakes don't want to fight / fight people.'", answer: "to fight", choices: ["to fight","fight"] },
+      { prompt: "Which is correct? 'It's hard to believe / believe!'", answer: "to believe", choices: ["to believe","believe"] },
+      { prompt: "Which is correct? 'Our teacher let us to watch / watch the video.'", answer: "watch", choices: ["watch","to watch"] }
+    ]
+  },
+
+  'hello-abc': {
+    WHACK_QUESTIONS: [
+      { prompt: "Which is correct? 'It is red / blue.'", answer: "red", choices: ["red","blue"],
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["balloon",200,272,3,{"color":"#E84A4A"}]]} },
+      { prompt: "Which is correct? 'It is green / yellow.'", answer: "yellow", choices: ["yellow","green"],
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["star",200,263.2,4.4,{"color":"#FFC93C"}]]} },
+      { prompt: "Which is correct? 'It is green / red.'", answer: "green", choices: ["green","red"],
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["car",197.2,274.8,2.8,{"color":"#2EC27E"}]]} },
+      { prompt: "Which is correct? 'It is blue / yellow.'", answer: "blue", choices: ["blue","yellow"],
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["fish",225,272,5,{"color":"#3D7BFF"}]]} },
+      { prompt: "Which is correct? 'A is for apple / bear.'", answer: "apple", choices: ["apple","bear"],
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Aa","size":34}],["apple",285,281.6,3.4,{}]]} },
+      { prompt: "Which is correct? 'D is for car / dog.'", answer: "dog", choices: ["dog","car"],
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Dd","size":34}],["dog",275.8,272.1,2,{}]]} },
+      { prompt: "Which is correct? 'I see three / five stars.'", answer: "three", choices: ["three","five"],
+        scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["star",110,138.3,1.9,{}],["star",290,138.3,1.9,{}],["star",200,263.3,1.9,{}]]} },
+      { prompt: "Which is correct? 'I see two / four bears.'", answer: "two", choices: ["two","four"],
+        scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["bear",110,262.4,2.3,{}],["bear",290,262.4,2.3,{}]]} },
+      { prompt: "Which is correct? 'My name is Amy. / Name my is Amy.'", answer: "My name is Amy.", choices: ["My name is Amy.","Name my is Amy."],
+        scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["person",200,262,2.2,{"shirt":"#FF6FB5","dress":true,"hairStyle":"long","hair":"#E8C15A","face":"happy","arms":"wave"}],["label",200,296,1,{"text":"Amy","size":18}]]} },
+      { prompt: "Which is correct? 'What's your name? / What your name is?'", answer: "What's your name?", choices: ["What's your name?","What your name is?"] },
+      { prompt: "Which is correct? 'U is for umbrella / sun.'", answer: "umbrella", choices: ["umbrella","sun"],
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Uu","size":34}],["umbrella",285,268,1.9,{"color":"#E84A4A"}]]} },
+      { prompt: "Which is correct? 'L is for lion / zebra.'", answer: "lion", choices: ["lion","zebra"],
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Ll","size":34}],["lion",267.7,263.4,2.3,{}]]} },
+      { prompt: "Which is correct? 'I see six / ten eggs.'", answer: "six", choices: ["six","ten"],
+        scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["egg",80,147.7,2.9,{}],["egg",200,147.7,2.9,{}],["egg",320,147.7,2.9,{}],["egg",80,272.7,2.9,{}],["egg",200,272.7,2.9,{}],["egg",320,272.7,2.9,{}]]} },
+      { prompt: "Which is correct? 'It is blue / green.'", answer: "green", choices: ["green","blue"],
+        scene: {"bg":"plain","bgOpts":{"color":"#F6F7FB"},"items":[["paint",191.6,268.6,3.4,{"color":"#2EC27E"}]]} },
+      { prompt: "Which is correct? 'I see one / two hats.'", answer: "one", choices: ["one","two"],
+        scene: {"bg":"plain","bgOpts":{"color":"#FFE9F0"},"items":[["hat",200,263.8,3.2,{"color":"#FFC93C"}]]} }
+    ]
   }
 };
 

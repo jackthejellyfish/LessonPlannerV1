@@ -17,7 +17,11 @@ const LESSON_CONTENT = {
   'months-weather': ['JANUARY', 'APRIL', 'JULY', 'OCTOBER', 'SUNNY', 'RAINY', 'WINDY', 'SNOWY', 'SPRING', 'AUTUMN'],
   'food-drink': ['BREAD', 'CHEESE', 'APPLE', 'MILK', 'RICE', 'PASTA', 'SOUP', 'JUICE', 'BANANA', 'WATER'],
   'at-the-buffet': ['SWEET', 'SALTY', 'SOUR', 'BITTER', 'SPICY', 'DELICIOUS', 'PANCAKES', 'NOODLES', 'SAUSAGE', 'LEMONADE'],
-  'at-the-market': ['TOMATOES', 'CARROTS', 'EGGS', 'CHEESE', 'GRAPES', 'ONIONS', 'POTATOES', 'MELON', 'BEANS', 'PEPPERS']
+  'at-the-market': ['TOMATOES', 'CARROTS', 'EGGS', 'CHEESE', 'GRAPES', 'ONIONS', 'POTATOES', 'MELON', 'BEANS', 'PEPPERS'],
+
+  'misunderstood-animals': ['VENOM', 'FANG', 'MYTH', 'PEST', 'GERMS', 'STING', 'SLIMY', 'POISON', 'DECAY', 'LETHAL'],
+
+  'hello-abc': ['RED', 'BLUE', 'GREEN', 'YELLOW', 'HELLO', 'NAME', 'APPLE', 'BEAR', 'ONE', 'TEN']
 };
 
 export const WORDSEARCH_WORDS = [];
