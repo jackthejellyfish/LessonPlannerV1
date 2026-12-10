@@ -377,7 +377,15 @@ gets the first free one at Start game (`fillTeamColors()` in
 character games still give each team a character. Guided practice: once
 a sentence is right (or the time is up) only **Next sentence** shows;
 Check sentence and Clear hide. (Curly blonde hair for Jack was tried the
-same day and taken off again at the user's request.)
+same day and taken off again at the user's request.) **How to play**
+matches the start screen ("the game intro pages are fantastic so make
+the how to play and rule pages match"): the game's colour wash, its name
+in the coloured pill over a big heading, the picture in its tilted frame
+beside the rules, steps and points as white cards that rise in turn, and
+a Top tip card (`howToStepsHtml` / `howToScoringHtml` in
+`js/gameIntro.js`; Word Race uses them too; `--accent` now sits on the
+intro host). Points never take three rows (nine items are 5 + 4), and
+icons shrink on two-row slides so 1366x768 fits.
 
 **Groups, questions, restart and start screens (2026-12-10).** "The main
 bar is a bit crowded": a track is `makeTrack(id, groups, labelOf)` in

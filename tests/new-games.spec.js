@@ -1364,6 +1364,8 @@ test('Sea Ladders: teams pick characters, a right answer rolls, lifts go up, eel
   await expect(page.locator('.sea-char-opt[disabled]')).toHaveCount(1);
   await page.locator('.sea-char-opt[data-char="octopus"]').click();
   await expect(page.locator('#seaTeamInputs input').nth(1)).toHaveValue('Squidgy');
+  // Team 1 keeps the character it was given (teams start with no colour, so the first free one).
+  const firstName = await page.locator('#seaTeamInputs input').nth(0).inputValue();
   await page.click('#seaStartBtn');
   const sea = (src) => page.evaluate(async (s) => { const m = await import('/js/stages/sealadders.js'); return new Function('m', `return m.${s}`)(m); }, src);
   let d = await sea('debugSeaInternals()');
@@ -1396,7 +1398,7 @@ test('Sea Ladders: teams pick characters, a right answer rolls, lifts go up, eel
   await sea('debugSeaSetUp(29, 6)');
   await page.click('#seaRollBtn');
   await expect(page.locator('#seaGameOverBanner')).toBeVisible({ timeout: 8000 });
-  await expect(page.locator('#seaGameOverWinner')).toContainText('Party Fin');
+  await expect(page.locator('#seaGameOverWinner')).toContainText(firstName);
   expect(errors).toEqual([]);
 });
 

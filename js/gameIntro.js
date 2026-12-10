@@ -62,28 +62,48 @@ function scoringRow({ swatch, label, points, tone }){
 }
 
 // As many columns as fit the count nicely: 4 or fewer in one row, then
-// 3 + 3 for five or six, 4 + 4 for seven or eight.
+// 3 + 3 for five or six, 4 + 4 for seven or eight, 5 + 4 for nine (never
+// three rows: they don't fit a 768-high screen).
 function scoringColumns(n){
   if(n <= 4) return n;
   if(n <= 6) return 3;
-  return 4;
+  if(n <= 8) return 4;
+  return 5;
 }
 
-function stepsSlide(steps){
-  return `
-    <h3 class="gi-slide-title">How to play</h3>
-    <ol class="gi-steps">
-      ${steps.map(step => `<li>${step}</li>`).join('')}
-    </ol>
-  `;
+// The how-to slides wear the start screen's look (2026-12-10: "the game
+// intro pages are fantastic so make the how to play and rule pages match"):
+// the game's name in its coloured pill over a big heading, the picture in
+// its tilted frame beside the rules, and white cards that rise in one
+// after another (css/game-intro.css). Word Race builds its slides with
+// these too.
+export function howToHeadHtml(kicker, title){
+  return `<header class="gi-slide-head"><span class="gi-kicker">${kicker}</span><h3 class="gi-slide-title">${title}</h3></header>`;
 }
 
-function scoringSlide(scoring, tip){
+// Each step's words sit in their own span: the step is a flex row (number,
+// then words), and a bare <b> inside it would otherwise become a separate
+// column of its own.
+export function howToStepsHtml(prefix, title, steps, tip = ''){
   return `
-    <h3 class="gi-slide-title">What everything is worth</h3>
-    <ul class="gi-scoring" style="--cols:${scoringColumns(scoring.length)}">${scoring.map(scoringRow).join('')}</ul>
-    ${tip ? `<p class="gi-tip">${tip}</p>` : ''}
-  `;
+    <div class="gi-howto-hero">
+      <figure class="gi-hero-art gi-howto-art" aria-hidden="true">
+        <span class="gi-hero-blob"></span>
+        <div class="gi-hero-frame"><img src="img/games/${prefix}.webp" alt="" width="720" height="405" decoding="async"></div>
+      </figure>
+      <div class="gi-howto-copy">
+        ${howToHeadHtml(title, 'How to play')}
+        <ol class="gi-steps">${steps.map(step => `<li><span class="gi-step-text">${step}</span></li>`).join('')}</ol>
+        ${tip ? `<p class="gi-tip">${tip}</p>` : ''}
+      </div>
+    </div>`;
+}
+
+export function howToScoringHtml(title, heading, rowsHtml, cols, tip = ''){
+  return `
+    ${howToHeadHtml(title, heading)}
+    <ul class="gi-scoring" style="--cols:${cols}; --rows:${Math.ceil((rowsHtml.match(/<li/g) || []).length / cols)}">${rowsHtml}</ul>
+    ${tip ? `<p class="gi-tip">${tip}</p>` : ''}`;
 }
 
 // `extra`: an optional third menu button { id, label, sub } (Spin the
@@ -159,13 +179,16 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
   // Spin the Wheel has no per-item scoring, so its how-to is a single
   // slide; every other game gets rules then points.
   const slides = scoring.length
-    ? [stepsSlide(steps), scoringSlide(scoring, tip)]
-    : [stepsSlide(steps) + (tip ? `<p class="gi-tip">${tip}</p>` : '')];
+    ? [howToStepsHtml(prefix, title, steps),
+       howToScoringHtml(title, 'What everything is worth', scoring.map(scoringRow).join(''), scoringColumns(scoring.length), tip)]
+    : [howToStepsHtml(prefix, title, steps, tip)];
 
   host.classList.add('game-intro');
+  // The game's colour, for the start screen and the how-to alike.
+  host.style.setProperty('--accent', heroAccent(prefix));
   host.dataset.view = 'menu';
   host.innerHTML = `
-    <section class="gi-view gi-menu" style="--accent:${heroAccent(prefix)}">
+    <section class="gi-view gi-menu">
      <div class="gi-hero">
       ${gameHeroHtml(prefix, title)}
       <div class="gi-menu-actions">

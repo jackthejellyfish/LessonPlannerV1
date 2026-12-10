@@ -102,7 +102,7 @@
 ========================================================= */
 .gi-slide{
   flex:1; min-height:0; width:100%;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  display:flex; flex-direction:column; align-items:center; justify-content:safe center;
 }
 .gi-slide-nav{
   flex-shrink:0; display:flex; align-items:center; justify-content:center;
@@ -328,7 +328,7 @@
    opacity move, and nothing does in lite mode. (Simplified and put back
    the same day: "you had really nice game cards before".)
 ========================================================= */
-.gi-menu{
+.gi-menu, .gi-howto{
   background:
     radial-gradient(60% 70% at 28% 50%, color-mix(in srgb, var(--accent, var(--primary)) 16%, transparent), transparent 70%),
     radial-gradient(40% 50% at 85% 20%, color-mix(in srgb, var(--accent, var(--primary)) 9%, transparent), transparent 70%);
@@ -414,3 +414,126 @@ body.low-quality .gi-hero-frame::after{ display:none; }
 /* The page heading's underline: under the start of the name, in the game's colour. */
 .gi-hero .gi-game-title::after{ margin-left:0; margin-right:auto; background:var(--accent, var(--primary)); }
 @media (max-width:900px){ .gi-hero .gi-game-title::after{ margin-left:auto; } }
+
+/* =========================================================
+   HOW TO PLAY, DRESSED LIKE THE START SCREEN (2026-12-10: "the game
+   intro pages are fantastic so make the how to play and rule pages
+   match"). The same colour wash, the game's name in its pill over a big
+   heading, the picture floating in its tilted frame beside the rules,
+   and white cards with soft shadows that rise in one after another,
+   numbered and edged in the game's colour (--accent on the host). Only
+   transform and opacity move, and nothing does in lite mode.
+========================================================= */
+.gi-slide{ padding:0 clamp(12px,2.5vw,40px); }
+.gi-slide-head{ display:flex; flex-direction:column; align-items:center; margin-bottom:clamp(12px,2.6vh,30px); }
+.gi-slide-head .gi-kicker{ margin-bottom:clamp(6px,1.2vh,12px); }
+.gi-slide-head .gi-slide-title{ margin:0; font-size:clamp(30px,6vh,60px); line-height:1.02; letter-spacing:-.01em; }
+.gi-slide-head .gi-slide-title::after{
+  content:''; display:block; width:56px; height:5px; border-radius:5px;
+  margin:clamp(8px,1.4vh,14px) auto 0; background:var(--accent, var(--primary));
+}
+
+/* Rules: the picture on the left, the steps on the right. */
+.gi-howto-hero{
+  width:100%; max-width:1400px;
+  display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items:center; gap:clamp(24px,4.5vw,72px);
+}
+.gi-howto-art{ max-width:min(100%, calc(50vh * 16 / 9)); }
+.gi-howto-copy{ min-width:0; display:flex; flex-direction:column; align-items:flex-start; }
+.gi-howto-copy .gi-slide-head{ align-items:flex-start; }
+.gi-howto-copy .gi-slide-title::after{ margin-left:0; }
+
+.gi-howto .gi-steps{ max-width:none; gap:clamp(10px,1.8vh,18px); }
+.gi-howto .gi-steps li{
+  background:var(--surface); border-radius:20px;
+  padding:clamp(10px,1.7vh,18px) clamp(14px,1.6vw,24px) clamp(10px,1.7vh,18px) clamp(10px,1.1vw,16px);
+  box-shadow:0 10px 24px rgba(20,20,40,.08), 0 0 0 2px color-mix(in srgb, var(--accent, var(--primary)) 16%, transparent);
+  font-size:clamp(17px,3vh,30px);
+}
+.gi-step-text{ min-width:0; }
+.gi-step-text b{ color:var(--accent, var(--primary)); }
+.gi-howto .gi-steps li::before{
+  background:var(--accent, var(--primary));
+  border-radius:44% 56% 52% 48% / 52% 44% 56% 48%;
+  box-shadow:0 6px 14px color-mix(in srgb, var(--accent, var(--primary)) 38%, transparent);
+  transform:rotate(-6deg);
+}
+.gi-howto .gi-steps li:nth-child(even)::before{ transform:rotate(7deg); }
+
+/* Points: white cards, each icon on a blob of the game's colour; the
+   points badge keeps its own colour (green points, purple bonuses, red
+   penalties), and so does a thin ring round the card. */
+.gi-howto .gi-scoring{ max-width:1360px; gap:clamp(10px,2vh,24px) clamp(10px,1.5vw,24px); }
+.gi-howto .gi-score-row{
+  background:var(--surface); border-top:none; border-radius:22px;
+  padding:clamp(10px,2vh,24px) clamp(8px,1vw,16px) clamp(10px,1.8vh,22px);
+  box-shadow:0 10px 24px rgba(20,20,40,.08), 0 0 0 2px color-mix(in srgb, var(--tone) 24%, transparent);
+}
+.gi-howto .gi-score-swatch{
+  border-radius:44% 56% 52% 48% / 52% 44% 56% 48%;
+  background:color-mix(in srgb, var(--accent, var(--primary)) 15%, transparent);
+  /* Smaller when the cards take two rows, so both rows and the tip fit. */
+  width:clamp(44px, calc(17vh / var(--rows, 1)), 104px); height:clamp(44px, calc(17vh / var(--rows, 1)), 104px);
+}
+.gi-howto .gi-scoring[style*="--rows:2"] .gi-score-swatch-inner{ transform:scale(1.8); }
+.gi-howto .gi-scoring[style*="--rows:2"] .gi-score-label{ font-size:clamp(14px,2.2vh,24px); }
+.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-slide-head{ margin-bottom:clamp(8px,1.6vh,22px); }
+.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-slide-head .gi-kicker{ margin-bottom:clamp(4px,.8vh,10px); }
+.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-slide-title{ font-size:clamp(26px,4.8vh,50px); }
+.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-slide-title::after{ margin-top:clamp(6px,1vh,12px); }
+.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-tip{ margin-top:clamp(8px,1.8vh,22px); padding-top:clamp(8px,1.3vh,16px); padding-bottom:clamp(8px,1.3vh,16px); }
+.gi-howto .gi-scoring[style*="--rows:2"] .gi-score-row{ padding-top:clamp(8px,1.4vh,18px); padding-bottom:clamp(8px,1.4vh,18px); }
+.gi-howto .gi-score-row:nth-child(even) .gi-score-swatch{ border-radius:56% 44% 48% 52% / 44% 52% 48% 56%; }
+
+/* The tip: a soft card in the game's colour, with its own small label. */
+.gi-howto .gi-tip{
+  align-self:center; border-left:none; border-radius:18px;
+  background:color-mix(in srgb, var(--accent, var(--primary)) 9%, var(--surface));
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--accent, var(--primary)) 22%, transparent);
+  text-align:center;
+}
+.gi-howto .gi-howto-copy .gi-tip{ align-self:stretch; text-align:left; }
+.gi-howto .gi-tip::before{
+  content:'Top tip'; display:inline-block; margin-right:10px; vertical-align:2px;
+  padding:3px 10px; border-radius:99px; background:var(--accent, var(--primary)); color:#fff;
+  font-family:var(--font-display); font-weight:800; font-size:.62em; letter-spacing:.06em; text-transform:uppercase;
+}
+
+/* Back / Next in the game's colour. */
+.gi-howto .gi-slide-nav .btn-primary{
+  background:var(--accent, var(--primary)); border-color:var(--accent, var(--primary));
+  box-shadow:0 10px 24px color-mix(in srgb, var(--accent, var(--primary)) 35%, transparent);
+}
+.gi-howto .gi-slide-nav .btn-primary:hover:not(:disabled){ background:color-mix(in srgb, var(--accent, var(--primary)) 86%, #000); }
+.gi-howto .gi-slide-dot.active{ background:var(--accent, var(--primary)); }
+
+/* Coming in: the picture swings in, the heading and each card rise in
+   turn. A slide's markup is new each time, so this plays per slide. */
+.gi-howto .gi-howto-art{ animation:gi-in-art .6s cubic-bezier(.34,1.4,.64,1) both; }
+.gi-howto .gi-slide-head > *, .gi-howto .gi-steps li, .gi-howto .gi-score-row, .gi-howto .gi-tip{ animation:gi-in-up .45s ease-out both; }
+.gi-howto .gi-slide-head > :nth-child(2){ animation-delay:.06s; }
+.gi-howto .gi-steps li:nth-child(1), .gi-howto .gi-score-row:nth-child(1){ animation-delay:.12s; }
+.gi-howto .gi-steps li:nth-child(2), .gi-howto .gi-score-row:nth-child(2){ animation-delay:.18s; }
+.gi-howto .gi-steps li:nth-child(3), .gi-howto .gi-score-row:nth-child(3){ animation-delay:.24s; }
+.gi-howto .gi-steps li:nth-child(4), .gi-howto .gi-score-row:nth-child(4){ animation-delay:.30s; }
+.gi-howto .gi-score-row:nth-child(5){ animation-delay:.36s; }
+.gi-howto .gi-score-row:nth-child(6){ animation-delay:.42s; }
+.gi-howto .gi-score-row:nth-child(7){ animation-delay:.48s; }
+.gi-howto .gi-score-row:nth-child(8){ animation-delay:.54s; }
+.gi-howto .gi-score-row:nth-child(9){ animation-delay:.60s; }
+.gi-howto .gi-tip{ animation-delay:.4s; }
+
+body.low-quality .gi-howto .gi-howto-art, body.low-quality .gi-howto .gi-slide-head > *,
+body.low-quality .gi-howto .gi-steps li, body.low-quality .gi-howto .gi-score-row, body.low-quality .gi-howto .gi-tip{ animation:none; }
+@media (prefers-reduced-motion: reduce){
+  .gi-howto .gi-howto-art, .gi-howto .gi-slide-head > *, .gi-howto .gi-steps li, .gi-howto .gi-score-row, .gi-howto .gi-tip{ animation:none; }
+}
+
+/* A narrow screen: the rules alone, centred; the picture is on the start screen. */
+@media (max-width:900px){
+  .gi-howto-hero{ grid-template-columns:1fr; }
+  .gi-howto-art{ display:none; }
+  .gi-howto-copy .gi-slide-head{ align-items:center; }
+  .gi-howto-copy .gi-slide-title::after{ margin-left:auto; }
+}

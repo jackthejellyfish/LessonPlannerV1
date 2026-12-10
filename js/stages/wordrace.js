@@ -28,7 +28,7 @@
 ========================================================= */
 import { state } from '../state.js';
 import { goToStage } from '../navigation.js';
-import { gameHeroHtml, heroAccent } from '../gameIntro.js';
+import { gameHeroHtml, heroAccent, howToStepsHtml, howToScoringHtml } from '../gameIntro.js';
 
 // The start screen's picture and name, as every game's (js/gameIntro.js).
 {
@@ -38,7 +38,7 @@ import { gameHeroHtml, heroAccent } from '../gameIntro.js';
   hero.className = 'gi-hero';
   hero.innerHTML = gameHeroHtml('wr', 'Word Race');
   hero.querySelector('.gi-hero-copy').appendChild(actions);
-  menu.style.setProperty('--accent', heroAccent('wr'));
+  document.getElementById('wrIntro').style.setProperty('--accent', heroAccent('wr'));
   menu.appendChild(hero);
 }
 import { escapeHtml } from '../utils.js';
@@ -75,20 +75,17 @@ el('wrKey').innerHTML = POINTS.map(([n, p]) => `<li><span>${n === 7 ? '7+' : n} 
 /* ---- The intro: Play, or How to play (two slides) ---- */
 const EXAMPLES = ['CAT', 'KITE', 'APPLE', 'BANANA', 'ELEPHANT'];
 const SLIDES = [
-  `<h3 class="gi-slide-title">How to play</h3>
-   <ol class="gi-steps">
-     <li>Spin the word machine. Write the word <b>down the side</b> of your paper.</li>
-     <li>Write a word that starts with <b>each letter</b>: 3 letters or more.</li>
-     <li>When the time is up, come to the board and type your words.</li>
-   </ol>`,
-  `<h3 class="gi-slide-title">Long words win</h3>
-   <ul class="gi-scoring" style="--cols:${POINTS.length}">${POINTS.map(([n, p], i) => `
+  howToStepsHtml('wr', 'Word Race', [
+    'Spin the word machine. Write the word <b>down the side</b> of your paper.',
+    'Write a word that starts with <b>each letter</b>: 3 letters or more.',
+    'When the time is up, come to the board and type your words.'
+  ]),
+  howToScoringHtml('Word Race', 'Long words win', POINTS.map(([n, p], i) => `
      <li class="gi-score-row${n >= 6 ? ' gi-bonus' : ''}">
        <span class="gi-score-swatch"><span class="gi-score-swatch-inner"><span class="wr-legend">${EXAMPLES[i]}</span></span></span>
        <span class="gi-score-label">${n === 7 ? '7+' : n} letters</span>
        <span class="gi-score-points">+${p}</span>
-     </li>`).join('')}</ul>
-   <p class="gi-tip">A word must start with its letter and be a real word. Each word once!</p>`
+     </li>`).join(''), POINTS.length, 'A word must start with its letter and be a real word. Each word once!')
 ];
 let slide = 0;
 function showIntro(view){
