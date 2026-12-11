@@ -1,0 +1,150 @@
+/* =========================================================
+   THE LEARN DECK'S LOOK, ACROSS THE SITE (2026-12-12)
+   "Apply the new visual style for Learn to Aim too and other sections
+   of the website so there is consistency across the site (still needs
+   to be readable and not overwhelming)."
+   - .deck-head  every lesson and IELTS page's title (js/deckHead.js):
+                 the Learn slides' pill, the title, and a sea character
+                 with a one-line instruction. --deck is the page's colour.
+   - .aim-deck   the Aim page as a Learn slide: the lesson in a panel of
+                 its colour with a character | the examples as cards.
+   Sizes follow the screen like the Learn deck's. Only transform and
+   opacity animate, once, on the way in: nothing loops.
+========================================================= */
+
+/* The pill (the Learn deck's .learn-kicker, in the page's colour). */
+.deck-kicker{
+  display:inline-flex; align-items:center; gap:8px; flex:none;
+  padding:5px 13px; border-radius:99px; background:var(--deck, var(--primary)); color:#fff;
+  font-family:var(--font-display); font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  font-size:clamp(11px,1.6vh,16px); line-height:1.2;
+}
+.deck-kicker::before{ content:''; width:7px; height:7px; border-radius:50%; background:#fff; opacity:.85; }
+
+/* ---------- Page headers ---------- */
+.stage.decked{
+  background:
+    radial-gradient(60% 50% at 100% 0%, color-mix(in srgb, var(--deck) 9%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 0% 100%, color-mix(in srgb, var(--deck) 6%, transparent), transparent 70%),
+    var(--surface);
+}
+.deck-head{
+  flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:clamp(12px,2vw,32px);
+  margin-bottom:clamp(8px,1.8vh,22px); min-height:clamp(44px,7vh,84px);
+}
+.deck-head-title{ min-width:0; display:flex; align-items:center; gap:clamp(10px,1.2vw,18px); }
+.stage.decked .deck-head h2{
+  margin:0; text-align:left; line-height:1.1;
+  font-size:clamp(20px, 3.6vh, 40px);
+  color:color-mix(in srgb, var(--deck) 55%, var(--ink));
+}
+.stage.decked .deck-head h2::after{ display:none; }
+.deck-head-host{ display:flex; align-items:center; gap:clamp(6px,0.8vw,12px); flex:none; animation:deckHop .55s cubic-bezier(.34,1.6,.64,1) .1s both; }
+.deck-head-char{ display:block; width:auto; height:clamp(46px,8.5vh,104px); overflow:visible; }
+.deck-head-bubble{
+  position:relative; order:-1; margin:0;
+  padding:.35em .8em; border-radius:16px; background:#fff; color:var(--ink);
+  border:3px solid var(--deck); box-shadow:0 5px 0 color-mix(in srgb, var(--deck) 28%, transparent);
+  font-family:var(--font-display); font-weight:800; font-size:clamp(13px,2.1vh,24px); line-height:1.15; white-space:nowrap;
+}
+/* The tail points right, at the character. */
+.deck-head-bubble::after{
+  content:''; position:absolute; right:-13px; top:50%; margin-top:-8px;
+  border:8px solid transparent; border-left:12px solid var(--deck); border-right:0;
+}
+@keyframes deckHop{ from{ opacity:0; transform:translateY(12px) scale(.9); } }
+
+/* ---------- 1 Aim: a Learn-deck slide ---------- */
+#stage1 .stage-body{ justify-content:stretch; }
+.aim-deck{
+  --c-dark:color-mix(in srgb, var(--deck) 74%, #000);
+  --c-soft:color-mix(in srgb, var(--deck) 13%, #fff);
+  flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+  gap:clamp(14px,2.4vw,44px);
+  padding:clamp(12px,2.2vh,30px) clamp(14px,2.2vw,40px);
+  border-radius:clamp(18px,2.8vh,34px);
+  border:2px solid color-mix(in srgb, var(--deck) 18%, var(--line));
+  background:
+    radial-gradient(55% 75% at 76% 50%, color-mix(in srgb, var(--deck) 13%, transparent), transparent 70%),
+    radial-gradient(38% 55% at 8% 92%, color-mix(in srgb, var(--deck) 9%, transparent), transparent 70%),
+    color-mix(in srgb, var(--deck) 3%, var(--surface));
+  overflow:hidden;
+}
+.aim-panel{
+  container-type:size; position:relative; overflow:hidden; min-width:0; min-height:0;
+  display:flex; flex-direction:column; align-items:flex-start; gap:clamp(8px,1.6vh,20px);
+  padding:clamp(16px,3vh,40px) clamp(16px,2vw,36px) clamp(10px,1.6vh,20px);
+  border-radius:clamp(18px,2.8vh,32px); color:#fff;
+  background:linear-gradient(155deg, var(--deck), var(--c-dark));
+  box-shadow:0 18px 40px color-mix(in srgb, var(--deck) 32%, transparent), inset 0 -8px 0 rgba(0,0,0,.12);
+  animation:aimIn .55s cubic-bezier(.34,1.3,.64,1) both;
+}
+.aim-panel::before, .aim-panel::after{ content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.1); pointer-events:none; }
+.aim-panel::before{ width:46%; aspect-ratio:1; right:-14%; top:-16%; }
+.aim-panel::after{ width:20%; aspect-ratio:1; right:20%; top:10%; }
+.aim-panel .deck-kicker{ position:relative; background:rgba(255,255,255,.22); }
+#stage1 .lesson-header{ position:relative; text-align:left; margin:0; }
+#stage1 .lesson-header h1{
+  margin:0; color:#fff; line-height:1.04; letter-spacing:-.01em; text-shadow:0 3px 0 rgba(0,0,0,.14);
+  font-size:clamp(24px, min(10cqh, 9cqw), 96px);
+}
+#stage1 .lesson-header .objective{
+  margin:clamp(8px,1.6cqh,20px) 0 0; max-width:none; color:rgba(255,255,255,.94); font-weight:600;
+  font-size:clamp(14px, min(4.4cqh, 4cqw), 34px); line-height:1.35;
+}
+.aim-host{ position:relative; margin-top:auto; flex-shrink:0; display:flex; align-items:flex-end; gap:clamp(8px,1vw,16px); }
+.aim-host-char{ display:block; flex:none; width:clamp(56px, 27cqh, 260px); height:auto; overflow:visible; animation:deckHop .6s cubic-bezier(.34,1.6,.64,1) .2s both; }
+.aim-bubble{
+  position:relative; margin:0 0 clamp(14px, 8cqh, 80px);
+  padding:.45em .85em; border-radius:20px; background:#fff; color:var(--ink); border:3px solid #fff;
+  font-family:var(--font-display); font-weight:800; font-size:clamp(14px, min(4.6cqh, 4.4cqw), 36px); line-height:1.15;
+  box-shadow:0 8px 0 rgba(0,0,0,.16);
+}
+.aim-bubble::before{ content:''; position:absolute; left:-15px; bottom:14px; border:9px solid transparent; border-right:14px solid #fff; border-left:0; }
+
+.aim-side{ min-width:0; min-height:0; display:flex; flex-direction:column; gap:clamp(8px,1.4vh,16px); }
+.aim-side-label{
+  margin:0; color:var(--c-dark); font-family:var(--font-display); font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  font-size:clamp(12px,1.9vh,20px);
+}
+#stage1 .aim-examples{
+  flex:1; min-height:0; margin:0; max-width:none;
+  display:grid; grid-template-rows:repeat(3, minmax(0, 1fr)); gap:clamp(10px,1.8vh,22px);
+}
+#stage1 .aim-example{
+  min-height:0; overflow:hidden; display:flex; align-items:center; gap:clamp(12px,1.6vw,28px); text-align:left;
+  padding:clamp(8px,1.4vh,20px) clamp(12px,1.6vw,28px);
+  background:#fff; border:3px solid color-mix(in srgb, var(--deck) 30%, var(--line)); border-radius:clamp(16px,2.4vh,28px);
+  box-shadow:0 7px 0 color-mix(in srgb, var(--deck) 35%, var(--line)), 0 14px 26px rgba(30,40,50,.06);
+  animation:aimUp .45s ease-out both; animation-delay:calc(.12s + var(--i) * .08s);
+}
+.aim-example-art{
+  flex:none; height:100%; max-height:clamp(60px,17vh,200px); aspect-ratio:1;
+  display:flex; align-items:center; justify-content:center; padding:clamp(4px,0.8vh,10px);
+  border-radius:clamp(12px,2vh,22px); background:var(--c-soft);
+}
+#stage1 .aim-example-svg, .aim-example-art svg{ display:block; width:100%; height:100%; max-width:none; margin:0; }
+#stage1 .example-sentence{
+  margin:0; color:var(--ink); font-family:var(--font-display); font-weight:800; line-height:1.2;
+  font-size:clamp(17px, min(3.9vh, 2.3vw), 50px);
+}
+#stage1 .example-sentence .hl{
+  color:var(--c-dark); background:var(--c-soft); border-radius:.25em; padding:0 .12em;
+  box-shadow:inset 0 -.1em 0 var(--deck); -webkit-box-decoration-break:clone; box-decoration-break:clone;
+}
+@keyframes aimIn{ from{ opacity:0; transform:scale(.95); } }
+@keyframes aimUp{ from{ opacity:0; transform:translateY(14px); } }
+
+/* Lite mode and reduced motion: no entrances. */
+body.low-quality .aim-deck *, body.low-quality .deck-head-host{ animation:none !important; }
+@media (prefers-reduced-motion: reduce){
+  .aim-deck *, .deck-head-host{ animation:none !important; }
+}
+
+/* A narrow screen: the Aim stacks and scrolls; the header's bubble goes. */
+@media (max-width:900px){
+  .aim-deck{ grid-template-columns:1fr; overflow:visible; }
+  .aim-panel{ container-type:inline-size; }
+  #stage1 .aim-examples{ grid-template-rows:none; }
+  .deck-head-bubble{ display:none; }
+}

@@ -476,14 +476,17 @@ body.low-quality .gi-hero-frame::after{ display:none; }
   /* Smaller when the cards take two rows, so both rows and the tip fit. */
   width:clamp(44px, calc(17vh / var(--rows, 1)), 104px); height:clamp(44px, calc(17vh / var(--rows, 1)), 104px);
 }
-.gi-howto .gi-scoring[style*="--rows:2"] .gi-score-swatch-inner{ transform:scale(1.8); }
-.gi-howto .gi-scoring[style*="--rows:2"] .gi-score-label{ font-size:clamp(14px,2.2vh,24px); }
-.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-slide-head{ margin-bottom:clamp(8px,1.6vh,22px); }
-.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-slide-head .gi-kicker{ margin-bottom:clamp(4px,.8vh,10px); }
-.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-slide-title{ font-size:clamp(26px,4.8vh,50px); }
-.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-slide-title::after{ margin-top:clamp(6px,1vh,12px); }
-.gi-slide:has(.gi-scoring[style*="--rows:2"]) .gi-tip{ margin-top:clamp(8px,1.8vh,22px); padding-top:clamp(8px,1.3vh,16px); padding-bottom:clamp(8px,1.3vh,16px); }
-.gi-howto .gi-scoring[style*="--rows:2"] .gi-score-row{ padding-top:clamp(8px,1.4vh,18px); padding-bottom:clamp(8px,1.4vh,18px); }
+/* Two rows of cards (gi-two-rows, set in js/gameIntro.js): a class on
+   each part rather than :has(), which made every page change recheck
+   styles and cost Balloon Pop a third of its frame rate. */
+.gi-howto .gi-scoring.gi-two-rows .gi-score-swatch-inner{ transform:scale(1.8); }
+.gi-howto .gi-scoring.gi-two-rows .gi-score-label{ font-size:clamp(14px,2.2vh,24px); }
+.gi-slide-head.gi-two-rows{ margin-bottom:clamp(8px,1.6vh,22px); }
+.gi-slide-head.gi-two-rows .gi-kicker{ margin-bottom:clamp(4px,.8vh,10px); }
+.gi-slide-head.gi-two-rows .gi-slide-title{ font-size:clamp(26px,4.8vh,50px); }
+.gi-slide-head.gi-two-rows .gi-slide-title::after{ margin-top:clamp(6px,1vh,12px); }
+.gi-tip.gi-two-rows{ margin-top:clamp(8px,1.8vh,22px); padding-top:clamp(8px,1.3vh,16px); padding-bottom:clamp(8px,1.3vh,16px); }
+.gi-howto .gi-scoring.gi-two-rows .gi-score-row{ padding-top:clamp(8px,1.4vh,18px); padding-bottom:clamp(8px,1.4vh,18px); }
 .gi-howto .gi-score-row:nth-child(even) .gi-score-swatch{ border-radius:56% 44% 48% 52% / 44% 52% 48% 56%; }
 
 /* The tip: a soft card in the game's colour, with its own small label. */

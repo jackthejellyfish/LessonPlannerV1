@@ -15,6 +15,7 @@ import { createTimerHud, setTimerFill } from './hud.js';
 import { particleCount, noteFrame } from './quality.js';
 import { startGameMusic } from './music.js';
 import { escapeHtml, shuffle } from './utils.js';
+import { loadDictionary, setExtraWords, dictionaryReady, isWord } from './wordShakeGrid.js';
 
 /* =========================================================
    THE SPELLING GAMES' ENGINE (added 2026-12-06)
@@ -41,6 +42,14 @@ import { escapeHtml, shuffle } from './utils.js';
    - A right letter +1. A whole word +3, and +2 more with no mistakes
      (PERFECT). A wrong letter −1 (never below 0 for the turn), and in
      Remember / Clues mode the word flashes up again to help.
+   - ANY WORD (2026-12-12, "an option ... where students spell any word
+     not just the ones required"): no word is set. Tap any letters to
+     build a word (up to 10), then Check (or Enter; Undo / Backspace
+     takes the last letter back). A real word (Word Shake's dictionary,
+     plus the lesson's word-search words) gets 1 point a letter, and 3
+     more if it is one of the lesson's words; each word counts once a
+     turn. Not a word: −1 and the letters go. The letters that come
+     always include a few vowels.
    - The words: the lesson's word-search words and its one-word bingo
      answers (without a / an / the), 3 to 10 letters.
    The scene must always have the letter needed next on screen: when
@@ -53,7 +62,12 @@ const FLASH_MS = 3000;
 const PEEK_MS = 1400;
 const STOP = new Set(['WILL', 'WONT', 'SOME', 'WANTS', 'WERE', 'WENT', 'HAVE', 'SHOULD', 'EVER', 'NEVER', 'HAD', 'HAS', 'WAS', 'WON', 'ATE', 'SAW', 'MET', 'DONE', 'MADE', 'TAKEN', 'TASTED']);
 const DECOYS = 'AEIOUSTRNLCDMPBGHFWY';
-const MODES = ['see', 'memory', 'clue'];
+const MODES = ['see', 'memory', 'clue', 'free'];
+const FREE_MAX = 10;
+const FREE_BONUS = 3;
+const VOWELS = 'AEIOU';
+// Any word: what the letters are drawn from (common letters more often).
+const FREE_MIX = 'EEEEEAAAAIIIOOOUNNNRRRTTTSSSLLLDDDGGBBCCMMPPHHFWYKV';
 
 // The lesson's spelling words: [{ word, clue }], capitals, letters only.
 export function spellWords(){
@@ -116,6 +130,7 @@ export function createSpellGame(cfg){
     if(!b || S('RoundActive')) return;
     set('Mode', b.dataset.mode);
     syncModes();
+    if(mode() === 'free') loadDictionary().catch(() => {});
   });
 
   /* ---- The question, then the round ---- */
@@ -152,6 +167,7 @@ export function createSpellGame(cfg){
     get word(){ return round ? round.word : ''; },
     pickLetter(world){
       const r = round;
+      if(r && r.free) return freeLetter(world);
       if(!r || !r.word) return DECOYS[Math.floor(Math.random() * DECOYS.length)];
       const need = r.word[r.filled];
       const about = world.items.some(it => it.letter === need && scene.available(it, world));
@@ -184,11 +200,22 @@ export function createSpellGame(cfg){
     }
   };
 
+  // Any word: a few vowels are always about; the rest by how common.
+  function freeLetter(world){
+    const vowels = world.items.filter(it => it.letter && VOWELS.includes(it.letter) && scene.available(it, world)).length;
+    if(vowels < 3) return VOWELS[Math.floor(Math.random() * VOWELS.length)];
+    return FREE_MIX[Math.floor(Math.random() * FREE_MIX.length)];
+  }
+
   function startRound(right){
     cancelRound();
     resize();
     const list = shuffle(spellWords());
     const m = mode();
+    if(m === 'free'){
+      loadDictionary().catch(() => {});
+      setExtraWords(WORDSEARCH_WORDS);
+    }
     // Clues mode: the words that have a clue first.
     if(m === 'clue') list.sort((a, b) => (b.clue ? 1 : 0) - (a.clue ? 1 : 0));
     round = {
@@ -199,6 +226,10 @@ export function createSpellGame(cfg){
       // the begin turn"); its letters pop in once the word is known.
       floats: [], banner: null, world: idleWorld && Math.abs(idleWorld.W - worldWidth()) < 0.5 ? idleWorld : scene.create(worldWidth(), api)
     };
+    round.free = m === 'free';
+    round.typed = '';
+    round.found = [];
+    round.checking = false;
     round.fromIdle = round.world === idleWorld;
     idleWorld = null;
     particles = [];
@@ -206,8 +237,9 @@ export function createSpellGame(cfg){
     set('Score', 0);
     el('ScoreDisplay').textContent = '0';
     el('PlayArea').classList.remove('idle');
+    el('Hint').textContent = round.free ? 'Tap any letters to make a word, then Check' : hintText;
     el('Hint').classList.remove('hidden');
-    nextWord();
+    if(round.free) renderFree(true); else nextWord();
     for(const it of round.world.items) if(!it.letter){ it.letter = api.pickLetter(round.world); it.pop = 1 + Math.random() * 0.6; }
     if(right) showBanner(`+${BONUS_S} seconds bonus time!`, '#7CFF8A', 1400);
     startGameMusic(P);
@@ -248,6 +280,86 @@ export function createSpellGame(cfg){
     // Remember it (and a clue-less word in Clues mode): shown, then hidden.
     r.flashUntil = mode() === 'see' || r.clue ? 0 : r.elapsed + FLASH_MS;
     renderOrder(true);
+  }
+
+  const hintText = el('Hint').textContent;
+
+  // Any word: the letters tapped so far, one empty slot for the next,
+  // Undo / Check, and the words found this turn.
+  function renderFree(fresh){
+    const r = round;
+    const box = el('Order');
+    box.classList.remove('hidden');
+    const n = r.typed.length;
+    const slots = [...r.typed].map(ch => `<span class="spell-slot filled">${ch}</span>`).join('')
+      + (n < FREE_MAX ? '<span class="spell-slot next"></span>' : '');
+    const found = r.found.slice(-6).map(w => `<span class="spell-found-word">${w}</span>`).join('');
+    box.innerHTML = `
+      <span class="spell-order-label">Any word${r.found.length ? ` · ${r.found.length} found` : ''}</span>
+      <div class="spell-slots" style="--n:${Math.max(7, n + 1)}">${slots}</div>
+      <div class="spell-free-actions">
+        <button type="button" class="btn btn-ghost spell-free-btn" data-free="undo"${n ? '' : ' disabled'}>⌫ Undo</button>
+        <button type="button" class="btn btn-primary spell-free-btn" data-free="check"${n ? '' : ' disabled'}>✓ Check</button>
+      </div>
+      ${found ? `<div class="spell-found">${found}</div>` : ''}`;
+    if(fresh) box.querySelector('.spell-slots').animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+  }
+  el('Order').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-free]');
+    if(!b || !round || !round.free) return;
+    if(b.dataset.free === 'undo') freeUndo(); else freeCheck();
+  });
+  document.addEventListener('keydown', (e) => {
+    if(!round || !round.free || !S('RoundActive') || !el('PlayArea').offsetParent) return;
+    if(e.key === 'Enter'){ e.preventDefault(); freeCheck(); }
+    else if(e.key === 'Backspace'){ e.preventDefault(); freeUndo(); }
+  });
+  function freeUndo(){
+    const r = round;
+    if(!r || r.checking || !r.typed) return;
+    r.typed = r.typed.slice(0, -1);
+    beep(330, 0.06, 'triangle', 0.08);
+    renderFree();
+  }
+  function freeCheck(){
+    const r = round;
+    if(!r || r.checking || !r.typed) return;
+    const word = r.typed;
+    const lesson = spellWords().some(w => w.word === word) || WORDSEARCH_WORDS.some(w => w.toUpperCase() === word);
+    if(word.length < 3){
+      showBanner('3 letters or more!', '#FFB347', 1100);
+      return;
+    }
+    if(r.found.includes(word)){
+      showBanner('Already spelled!', '#FFB347', 1100);
+      r.typed = '';
+      renderFree();
+      return;
+    }
+    if(lesson || isWord(word)){
+      const pts = word.length + (lesson ? FREE_BONUS : 0);
+      addScore(pts);
+      r.found.push(word);
+      sfxRisingChime([523, 659, 784, 1047, 1319]);
+      showBanner(lesson ? `${cfg.doneText} LESSON WORD! +${pts}` : `${cfg.doneText} +${pts}`, lesson ? '#FFD84D' : '#7CFF8A', 1300);
+      if(scene.wordDone) scene.wordDone(r.world, api, word);
+      r.checking = true;
+      el('Order').classList.add('done');
+      setTimeout(() => {
+        if(round !== r || !S('RoundActive')) return;
+        el('Order').classList.remove('done');
+        r.checking = false;
+        r.typed = '';
+        renderFree(true);
+      }, 700);
+    } else {
+      addScore(-1);
+      sfxIncorrect();
+      showBanner(dictionaryReady() ? 'Not a word! −1' : 'Not on the list! −1', '#FF6B6B', 1200);
+      r.typed = '';
+      renderFree();
+      el('Order').animate([{ transform: 'translateX(-50%) translateX(-8px)' }, { transform: 'translateX(-50%) translateX(8px)' }, { transform: 'translateX(-50%)' }], { duration: 220 });
+    }
   }
 
   // The word bar at the top: the slots, filled as they're spelled.
@@ -294,6 +406,16 @@ export function createSpellGame(cfg){
 
   function tapItem(item){
     const r = round;
+    if(r && r.free){
+      if(r.checking) return;
+      if(r.typed.length >= FREE_MAX){ showBanner('Check your word!', '#FFB347', 900); return; }
+      const slot = r.typed.length;
+      r.typed += item.letter;
+      beep(520 + Math.min(slot, 8) * 60, 0.08, 'triangle', 0.12);
+      renderFree();
+      scene.take(r.world, item, api, slot);
+      return;
+    }
     if(!r || !r.word) return;
     if(item.letter === r.word[r.filled]){
       const slot = r.filled;
@@ -423,6 +545,7 @@ export function createSpellGame(cfg){
       el('Hint').classList.add('hidden');
       el('Order').classList.add('hidden');
       el('Order').classList.remove('done');
+      el('Hint').textContent = hintText;
       el('BeginTurnBtn').disabled = false;
       renderIdle();
     }
@@ -436,6 +559,7 @@ export function createSpellGame(cfg){
     el('Hint').classList.add('hidden');
     el('Order').classList.add('hidden');
     el('Order').classList.remove('done');
+    el('Hint').textContent = hintText;
     const team = S('Teams')[S('CurrentTeam')];
     team.total += round.score;
     set('TurnsPlayed', S('TurnsPlayed') + 1);
@@ -473,6 +597,7 @@ export function createSpellGame(cfg){
       const r = round;
       return {
         active: S('RoundActive'), mode: mode(), word: r ? r.word : '', filled: r ? r.filled : 0,
+        typed: r ? r.typed : '', found: r ? r.found.slice() : [],
         score: r ? r.score : 0, mistakes: r ? r.mistakes : 0, words: spellWords().map(w => w.word),
         items: r ? r.world.items.filter(it => scene.available(it, r.world)).map(it => ({ letter: it.letter, x: it.x, y: it.y })) : [],
         idleLetters: idleWorld ? idleWorld.items.filter(it => it.letter).length : null,
@@ -489,6 +614,14 @@ export function createSpellGame(cfg){
       tapItem(item);
       return true;
     },
-    debugSkip(ms){ if(round) round.elapsed += ms; }
+    debugSkip(ms){ if(round) round.elapsed += ms; },
+    // Any word: puts letters in the tray as if tapped, then Check.
+    debugFree(word){
+      if(!round || !round.free) return false;
+      round.typed = word.toUpperCase().slice(0, FREE_MAX);
+      renderFree();
+      return true;
+    },
+    debugFreeCheck(){ freeCheck(); }
   };
 }

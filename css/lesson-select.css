@@ -111,3 +111,10 @@ body:not(.fullscreen-game) .change-lesson-toggle{ top:20px; right:74px; }
 .lesson-cards:has(> :nth-child(13)) .lesson-card{ flex-basis:150px; padding:14px 14px 12px; gap:7px; }
 .lesson-cards:has(> :nth-child(13)) .lesson-card h2{ font-size:clamp(16px, 2.3vh, 19px); }
 .lesson-cards:has(> :nth-child(13)) .lesson-card p{ font-size:clamp(12px, 1.65vh, 13.5px); line-height:1.4; }
+
+/* Fifteen lessons (2026-12-12, Chores Lesson 1): eight a row, 8 + 7. */
+.lesson-select-inner:has(.lesson-cards > :nth-child(15)){ max-width:1320px; }
+.lesson-cards:has(> :nth-child(15)){ gap:10px; }
+.lesson-cards:has(> :nth-child(15)) .lesson-card{ flex-basis:140px; padding:13px 12px 12px; gap:6px; }
+.lesson-cards:has(> :nth-child(15)) .lesson-card h2{ font-size:clamp(15px, 2.2vh, 18px); }
+.lesson-cards:has(> :nth-child(15)) .lesson-card p{ font-size:clamp(11.5px, 1.6vh, 13px); }

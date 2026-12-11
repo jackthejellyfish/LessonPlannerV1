@@ -40,34 +40,60 @@ test('stage 1 Start lesson button advances to stage 2', async ({ page }) => {
   await expect(page.locator('#stage2')).not.toHaveClass(/hidden/);
 });
 
-// Stage 2 is a one-rule-at-a-time slideshow now, not an accordion —
-// Next advances through the rules and then the worked examples.
-test('stage 2 advances one rule at a time', async ({ page }) => {
+// Stage 2 is a deck of slides (reworked 2026-12-11): the picture
+// examples, then the rules. Each builds up a click at a time: a
+// picture's gap, then a rule's examples one by one; then the next slide.
+test('stage 2 advances one rule at a time, revealing as it goes', async ({ page }) => {
   await page.goto('/index.html');
   await page.click('.lesson-card >> nth=0');
   await page.locator('.step').nth(1).evaluate((el) => el.click());
 
   // Exactly one card on screen, and Previous is a dead end on slide 1.
-  // The picture examples come first, then the rules.
+  // The picture examples come first, with the lesson's language as a gap.
   await expect(page.locator('.learn-card')).toHaveCount(1);
   await expect(page.locator('.learn-card-demo')).toHaveCount(1);
   await expect(page.locator('#learnPrevSlideBtn')).toBeDisabled();
+  if (await page.locator('.learn-gap').count()) {
+    await expect(page.locator('.learn-card')).not.toHaveClass(/revealed/);
+    await page.locator('.learn-gap').first().click();
+    await expect(page.locator('.learn-card')).toHaveClass(/revealed/);
+    await expect(page.locator('.learn-card-demo')).toHaveCount(1);
+  }
   while (await page.locator('.learn-card-demo').count()) await page.click('#learnNextSlideBtn');
 
+  // A rule: its examples show one per Next, then the next rule.
   const firstRule = await page.locator('.learn-rule-name').textContent();
+  const n = await page.locator('.learn-ex').count();
+  expect(n).toBeGreaterThan(0);
+  await expect(page.locator('.learn-ex.shown')).toHaveCount(0);
+  for (let i = 1; i <= n; i++) {
+    await page.click('#learnNextSlideBtn');
+    await expect(page.locator('.learn-ex.shown')).toHaveCount(i);
+    await expect(page.locator('.learn-rule-name')).toHaveText(firstRule);
+  }
   await page.click('#learnNextSlideBtn');
   await expect(page.locator('.learn-rule-name')).not.toHaveText(firstRule);
+  await expect(page.locator('.learn-ex.shown')).toHaveCount(0);
   await expect(page.locator('#learnPrevSlideBtn')).toBeEnabled();
   await expect(page.locator('.learn-card')).toHaveCount(1);
+  // A tap on a card shows it (and the ones before it).
+  await page.locator('.learn-ex').nth(1).click();
+  await expect(page.locator('.learn-ex.shown')).toHaveCount(2);
 
-  // Back returns to the rule we came from.
+  // Back returns to the rule we came from, shown in full.
   await page.click('#learnPrevSlideBtn');
   await expect(page.locator('.learn-rule-name')).toHaveText(firstRule);
+  await expect(page.locator('.learn-ex.shown')).toHaveCount(n);
 
-  // On the last slide the arrow stops and the footer's Next takes over
-  // (it nudges), so there is one way forward, not two.
-  const slides = await page.locator('.learn-dots .demo-dot').count();
-  for (let i = 0; i < slides && await page.locator('#learnNextSlideBtn').isEnabled(); i++) await page.click('#learnNextSlideBtn');
+  // The arrow keys work like the arrows (presenter clickers send them).
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.learn-rule-name')).not.toHaveText(firstRule);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.learn-rule-name')).toHaveText(firstRule);
+
+  // On the last slide, fully shown, the arrow stops and the footer's
+  // Next takes over (it nudges), so there is one way forward, not two.
+  for (let i = 0; i < 200 && await page.locator('#learnNextSlideBtn').isEnabled(); i++) await page.click('#learnNextSlideBtn');
   await expect(page.locator('#learnNextSlideBtn')).toBeDisabled();
   await expect(page.locator('#learnNextBtn')).toHaveClass(/nudge/);
   await page.click('#learnNextBtn');

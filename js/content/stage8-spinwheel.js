@@ -275,6 +275,26 @@ const LESSON_CONTENT = {
         scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["star",80,97.8,1.3,{}],["star",200,97.8,1.3,{}],["star",320,97.8,1.3,{}],["star",80,181.2,1.3,{}],["star",200,181.2,1.3,{}],["star",320,181.2,1.3,{}],["star",200,264.5,1.3,{}]]} },
       { prompt: "Say goodbye to your friend!", answer: "e.g. Goodbye, Amy!" }
     ]
+  },
+
+  'chores-1': {
+    WHEEL_QUESTIONS: [
+      { prompt: "What do you have to do after school today?", answer: "e.g. I have to do my homework." },
+      { prompt: "Name all six after-school jobs from the lesson!", answer: "go to my guitar lesson, go to the dentist, write an email, feed my dog, do my homework, water the plants" },
+      { prompt: "What does your mum or dad have to do at home?", answer: "e.g. My dad has to wash the dishes." },
+      { prompt: "Point to a classmate. What does he or she have to do after school? Guess!", answer: "e.g. She has to feed her cat." },
+      { prompt: "Make a sentence: he / have to / go to the dentist", answer: "He has to go to the dentist." },
+      { prompt: "Make a sentence: we / have to / water the plants", answer: "We have to water the plants." },
+      { prompt: "Which one is NOT a job: feed my dog, a red apple or do my homework?", answer: "a red apple", choices: ["a red apple", "feed my dog", "do my homework"] },
+      { prompt: "What do you have to do on Monday?", answer: "e.g. On Monday, I have to go to my guitar lesson." },
+      { prompt: "What does your best friend have to do at home? Guess!", answer: "e.g. He has to clean his room." },
+      { prompt: "Say three jobs you have to do this week.", answer: "e.g. I have to do my homework, feed my dog and make my bed." },
+      { prompt: "Ask a classmate what they have to do after school. Then tell the class.", answer: "e.g. What do you have to do after school? — Lan has to walk her dog." },
+      { prompt: "What does a dentist have to do every day? Guess!", answer: "e.g. A dentist has to look at teeth." },
+      { prompt: "Which job is the most boring? Say it with I have to.", answer: "e.g. I have to wash the dishes. It’s boring!" },
+      { prompt: "What does your teacher have to do after school? Guess!", answer: "e.g. She has to check our homework." },
+      { prompt: "Which one do you do at a computer: write an email, feed my dog or water the plants?", answer: "write an email", choices: ["write an email", "feed my dog", "water the plants"] }
+    ]
   }
 };
 

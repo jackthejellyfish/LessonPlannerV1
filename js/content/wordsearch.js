@@ -21,7 +21,9 @@ const LESSON_CONTENT = {
 
   'misunderstood-animals': ['VENOM', 'FANG', 'MYTH', 'PEST', 'GERMS', 'STING', 'SLIMY', 'POISON', 'DECAY', 'LETHAL'],
 
-  'hello-abc': ['RED', 'BLUE', 'GREEN', 'YELLOW', 'HELLO', 'NAME', 'APPLE', 'BEAR', 'ONE', 'TEN']
+  'hello-abc': ['RED', 'BLUE', 'GREEN', 'YELLOW', 'HELLO', 'NAME', 'APPLE', 'BEAR', 'ONE', 'TEN'],
+
+  'chores-1': ['GUITAR', 'DENTIST', 'EMAIL', 'HOMEWORK', 'PLANTS', 'WATER', 'FEED', 'DOG', 'LESSON', 'WRITE']
 };
 
 export const WORDSEARCH_WORDS = [];

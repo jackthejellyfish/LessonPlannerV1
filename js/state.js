@@ -15,7 +15,8 @@ function createState(lessonId, muted){
     currentLesson: lessonId,
     currentStage: 1,
     completedStages: new Set(),
-    learnIndex: 0,             // Stage 2 slide: the rules first, then the worked examples
+    learnIndex: 0,             // Stage 2 slide: the picture examples first, then the rules
+    learnStep: 0,              // how much of that slide is shown (its gaps / examples)
     mcIndex: 0,
     mcScore: 0,
     mcAnswered: false,
@@ -65,6 +66,18 @@ function createState(lessonId, muted){
     ieltsModel: new Set(),   // Parts 1-3: which sets' model answers are showing ('36-0')
     ieltsPracticePage: 0,    // Practice questions: 0 = exercise 1, 1 = exercises 2-4
     ieltsPracticeShown: new Set(), // Practice questions: the answers showing ('match:3')
+    // The four IELTS activities added 2026-12-11 (js/stages/ieltsExtra.js)
+    ieltsSay: 0,             // Don't Say It!: the question showing
+    ieltsSayShown: false,    // Don't Say It!: its good starts showing
+    ieltsSayScores: [0, 0],  // Don't Say It!: a score per team (2-4 teams)
+    ieltsOpinion: 0,         // Opinion Line: the statement showing
+    ieltsOpinionView: 'say', // Opinion Line: the help showing (say, for, against, switch)
+    ieltsVotes: {},          // Opinion Line: per statement, five counts (strongly disagree ... strongly agree)
+    ieltsExam: 0,            // Be the Examiner: the answer showing
+    ieltsExamGuess: {},      // Be the Examiner: the class's guess per answer (4-7)
+    ieltsExamShown: new Set(), // Be the Examiner: answers whose band is showing
+    ieltsMockTest: 0,        // Mock test: test A (0) or B (1)
+    ieltsMockPart: 0,        // Mock test: 0 Part 1, 1 Part 2, 2 Part 3, 3 Feedback
     popTeams: [],
     popCurrentTeam: 0,
     popQuestionOrder: [],  // the questions this game asks, one per turn (pickQuestions, js/questionDeck.js); every game's xQuestionOrder is the same
@@ -222,6 +235,7 @@ function createState(lessonId, muted){
     drawLastKind: -1,
     drawPicture: null,       // { name, parts }, this round's
     drawRight: [],           // per team, this round: true / false / null (not asked yet)
+    drawWinners: [],         // this round's best picture(s), picked before the questions
     shakeTeams: [],
     shakeCurrentTeam: 0,
     shakeQuestionOrder: [],
@@ -238,7 +252,7 @@ function createState(lessonId, muted){
     sushiScore: 0,
     sushiRoundActive: false,
     sushiRoundRAF: null,
-    sushiMode: 'memory',    // Sushi Spell: how the words are given: see | memory | clue
+    sushiMode: 'memory',    // Sushi Spell: how the words are given: see | memory | clue | free (any word)
     deepTeams: [],
     deepCurrentTeam: 0,
     deepQuestionOrder: [],

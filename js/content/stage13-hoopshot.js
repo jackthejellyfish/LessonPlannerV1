@@ -288,6 +288,26 @@ const LESSON_CONTENT = {
       { prompt: "He is Ben. What does he say?", answer: "My name is Ben.",
         scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["person",200,262,2.2,{"face":"happy","arms":"wave","shirt":"#E84A4A","hair":"#E8C15A"}],["label",200,296,1,{"text":"Ben","size":18}]]} }
     ]
+  },
+
+  'chores-1': {
+    HOOP_QUESTIONS: [
+      { prompt: "Ask your partner what they have to do after school.", answer: "What do you have to do after school?" },
+      { prompt: "Ask what Mia has to do.", answer: "What does Mia have to do?" },
+      { prompt: "Ask what he has to do.", answer: "What does he have to do?" },
+      { prompt: "Tell your partner you have to do your homework.", answer: "I have to do my homework." },
+      { prompt: "Ask what they have to do.", answer: "What do they have to do?" },
+      { prompt: "Tell your partner Tom has to go to the dentist.", answer: "Tom has to go to the dentist." },
+      { prompt: "Ask what your partner's sister has to do.", answer: "What does your sister have to do?" },
+      { prompt: "Tell your partner you have to feed your dog.", answer: "I have to feed my dog." },
+      { prompt: "Ask what Ben has to do on Monday.", answer: "What does Ben have to do on Monday?" },
+      { prompt: "Tell your partner Lily has to water the plants.", answer: "Lily has to water the plants." },
+      { prompt: "Ask what your teacher has to do after school.", answer: "What does your teacher have to do after school?" },
+      { prompt: "Tell your partner you have to write an email.", answer: "I have to write an email." },
+      { prompt: "Ask what your friends have to do.", answer: "What do your friends have to do?" },
+      { prompt: "Tell your partner Mia has to go to her guitar lesson.", answer: "Mia has to go to her guitar lesson." },
+      { prompt: "Ask what she has to do at home.", answer: "What does she have to do at home?" }
+    ]
   }
 };
 

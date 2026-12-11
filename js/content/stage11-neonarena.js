@@ -286,6 +286,26 @@ const LESSON_CONTENT = {
       { prompt: "Three, two, ___?", answer: "one",
         scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["tile",108,190,1.3,{"text":"3","color":"#FFF4C2"}],["tile",200,190,1.3,{"text":"2","color":"#FFF4C2"}],["tile",292,190,1.3,{"text":"?","color":"#FFE9F0"}]]} }
     ]
+  },
+
+  'chores-1': {
+    NEON_QUESTIONS: [
+      { prompt: "Ask the question: 'I have to do my homework.'", answer: "What do you have to do?" },
+      { prompt: "Ask the question: 'She has to feed her dog.'", answer: "What does she have to do?" },
+      { prompt: "Ask the question: 'He has to go to the dentist.'", answer: "What does he have to do?" },
+      { prompt: "Ask the question: 'They have to water the plants.'", answer: "What do they have to do?" },
+      { prompt: "Ask the question: 'Mia has to write an email.'", answer: "What does Mia have to do?" },
+      { prompt: "Ask the question: 'Tom has to go to his guitar lesson.'", answer: "What does Tom have to do?" },
+      { prompt: "Ask the question: 'We have to clean our room.'", answer: "What do you have to do?" },
+      { prompt: "Ask the question: 'My sister has to wash the dishes.'", answer: "What does your sister have to do?" },
+      { prompt: "Ask the question: 'Ben has to walk his dog.'", answer: "What does Ben have to do?" },
+      { prompt: "Ask the question: 'I have to make my bed.'", answer: "What do you have to do?" },
+      { prompt: "Ask the question: 'Sam and Lily have to feed their dog.'", answer: "What do Sam and Lily have to do?" },
+      { prompt: "Ask the question: 'Lily has to water the plants.'", answer: "What does Lily have to do?" },
+      { prompt: "Ask the question: 'My brother has to do his homework.'", answer: "What does your brother have to do?" },
+      { prompt: "Ask the question: 'They have to go to the dentist.'", answer: "What do they have to do?" },
+      { prompt: "Ask the question: 'She has to clean her room.'", answer: "What does she have to do?" }
+    ]
   }
 };
 

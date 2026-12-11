@@ -1,5 +1,6 @@
 import { goToStage } from '../navigation.js';
-import { getCurrentLesson } from '../lessons.js';
+import { getCurrentLesson, LESSONS } from '../lessons.js';
+import { SEA_CHARACTERS, charSvg } from '../seaCharacters.js';
 import { AIM_EXAMPLES } from '../content/stage1-aim.js';
 import { partIcon } from '../questionPictures.js';
 
@@ -239,18 +240,30 @@ function buildAimIcon(type){
   return partIcon(type);
 }
 
+// Each lesson has its own colour and character on the Aim (the Learn
+// deck's cast, in lesson order), so the first page says which lesson
+// this is at a glance.
+const AIM_CAST = ['shark', 'octopus', 'narwhal', 'jelly', 'turtle', 'puffer', 'crab', 'seahorse'];
+function aimCharacter(lesson){
+  const i = Math.max(0, LESSONS.findIndex(l => l.id === lesson.id));
+  return SEA_CHARACTERS.find(c => c.id === AIM_CAST[i % AIM_CAST.length]);
+}
+
 export function renderAimHeader(){
   const lesson = getCurrentLesson();
+  const c = aimCharacter(lesson);
+  document.getElementById('aimDeck').style.setProperty('--deck', c.color);
   document.getElementById('aimHeader').innerHTML = `
     <h1>${lesson.title}</h1>
     <p class="objective">${lesson.objective}</p>
   `;
+  document.getElementById('aimHost').innerHTML = `${charSvg(c, 'aim-host-char')}<p class="aim-bubble">Hello! Let’s learn!</p>`;
 }
 
 export function renderAimExamples(){
-  document.getElementById('aimExamples').innerHTML = AIM_EXAMPLES.map(ex => `
-    <div class="aim-example">
-      ${buildAimIcon(ex.icon)}
+  document.getElementById('aimExamples').innerHTML = AIM_EXAMPLES.map((ex, i) => `
+    <div class="aim-example" style="--i:${i}">
+      <div class="aim-example-art">${buildAimIcon(ex.icon)}</div>
       <p class="example-sentence">${ex.sentenceHtml}</p>
     </div>
   `).join('');

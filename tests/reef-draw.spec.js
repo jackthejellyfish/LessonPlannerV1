@@ -148,7 +148,7 @@ test('Reef Rescue: waves grow, sharks come from wave 2', async ({ page }) => {
 
 const draw = (page) => page.evaluate(async () => (await import('/js/stages/drawit.js')).debugDraw());
 
-test('Draw It!: 3-2-1, the picture and the 20 second clock, questions, the best picture wins', async ({ page }) => {
+test('Draw It!: 3-2-1, the picture and the 20 second clock, the best picture wins, then questions', async ({ page }) => {
   test.setTimeout(60000);
   const errors = watchErrors(page);
   await openGame(page, 34, 'draw');
@@ -169,38 +169,32 @@ test('Draw It!: 3-2-1, the picture and the 20 second clock, questions, the best 
   expect(await page.locator('#drawBoard .draw-part').count()).toBeGreaterThan(1);
   await expect(page.locator('#drawClockNum')).not.toHaveText('20', { timeout: 2500 });
 
-  // Pens down now ends it early; then each team's question in turn.
+  // Pens down now ends it early; the boards are judged first (2026-12-11),
+  // every team can win, and no question has been asked yet.
   await page.click('#drawStopBtn');
   await expect(page.locator('#drawBoard .draw-stamp')).toBeVisible();
+  const picks = page.locator('#drawSide .draw-pick-btn');
+  await expect(picks).toHaveCount(2, { timeout: 4000 });
+  await expect(page.locator('#drawSide .draw-pick-btn:disabled')).toHaveCount(0);
+  await expect(page.locator('#popQuestionOverlay')).toHaveClass(/hidden/);
+  expect((await draw(page)).phase).toBe('judge');
+  await expect(page.locator('#drawAwardBtn')).toBeDisabled();
+  await picks.nth(1).click();
+  await expect(page.locator('#drawAwardBtn')).toHaveText('Give +3 points');
+  await page.click('#drawAwardBtn');
+  await expect(page.locator('#drawBoard .draw-winner')).toBeVisible();
+
+  // Then each team's question in turn.
   await expect(page.locator('#popQuestionOverlay')).not.toHaveClass(/hidden/, { timeout: 4000 });
   await expect(page.locator('#popQuestionBody')).toContainText("'s question");
+  expect((await draw(page)).totals).toEqual([0, 3]);
   const r1 = await answerQuestion(page, true);
   const r2 = await answerQuestion(page, false);
-  d = await draw(page);
-  expect(d.phase).toBe('judge');
-  expect(d.right).toEqual([r1, r2]);
-  expect(d.totals).toEqual([r1 ? 1 : 0, r2 ? 1 : 0]);
-
-  // Only a team that answered right can be picked.
-  const picks = page.locator('#drawSide .draw-pick-btn');
-  await expect(picks).toHaveCount(2);
-  for (const [i, r] of [[0, r1], [1, r2]]) {
-    if (r) await expect(picks.nth(i)).toBeEnabled(); else await expect(picks.nth(i)).toBeDisabled();
-  }
-  const winner = r1 ? 0 : r2 ? 1 : -1;
-  if (winner >= 0) {
-    await expect(page.locator('#drawAwardBtn')).toBeDisabled();
-    await picks.nth(winner).click();
-    await expect(page.locator('#drawAwardBtn')).toHaveText('Give +3 points');
-    await page.click('#drawAwardBtn');
-    await expect(page.locator('#drawBoard .draw-winner')).toBeVisible();
-  } else {
-    await page.click('#drawSide .draw-nobody');
-  }
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 5000 });
-  const want = [r1 ? 1 : 0, r2 ? 1 : 0];
-  if (winner >= 0) want[winner] += 3;
-  expect((await draw(page)).totals).toEqual(want);
+  d = await draw(page);
+  expect(d.right).toEqual([r1, r2]);
+  const want = [r1 ? 1 : 0, (r2 ? 1 : 0) + 3];
+  expect(d.totals).toEqual(want);
   await page.click('#drawNextTeamBtn');
 
   // Round 2, a different picture; leaving mid-round gives the points back.
@@ -212,9 +206,11 @@ test('Draw It!: 3-2-1, the picture and the 20 second clock, questions, the best 
   await expect(page.locator('#drawBoard .draw-svg')).toBeVisible({ timeout: 4000 });
   expect((await draw(page)).picture).not.toBe(first);
   await page.evaluate(async () => (await import('/js/stages/drawit.js')).debugDrawSkip());
+  await expect(page.locator('#drawSide .draw-pick-btn')).toHaveCount(2, { timeout: 4000 });
+  await page.locator('#drawSide .draw-pick-btn').nth(0).click();
+  await page.click('#drawAwardBtn');
   await answerQuestion(page, true);
-  await answerQuestion(page, true);
-  expect((await draw(page)).phase).toBe('judge');
+  expect((await draw(page)).phase).toBe('questions');
   await page.locator('.step').nth(24).evaluate((el) => el.click());
   await page.locator('.step').nth(34).evaluate((el) => el.click());
   d = await draw(page);

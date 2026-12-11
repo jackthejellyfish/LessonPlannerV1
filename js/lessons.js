@@ -315,6 +315,29 @@ export const LESSONS = [
       "Now say the ABC together!",
       "Now find something blue, yellow or green."
     ]
+  },
+  {
+    // From Unit 3 "After School", Lesson 1 Chores and Tasks: have to /
+    // has to, What do you have to do? / What does she have to do?
+    id: 'chores-1',
+    title: 'Chores Lesson 1',
+    tagline: 'After-school jobs: say what you have to do, and what he or she has to do.',
+    objective: 'By the end of this lesson, you will be able to ask and answer What do you have to do after school? and What does she have to do? using have to and has to.',
+    pageTitle: 'Chores Lesson 1 — Teacher Jack\u2019s Lesson Planner',
+    printRulesTitle: 'Chores Lesson 1 — Rules Reference',
+    printRulesSubtitle: 'have to / has to: what you have to do after school',
+    printWorksheetTitle: 'Chores Lesson 1 — Practice Worksheet',
+    printFooter: 'Chores Lesson 1 — Teacher Jack\u2019s Lesson Planner',
+    mcQuestionTemplate: (word) => word,  // the question speaks for itself
+    // Speaking follow-ups after a game question (js/questionChoices.js).
+    followUps: [
+      "Now say one thing you have to do after school today.",
+      "Now ask your partner: “What do you have to do after school?”",
+      "Now say what your friend has to do this evening.",
+      "Now say one job your mum or dad has to do at home.",
+      "Now ask your partner: “What does your brother or sister have to do?”",
+      "Now say one job you have to do at the weekend."
+    ]
   }
 ];
 

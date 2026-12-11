@@ -189,5 +189,16 @@ export const LEARN_PICTURES = {
       scene: { bg: 'sky', items: [I('balloon', 100, 210, 2, { color: RED }), I('balloon', 200, 210, 2, { color: YELLOW }), I('balloon', 300, 210, 2, { color: GREEN }), L('1  one', 100, 268, 20), L('2  two', 200, 268, 20), L('3  three', 300, 268, 20)] } },
     { alt: 'Four splats of paint: red, yellow, green and blue',
       scene: { bg: 'plain', bgOpts: { color: '#F6F7FB' }, items: [I('paint', 105, 120, 1.6, { color: RED }), I('paint', 295, 120, 1.6, { color: YELLOW }), I('paint', 105, 250, 1.6, { color: GREEN }), I('paint', 295, 250, 1.6, { color: BLUE }), L('red', 105, 146, 18), L('yellow', 295, 146, 18), L('green', 105, 276, 18), L('blue', 295, 276, 18)] } }
+  ],
+
+  'chores-1': [
+    { alt: 'A boy with a guitar at the door of his guitar lesson. He says: I have to go to my guitar lesson!',
+      scene: { bg: 'room', items: [I('door', 300, 262, 1.4), C('Guitar lessons', 300, 92, 16, { color: BLUE }), P(120, 262, 1.6, { shirt: GREEN, hairStyle: 'short', hair: GINGER, face: 'happy', arms: 'wave' }), I('guitar', 186, 262, 1.25), B('After school…', 150, 70)] } },
+    { alt: 'A girl gives her dog its food in a red dog bowl',
+      scene: { bg: 'kitchen', items: [P(110, 262, 1.6, { shirt: PINK, dress: true, hairStyle: 'pony', hair: BLACK, face: 'happy', arms: 'out' }), I('dogbowl', 250, 262, 1.4), I('dog', 330, 262, 1.25), L('she', 110, 294, 15)] } },
+    { alt: 'A boy at his desk writes an email on the computer',
+      scene: { bg: 'bedroom', items: [I('desk', 230, 262, 1.6), I('computer', 230, 192, 1.5), I('email', 230, 152, 0.62), P(100, 262, 1.6, { shirt: ORANGE, hairStyle: 'spiky', hair: BROWN, glasses: true, face: 'think', arms: 'point' }), L('he', 100, 294, 15)] } },
+    { alt: 'A girl waters the flowers with a green watering can. Someone asks: What does she have to do?',
+      scene: { bg: 'park', items: [P(120, 262, 1.6, { shirt: YELLOW, dress: true, hairStyle: 'long', hair: BLACK, face: 'happy', arms: 'out' }), I('wateringcan', 196, 210, 1.3, { drops: true }), I('plantpot', 285, 262, 1.4), I('plantpot', 350, 262, 1.2, { color: YELLOW }), C('What does she have to do?', 200, 52, 17, { color: PURPLE })] } }
   ]
 };

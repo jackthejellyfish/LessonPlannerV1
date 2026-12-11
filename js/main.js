@@ -26,6 +26,7 @@ import { initClassTimer, closeClassTimer } from './classTimer.js';
 import './stages/ielts.js';
 
 import { renderAimHeader, renderAimExamples } from './stages/stage1-aim.js';
+import { initDeckHeads } from './deckHead.js';
 import { renderLearnSlide, renderPrintableRules } from './stages/stage2-rules.js';
 import './stages/stage3-controlled.js';
 import './stages/stage4-guided.js';
@@ -297,6 +298,7 @@ initFpsMeter(); // only when ?fps is in the URL
 initClassroomGuard(); // no right-click menu, dev-tools keys or accidental Back (?dev turns it off)
 renderStepper();
 watchStepperFit();
+initDeckHeads();
 renderAimHeader();
 renderAimExamples();
 renderLearnSlide();

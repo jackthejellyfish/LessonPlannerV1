@@ -15,6 +15,22 @@
    change on hover; nothing loops.
 ========================================================= */
 
+/* ---- Room for the answer animations (2026-12-11: "visual clipping on
+   transform when answering") ----
+   .stage-body clips (overflow:hidden), and at 1366 wide the answer tiles
+   and the sentence rail ran edge to edge, so a right answer's pulse, a
+   wrong one's shake and the hover lift were cut off at the sides. Padding
+   inside the clipping box gives them room; the pulse is smaller too. */
+#stage3 .stage-body, #stage4 .stage-body{
+  padding:clamp(8px,1.4vh,16px) clamp(16px,2.4vw,40px);
+}
+.mc-option.correct, .sentence-strip.correct{ animation-name:correctPulseSoft; }
+@keyframes correctPulseSoft{
+  0%{ transform:scale(1); }
+  40%{ transform:scale(1.035); }
+  100%{ transform:scale(1); }
+}
+
 /* ---- The bar: timer | Question 3 of 10 and the progress | score ---- */
 .practice-bar{
   flex-direction:row; align-items:center; gap:clamp(12px,1.8vw,30px);

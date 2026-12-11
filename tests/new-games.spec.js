@@ -1149,15 +1149,26 @@ test('Cake Tower: perfect drops score 2, a miss splats, and the round ends at th
   expect(d.lanes[0].perfects).toBe(3);
   expect(d.lanes[0].score).toBeGreaterThanOrEqual(6);
   expect(d.lanes.length).toBe(2);
-  // Player 2 (L) drops a layer well off the tower: a splat, no points.
+  // Player 2 (L) drops a layer well off the tower: a splat costs a point
+  // (never below 0).
   await expect.poll(async () => (await cake('debugCakeInternals()')).lanes[1].st, { timeout: 3000 }).toBe('hold');
   await page.keyboard.press('l'); // a real drop first, so the key works
   await expect.poll(async () => (await cake('debugCakeInternals()')).lanes[1].placed, { timeout: 3000 }).toBe(1);
-  const before = (await cake('debugCakeInternals()')).lanes[1].score;
   await expect.poll(async () => (await cake('debugCakeInternals()')).lanes[1].st, { timeout: 3000 }).toBe('hold');
+  const before = (await cake('debugCakeInternals()')).lanes[1].score;
   await cake('debugCakeDropAt(1, 40)');
   await expect.poll(async () => (await cake('debugCakeInternals()')).lanes[1].splats, { timeout: 3000 }).toBe(1);
-  expect((await cake('debugCakeInternals()')).lanes[1].score).toBe(before);
+  expect((await cake('debugCakeInternals()')).lanes[1].score).toBe(Math.max(0, before - 1));
+  // Spamming (2026-12-11): a burst of presses drops ONE layer and the
+  // rest make the chef dizzy, so nothing more drops for a while.
+  await expect.poll(async () => (await cake('debugCakeInternals()')).lanes[0].st, { timeout: 3000 }).toBe('hold');
+  const placed = (await cake('debugCakeInternals()')).lanes[0].placed;
+  for (let i = 0; i < 6; i++) { await page.keyboard.press('a'); await page.waitForTimeout(60); }
+  d = await cake('debugCakeInternals()');
+  expect(d.lanes[0].dizzies).toBeGreaterThanOrEqual(1);
+  expect(d.lanes[0].dizzy).toBe(true);
+  await page.waitForTimeout(400);
+  expect((await cake('debugCakeInternals()')).lanes[0].placed).toBe(placed + 1);
   await cake('debugCakeSkip(60000)');
   await expect(page.locator('#popResultOverlay')).not.toHaveClass(/hidden/, { timeout: 5000 });
   await page.click('#cakeNextTeamBtn');
@@ -1525,6 +1536,53 @@ for (const [step, prefix, mod, cap] of [[15, 'sushi', 'sushi', 'Sushi'], [16, 'd
     await expect(page.locator(`#${prefix}Order .spell-clue`)).toBeVisible();
     await sp(`x.debug${cap}Skip(999000)`);
     await page.click(`#${prefix}NextTeamBtn`);
+    // Any word (2026-12-12): no word is set; tap any letters, then Check.
+    await page.click(`#${prefix}Modes [data-mode="free"]`);
+    await page.click(`#${prefix}BeginTurnBtn`);
+    await answerAll(page);
+    d = await sp(`x.debug${cap}Internals()`);
+    expect(d.mode).toBe('free');
+    expect(d.word).toBe('');
+    await expect(page.locator(`#${prefix}Order .spell-slot.next`)).toHaveCount(1);
+    await expect(page.locator(`#${prefix}Order [data-free="check"]`)).toBeDisabled();
+    // A tap on any letter goes in the tray.
+    const any = d.items[0].letter;
+    expect(await sp(`x.debug${cap}Tap('${any}')`)).toBe(true);
+    d = await sp(`x.debug${cap}Internals()`);
+    expect(d.typed).toBe(any);
+    expect(d.score).toBe(0);
+    // Undo takes it back.
+    await page.click(`#${prefix}Order [data-free="undo"]`);
+    expect((await sp(`x.debug${cap}Internals()`)).typed).toBe('');
+    // A real word: a point a letter (the dictionary loads in the background).
+    await expect.poll(async () => page.evaluate(async () => (await import('/js/wordShakeGrid.js')).dictionaryReady()), { timeout: 8000 }).toBe(true);
+    const real = d.words.includes('HOUSE') ? 'PLANET' : 'HOUSE';
+    await sp(`x.debug${cap}Free('${real}')`);
+    await page.click(`#${prefix}Order [data-free="check"]`);
+    d = await sp(`x.debug${cap}Internals()`);
+    expect(d.found).toEqual([real]);
+    expect(d.score).toBe(real.length);
+    // A lesson word: 3 more.
+    const lessonWord = d.words[0];
+    await expect.poll(async () => (await sp(`x.debug${cap}Internals()`)).typed, { timeout: 3000 }).toBe('');
+    await sp(`x.debug${cap}Free('${lessonWord}')`);
+    await sp(`x.debug${cap}FreeCheck()`);
+    d = await sp(`x.debug${cap}Internals()`);
+    expect(d.score).toBe(real.length + lessonWord.length + 3);
+    // Not a word: −1, the letters go; the same word twice counts once.
+    await expect.poll(async () => (await sp(`x.debug${cap}Internals()`)).typed, { timeout: 3000 }).toBe('');
+    await sp(`x.debug${cap}Free('QZXQ')`);
+    await sp(`x.debug${cap}FreeCheck()`);
+    d = await sp(`x.debug${cap}Internals()`);
+    expect(d.score).toBe(real.length + lessonWord.length + 2);
+    expect(d.typed).toBe('');
+    await sp(`x.debug${cap}Free('${real}')`);
+    await sp(`x.debug${cap}FreeCheck()`);
+    expect((await sp(`x.debug${cap}Internals()`)).score).toBe(real.length + lessonWord.length + 2);
+    await expect(page.locator(`#${prefix}Order .spell-found-word`)).toHaveCount(2);
+    await sp(`x.debug${cap}Skip(999000)`);
+    await page.click(`#${prefix}NextTeamBtn`);
+    await expect(page.locator(`#${prefix}Hint`)).not.toHaveText(/any letters/);
     expect(errors).toEqual([]);
   });
 }

@@ -143,6 +143,7 @@ for (const vp of [{ width: 1920, height: 1080 }, { width: 1600, height: 900 }, {
         let worst = 0, what = '';
         for (const el of body.querySelectorAll('*')) {
           if (el.closest('.hidden,[hidden]')) continue;
+          if (el.classList.contains('learn-blob')) continue; // decoration, clipped by its card
           const cs = getComputedStyle(el);
           if (cs.display === 'none' || cs.visibility === 'hidden') continue;
           const e = el.getBoundingClientRect();
@@ -152,8 +153,9 @@ for (const vp of [{ width: 1920, height: 1080 }, { width: 1600, height: 900 }, {
         }
         return { id: st.id, worst: Math.round(worst), what };
       });
-      // Learn (2) scrolls on purpose; 4px of slack for a focus ring.
-      if (r.id !== 'stage2' && r.worst > 4) problems.push(`${r.id}: ${r.worst}px (${r.what})`);
+      // 4px of slack for a focus ring. (Learn, 2, used to scroll on purpose;
+      // since 2026-12-11 its deck fits like every other page.)
+      if (r.worst > 4) problems.push(`${r.id}: ${r.worst}px (${r.what})`);
     }
     expect(problems).toEqual([]);
   });

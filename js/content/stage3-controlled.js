@@ -209,6 +209,21 @@ const LESSON_CONTENT = {
       { word: "___! What’s your name?", correct: "Hello", options: ["Hello", "Ten", "Blue"] },
       { word: "The sky is ___.", correct: "blue", options: ["red", "blue", "yellow"] }
     ]
+  },
+
+  'chores-1': {
+    MC_QUESTIONS: [
+      { word: "I ___ do my homework.", correct: "have to", options: ["have to", "has to", "have"] },
+      { word: "She ___ feed her dog.", correct: "has to", options: ["have to", "has to", "has"] },
+      { word: "He has to ___ an email.", correct: "write", options: ["write", "writes", "writing"] },
+      { word: "What ___ you have to do after school?", correct: "do", options: ["do", "does", "are"] },
+      { word: "What ___ she have to do?", correct: "does", options: ["do", "does", "has"] },
+      { word: "We ___ water the plants.", correct: "have to", options: ["has to", "have to", "are"] },
+      { word: "Tom has to go to ___ guitar lesson.", correct: "his", options: ["his", "her", "my"] },
+      { word: "Mia has to feed ___ dog.", correct: "her", options: ["his", "her", "my"] },
+      { word: "They ___ go to the dentist.", correct: "have to", options: ["have to", "has to", "does"] },
+      { word: "Which job do you do at a computer?", correct: "write an email", options: ["feed my dog", "write an email", "go to the dentist"] }
+    ]
   }
 };
 

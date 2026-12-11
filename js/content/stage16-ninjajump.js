@@ -285,6 +285,26 @@ const LESSON_CONTENT = {
       { prompt: "Put the words in order: is Mia / my / name", answer: "My name is Mia.",
         scene: {"bg":"plain","bgOpts":{"color":"#F0EAFF"},"items":[["person",200,262,2.2,{"face":"happy","arms":"wave","shirt":"#8E5CF5","dress":true,"hairStyle":"bunches","hair":"#2B2B2B"}],["label",200,296,1,{"text":"Mia","size":18}]]} }
     ]
+  },
+
+  'chores-1': {
+    JUMP_QUESTIONS: [
+      { prompt: "Put the words in order: have to / I / my homework / do", answer: "I have to do my homework." },
+      { prompt: "Put the words in order: feed / has to / she / her dog", answer: "She has to feed her dog." },
+      { prompt: "Put the words in order: have to / you / what / do / do / ?", answer: "What do you have to do?" },
+      { prompt: "Put the words in order: does / have to / what / he / do / ?", answer: "What does he have to do?" },
+      { prompt: "Put the words in order: the dentist / has to / go to / Tom", answer: "Tom has to go to the dentist." },
+      { prompt: "Put the words in order: water / we / the plants / have to", answer: "We have to water the plants." },
+      { prompt: "Put the words in order: an email / has to / Mia / write", answer: "Mia has to write an email." },
+      { prompt: "Put the words in order: his / has to / Ben / walk / dog", answer: "Ben has to walk his dog." },
+      { prompt: "Put the words in order: have to / they / their rooms / clean", answer: "They have to clean their rooms." },
+      { prompt: "Put the words in order: does / what / Lily / do / have to / ?", answer: "What does Lily have to do?" },
+      { prompt: "Put the words in order: my guitar lesson / I / go to / have to", answer: "I have to go to my guitar lesson." },
+      { prompt: "Put the words in order: her bed / has to / make / she", answer: "She has to make her bed." },
+      { prompt: "Put the words in order: the dishes / has to / my dad / wash", answer: "My dad has to wash the dishes." },
+      { prompt: "Put the words in order: your sister / what / have to / does / do / ?", answer: "What does your sister have to do?" },
+      { prompt: "Put the words in order: feed / have to / we / our dog", answer: "We have to feed our dog." }
+    ]
   }
 };
 

@@ -227,6 +227,21 @@ const LESSON_CONTENT = {
       scene: { bg: 'park', items: [I('sun', 200, 200, 1.9), I('tree', 60, 262, 0.9), I('flower', 330, 262, 1.4)] } },
     { q: 'How many apples? What colour are they?', a: 'Three apples. They are red.', alt: 'Three red apples on a table',
       scene: { bg: 'kitchen', items: [I('table', 200, 262, 1.6), I('apple', 130, 182, 1.8), I('apple', 200, 182, 1.8), I('apple', 270, 182, 1.8)] } }
+  ],
+
+  'chores-1': [
+    { q: 'What does Ben have to do after school?', a: 'He has to go to the dentist.', alt: 'Ben sits with a dentist, who looks at his teeth',
+      scene: { bg: 'room', items: [P(290, 262, 1.4, { adult: true, shirt: '#E6F3FF', hairStyle: 'short', hair: BLACK, glasses: true, face: 'happy', arms: 'point' }), P(140, 262, 1.6, { shirt: RED, face: 'scared' }), I('tooth', 215, 110, 1.6), L('Ben', 140, 296, 16), C('Dentist', 290, 70, 16, { color: BLUE })] } },
+    { q: 'What does Lily have to do?', a: 'She has to water the plants.', alt: 'Lily waters three flower pots with a watering can',
+      scene: { bg: 'park', items: [P(100, 262, 1.6, { shirt: PURPLE, dress: true, hairStyle: 'bunches', hair: GINGER, arms: 'out' }), I('wateringcan', 176, 210, 1.3, { drops: true }), I('plantpot', 255, 262, 1.2), I('plantpot', 310, 262, 1.2, { color: YELLOW }), I('plantpot', 365, 262, 1.2, { color: RED }), L('Lily', 100, 296, 16)] } },
+    { q: 'What do Tom and Sam have to do?', a: 'They have to do their homework.', alt: 'Tom and Sam at a desk with notebooks and a book',
+      scene: { bg: 'bedroom', items: [I('desk', 200, 262, 1.9), I('notebook', 160, 214, 1, { color: BLUE }), I('book', 240, 214, 0.9, { color: GREEN, text: 'MATHS' }), P(80, 262, 1.5, { shirt: ORANGE, face: 'think' }), P(320, 262, 1.5, { shirt: TEAL, hairStyle: 'curly', hair: BLACK, face: 'think' }), C('HOMEWORK', 200, 86, 20, { color: RED }), L('Tom', 80, 296, 15), L('Sam', 320, 296, 15)] } },
+    { q: 'What does Kate have to do?', a: 'She has to feed her dog.', alt: 'Kate puts food in her dog’s red bowl',
+      scene: { bg: 'kitchen', items: [P(120, 262, 1.6, { shirt: GREEN, hairStyle: 'long', hair: BLONDE, arms: 'out' }), I('dogbowl', 230, 262, 1.4), I('dog', 320, 262, 1.3), L('Kate', 120, 296, 16)] } },
+    { q: 'What does Leo have to do?', a: 'He has to write an email.', alt: 'Leo at a computer, writing an email',
+      scene: { bg: 'bedroom', items: [I('desk', 240, 262, 1.6), I('computer', 240, 192, 1.5), I('email', 240, 152, 0.62), P(110, 262, 1.6, { shirt: BLUE, hairStyle: 'spiky', hair: BLACK, arms: 'point' }), L('Leo', 110, 296, 16)] } },
+    { q: 'What does Mia have to do on Monday?', a: 'She has to go to her guitar lesson.', alt: 'Mia with her guitar; the calendar says Monday',
+      scene: { bg: 'room', items: [I('calendar', 300, 200, 1.6, { month: 'MONDAY', day: '4:00' }), P(110, 262, 1.6, { shirt: PINK, dress: true, hairStyle: 'pony', hair: BROWN, face: 'happy', arms: 'wave' }), I('guitar', 176, 262, 1.25), L('Mia', 110, 296, 16)] } }
   ]
 };
 

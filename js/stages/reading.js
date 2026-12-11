@@ -22,7 +22,15 @@ import { printActivity } from './activityPrint.js';
 // 0 = hidden, 1 = question showing, 2 = question and answer showing.
 function level(i){ return state.readingSteps[i] || 0; }
 
+// A longer text (2026-12-11: readings now grow with the lesson's level,
+// up to ~290 words for B1+) is set in two columns across more of the
+// width, so it fits the board at a readable size instead of being
+// zoomed down to the floor.
+export function readingLength(words){ return words > 200 ? 'long' : words > 130 ? 'mid' : 'short'; }
+
 export function renderReading(){
+  const words = READING.paragraphs.join(' ').split(/\s+/).length;
+  document.querySelector('#stage7 .rd-layout').dataset.length = readingLength(words);
   document.getElementById('readingText').innerHTML = `
     <h3 class="rd-title">${escapeHtml(READING.title)}</h3>
     ${READING.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}`;

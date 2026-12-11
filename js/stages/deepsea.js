@@ -445,6 +445,8 @@ export function cancelDeepRound(){ game.cancelRound(); }
 export function debugDeepInternals(){ return game.debug(); }
 export function debugDeepTap(letter){ return game.debugTap(letter); }
 export function debugDeepSkip(ms){ game.debugSkip(ms); }
+export function debugDeepFree(word){ return game.debugFree(word); }
+export function debugDeepFreeCheck(){ game.debugFreeCheck(); }
 
 document.getElementById('deepBackBtn').addEventListener('click', () => goToStage(30));
 // A "Next" button's handler lives in the file for the stage it goes TO.

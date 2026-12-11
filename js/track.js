@@ -6,9 +6,9 @@
    Back / Next button calls goToStage(N ± 1). A normal lesson walks 36
    steps in four groups (2026-12-10): the lesson pages 1-14, the word
    games, the single-player games, then the team games, ending on Quiz
-   Show (32). An IELTS lesson walks its own 18: its seven pages (33-38,
-   and Practice, 41, after Vocabulary) and Dice, then eleven of the
-   games in the same groups. Neither is in stage-number order. So:
+   Show (32). An IELTS lesson walks its own 23: its eleven pages (33-38,
+   Practice, 41, after Vocabulary, and the class activities 44-47 after
+   Part 3) and Dice, then twelve of the games in the same groups. Neither is in stage-number order. So:
    - the step bar shows the track's stages, numbered 1, 2, 3... in
      track order (js/stepper.js);
    - goToStage(N) from a Back / Next button (N is one away from the
@@ -61,13 +61,23 @@ const MAIN = makeTrack('main', [
 // later, after Vocabulary): js/stages/ielts.js. Dice is a class activity,
 // so it ends the lesson group.
 export const IELTS_PRACTICE = 41;
-export const IELTS_PAGES = [33, 34, IELTS_PRACTICE, 35, 36, 37, 38];
-const IELTS_PAGE_LABELS = { 33: 'Aims', 34: 'Vocabulary', [IELTS_PRACTICE]: 'Practice', 35: 'Speaking tips', 36: 'Part 1', 37: 'Part 2', 38: 'Part 3' };
+// Four class activities after Part 3 (2026-12-11: "IELTS needs role play
+// cards. Come up with three new sections for the IELTS section"):
+// Don't Say It! (paraphrase), Opinion Line (Part 3 opinions), Be the
+// Examiner (the band descriptors) and the Mock test (examiner and
+// candidate role-play cards): js/stages/ieltsExtra.js.
+export const IELTS_SAY = 44, IELTS_OPINION = 45, IELTS_EXAMINER = 46, IELTS_MOCK = 47;
+export const IELTS_EXTRA = [IELTS_SAY, IELTS_OPINION, IELTS_EXAMINER, IELTS_MOCK];
+export const IELTS_PAGES = [33, 34, IELTS_PRACTICE, 35, 36, 37, 38, ...IELTS_EXTRA];
+const IELTS_PAGE_LABELS = { 33: 'Aims', 34: 'Vocabulary', [IELTS_PRACTICE]: 'Practice', 35: 'Speaking tips', 36: 'Part 1', 37: 'Part 2', 38: 'Part 3',
+  [IELTS_SAY]: 'Don’t Say It!', [IELTS_OPINION]: 'Opinion Line', [IELTS_EXAMINER]: 'Be the Examiner', [IELTS_MOCK]: 'Mock test' };
+// Whack! joined the team games on 2026-12-11 ("add jelly whacks to IELTS");
+// it asks the band's collocation questions (games.whack).
 const IELTS = makeTrack('ielts', [
   { id: 'lesson', stages: [...IELTS_PAGES, 8] },
   { id: 'word', stages: [29, WORD_RACE, WORD_SNAKE] },
   { id: 'solo', stages: [17, 20, REEF_RESCUE] },
-  { id: 'team', stages: [15, 21, DRAW_IT, 32] }
+  { id: 'team', stages: [15, 18, 21, DRAW_IT, 32] }
 ], (n) => IELTS_PAGE_LABELS[n] || LABEL_OF[n]);
 
 export function currentTrack(){

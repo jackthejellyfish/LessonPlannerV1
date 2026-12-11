@@ -284,6 +284,26 @@ const LESSON_CONTENT = {
       { prompt: "What colour is the sun?", answer: "yellow",
         scene: {"bg":"plain","bgOpts":{"color":"#E4F3FF"},"items":[["sun",200,239.1,2.7,{}]]} }
     ]
+  },
+
+  'chores-1': {
+    POP_QUESTIONS: [
+      { prompt: "Change to she: 'I have to feed my dog.' → She ___ feed her dog.", answer: "has to" },
+      { prompt: "Change to he: 'I have to do my homework.' → He ___ do his homework.", answer: "has to" },
+      { prompt: "Change to they: 'She has to water the plants.' → They ___ water the plants.", answer: "have to" },
+      { prompt: "Change to Tom: 'I have to go to the dentist.' → Tom ___ go to the dentist.", answer: "has to" },
+      { prompt: "Change to we: 'He has to write an email.' → We ___ write an email.", answer: "have to" },
+      { prompt: "Change to she: 'I have to go to my guitar lesson.' → She has to go to ___ guitar lesson.", answer: "her" },
+      { prompt: "Change to he: 'I have to walk my dog.' → He has to walk ___ dog.", answer: "his" },
+      { prompt: "Change to Mia: 'I have to clean my room.' → Mia ___ clean her room.", answer: "has to" },
+      { prompt: "Change to I: 'She has to wash the dishes.' → I ___ wash the dishes.", answer: "have to" },
+      { prompt: "Change to he: 'They have to make their beds.' → He has to make ___ bed.", answer: "his" },
+      { prompt: "Change to she: 'What do you have to do?' → What ___ she have to do?", answer: "does" },
+      { prompt: "Change to they: 'What does he have to do?' → What ___ they have to do?", answer: "do" },
+      { prompt: "Change to Ben: 'I have to feed my cat.' → Ben ___ feed his cat.", answer: "has to" },
+      { prompt: "Change to you: 'She has to do her homework.' → You ___ do your homework.", answer: "have to" },
+      { prompt: "Change to Lily: 'I have to water my flowers.' → Lily has to water ___ flowers.", answer: "her" }
+    ]
   }
 };
 

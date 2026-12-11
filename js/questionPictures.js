@@ -50,7 +50,9 @@ const BOX = {
   snake: [-46, -43, 114, 39], wasp: [-32, -51, 62, 51], cockroach: [-26, -27, 76, 29], bat: [-52, -62, 104, 47],
   seal: [-62, -51, 122, 57], penguin: [-24, -62, 49, 63], spider: [-42, -41, 84, 45], jellyfish: [-24, -62, 48, 62],
   bear: [-26, -83, 52, 85], lion: [-29, -89, 73, 91], octopus: [-36, -80, 73, 84], zebra: [-49, -93, 111, 91],
-  tile: [-32, -64, 64, 64], paint: [-42, -53, 89, 54], hat: [-38, -38, 76, 39], box: [-34, -63, 68, 63], star: [-28, -50, 56, 52]
+  tile: [-32, -64, 64, 64], paint: [-42, -53, 89, 54], hat: [-38, -38, 76, 39], box: [-34, -63, 68, 63], star: [-28, -50, 56, 52],
+  // 2026-12-12: Chores Lesson 1.
+  wateringcan: [-24, -56, 75, 56], plantpot: [-21, -80, 42, 80], dogbowl: [-27, -20, 54, 21], email: [-30, -49, 63, 49], dishes: [-30, -58, 64, 58]
 };
 
 // Words (and short phrases) in a prompt -> the part that draws them.
@@ -70,7 +72,8 @@ const WORDS = {
   'birthday': 'cake', 'party': 'balloons', 'balloon': 'balloons', 'cinema': 'popcorn', 'film': 'popcorn', 'movie': 'popcorn',
   'swim': 'pool', 'swimming': 'pool', 'holiday': 'suitcase', 'homework': 'notebook', 'football': 'football',
   'lunch box': null, 'jellyfish': 'jellyfish', 'cockroaches': 'cockroach', 'octopuses': 'octopus', 'leopard seal': 'seal',
-  'feet': null, 'mice': 'mouse', 'fish': 'fish', 'sheep': null, 'potato': null, 'tomatoes': 'tomato', 'potatoes': null
+  'feet': null, 'mice': 'mouse', 'fish': 'fish', 'sheep': null, 'potato': null, 'tomatoes': 'tomato', 'potatoes': null,
+  'watering can': 'wateringcan', 'plants': 'plantpot', 'plant': 'plantpot', 'email': 'email', 'dishes': 'dishes'
 };
 // Parts whose own name (or its plural) counts as a word too.
 const NAMED = ['giraffe', 'dog', 'cat', 'elephant', 'mouse', 'dolphin', 'bird', 'horse', 'car', 'bike', 'plane', 'train',

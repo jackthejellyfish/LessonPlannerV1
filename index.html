@@ -95,6 +95,7 @@
     <link rel="modulepreload" href="js/classroomGuard.js" />
     <link rel="modulepreload" href="js/danceCharacters.js" />
     <link rel="modulepreload" href="js/seaCharacters.js" />
+    <link rel="modulepreload" href="js/deckHead.js" />
     <link rel="modulepreload" href="js/content/spinner.js" />
     <link rel="modulepreload" href="js/stages/stage2-rules.js" />
     <link rel="modulepreload" href="js/stages/stage3-controlled.js" />
@@ -131,6 +132,7 @@
     <link rel="modulepreload" href="js/content/ieltsEducation.js" />
     <link rel="modulepreload" href="js/content/ieltsTheme.js" />
     <link rel="modulepreload" href="js/stages/ielts.js" />
+    <link rel="modulepreload" href="js/stages/ieltsExtra.js" />
     <link rel="modulepreload" href="js/stages/wordrace.js" />
     <link rel="modulepreload" href="js/stages/wordsnake.js" />
     <link rel="modulepreload" href="js/stages/reef.js" />
@@ -142,6 +144,7 @@
     <link rel="stylesheet" href="css/team-color-picker.css" />
     <link rel="stylesheet" href="css/game-intro.css" />
     <link rel="stylesheet" href="css/stage2-rules.css" />
+    <link rel="stylesheet" href="css/deck.css" />
     <link rel="stylesheet" href="css/stage3-controlled.css" />
     <link rel="stylesheet" href="css/stage4-guided.css" />
     <link rel="stylesheet" href="css/activities.css" />
@@ -175,6 +178,7 @@
     <link rel="stylesheet" href="css/fullscreen-game.css" />
     <link rel="stylesheet" href="css/ielts.css" />
     <link rel="stylesheet" href="css/ielts-practice.css" />
+    <link rel="stylesheet" href="css/ielts-extra.css" />
     <link rel="stylesheet" href="css/wordrace.css" />
     <link rel="stylesheet" href="css/wordsnake.css" />
     <link rel="stylesheet" href="css/reef.css" />
@@ -276,8 +280,20 @@
       <!-- STAGE 1: LESSON AIM -->
       <section class="stage" id="stage1">
         <div class="stage-body">
-          <div class="lesson-header" id="aimHeader"></div>
-          <div class="aim-examples" id="aimExamples"></div>
+          <!-- The Aim as a Learn-deck slide (2026-12-12): the lesson in a
+               panel of its colour with a character, the three example
+               sentences as cards beside it (js/stages/stage1-aim.js). -->
+          <div class="aim-deck" id="aimDeck">
+            <div class="aim-panel">
+              <span class="deck-kicker">Today’s lesson</span>
+              <div class="lesson-header" id="aimHeader"></div>
+              <div class="aim-host" id="aimHost"></div>
+            </div>
+            <div class="aim-side">
+              <p class="aim-side-label">You will say</p>
+              <div class="aim-examples" id="aimExamples"></div>
+            </div>
+          </div>
         </div>
         <div class="stage-footer">
           <span></span>
@@ -1909,6 +1925,7 @@
                   <button type="button" data-mode="see">See them</button>
                   <button type="button" data-mode="memory">Remember them</button>
                   <button type="button" data-mode="clue">Clues</button>
+                  <button type="button" data-mode="free">Any word</button>
                 </div>
                 <div class="game-over-banner hidden" id="sushiGameOverBanner">
                   <div class="game-over-title">Game over</div>
@@ -1974,6 +1991,7 @@
                   <button type="button" data-mode="see">See them</button>
                   <button type="button" data-mode="memory">Remember them</button>
                   <button type="button" data-mode="clue">Clues</button>
+                  <button type="button" data-mode="free">Any word</button>
                 </div>
                 <div class="game-over-banner hidden" id="deepGameOverBanner">
                   <div class="game-over-title">Game over</div>
@@ -2483,6 +2501,78 @@
           <div class="footer-actions">
             <button class="btn btn-ghost" id="ieltsP3PrintBtn" type="button">Print support sheet</button>
             <button class="btn btn-primary" id="ieP3NextBtn" type="button">Next: Dice →</button>
+          </div>
+        </div>
+      </section>
+      <section class="stage hidden ie-stage" id="stage44">
+        <h2>Don’t Say It!</h2>
+        <div class="stage-body">
+          <div class="iex-page iex-say" id="ieSay"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieSayBackBtn" type="button">← Back</button>
+          <div class="slide-nav">
+            <button class="slide-arrow" id="ieSayPrevSlide" type="button" aria-label="Previous question">←</button>
+            <span class="ie-count" id="ieSayCount"></span>
+            <button class="slide-arrow" id="ieSayNextSlide" type="button" aria-label="Next question">→</button>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsSayPrintBtn" type="button">Print cards</button>
+            <button class="btn btn-primary" id="ieSayNextBtn" type="button">Next →</button>
+          </div>
+        </div>
+      </section>
+      <section class="stage hidden ie-stage" id="stage45">
+        <h2>Opinion Line</h2>
+        <div class="stage-body">
+          <div class="iex-page iex-opinion" id="ieOpinion"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieOpBackBtn" type="button">← Back</button>
+          <div class="slide-nav">
+            <button class="slide-arrow" id="ieOpPrevSlide" type="button" aria-label="Previous statement">←</button>
+            <span class="ie-count" id="ieOpCount"></span>
+            <button class="slide-arrow" id="ieOpNextSlide" type="button" aria-label="Next statement">→</button>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsOpinionPrintBtn" type="button">Print sheet</button>
+            <button class="btn btn-primary" id="ieOpNextBtn" type="button">Next →</button>
+          </div>
+        </div>
+      </section>
+      <section class="stage hidden ie-stage" id="stage46">
+        <h2>Be the Examiner</h2>
+        <div class="stage-body">
+          <div class="iex-page iex-exam" id="ieExam"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieExamBackBtn" type="button">← Back</button>
+          <div class="slide-nav">
+            <button class="slide-arrow" id="ieExamPrevSlide" type="button" aria-label="Previous answer">←</button>
+            <span class="ie-count" id="ieExamCount"></span>
+            <button class="slide-arrow" id="ieExamNextSlide" type="button" aria-label="Next answer">→</button>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsExamPrintBtn" type="button">Print worksheet</button>
+            <button class="btn btn-primary" id="ieExamNextBtn" type="button">Next →</button>
+          </div>
+        </div>
+      </section>
+      <section class="stage hidden ie-stage" id="stage47">
+        <h2>Mock test: role-play cards</h2>
+        <div class="stage-body">
+          <div class="iex-page iex-mock" id="ieMock"></div>
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="ieMockBackBtn" type="button">← Back</button>
+          <div class="slide-nav">
+            <button class="slide-arrow" id="ieMockPrevSlide" type="button" aria-label="Previous part">←</button>
+            <span class="ie-count" id="ieMockCount"></span>
+            <button class="slide-arrow" id="ieMockNextSlide" type="button" aria-label="Next part">→</button>
+          </div>
+          <div class="footer-actions">
+            <button class="btn btn-ghost" id="ieltsMockPrintBtn" type="button">Print role-play cards</button>
+            <button class="btn btn-primary" id="ieMockNextBtn" type="button">Next →</button>
           </div>
         </div>
       </section>

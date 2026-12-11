@@ -286,6 +286,26 @@ const LESSON_CONTENT = {
       { prompt: "Z is for…?", answer: "zebra",
         scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Zz","size":34}],["zebra",275,271.1,1.5,{}]]} }
     ]
+  },
+
+  'chores-1': {
+    BILLIARDS_QUESTIONS: [
+      { prompt: "Answer with I: 'What do you have to do after school?' (do my homework)", answer: "I have to do my homework." },
+      { prompt: "Answer with she: 'What does she have to do?' (feed her dog)", answer: "She has to feed her dog." },
+      { prompt: "Answer with he: 'What does he have to do?' (go to the dentist)", answer: "He has to go to the dentist." },
+      { prompt: "Answer with we: 'What do you have to do?' (water the plants)", answer: "We have to water the plants." },
+      { prompt: "Answer with she: 'What does Mia have to do?' (write an email)", answer: "She has to write an email." },
+      { prompt: "Answer with he: 'What does Tom have to do?' (go to his guitar lesson)", answer: "He has to go to his guitar lesson." },
+      { prompt: "Answer with they: 'What do they have to do?' (clean their rooms)", answer: "They have to clean their rooms." },
+      { prompt: "Answer with I: 'What do you have to do on Monday?' (go to my guitar lesson)", answer: "I have to go to my guitar lesson." },
+      { prompt: "Answer with she: 'What does your sister have to do?' (wash the dishes)", answer: "She has to wash the dishes." },
+      { prompt: "Answer with he: 'What does Ben have to do?' (walk his dog)", answer: "He has to walk his dog." },
+      { prompt: "Answer with we: 'What do you have to do at home?' (make our beds)", answer: "We have to make our beds." },
+      { prompt: "Answer with they: 'What do Sam and Lily have to do?' (feed their dog)", answer: "They have to feed their dog." },
+      { prompt: "Answer with I: 'What do you have to do today?' (write an email)", answer: "I have to write an email." },
+      { prompt: "Answer with she: 'What does Lily have to do?' (water the plants)", answer: "She has to water the plants." },
+      { prompt: "Answer with he: 'What does your brother have to do?' (do his homework)", answer: "He has to do his homework." }
+    ]
   }
 };
 

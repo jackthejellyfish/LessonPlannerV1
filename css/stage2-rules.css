@@ -1,119 +1,269 @@
-  /* ---- Stage 2: Learn the rule ----
-     One slide at a time (see renderLearnSlide in
-     js/stages/stage2-rules.js): each rule, then each worked example.
-     This replaced an accordion grid that put every rule on screen at
-     once in small text — overwhelming at the moment a grammar point is
-     introduced, per classroom feedback.
-
-     Because only one thing is ever on screen, everything here is sized
-     to FILL the stage rather than to fit alongside something else:
-     type scales off viewport height, and the card stretches to take
-     the space the old grid used for five other rules. */
-  /* align-items:stretch, not center: the card is meant to FILL the
-     stage, not float in the middle of it. Its own content is centred
-     within that filled box instead, which is what makes a single rule
-     read as the whole screen rather than a panel with dead space above
-     and below it. */
-  .learn-slide{
-    flex:1; min-height:0; display:flex; align-items:stretch; justify-content:center;
-    width:100%; padding:0 0 clamp(4px,1vh,12px);
+  /* =========================================================
+     STAGE 2: LEARN, A DECK OF BRIGHT SLIDES (reworked 2026-12-11)
+     "Incorporate styling from game select screens ... a super modern
+     interactive set of slides. Really utilise the space: minimal
+     white space ... the images / characters in the games are great."
+     js/stages/stage2-rules.js builds one slide at a time:
+       .learn-card-demo  the picture in a tilted frame on a colour blob
+                         (the game start screens' hero) | the sentence
+                         with its gap, and a character with a bubble
+       .learn-card-rule  a panel in the slide's colour (name, formula
+                         tiles, a character with a bubble) | the
+                         examples as cards, shown one at a time
+     Every slide has --c, its character's colour. The page title is
+     hidden: the slide's own label says what it is, and the deck gets
+     the whole page.
+     Only transform and opacity animate, and only on the way in or on
+     a reveal: nothing loops (it's a static page).
+  ========================================================= */
+  #stage2 > h2{
+    position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap; border:0;
   }
+  #stage2 .stage-body{ overflow:hidden; }
+  .learn-slide{ flex:1; min-height:0; display:flex; width:100%; }
+
   .learn-card{
-    width:100%; max-width:1080px;
-    background:var(--surface); border-radius:var(--radius);
-    border:2px solid var(--line);
-    padding:clamp(18px,3.4vh,44px) clamp(20px,3.5vw,56px);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:clamp(8px,1.6vh,20px);
-    box-shadow:0 4px 18px rgba(0,0,0,0.05);
+    --c-dark:color-mix(in srgb, var(--c) 74%, #000);
+    --c-soft:color-mix(in srgb, var(--c) 13%, #fff);
+    flex:1; min-width:0; min-height:0; overflow:hidden;
+    display:grid; align-items:stretch;
+    gap:clamp(14px,2.4vw,44px);
+    padding:clamp(12px,2.2vh,30px) clamp(14px,2.2vw,40px);
+    border-radius:clamp(18px,2.8vh,34px);
+    border:2px solid color-mix(in srgb, var(--c) 18%, var(--line));
+    background:
+      radial-gradient(55% 75% at 24% 50%, color-mix(in srgb, var(--c) 15%, transparent), transparent 70%),
+      radial-gradient(38% 55% at 92% 10%, color-mix(in srgb, var(--c) 11%, transparent), transparent 70%),
+      color-mix(in srgb, var(--c) 3%, var(--surface));
+    animation:learnIn .45s cubic-bezier(.2,.8,.3,1) both;
   }
-  .learn-card-rule{ border-color:var(--card-color); }
+  @keyframes learnIn{ from{ opacity:0; transform:translateY(12px); } }
 
+  /* The pill label, like a game's TEAM GAME / SINGLE-PLAYER pill. */
+  .learn-kicker{
+    align-self:flex-start; display:inline-flex; align-items:center; gap:8px;
+    padding:6px 14px; border-radius:99px; background:var(--c); color:#fff;
+    font-family:var(--font-display); font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+    font-size:clamp(12px,1.8vh,18px);
+  }
+  .learn-kicker::before{ content:''; width:8px; height:8px; border-radius:50%; background:#fff; opacity:.85; }
+
+  /* A character and its speech bubble (the Sea Ladders cast). */
+  .learn-host{ display:flex; align-items:flex-end; gap:clamp(8px,1vw,16px); min-height:0; }
+  .learn-host-char{ flex:none; width:clamp(80px,22vh,250px); animation:learnHop .6s cubic-bezier(.34,1.6,.64,1) .15s both; }
+  .learn-host-char svg{ display:block; width:100%; height:auto; overflow:visible; }
+  @keyframes learnHop{ from{ opacity:0; transform:translateY(30%) scale(.8); } }
+  .learn-bubble{
+    position:relative; margin:0 0 clamp(30px,7vh,90px);
+    padding:.5em .9em; border-radius:20px;
+    background:#fff; color:var(--ink); border:3px solid var(--c);
+    font-family:var(--font-display); font-weight:800; font-size:clamp(16px,3vh,38px); line-height:1.15;
+    box-shadow:0 8px 0 color-mix(in srgb, var(--c) 30%, transparent);
+  }
+  .learn-bubble::before{
+    content:''; position:absolute; left:-15px; bottom:14px;
+    border:9px solid transparent; border-right:14px solid var(--c); border-left:0;
+  }
+
+  /* ---------- A picture slide ---------- */
+  .learn-card-demo{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+  .learn-art{ position:relative; min-width:0; min-height:0; container-type:size; display:flex; align-items:center; justify-content:center; }
+  .learn-stage-art{
+    position:relative; width:min(88cqw, calc(82cqh * 4 / 3)); aspect-ratio:4 / 3;
+    animation:learnArtIn .6s cubic-bezier(.34,1.4,.64,1) both;
+  }
+  @keyframes learnArtIn{ from{ opacity:0; transform:scale(.92) rotate(3deg); } }
+  .learn-blob{
+    position:absolute; inset:-8% -6%; border-radius:44% 56% 52% 48% / 52% 44% 56% 48%;
+    background:color-mix(in srgb, var(--c) 24%, transparent); transform:rotate(-6deg);
+  }
+  .learn-frame{
+    position:absolute; inset:0; overflow:hidden; background:#fff;
+    border:clamp(5px,0.9vh,10px) solid #fff; border-radius:clamp(14px,2.2vh,26px);
+    box-shadow:0 22px 50px rgba(20,20,40,.2), 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent);
+    transform:rotate(-2deg);
+  }
+  .learn-pic{ width:100%; height:100%; }
+  .learn-pic svg{ display:block; width:100%; height:100%; border-radius:clamp(8px,1.4vh,16px); }
+  .learn-pic-icons{ display:flex; align-items:center; justify-content:center; }
+
+  .learn-copy{
+    min-width:0; min-height:0; display:flex; flex-direction:column; justify-content:center;
+    gap:clamp(10px,2vh,26px);
+  }
+  .learn-copy > :not(.learn-host){ animation:learnUp .5s ease-out both; }
+  .learn-copy > :nth-child(2){ animation-delay:.08s; }
+  .learn-copy > :nth-child(3){ animation-delay:.16s; }
+  @keyframes learnUp{ from{ opacity:0; transform:translateY(14px); } }
+  .learn-sentence{
+    margin:0; max-width:none; text-align:left; text-wrap:balance;
+    font-family:var(--font-display); font-weight:800; color:var(--ink);
+    font-size:clamp(24px, min(7vh, 3.9vw), 92px); line-height:1.18;
+  }
+  /* The lesson's language is a gap until it's shown: the same width
+     as the words (they're there, see-through), a "?" on it. */
+  .learn-gap{
+    position:relative; display:inline; cursor:pointer;
+    padding:0 .18em; margin:0 .04em; border-radius:.3em;
+    background:color-mix(in srgb, var(--c) 14%, transparent);
+    box-shadow:inset 0 -.12em 0 color-mix(in srgb, var(--c) 70%, transparent);
+    -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  }
+  .learn-gap .hl{ color:transparent; font-weight:800; transition:color .25s ease; }
+  .learn-gap::after{
+    content:'?'; position:absolute; left:50%; top:50%; transform:translate(-50%,-52%);
+    color:var(--c-dark); font-weight:800; transition:opacity .2s ease, transform .3s cubic-bezier(.34,1.6,.64,1);
+  }
+  .learn-gap:hover{ background:color-mix(in srgb, var(--c) 22%, transparent); }
+  .learn-card.revealed .learn-gap{ cursor:default; background:var(--c-soft); box-shadow:inset 0 -.12em 0 var(--c); }
+  .learn-card.revealed .learn-gap .hl{ color:var(--c-dark); }
+  .learn-card.revealed .learn-gap::after{ opacity:0; transform:translate(-50%,-52%) scale(1.8); }
+  .learn-hint{
+    margin:0; color:var(--muted); font-weight:700; font-size:clamp(13px,1.9vh,22px);
+    transition:opacity .25s ease;
+  }
+  .learn-card.revealed .learn-hint{ opacity:0; }
+  .learn-copy .learn-host{ margin-top:auto; }
+
+  /* ---------- A rule slide ---------- */
+  .learn-card-rule{ grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); }
+  /* Sized from the panel itself (container units), so a long rule name
+     and two rows of tiles still leave room for the character. */
+  .learn-panel{
+    container-type:size;
+    position:relative; overflow:hidden; min-width:0; min-height:0;
+    display:flex; flex-direction:column; gap:clamp(10px,1.8vh,24px);
+    padding:clamp(16px,3vh,40px) clamp(16px,2vw,36px) clamp(10px,1.6vh,20px);
+    border-radius:clamp(18px,2.8vh,32px); color:#fff;
+    background:linear-gradient(155deg, var(--c), var(--c-dark));
+    box-shadow:0 18px 40px color-mix(in srgb, var(--c) 32%, transparent), inset 0 -8px 0 rgba(0,0,0,.12);
+    animation:learnArtIn .55s cubic-bezier(.34,1.3,.64,1) both;
+  }
+  /* Two soft bubbles in the corner. */
+  .learn-panel::before, .learn-panel::after{
+    content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.1); pointer-events:none;
+  }
+  .learn-panel::before{ width:46%; aspect-ratio:1; right:-14%; top:-16%; }
+  .learn-panel::after{ width:20%; aspect-ratio:1; right:20%; top:10%; }
+  .learn-panel .learn-kicker{ background:rgba(255,255,255,.22); }
   .learn-rule-name{
-    font-family:var(--font-display); font-weight:800;
-    font-size:clamp(26px,5.2vh,48px); line-height:1.1; text-align:center;
-    color:var(--card-color); margin:0;
+    position:relative; margin:0; text-align:left;
+    font-family:var(--font-display); font-weight:800; color:#fff;
+    font-size:clamp(22px, min(10cqh, 9.5cqw), 100px); line-height:1.02; letter-spacing:-.01em;
+    text-shadow:0 3px 0 rgba(0,0,0,.14);
   }
-  .learn-rule-formula{
-    font-size:clamp(15px,2.4vh,24px); color:var(--muted); text-align:center;
-    margin:0; max-width:46ch;
+  .learn-formula{ position:relative; display:flex; flex-direction:column; gap:clamp(8px,1.2vh,16px); }
+  .learn-tiles{ display:flex; flex-wrap:wrap; align-items:center; gap:clamp(6px,0.8vw,12px); }
+  .learn-tile{
+    background:#fff; color:var(--c-dark); border-radius:14px;
+    padding:.3em .65em; font-family:var(--font-display); font-weight:800;
+    font-size:clamp(15px, min(5.6cqh, 5.4cqw), 52px); line-height:1.1;
+    box-shadow:0 6px 0 rgba(0,0,0,.2);
+    animation:learnUp .45s ease-out .12s both;
   }
-  .learn-rule-examples{
-    display:flex; flex-direction:column; align-items:center;
-    gap:clamp(6px,1.4vh,16px);
-    margin-top:clamp(4px,1.2vh,14px); width:100%;
+  .learn-plus{
+    display:inline-flex; align-items:center; justify-content:center; flex:none;
+    width:1.5em; height:1.5em; border-radius:50%; background:rgba(255,255,255,.24);
+    font-family:var(--font-display); font-weight:800; font-size:clamp(16px,2.6vh,32px);
   }
+  .learn-chips{ display:flex; flex-wrap:wrap; gap:clamp(5px,0.6vw,10px); }
+  .learn-chip{
+    padding:.22em .6em; border-radius:99px; border:2px solid rgba(255,255,255,.55); background:rgba(255,255,255,.16);
+    font-weight:800; font-size:clamp(13px, min(4.4cqh, 4.2cqw), 40px);
+  }
+  .learn-panel .learn-host{ margin-top:auto; position:relative; flex-shrink:0; }
+  .learn-panel .learn-host-char{ width:clamp(56px, 24cqh, 250px); }
+  .learn-panel .learn-bubble{ font-size:clamp(14px, min(4.6cqh, 4.4cqw), 38px); margin-bottom:clamp(14px, 9cqh, 90px); }
+  .learn-panel .learn-bubble{ border-color:#fff; box-shadow:0 8px 0 rgba(0,0,0,.16); }
+  .learn-panel .learn-bubble::before{ border-right-color:#fff; }
 
-  /* The example line itself. gap:0, NOT the 4px this used to use: the
-     two lesson shapes need opposite things here. A word-transformation
-     lesson wants "tall" + "er" to read as "taller" with no gap, while a
-     sentence-continuation lesson wants "He" + " should stay in bed." to
-     keep its space. A flex gap gave every lesson the space, so
-     comparatives rendered as "tall -> tall er". Letting the suffix
-     string carry its own leading space is what distinguishes the two —
-     and white-space:pre-wrap is required for that, since a flex item's
-     leading whitespace is otherwise collapsed away. */
-  .rule-example{
-    font-size:clamp(19px,3.4vh,34px); font-weight:700;
-    display:flex; align-items:baseline; justify-content:center; gap:0;
-    text-align:center; line-height:1.25;
+  /* The examples: a card each, filling the column; shown one at a time. */
+  .learn-examples{
+    list-style:none; margin:0; padding:0; min-width:0; min-height:0;
+    display:grid; grid-template-rows:repeat(var(--n), minmax(0, 1fr)); gap:clamp(10px,1.8vh,22px);
   }
-  .rule-example .suffix{ color:var(--card-color); white-space:pre-wrap; }
-  .rule-example .arrow{
-    color:var(--muted); font-weight:400;
-    margin:0 clamp(8px,1.2vw,16px); font-size:0.7em;
+  .learn-ex{ min-height:0; animation:learnUp .45s ease-out both; animation-delay:calc(.1s + var(--i) * .07s); }
+  .learn-ex-btn{
+    position:relative; width:100%; height:100%; min-height:0; overflow:hidden;
+    display:flex; align-items:center; gap:clamp(12px,1.4vw,24px); text-align:left; cursor:pointer;
+    padding:clamp(8px,1.6vh,22px) clamp(14px,1.6vw,30px);
+    font:inherit; color:var(--ink);
+    background:transparent; border:3px dashed color-mix(in srgb, var(--c) 40%, var(--line)); border-radius:clamp(16px,2.4vh,28px);
+    transition:background-color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .3s cubic-bezier(.34,1.56,.64,1);
   }
+  .learn-ex-btn:hover{ border-color:var(--c); }
+  .learn-ex.shown .learn-ex-btn{
+    background:#fff; border-style:solid; border-color:color-mix(in srgb, var(--c) 35%, var(--line));
+    box-shadow:0 7px 0 color-mix(in srgb, var(--c) 40%, var(--line)), 0 14px 26px rgba(30,40,50,.06);
+  }
+  .learn-ex-num{
+    flex:none; display:inline-flex; align-items:center; justify-content:center;
+    width:clamp(34px,6vh,72px); height:clamp(34px,6vh,72px); border-radius:50%;
+    background:color-mix(in srgb, var(--c) 20%, #fff); color:var(--c-dark);
+    font-family:var(--font-display); font-weight:800; font-size:clamp(16px,3vh,36px);
+    transition:background-color .25s ease, color .25s ease;
+  }
+  .learn-ex.shown .learn-ex-num{ background:var(--c); color:#fff; }
+  .learn-ex-body{
+    min-width:0; display:flex; flex-direction:column; gap:.2em;
+    opacity:0; transform:translateX(-14px);
+    transition:opacity .3s ease, transform .4s cubic-bezier(.34,1.4,.64,1);
+  }
+  .learn-ex.shown .learn-ex-body{ opacity:1; transform:none; }
+  .learn-ex-from{
+    align-self:flex-start; padding:.1em .6em; border-radius:99px;
+    background:var(--c-soft); color:var(--c-dark); font-weight:800; font-size:clamp(13px,2vh,24px);
+  }
+  .learn-ex .rule-example{
+    display:block; font-family:var(--font-display); font-weight:800; line-height:1.15;
+    font-size:clamp(20px, min(5.6vh, 3.1vw), 72px); text-align:left;
+  }
+  .learn-ex .rule-example .suffix{ color:var(--c-dark); white-space:pre-wrap; }
+  .learn-ex-tap{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    color:color-mix(in srgb, var(--c) 70%, var(--muted)); font-weight:800; font-size:clamp(14px,2.2vh,26px);
+    transition:opacity .2s ease;
+  }
+  .learn-ex.shown .learn-ex-tap{ opacity:0; }
 
-  /* ---- Worked-example slides (the old .compare-demo, now full size) ---- */
-  .compare-icons{
-    display:flex; align-items:flex-end; justify-content:center;
-    gap:clamp(24px,5vw,64px);
-  }
+  /* ---- The old two-icon comparison (only for an example with no picture) ---- */
+  .compare-icons{ display:flex; align-items:flex-end; justify-content:center; gap:clamp(24px,5vw,64px); }
   .compare-icon-box{ display:flex; flex-direction:column; align-items:center; gap:clamp(6px,1.2vh,12px); }
-  .compare-icon-frame{
-    height:clamp(80px,17vh,150px); display:flex; align-items:flex-end; justify-content:center;
-  }
+  .compare-icon-frame{ height:clamp(80px,17vh,150px); display:flex; align-items:flex-end; justify-content:center; }
   .compare-icon-frame svg{ display:block; width:auto; height:100%; }
   .compare-vs{
     font-family:var(--font-display); font-weight:700; color:var(--muted);
     font-size:clamp(14px,2vh,20px); text-transform:uppercase; padding-bottom:clamp(20px,4vh,42px);
   }
   .bar-label{ font-size:clamp(14px,2.1vh,20px); font-weight:600; color:var(--ink); }
-  .compare-caption{
-    font-size:clamp(19px,3.2vh,33px); font-weight:700; color:var(--rule-b);
-    margin:clamp(6px,1.4vh,16px) 0 0; text-align:center; line-height:1.3; max-width:24ch;
-  }
-  .compare-caption .hl{ color:var(--rule-c); font-weight:800; }
+  .compare-caption .hl{ font-weight:800; }
 
-  /* ---- Slide navigation: now in the footer (see .slide-nav) ---- */
+  /* ---- The dots in the footer: pictures square, rules round, each
+     in its slide's colour once it's the one showing ---- */
   .learn-dots{ display:flex; justify-content:center; gap:clamp(7px,1vw,11px); flex-wrap:wrap; }
   .demo-dot{
     width:13px; height:13px; border-radius:50%; background:var(--line); border:none; padding:0;
     transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), background-color 0.22s ease, box-shadow 0.28s ease;
   }
-  /* Example slides are marked out from rule slides, so the dot strip
-     also shows at a glance how much of the deck is rules. */
   .demo-dot.is-demo{ border-radius:3px; }
-  .demo-dot.active{ background:var(--primary); transform:scale(1.25); }
+  .demo-dot.active{ background:var(--c, var(--primary)); transform:scale(1.35); }
   .demo-dot:hover{
-    transform:scale(1.5); background:var(--primary);
-    box-shadow:0 0 0 5px color-mix(in srgb, var(--primary) 20%, transparent);
+    transform:scale(1.5); background:var(--c, var(--primary));
+    box-shadow:0 0 0 5px color-mix(in srgb, var(--c, var(--primary)) 20%, transparent);
   }
 
-  /* ---- Picture examples (2026-12-06): a whole picture, drawn like a
-     Gallery walk card (js/galleryArt.js), as big as the stage allows
-     at 4:3, with the example sentence under it. ---- */
-  .learn-card-pic{ padding:clamp(10px,1.8vh,22px) clamp(14px,2vw,30px); gap:clamp(6px,1.2vh,14px); }
-  .learn-pic{
-    flex:1 1 auto; min-height:0; width:100%;
-    display:flex; align-items:center; justify-content:center;
-    container-type:size;
+  /* Lite mode and reduced motion: no entrances. */
+  body.low-quality .learn-card, body.low-quality .learn-card *,
+  body.low-quality .learn-card::before, body.low-quality .learn-card::after{ animation:none !important; }
+  @media (prefers-reduced-motion: reduce){
+    .learn-card, .learn-card *{ animation:none !important; transition:none !important; }
   }
-  .learn-pic svg{
-    display:block; width:min(100cqw, 133.33cqh); height:min(100cqh, 75cqw);
-    border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,0.12);
-    animation:learnPicIn .35s cubic-bezier(.34,1.4,.64,1) both;
+
+  /* A narrow screen: the two columns stack, and the page scrolls. */
+  @media (max-width:900px){
+    .learn-card-demo, .learn-card-rule{ grid-template-columns:1fr; }
+    .learn-art{ height:52vh; }
+    .learn-examples{ grid-template-rows:none; }
+    .learn-ex-btn{ min-height:90px; }
   }
-  .learn-card-pic .compare-caption{ margin:0; max-width:40ch; flex-shrink:0; }
-  @keyframes learnPicIn{ from{ opacity:0; transform:scale(.94); } to{ opacity:1; transform:none; } }
-  @media (prefers-reduced-motion: reduce){ .learn-pic svg{ animation:none; } }

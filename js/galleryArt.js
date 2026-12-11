@@ -545,6 +545,22 @@ const THINGS = {
   desk(){ return `<rect x="-56" y="-44" width="112" height="10" rx="2" fill="#C98B4E" ${S}/><path d="M-48 -34 L-48 0 M48 -34 L48 0" stroke="#9AA3AD" stroke-width="5" stroke-linecap="round"/>`; },
   trophy(){ return `<path d="M-18 -60 L18 -60 Q18 -30 0 -26 Q-18 -30 -18 -60 Z" fill="#FFC93C" ${S}/><path d="M-18 -54 Q-30 -52 -24 -40 Q-20 -36 -14 -38 M18 -54 Q30 -52 24 -40 Q20 -36 14 -38" fill="none" ${S}/><path d="M-4 -26 L-4 -12 L4 -12 L4 -26" fill="#FFC93C" ${S1}/><rect x="-14" y="-12" width="28" height="12" rx="2" fill="#8B5A33" ${S}/>`; },
   computer(){ return `<rect x="-34" y="-62" width="68" height="44" rx="4" fill="#3A3340" ${S}/><rect x="-28" y="-56" width="56" height="32" fill="#9FD8FF"/><path d="M-10 -18 L-14 -6 L14 -6 L10 -18" fill="#9AA3AD" ${S1}/>`; },
+  // Added 2026-12-12 for Chores Lesson 1 (water the plants, feed my dog,
+  // write an email, wash the dishes).
+  wateringcan(o){ const c = o.color || '#2EC27E';
+    return `<path d="M-18 -34 Q-18 -56 0 -56 Q16 -56 14 -34" fill="none" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/>` +
+      `<path d="M14 -20 L40 -44" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M14 -20 L40 -44" stroke="${c}" stroke-width="6" stroke-linecap="round"/>` +
+      `<ellipse cx="42" cy="-46" rx="5" ry="8" transform="rotate(45 42 -46)" fill="${c}" ${S1}/>` +
+      `<rect x="-24" y="-36" width="42" height="36" rx="6" fill="${c}" ${S}/><path d="M-18 -26 L12 -26" stroke="#fff" stroke-width="3" opacity="0.6" stroke-linecap="round"/>` +
+      (o.drops ? [[48, -32], [55, -24], [46, -18]].map(([x, y]) => `<path d="M${x} ${y - 6} Q${x + 3.5} ${y} ${x} ${y + 1.5} Q${x - 3.5} ${y} ${x} ${y - 6} Z" fill="#4FB3F2" ${S1}/>`).join('') : ''); },
+  plantpot(o){ const c = o.color || '#FF6FB5';
+    return `<path d="M0 -30 L0 -60" stroke="#3FAE5A" stroke-width="3.5"/><path d="M0 -38 Q-18 -42 -21 -56 Q-5 -56 0 -40 Z M0 -46 Q17 -50 21 -62 Q5 -64 0 -48 Z" fill="#3FAE5A" ${S1}/>` +
+      [0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos(a * Math.PI / 180) * 7).toFixed(1)}" cy="${(-67 + Math.sin(a * Math.PI / 180) * 7).toFixed(1)}" r="6" fill="${c}" ${S1}/>`).join('') + dot(0, -67, 4, '#FFD23F') +
+      `<path d="M-17 -30 L17 -30 L12 0 L-12 0 Z" fill="#D9774B" ${S}/><rect x="-21" y="-35" width="42" height="8" rx="2" fill="#C4623A" ${S1}/>`; },
+  dogbowl(o){ return `<path d="M-19 -14 Q-12 -21 -4 -18 Q2 -23 9 -18 Q15 -21 19 -14 Z" fill="#9B6538" ${S1}/><path d="M-27 -15 L27 -15 L21 0 L-21 0 Z" fill="${o.color || '#E84A4A'}" ${S}/>${text('DOG', 0, -4, 9, '#fff')}`; },
+  email(o){ return `<rect x="-30" y="-40" width="60" height="40" rx="4" fill="${o.color || '#fff'}" ${S}/><path d="M-28 -38 L0 -16 L28 -38" fill="none" ${S}/><circle cx="24" cy="-40" r="9" fill="#E84A4A" ${S1}/>${text('1', 24, -36, 11, '#fff')}`; },
+  dishes(){ return [0, 1, 2, 3].map(i => `<ellipse cx="0" cy="${-6 - i * 7}" rx="30" ry="6" fill="#fff" ${S}/>`).join('') +
+    [[-24, -44, 6], [18, -50, 5], [30, -38, 4], [-8, -54, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#DDF3FF" ${S1}/>`).join(''); },
   guitar(){ return `<path d="M0 -10 Q-18 -10 -16 -26 Q-14 -34 -8 -36 Q-14 -44 -6 -50 Q0 -52 6 -50 Q14 -44 8 -36 Q14 -34 16 -26 Q18 -10 0 -10 Z" fill="#E8802A" ${S}/>${dot(0, -30, 4, '#5B3A29')}<rect x="-3" y="-90" width="6" height="42" fill="#5B3A29" ${S1}/>`; },
   football(){ return `<circle cx="0" cy="-14" r="14" fill="#fff" ${S}/><path d="M0 -19 L4.8 -15.5 L3 -10 L-3 -10 L-4.8 -15.5 Z M0 -19 L0 -27 M4.8 -15.5 L12 -18 M3 -10 L7.5 -3 M-3 -10 L-7.5 -3 M-4.8 -15.5 L-12 -18" fill="${INK}" stroke="${INK}" stroke-width="1.6"/><path d="M-4 -27.4 L4 -27.4 L0 -24 Z M10 -23 L13.6 -17 L9.8 -16.4 Z M-10 -23 L-13.6 -17 L-9.8 -16.4 Z M4 -1 L10 -4 L7 -6 Z M-4 -1 L-10 -4 L-7 -6 Z" fill="${INK}"/>`; },
   pool(){ return `<rect x="-70" y="-40" width="140" height="40" rx="6" fill="#4FB3F2" ${S}/><path d="M-60 -26 Q-50 -32 -40 -26 Q-30 -20 -20 -26 Q-10 -32 0 -26 Q10 -20 20 -26 Q30 -32 40 -26 Q50 -20 60 -26" fill="none" stroke="#fff" stroke-width="3"/><path d="M48 -40 L48 -70 M62 -40 L62 -70 M48 -50 L62 -50 M48 -60 L62 -60" stroke="#9AA3AD" stroke-width="4" stroke-linecap="round"/>`; },

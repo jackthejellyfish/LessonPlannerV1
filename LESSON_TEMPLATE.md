@@ -13,6 +13,8 @@ with this" at the bottom for what comes back.
 - **Title** (shown on the lesson-select card): e.g. `Past Simple: Regular Verbs`
 - **Tagline** (one sentence, shown under the title on the card):
 - **Objective** (one sentence: "By the end of this lesson, you will be able to ___"):
+- **Level** (Grade 1 / A1 / A2 / B1+): sets the reading's length (Grade 1 about
+  45 words, A1 about 100, A2 150-170, B1+ 250-300 in four paragraphs).
 
 ## 2. Grammar shape
 
@@ -96,7 +98,9 @@ facts answer each other's questions, a six-line model conversation
 and useful phrases; the Word search gets ten of the lesson's words (3-11
 letters); Bingo gets twenty answers from the vocabulary list, each with a
 clue (a gapped sentence or a definition) that doesn't contain its answer;
-Stage 2 gets rule cards (reusing the existing
+the Reading gets a text as long as the level above says, with six questions
+from easy to harder; Stage 2 (the Learn deck: the pictures, then one rule
+a slide whose examples appear one per Next) gets rule cards (reusing the existing
 `[base, suffix]` shape if it fits the grammar type above) and, if the
 Word-transformation vs Modal shape doesn't apply, may need a couple of new
 small SVG icon cases added to `buildCompareIcon()`. No game/rendering logic

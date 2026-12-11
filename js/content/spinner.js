@@ -228,6 +228,20 @@ export const SPINNER = {
       { word: 'balloon', say: 'It is red. A red balloon!', scene: pic(LEMON, [I('balloon', 200, 270, 3, { color: RED })]) },
       { word: 'star', say: 'It is yellow. A yellow star!', scene: pic(PEACH, [I('star', 200, 260, 3.6, { color: YELLOW })]) }
     ]
+  },
+
+  'chores-1': {
+    frame: ['I *have to* feed my dog.', 'She *has to* water the plants.'],
+    note: 'I / you / we / they → have to · he / she → has to',
+    task: 'Spin! Say what you have to do, or what he or she has to do.',
+    slices: [
+      { word: 'go to my guitar lesson', say: 'I have to go to my guitar lesson.', scene: pic(LEMON, [I('guitar', 200, 270, 2.6)]) },
+      { word: 'go to the dentist', say: 'He has to go to the dentist.', scene: pic(SKY, [I('tooth', 200, 262, 4)]) },
+      { word: 'write an email', say: 'She has to write an email.', scene: pic(LILAC, [I('computer', 200, 262, 3), I('email', 200, 182, 1.2)]) },
+      { word: 'feed my dog', say: 'I have to feed my dog.', scene: pic(PEACH, [I('dog', 250, 262, 2.2), I('dogbowl', 110, 262, 2)]) },
+      { word: 'do my homework', say: 'We have to do our homework.', scene: pic(MINT, [I('notebook', 150, 262, 2.4, { color: BLUE }), I('pencil', 270, 250, 2.6, { rot: 30 })]) },
+      { word: 'water the plants', say: 'She has to water the plants.', scene: pic(ROSE, [I('wateringcan', 140, 250, 2.2, { drops: true }), I('plantpot', 290, 262, 2.4)]) }
+    ]
   }
 };
 

@@ -207,6 +207,21 @@ const LESSON_CONTENT = {
       { chips: ["The", "sun", "is", "yellow"] },
       { chips: ["C", "is", "for", "car"] }
     ]
+  },
+
+  'chores-1': {
+    SEMI_ITEMS: [
+      { chips: ["I", "have", "to", "do", "my", "homework"] },
+      { chips: ["What", "do", "you", "have", "to", "do"] },
+      { chips: ["She", "has", "to", "feed", "her", "dog"] },
+      { chips: ["What", "does", "he", "have", "to", "do"] },
+      { chips: ["He", "has", "to", "go", "to", "the", "dentist"] },
+      { chips: ["We", "have", "to", "water", "the", "plants"] },
+      { chips: ["Tom", "has", "to", "write", "an", "email"] },
+      { chips: ["I", "have", "to", "go", "to", "my", "guitar", "lesson"] },
+      { chips: ["They", "have", "to", "feed", "their", "dog"] },
+      { chips: ["Mia", "has", "to", "do", "her", "homework"] }
+    ]
   }
 };
 

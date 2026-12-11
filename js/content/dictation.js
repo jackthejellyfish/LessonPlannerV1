@@ -119,6 +119,15 @@ const LESSON_CONTENT = {
     'It is red.',
     'One, two, three.',
     'The sun is yellow.'
+  ],
+
+  'chores-1': [
+    'I have to do my homework after school.',
+    'She has to feed her dog every morning.',
+    'What do you have to do after school?',
+    'He has to go to the dentist on Friday.',
+    'We have to water the plants in the garden.',
+    'Tom has to write an email to his grandma.'
   ]
 };
 

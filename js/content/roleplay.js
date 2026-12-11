@@ -354,6 +354,31 @@ const LESSON_CONTENT = {
       ['B', 'Let’s count to *ten*!']
     ],
     phrases: ['Hello!', 'What’s your name?', 'My name is…', 'I like red / blue.', '___ is for ___.']
+  },
+
+  'chores-1': {
+    title: 'Busy after school',
+    scene: 'You know about two friends, Ben and Mia. Find out the rest from your partner.',
+    a: {
+      role: 'You know what Ben and Mia have to do on Monday',
+      know: ['On Monday, Ben has to go to his guitar lesson.', 'On Monday, Mia has to go to the dentist.', 'After school, you have to feed your dog.'],
+      find: ['What does Ben have to do on Tuesday?', 'What does Mia have to do on Tuesday?', 'What does your partner have to do after school?']
+    },
+    b: {
+      role: 'You know what Ben and Mia have to do on Tuesday',
+      know: ['On Tuesday, Ben has to water the plants.', 'On Tuesday, Mia has to write an email to her grandma.', 'After school, you have to do your homework.'],
+      find: ['What does Ben have to do on Monday?', 'What does Mia have to do on Monday?', 'What does your partner have to do after school?']
+    },
+    together: 'Who has to go to the dentist? Who has to water the plants? Now say what YOU really have to do after school today.',
+    dialogue: [
+      ['A', 'What *do* you *have to* do after school?'],
+      ['B', '*I have to* wash the dishes. And you?'],
+      ['A', '*I have to* clean my room.'],
+      ['B', 'What *does* your sister *have to* do?'],
+      ['A', '*She has to* walk our dog.'],
+      ['B', 'And your brother? *He has to* make his bed!']
+    ],
+    phrases: ['What do you have to do after school?', 'I have to…', 'What does he / she have to do?', 'He has to… / She has to…', 'On Monday, … / On Tuesday, …']
   }
 };
 

@@ -26,7 +26,7 @@ test('every lesson renders every stage with no console errors', async ({ page })
 
   await page.goto('/index.html');
   const lessonCount = await page.locator('.lesson-card').count();
-  expect(lessonCount).toBe(14);
+  expect(lessonCount).toBe(15);
 
   for (let lesson = 0; lesson < lessonCount; lesson++) {
     await page.goto('/index.html');
@@ -67,9 +67,11 @@ test('every lesson renders every stage with no console errors', async ({ page })
     // Since 2026-12-06 each is a flashcard picture (js/content/learnPictures.js).
     expect(await page.locator('.learn-card-pic .learn-pic svg').count(),
       `${title}: stage 2 opens on a picture example`).toBe(1);
+    // Each slide through its dot (a slide builds up over several Next
+    // presses since 2026-12-11, so Next no longer counts slides).
     let pics = 1;
     for (let d = 1; d < deck; d++) {
-      await page.click('#learnNextSlideBtn');
+      await page.locator('.learn-dots .demo-dot').nth(d).click();
       pics += await page.locator('.learn-card-pic .learn-pic svg').count();
     }
     expect(pics, `${title}: stage 2 has four flashcard pictures`).toBe(4);

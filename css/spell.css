@@ -57,6 +57,17 @@
 .spell-order.done{ animation:spellDone .5s cubic-bezier(.34,1.56,.64,1); }
 @keyframes spellDone{ 40%{ transform:translateX(-50%) scale(1.08); } }
 
+/* Any word: Undo / Check under the tray (the card itself lets taps
+   through to the scene; its buttons don't), and the words found. */
+.spell-free-actions{ display:flex; gap:clamp(8px, 1vw, 14px); pointer-events:auto; }
+.spell-free-btn{ font-size:clamp(14px, 2.1vh, 20px); padding:clamp(6px, 1vh, 10px) clamp(14px, 1.6vw, 22px); }
+.spell-free-btn:disabled{ opacity:.45; cursor:default; }
+.spell-found{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; max-width:min(70vw, 900px); }
+.spell-found-word{
+  font:800 clamp(12px, 1.8vh, 17px)/1 var(--font-display); letter-spacing:.06em;
+  padding:4px 10px; border-radius:999px; background:#DFF7E7; color:#168A4A;
+}
+
 /* Begin turn in the middle, the word picker under it (between turns),
    over a dimmed scene. 2026-12-07: they overlapped ("visual glitches
    on the begin turn"), and letters swam behind them. */

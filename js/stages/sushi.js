@@ -401,6 +401,8 @@ export function cancelSushiRound(){ game.cancelRound(); }
 export function debugSushiInternals(){ return game.debug(); }
 export function debugSushiTap(letter){ return game.debugTap(letter); }
 export function debugSushiSkip(ms){ game.debugSkip(ms); }
+export function debugSushiFree(word){ return game.debugFree(word); }
+export function debugSushiFreeCheck(){ game.debugFreeCheck(); }
 
 document.getElementById('sushiBackBtn').addEventListener('click', () => goToStage(29));
 // A "Next" button's handler lives in the file for the stage it goes TO.

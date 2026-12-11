@@ -64,6 +64,11 @@ const LESSON_CONTENT = {
   'hello-abc': {
     questions: ['What’s your name?', 'What colour do you like?'],
     example: { name: 'Amy', answers: ['Her name is Amy.', 'She likes red.'] }
+  },
+
+  'chores-1': {
+    questions: ['What do you have to do after school?', 'What does your mum or dad have to do at home?'],
+    example: { name: 'Lily', answers: ['Lily has to do her homework and feed her dog.', 'Her dad has to wash the dishes.'] }
   }
 };
 

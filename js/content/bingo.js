@@ -312,6 +312,29 @@ const LESSON_CONTENT = {
     ['dog', 'D is for ___.'],
     ['egg', 'E is for ___.'],
     ['Hello', 'You say it when you meet a friend.']
+  ],
+
+  'chores-1': [
+    ['guitar', 'A music instrument with six strings.'],
+    ['dentist', 'This person looks at your teeth.'],
+    ['email', 'A message you write on a computer.'],
+    ['homework', 'School work you do at home.'],
+    ['plants', 'They are green. They need water to grow.'],
+    ['dog', 'A pet that says “woof”.'],
+    ['lesson', 'A class with a teacher, for example a music class.'],
+    ['feed', 'Give food to an animal: I have to ___ my cat.'],
+    ['water', 'You drink it. Plants need it too.'],
+    ['write', 'You do this with a pen: ___ a letter.'],
+    ['computer', 'You send emails on it.'],
+    ['teeth', 'You clean them with a toothbrush.'],
+    ['flowers', 'Pretty plants, like roses.'],
+    ['has to', 'She ___ feed her dog. (have to)'],
+    ['have to', 'I ___ do my homework.'],
+    ['his', 'Tom has to feed ___ dog.'],
+    ['her', 'Mia has to clean ___ room.'],
+    ['Monday', 'The first school day of the week.'],
+    ['busy', 'You have lots of jobs to do. You are very ___.'],
+    ['grandma', 'Your mum’s mum.']
   ]
 };
 

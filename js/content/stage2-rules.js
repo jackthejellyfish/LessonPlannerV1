@@ -434,6 +434,36 @@ const LESSON_CONTENT = {
         caption: '<span class="hl">Red</span>, <span class="hl">yellow</span>, <span class="hl">green</span> and <span class="hl">blue</span>.' }
     ],
     COMPARE_ICON_COLORS: { tick: "var(--success)", apple: "#E84A4A", balloons: "#FF5A8A" }
+  },
+
+  'chores-1': {
+    // Unit 3 After School, Lesson 1 (Chores and Tasks): have to / has to
+    // and the questions, then my / his / her, then the usual mistakes.
+    RULES: [
+      { name: "I have to", formula: "I / You / We / They + have to + do", color: "var(--rule-a)",
+        examples: [["I"," have to do my homework."],["You"," have to feed your dog."],["We"," have to water the plants."]] },
+      { name: "He has to / She has to", formula: "He / She + has to + do", color: "var(--rule-c)",
+        examples: [["He"," has to go to the dentist."],["She"," has to write an email."],["Tom"," has to go to his guitar lesson."]] },
+      { name: "What do you have to do?", formula: "What do you have to do after school? → I have to…", color: "var(--rule-b)",
+        examples: [["I"," have to feed my dog."],["We"," have to do our homework."],["They"," have to water the plants."]] },
+      { name: "What does she have to do?", formula: "What does he / she have to do? → He / She has to…", color: "var(--rule-d)",
+        examples: [["She"," has to feed her dog."],["He"," has to do his homework."],["Mia"," has to go to the dentist."]] },
+      { name: "my → his / her", formula: "I … my dog · He … his dog · She … her dog", color: "var(--rule-a)",
+        examples: [["I have to feed"," my dog."],["He has to feed"," his dog."],["She has to feed"," her dog."]] },
+      { name: "Watch out!", formula: "has to + feed (not feeds) · What does she have to do? (not has to)", color: "var(--rule-b)",
+        examples: [["She has to"," feed her dog. (not feeds)"],["What does he"," have to do? (not has to)"],["I"," have to go. (not has go)"]] }
+    ],
+    COMPARE_DEMOS: [
+      { labelA: "After school", labelB: "I have to…", valueA: 75, valueB: 75, iconA: "music", iconB: "tick",
+        caption: 'What do you have to do after school? — I <span class="hl">have to</span> go to my guitar lesson.' },
+      { labelA: "She", labelB: "has to…", valueA: 75, valueB: 75, iconA: "bowl", iconB: "tick",
+        caption: 'She <span class="hl">has to</span> feed her dog.' },
+      { labelA: "He", labelB: "has to…", valueA: 75, valueB: 75, iconA: "book", iconB: "tick",
+        caption: 'He <span class="hl">has to</span> write an email.' },
+      { labelA: "What does she have to do?", labelB: "Water the plants!", valueA: 75, valueB: 75, iconA: "flower", iconB: "water",
+        caption: 'What <span class="hl">does</span> she <span class="hl">have to</span> do? — She <span class="hl">has to</span> water the plants.' }
+    ],
+    COMPARE_ICON_COLORS: { tick: "var(--success)", music: "var(--rule-c)", bowl: "var(--rule-a)", book: "var(--rule-b)", flower: "var(--rule-d)", water: "var(--rule-b)" }
   }
 };
 

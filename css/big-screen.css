@@ -15,10 +15,6 @@
 ========================================================= */
 
 /* Wider columns: every screen. */
-.lesson-header .objective{ max-width:min(1300px, 90%); }
-.aim-examples{ max-width:min(1700px, 100%); }
-.aim-example{ max-width:520px; }
-.learn-card{ max-width:min(1640px, 100%); }
 .practice-bar{ max-width:min(1200px, 100%); }
 .mc-question{ max-width:min(1640px, 100%); }
 .mc-options{ max-width:min(1500px, 100%); }
@@ -35,21 +31,9 @@
 @media (min-width: 1500px) and (min-height: 900px){
   .stage h2{ font-size:clamp(20px, 3.4vh, 40px); }
 
-  /* ---- 1 Aim ---- */
-  .lesson-header h1{ font-size:clamp(32px, 7vh, 80px); }
-  .lesson-header .objective{ font-size:clamp(17px, 3vh, 36px); }
-  .aim-examples{ gap:clamp(16px, 3vw, 48px); }
-  .aim-example{ padding:clamp(18px, 3.4vh, 44px); }
-  .aim-example-svg{ height:clamp(64px, 17vh, 230px); }
-  .example-sentence{ font-size:clamp(17px, 3vh, 36px); }
+  /* ---- 1 Aim: the deck slide sizes itself (css/deck.css) ---- */
 
-  /* ---- 2 Learn ---- */
-  .learn-rule-name{ font-size:clamp(26px, 6vh, 68px); }
-  .learn-rule-formula{ font-size:clamp(15px, 2.8vh, 32px); }
-  .rule-example{ font-size:clamp(19px, 4vh, 48px); }
-  .compare-icon-frame{ height:clamp(80px, 21vh, 240px); }
-  .compare-caption{ font-size:clamp(19px, 3.6vh, 42px); }
-  .learn-card-pic .compare-caption{ max-width:46ch; }
+  /* ---- 2 Learn: sized from the viewport in css/stage2-rules.css ---- */
 
   /* ---- 3 Controlled and 4 Guided ---- */
   .mc-question{ font-size:clamp(28px, min(7vh, 4.4vw), 86px); }
@@ -99,6 +83,7 @@
   .rd-text{ padding:clamp(14px, 3vh, 44px) clamp(18px, 2.4vw, 48px); }
   .rd-title{ font-size:clamp(20px, 4vh, 48px); }
   .rd-text p{ font-size:clamp(15px, 2.8vh, 34px); }
+  .rd-layout[data-length="long"] .rd-text p{ font-size:clamp(15px, 2.5vh, 30px); }
   .rd-questions{ gap:clamp(5px, 1.1vh, 14px); }
   .rd-q{ min-height:clamp(38px, 7.2vh, 92px); }
   .rd-q-num{ width:clamp(26px, 4.2vh, 48px); height:clamp(26px, 4.2vh, 48px); font-size:clamp(13px, 2.2vh, 24px); }

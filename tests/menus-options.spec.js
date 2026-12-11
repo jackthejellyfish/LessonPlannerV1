@@ -188,7 +188,7 @@ test('Questions: Lesson, Your own or None, shared by every game', async ({ page 
   expect(errors).toEqual([]);
 });
 
-test('Draw It! with no questions: every team can win the picture, no point for answering', async ({ page }) => {
+test('Draw It! with no questions: the best picture, then straight to the scores', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('tj-question-mode', 'none'));
   await openLesson(page);
   await goStage(page, 43);

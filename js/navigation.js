@@ -37,6 +37,9 @@ export function stopStageActivity(){
   cancelSemiTimer();
   cancelDiceRoll();
   cancelAllRounds();
+  // A game's question left open (a page left mid-question) would sit over
+  // the next page; the game's own cancel has already dropped its turn.
+  document.getElementById('popQuestionOverlay')?.classList.add('hidden');
 }
 
 // `direct`: a jump to exactly this stage (the step bar, Printables'

@@ -99,11 +99,17 @@ export function howToStepsHtml(prefix, title, steps, tip = ''){
     </div>`;
 }
 
+// Two rows of cards get a tighter heading, icons and tip (gi-two-rows)
+// so 1366 x 768 fits. A class on each part, not a :has() rule: :has()
+// made Chrome recheck styles on every change to the page, and Balloon Pop
+// fell from 45 to 29 fps under the perf test's CPU throttle (2026-12-10).
 export function howToScoringHtml(title, heading, rowsHtml, cols, tip = ''){
+  const rows = Math.ceil((rowsHtml.match(/<li/g) || []).length / cols);
+  const two = rows > 1 ? ' gi-two-rows' : '';
   return `
-    ${howToHeadHtml(title, heading)}
-    <ul class="gi-scoring" style="--cols:${cols}; --rows:${Math.ceil((rowsHtml.match(/<li/g) || []).length / cols)}">${rowsHtml}</ul>
-    ${tip ? `<p class="gi-tip">${tip}</p>` : ''}`;
+    ${howToHeadHtml(title, heading).replace('class="gi-slide-head"', `class="gi-slide-head${two}"`)}
+    <ul class="gi-scoring${two}" style="--cols:${cols}; --rows:${rows}">${rowsHtml}</ul>
+    ${tip ? `<p class="gi-tip${two}">${tip}</p>` : ''}`;
 }
 
 // `extra`: an optional third menu button { id, label, sub } (Spin the
@@ -131,8 +137,8 @@ const TAGLINES = {
   wr: 'Spin a word. Write a word for every letter. Long words win!',
   reef: 'Build a reef of sea friends and stop the sea baddies reaching your castle!',
   draw: 'Copy the picture onto your whiteboard in 20 seconds!',
-  sushi: 'Spell the word with the letters on the sushi plates.',
-  deep: 'Spell the word with the letters the sea creatures carry.',
+  sushi: 'Spell the word with the letters on the sushi plates, or any word you can make.',
+  deep: 'Spell the word with the letters the sea creatures carry, or any word you can make.',
   quiz: 'Buzz in first with the right answer, or steal the points!'
 };
 

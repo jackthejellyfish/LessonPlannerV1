@@ -481,6 +481,41 @@ const LESSON_CONTENT = {
           {prompt:"Write the ABC from A to J."},
         ]},
     ]
+  },
+
+  'chores-1': {
+    QS_SETS: [
+      { label:"Gap Fill", type:"gap", desc:"Complete each sentence with have, has, do, does or his.",
+        questions:[
+          {prompt:"I ___ to do my homework.", answer:"have"},
+          {prompt:"She ___ to feed her dog.", answer:"has"},
+          {prompt:"What ___ he have to do? — He has to go to the dentist.", answer:"does"},
+          {prompt:"What ___ you have to do? — I have to water the plants.", answer:"do"},
+          {prompt:"Tom has to write an email to ___ grandma.", answer:"his"},
+        ]},
+      { label:"Unscramble", type:"scramble", desc:"Put the words in the correct order to make a sentence.",
+        questions:[
+          {chips:["What","do","you","have","to","do","?"],answer:"What do you have to do ?"},
+          {chips:["She","has","to","feed","her","dog","."],answer:"She has to feed her dog ."},
+          {chips:["What","does","he","have","to","do","?"],answer:"What does he have to do ?"},
+          {chips:["I","have","to","go","to","the","dentist","."],answer:"I have to go to the dentist ."},
+          {chips:["We","have","to","water","the","plants","."],answer:"We have to water the plants ."},
+        ]},
+      { label:"Sentences", type:"sentence", desc:"Write a full sentence or question about jobs after school.",
+        questions:[
+          {prompt:'Write a sentence using "I have to".',                   hint:'I have to ___.'},
+          {prompt:'Write a sentence using "She has to".',                  hint:'She has to ___.'},
+          {prompt:'Write a question using "What does".',                   hint:'What does ___ have to do?'},
+          {prompt:'Write a sentence about a friend using "his" or "her".', hint:'___ has to feed his / her ___.'},
+          {prompt:'Answer the question "What do you have to do after school?"', hint:'After school, I have to ___.'},
+        ]},
+      { label:"Free Writing", type:"free", desc:"Write 3–5 sentences using have to and has to.",
+        questions:[
+          {prompt:"What do you have to do after school this week? Write at least 3 sentences."},
+          {prompt:"Ask three friends 'What do you have to do after school?'. Write what each friend has to do."},
+          {prompt:"What do the people in your family have to do at home? Write at least 3 sentences."},
+        ]},
+    ]
   }
 };
 

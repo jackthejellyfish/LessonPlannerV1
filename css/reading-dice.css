@@ -13,6 +13,13 @@
   .rd-title{ margin:0 0 clamp(8px,1.4vh,16px); font-size:clamp(20px,3.4vh,36px); color:var(--ink); }
   .rd-text p{ margin:0 0 clamp(8px,1.4vh,16px); font-size:clamp(15px,2.45vh,27px); line-height:1.5; color:var(--ink); }
   .rd-text p:last-child{ margin-bottom:0; }
+  /* A long reading (js/stages/reading.js, readingLength): two columns
+     of text taking most of the width; a middling one just gets wider. */
+  .rd-layout[data-length="mid"]{ grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); }
+  .rd-layout[data-length="long"]{ grid-template-columns:minmax(0, 2.3fr) minmax(0, 1fr); max-width:none; }
+  .rd-layout[data-length="long"] .rd-text{ column-count:2; column-gap:clamp(18px,2.4vw,44px); column-rule:2px solid color-mix(in srgb, var(--rule-a) 18%, var(--line)); }
+  .rd-layout[data-length="long"] .rd-title{ column-span:all; }
+  .rd-layout[data-length="long"] .rd-text p{ font-size:clamp(14px,2.3vh,26px); line-height:1.45; }
 
   .rd-questions{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(5px,0.9vh,10px); }
   .rd-q{
@@ -195,6 +202,7 @@
   @keyframes dq-strike{ from{ transform:rotate(-5deg) scaleX(0); } }
 
   @media (max-width:900px){
-    .rd-layout, .dice-layout{ grid-template-columns:1fr; }
+    .rd-layout, .dice-layout, .rd-layout[data-length]{ grid-template-columns:1fr; }
+    .rd-layout[data-length="long"] .rd-text{ column-count:1; }
     .dice-list{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
   }

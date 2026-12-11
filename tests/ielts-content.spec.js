@@ -98,6 +98,26 @@ async function problems(page) {
           need(words(s.model) >= len.p2[0] && words(s.model) <= len.p2[1], `${p}: model talk ${len.p2[0]}-${len.p2[1]} words (has ${words(s.model)})`);
         });
 
+        // The class activities (2026-12-11, js/stages/ieltsExtra.js).
+        const para = c.paraphrase || [];
+        need(para.length === 8, 'paraphrase: 8 questions (Don’t Say It!)');
+        para.forEach((x, i) => {
+          const p = `paraphrase ${i + 1}`;
+          need(/\?$/.test(x.q || ''), `${p}: a question`);
+          need(Array.isArray(x.banned) && x.banned.length >= 1 && x.banned.length <= 3 && x.banned.every((w) => new RegExp(`\\b${w}\\b`, 'i').test(x.q)), `${p}: 1-3 banned words, each in the question`);
+          need(Array.isArray(x.starts) && x.starts.length === 2 && x.starts.every((t) => !x.banned.some((w) => new RegExp(`\\b${w}`, 'i').test(t))), `${p}: 2 good starts that don't say a banned word`);
+        });
+        const ops = c.opinions || [];
+        need(ops.length === 4 && ops.every((o) => /\.$/.test(o.statement) && o.for.length === 3 && o.against.length === 3), 'opinions: 4 statements with 3 ideas for and 3 against');
+        need((c.opinionPhrases || []).map((g) => g.head).join() === 'Agree,Disagree,In the middle', 'opinionPhrases: Agree, Disagree, In the middle');
+        const ex = c.examiner || [];
+        need(ex.map((x) => x.band).join() === '4,5,6,7', 'examiner: four answers at bands 4, 5, 6, 7');
+        ex.forEach((x, i) => {
+          need(x.good.length >= 1 && x.fix.length >= 1, `examiner ${i + 1}: good and fix`);
+          need(x.marks.every(([m, k]) => x.a.includes(m) && (k === 'good' || k === 'fix')), `examiner ${i + 1}: every mark is in the answer, good or fix`);
+        });
+        need(c.part1.length >= 2 && c.part2.length >= 2 && c.part3.length >= 2, 'two sets in each part (the mock test’s tests A and B)');
+
         need(c.followUps.length === 6, 'followUps: 6');
         const g = c.games;
         const vocabWords = c.vocab.map((w) => w.word);
@@ -148,7 +168,7 @@ test('the exam is shared: every band of a topic asks the same questions', async 
   expect(r).toEqual([]);
 });
 
-test('every written IELTS lesson opens: its seven pages, no errors', async ({ page }) => {
+test('every written IELTS lesson opens: its eleven pages, no errors', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -161,7 +181,7 @@ test('every written IELTS lesson opens: its seven pages, no errors', async ({ pa
     await page.click(`[data-theme="${theme}"]`);
     await page.click(`[data-lesson="${id}"]`);
     await expect(page.locator('#stage33')).toBeVisible();
-    const pages = [33, 34, 41, 35, 36, 37, 38];
+    const pages = [33, 34, 41, 35, 36, 37, 38, 44, 45, 46, 47];
     for (let i = 0; i < pages.length; i++) {
       await page.locator('.step').nth(i).evaluate((el) => el.click());
       await expect(page.locator(`#stage${pages[i]}`)).toBeVisible();

@@ -3,6 +3,7 @@ import { goToStage } from '../navigation.js';
 import { getCurrentLesson } from '../lessons.js';
 import { RULES, COMPARE_DEMOS, COMPARE_ICON_COLORS } from '../content/stage2-rules.js';
 import { galleryPicture } from '../galleryArt.js';
+import { SEA_CHARACTERS, charSvg } from '../seaCharacters.js';
 
 // One small function that draws four different themed icons, each
 // sized by `valuePct` (0-100) — the same data that used to drive a
@@ -467,27 +468,52 @@ export function buildCompareIcon(type, valuePct, color){
    STAGE 2 — LEARN THE RULE
 ========================================================= */
 /* =========================================================
-   ONE SLIDE AT A TIME
+   THE LEARN DECK (reworked 2026-12-11)
+   "I think the learn pages need a rework ... incorporate styling from
+   game select screens ... think about the rule / learn page as a super
+   modern interactive set of slides. Really utilise the space: minimal
+   white space ... the images / characters in the games are great, is
+   there a way of using those styles for the rules section?"
 
-   This page used to show every rule as an accordion grid with the
-   worked examples underneath, so a learner met the whole grammar
-   point — up to six rules plus a comparison demo — in a single
-   screenful of small text. Per classroom feedback that this
-   overwhelms students at the moment a topic is introduced, it is now
-   a slideshow: one rule, big, then Next.
+   One slide at a time, as before (every picture example, then every
+   rule; feedback 2026-12-02: the language in context first), but each
+   slide now fills the page like a game's start screen, and builds up a
+   click at a time like a presentation:
+   - a PICTURE slide: the Gallery picture in a tilted frame on a colour
+     blob (the game screens' hero), and beside it the example sentence
+     big, with a Sea Ladders character and a speech bubble under it, with the lesson's
+     language as a GAP. → (or a tap on the gap) shows it: the class
+     guesses first.
+   - a RULE slide: a panel in the slide's colour with the rule's name,
+     its formula as chunky tiles, and a character with a speech bubble;
+     beside it the examples as cards, shown one per → (or tap).
+   Each slide has a character and that character's colour, so the deck
+   reads as one set of bright slides. ← goes back a whole slide (shown
+   in full); the dots jump to a slide. Presenter clickers work too: the
+   arrow keys and Page Up / Page Down.
 
-   The worked examples are slides in the SAME sequence rather than a
-   separate widget below, which is what lets any one slide have the
-   whole stage to fill. So the deck is: every picture example, then
-   every rule, and the last Next leads into controlled practice.
-   Pictures come first (feedback 2026-12-02): students meet the
-   language in context, then the rule that explains it.
+   A step only changes classes in place (syncLearnStep), so a reveal
+   never replays the slide's entrance. Entrances are transform and
+   opacity only, and nothing loops (a static page; see the performance
+   rules in PROJECT_STATE.md).
 ========================================================= */
+// The cast, in the order the slides use them (neighbours differ).
+const CAST = ['shark', 'octopus', 'narwhal', 'jelly', 'turtle', 'puffer', 'crab', 'seahorse']
+  .map(id => SEA_CHARACTERS.find(c => c.id === id));
+const castFor = (k) => CAST[k % CAST.length];
+
 function learnSlides(){
   return [
     ...COMPARE_DEMOS.map(demo => ({ kind: 'demo', data: demo })),
     ...RULES.map(rule => ({ kind: 'rule', data: rule }))
   ];
+}
+// How many reveals a slide has: a picture's gaps all show at once; a
+// rule's examples one at a time.
+function stepsOf(slide){
+  if(!slide) return 0;
+  if(slide.kind === 'rule') return slide.data.examples.length;
+  return /class="hl"/.test(slide.data.caption || '') ? 1 : 0;
 }
 
 // The word on the left of an example. A "y -> ier" example is stored as
@@ -497,53 +523,91 @@ function ruleWord(base, suffix){
   return /^ier/.test(suffix) ? `${base}y` : base;
 }
 
-function renderRuleSlide(rule){
-  return `
-    <article class="learn-card learn-card-rule" style="--card-color:${rule.color}">
-      <h3 class="learn-rule-name">${rule.name}</h3>
-      <p class="learn-rule-formula">${rule.formula}</p>
-      <div class="learn-rule-examples">
-        ${rule.examples.map(([base, suffix]) => `
-          <div class="rule-example">${ruleWord(base, suffix)}<span class="arrow">→</span>${base}<span class="suffix">${suffix}</span></div>
-        `).join('')}
-      </div>
-    </article>
-  `;
+// The formula as tiles: each " · " part with a " + " is a row of tiles
+// joined by plus signs ("must have" + "past participle"); the parts
+// without one share a row of small chips ("seen · been · bitten").
+function formulaTiles(formula){
+  const segs = String(formula).split(' · ');
+  const sums = segs.filter(s => s.includes(' + '));
+  const words = segs.filter(s => !s.includes(' + '));
+  const row = (parts) => `<div class="learn-tiles">${parts.map((p, i) =>
+    `${i ? '<span class="learn-plus" aria-hidden="true">+</span>' : ''}<span class="learn-tile">${p}</span>`).join('')}</div>`;
+  return sums.map(s => row(s.split(' + '))).join('')
+    + (words.length ? `<div class="learn-chips">${words.map(w => `<span class="learn-chip">${w}</span>`).join('')}</div>` : '');
 }
 
-function renderDemoSlide(demo){
-  // A whole picture, drawn like a Gallery walk card (2026-12-06), with
-  // the example sentence under it.
-  if(demo.scene){
-    return `
-    <article class="learn-card learn-card-demo learn-card-pic">
-      <div class="learn-pic">${galleryPicture(demo.scene, demo.alt || '')}</div>
-      <p class="compare-caption">${demo.caption}</p>
-    </article>
-  `;
-  }
-  // iconA/iconB let each side show a different icon type (a symptom
-  // paired with its advice); demos that only set `icon` (the original
-  // magnitude comparisons — two towers, one taller) fall back to using
-  // that same icon/color on both sides, unchanged.
-  const iconA = demo.iconA || demo.icon;
-  const iconB = demo.iconB || demo.icon;
+// What the character says, by how far the slide has got.
+function bubbleText(slide, step){
+  const n = stepsOf(slide);
+  if(slide.kind === 'demo') return step >= n ? 'Say it with me!' : 'What can you see?';
+  if(step === 0) return 'Look at the pattern!';
+  return step >= n ? 'Your turn! Make one more.' : 'Read it with me!';
+}
+
+function renderRuleSlide(rule, r, k){
+  const c = castFor(k);
   return `
-    <article class="learn-card learn-card-demo">
-      <div class="compare-icons">
-        <div class="compare-icon-box">
-          <div class="compare-icon-frame">${buildCompareIcon(iconA, demo.valueA, COMPARE_ICON_COLORS[iconA])}</div>
-          <span class="bar-label">${demo.labelA}</span>
-        </div>
-        <div class="compare-vs">vs</div>
-        <div class="compare-icon-box">
-          <div class="compare-icon-frame">${buildCompareIcon(iconB, demo.valueB, COMPARE_ICON_COLORS[iconB])}</div>
-          <span class="bar-label">${demo.labelB}</span>
+    <article class="learn-card learn-card-rule learn-deck" style="--c:${c.color}" data-steps="${rule.examples.length}">
+      <div class="learn-panel">
+        <span class="learn-kicker">Rule ${r + 1} of ${RULES.length}</span>
+        <h3 class="learn-rule-name">${rule.name}</h3>
+        <div class="learn-formula">${formulaTiles(rule.formula)}</div>
+        <div class="learn-host">
+          <div class="learn-host-char">${charSvg(c)}</div>
+          <p class="learn-bubble" aria-live="polite"></p>
         </div>
       </div>
-      <p class="compare-caption">${demo.caption}</p>
-    </article>
-  `;
+      <ol class="learn-examples" style="--n:${rule.examples.length}">
+        ${rule.examples.map(([base, suffix], i) => `
+          <li class="learn-ex" data-ex="${i}" style="--i:${i}">
+            <button class="learn-ex-btn" type="button" aria-label="Example ${i + 1}">
+              <span class="learn-ex-num">${i + 1}</span>
+              <span class="learn-ex-body">
+                ${/^\s/.test(suffix) ? '' : `<span class="learn-ex-from">${ruleWord(base, suffix)}</span>`}
+                <span class="rule-example">${base}<span class="suffix">${suffix}</span></span>
+              </span>
+              <span class="learn-ex-tap" aria-hidden="true">Tap to show</span>
+            </button>
+          </li>`).join('')}
+      </ol>
+    </article>`;
+}
+
+// The lesson's language in the sentence becomes a gap until shown.
+const gapCaption = (caption) => String(caption || '').replace(/<span class="hl">(.*?)<\/span>/g,
+  (m, t) => `<span class="learn-gap" role="button" tabindex="0"><span class="hl">${t}</span></span>`);
+
+function renderDemoSlide(demo, j, k){
+  const c = castFor(k);
+  // A whole picture, drawn like a Gallery walk card (2026-12-06); the
+  // old two-icon comparison is only a fallback for an example without one.
+  const iconA = demo.iconA || demo.icon;
+  const iconB = demo.iconB || demo.icon;
+  const art = demo.scene
+    ? `<div class="learn-pic">${galleryPicture(demo.scene, demo.alt || '')}</div>`
+    : `<div class="learn-pic learn-pic-icons"><div class="compare-icons">
+        <div class="compare-icon-box"><div class="compare-icon-frame">${buildCompareIcon(iconA, demo.valueA, COMPARE_ICON_COLORS[iconA])}</div><span class="bar-label">${demo.labelA}</span></div>
+        <div class="compare-vs">vs</div>
+        <div class="compare-icon-box"><div class="compare-icon-frame">${buildCompareIcon(iconB, demo.valueB, COMPARE_ICON_COLORS[iconB])}</div><span class="bar-label">${demo.labelB}</span></div>
+      </div></div>`;
+  return `
+    <article class="learn-card learn-card-demo${demo.scene ? ' learn-card-pic' : ''} learn-deck" style="--c:${c.color}">
+      <div class="learn-art">
+        <div class="learn-stage-art">
+          <div class="learn-blob" aria-hidden="true"></div>
+          <div class="learn-frame">${art}</div>
+        </div>
+      </div>
+      <div class="learn-copy">
+        <span class="learn-kicker">Look &middot; Picture ${j + 1} of ${COMPARE_DEMOS.length}</span>
+        <p class="compare-caption learn-sentence">${gapCaption(demo.caption)}</p>
+        <p class="learn-hint">Tap the gap, or press &rarr;</p>
+        <div class="learn-host">
+          <div class="learn-host-char">${charSvg(c)}</div>
+          <p class="learn-bubble" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>`;
 }
 
 export function renderLearnSlide(){
@@ -553,41 +617,106 @@ export function renderLearnSlide(){
   const index = Math.max(0, Math.min(state.learnIndex, slides.length - 1));
   state.learnIndex = index;
   const slide = slides[index];
+  state.learnStep = Math.max(0, Math.min(state.learnStep || 0, stepsOf(slide)));
 
-  document.getElementById('learnSlide').innerHTML =
-    slide.kind === 'rule' ? renderRuleSlide(slide.data) : renderDemoSlide(slide.data);
+  const host = document.getElementById('learnSlide');
+  host.innerHTML = slide.kind === 'rule'
+    ? renderRuleSlide(slide.data, index - COMPARE_DEMOS.length, index)
+    : renderDemoSlide(slide.data, index, index);
 
   // Dots double as direct navigation — a teacher revisiting one rule
   // mid-explanation shouldn't have to click Next through the others.
   const dots = document.getElementById('learnDots');
   dots.innerHTML = slides.map((s, i) => `
     <button class="demo-dot ${i === index ? 'active' : ''}${s.kind === 'demo' ? ' is-demo' : ''}"
-      data-i="${i}" type="button"
+      data-i="${i}" type="button" style="--c:${castFor(i).color}"
       aria-label="${s.kind === 'rule' ? 'Rule' : 'Example'} ${i + 1} of ${slides.length}"></button>
   `).join('');
   dots.querySelectorAll('.demo-dot').forEach(dot => {
     dot.addEventListener('click', () => {
       state.learnIndex = Number(dot.dataset.i);
+      state.learnStep = 0;
       renderLearnSlide();
     });
   });
+  syncLearnStep();
+}
 
-  document.getElementById('learnPrevSlideBtn').disabled = index === 0;
+// The current step, in place: which gaps / examples show, the bubble,
+// the arrows.
+function syncLearnStep(){
+  const slides = learnSlides();
+  const index = state.learnIndex, slide = slides[index];
+  if(!slide) return;
+  const n = stepsOf(slide), step = state.learnStep;
+  const card = document.querySelector('#learnSlide .learn-deck');
+  if(card){
+    card.classList.toggle('revealed', step >= n);
+    card.querySelectorAll('.learn-ex').forEach(li => {
+      const on = Number(li.dataset.ex) < step;
+      li.classList.toggle('shown', on);
+      li.querySelector('button').setAttribute('aria-pressed', String(on));
+    });
+    card.querySelectorAll('.learn-bubble').forEach(b => { b.textContent = bubbleText(slide, step); });
+  }
+  document.getElementById('learnPrevSlideBtn').disabled = index === 0 && step === 0;
   // The slide arrows sit in the footer beside the stage's own Next
-  // button, so on the last slide the arrow just stops and that button
+  // button, so at the very end the arrow just stops and that button
   // gives a little nudge: one way forward, not two.
-  const last = index === slides.length - 1;
+  const last = index === slides.length - 1 && step >= n;
   document.getElementById('learnNextSlideBtn').disabled = last;
   document.getElementById('learnNextBtn').classList.toggle('nudge', last);
 }
 
-document.getElementById('learnPrevSlideBtn').addEventListener('click', () => {
-  if(state.learnIndex > 0){ state.learnIndex--; renderLearnSlide(); }
-});
-document.getElementById('learnNextSlideBtn').addEventListener('click', () => {
-  if(state.learnIndex >= learnSlides().length - 1) return;
+// → : the next reveal on this slide, then the next slide.
+function learnNext(){
+  const slides = learnSlides();
+  const slide = slides[state.learnIndex];
+  if(state.learnStep < stepsOf(slide)){ state.learnStep++; syncLearnStep(); return; }
+  if(state.learnIndex >= slides.length - 1) return;
   state.learnIndex++;
+  state.learnStep = 0;
   renderLearnSlide();
+}
+// ← : the previous slide, shown in full (or this one from the start).
+function learnPrev(){
+  if(state.learnIndex > 0){
+    state.learnIndex--;
+    state.learnStep = stepsOf(learnSlides()[state.learnIndex]);
+    renderLearnSlide();
+  } else if(state.learnStep > 0){
+    state.learnStep = 0;
+    syncLearnStep();
+  }
+}
+
+document.getElementById('learnPrevSlideBtn').addEventListener('click', learnPrev);
+document.getElementById('learnNextSlideBtn').addEventListener('click', learnNext);
+// A tap on a gap shows the sentence; a tap on an example card shows it
+// (and every one before it).
+document.getElementById('learnSlide').addEventListener('click', (e) => {
+  const slide = learnSlides()[state.learnIndex];
+  if(e.target.closest('.learn-gap')){ state.learnStep = stepsOf(slide); syncLearnStep(); return; }
+  const ex = e.target.closest('.learn-ex');
+  if(ex){
+    const i = Number(ex.dataset.ex);
+    state.learnStep = state.learnStep > i ? i : i + 1;
+    syncLearnStep();
+  }
+});
+document.getElementById('learnSlide').addEventListener('keydown', (e) => {
+  if((e.key === 'Enter' || e.key === ' ') && e.target.closest('.learn-gap')){
+    e.preventDefault();
+    state.learnStep = stepsOf(learnSlides()[state.learnIndex]);
+    syncLearnStep();
+  }
+});
+window.addEventListener('keydown', (e) => {
+  if(state.currentStage !== 2 || document.getElementById('stage2').classList.contains('hidden')) return;
+  if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if(document.querySelector('.overlay:not(.hidden)')) return;
+  if(e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); learnNext(); }
+  else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); learnPrev(); }
 });
 
 document.getElementById('learnBackBtn').addEventListener('click', () => goToStage(1));

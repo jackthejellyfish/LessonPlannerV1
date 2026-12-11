@@ -16,6 +16,9 @@
    37 Part 2        three cue cards, a plan, phrases, a word bank, a
                     model talk and the 1-minute / 2-minute timer
    38 Part 3        three sets of discussion questions, the same help
+   44-47            the class activities after Part 3 (Don't Say It!,
+                    Opinion Line, Be the Examiner, the Mock test):
+                    js/stages/ieltsExtra.js
    Every page has a printout: the lesson plan (for the teacher), the
    vocabulary handout, the tips sheet and a support sheet for each part
    (Part 2 also prints its cue cards). js/printables.js lists them.
@@ -33,6 +36,7 @@ import { currentTrack, IELTS_PAGES, IELTS_PRACTICE } from '../track.js';
 import { printActivity } from './activityPrint.js';
 import { startClassTimer } from '../classTimer.js';
 import { showIeltsMenu } from '../ieltsMenu.js';
+import { renderIeltsExtra, isIeltsExtra, IELTS_EXTRA_PRINTABLES } from './ieltsExtra.js';
 
 const el = (id) => document.getElementById(id);
 const esc = escapeHtml;
@@ -520,6 +524,7 @@ export function renderIeltsStage(num){
   else if(num === 34) renderVocab();
   else if(num === IELTS_PRACTICE) renderPractice();
   else if(num === 35) renderTips();
+  else if(isIeltsExtra(num)) renderIeltsExtra(num);
   else renderPart(num);
 }
 
@@ -558,10 +563,15 @@ const ipWords = (words) => `<p class="ip-words"><b>Word bank:</b> ${words.map(es
 const PLAN = {
   Aims: [5, 'Share the aims. Ask the warm-up question to pairs, then a few students.'],
   Vocabulary: [15, 'One word a slide: show the picture with the word hidden and elicit it, then drill the stress and read the example.'],
+  Practice: [10, 'Pairs do the exercises; tap each one on the board to check the answer.'],
   'Speaking tips': [10, 'Read each tip; students make the weak answer better before you show the better one.'],
   'Part 1': [10, 'Pairs ask and answer a set; they use the phrases. Show the model answer, then change sets.'],
   'Part 2': [15, 'Give out the planning sheet. 1 minute to make notes, 2 minutes to speak, then the follow-up questions.'],
-  'Part 3': [10, 'Small groups discuss a set. Each student gives an opinion, a reason and an example.']
+  'Part 3': [10, 'Small groups discuss a set. Each student gives an opinion, a reason and an example.'],
+  'Don’t Say It!': [8, 'Teams take turns: answer the question for 30 seconds without the red words. Show the good starts if they are stuck.'],
+  'Opinion Line': [10, 'Read the statement; students stand on the line and tap their place. A few say why, then everyone argues the other side for a minute.'],
+  'Be the Examiner': [10, 'Read each answer aloud. The class picks a band, then show it and talk about what was good and what to fix.'],
+  'Mock test': [20, 'Pairs with the role-play cards: the examiner asks Test A, Parts 1 to 3, then gives feedback. Swap roles for Test B.']
 };
 function printPlan(){
   const c = lesson();
@@ -577,11 +587,11 @@ function printPlan(){
       <table class="ip-table ip-plan">
         <thead><tr><th>#</th><th>Stage</th><th>What happens</th><th>Time</th></tr></thead>
         <tbody>${rows}
-          <tr><td class="ip-n">7</td><td><b>Games</b></td><td>Choose one or two: ${esc(games.join(', '))}. They ask this lesson's words and questions.</td><td class="ip-t">20 min</td></tr>
+          <tr><td class="ip-n">${t.labels.filter(l => PLAN[l]).length + 1}</td><td><b>Games</b></td><td>Choose one or two: ${esc(games.join(', '))}. They ask this lesson's words and questions.</td><td class="ip-t">20 min</td></tr>
         </tbody>
       </table>
       <div class="ip-box"><p class="ip-box-title">Materials</p>
-        <p>Vocabulary handout &middot; tips sheet &middot; Part 1, 2 and 3 support sheets &middot; Part 2 cue cards (all on the Printables page). The on-screen timer and Pick a name are in the top corner.</p></div>
+        <p>Vocabulary handout &middot; tips sheet &middot; Part 1, 2 and 3 support sheets &middot; Part 2 cue cards &middot; Don’t Say It! cards &middot; mock test role-play cards (all on the Printables page). The on-screen timer and Pick a name are in the top corner.</p></div>
       <div class="ip-box"><p class="ip-box-title">Warm-up question</p><p>${esc(c.aims.warmer)}</p></div>
     </div>`);
 }
@@ -822,5 +832,6 @@ export const IELTS_PRINTABLES = [
   ] },
   { stage: 38, name: 'Part 3', items: [
     { btn: 'ieltsP3PrintBtn', title: 'Part 3 support sheet', what: 'A page for each set of discussion questions: phrases, a word bank, Level up and Keep talking, an example answer and space for notes.', pages: '3 pages' }
-  ] }
+  ] },
+  ...IELTS_EXTRA_PRINTABLES
 ];

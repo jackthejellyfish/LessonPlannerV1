@@ -119,6 +119,15 @@ const LESSON_CONTENT = {
     q('Say a letter and a word!', ['___ is for apple.', 'B is for ___.'], ['A', 'bear', 'car', 'dog']),
     q('Say hello!', ['Hello, ___!', 'What’s your name?'], ['teacher', 'Amy', 'Nick', 'friend']),
     q('Point and say!', ['It’s ___.', 'I see ___.'], ['a red pen', 'a blue bag', 'two books', 'a yellow sun'])
+  ],
+
+  'chores-1': [
+    q('What do you have to do after school?', ['I have to ___.', 'After school, I have to ___.'], ['do my homework', 'feed my dog', 'water the plants', 'write an email']),
+    q('What does your friend have to do?', ['He has to ___.', 'She has to ___.'], ['go to the dentist', 'do his homework', 'feed her cat', 'clean his room']),
+    q('What do you have to do at home?', ['I have to ___.', 'At home, I have to ___.'], ['make my bed', 'wash the dishes', 'clean my room', 'walk my dog']),
+    q('What does your mum or dad have to do?', ['My mum has to ___.', 'My dad has to ___.'], ['go to work', 'cook dinner', 'wash the car', 'go shopping']),
+    q('What do you have to do on Monday?', ['On Monday, I have to ___.', 'I have to ___ on Monday.'], ['go to school', 'go to my guitar lesson', 'do my homework', 'go to the dentist']),
+    q('What do your friends have to do at the weekend?', ['They have to ___.', 'My friends have to ___.'], ['clean their rooms', 'do their homework', 'go shopping', 'visit their grandma'])
   ]
 };
 

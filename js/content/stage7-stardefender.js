@@ -286,6 +286,26 @@ const LESSON_CONTENT = {
       { prompt: "How many carrots?", answer: "six",
         scene: {"bg":"plain","bgOpts":{"color":"#E8F8E4"},"items":[["carrot",80,142,2,{}],["carrot",200,142,2,{}],["carrot",320,142,2,{}],["carrot",80,267,2,{}],["carrot",200,267,2,{}],["carrot",320,267,2,{}]]} }
     ]
+  },
+
+  'chores-1': {
+    INV_QUESTIONS: [
+      { prompt: "Fill the gap: 'I ___ do my homework.'", answer: "have to" },
+      { prompt: "Fill the gap: 'She ___ feed her dog.'", answer: "has to" },
+      { prompt: "Fill the gap: 'We ___ water the plants.'", answer: "have to" },
+      { prompt: "Fill the gap: 'Tom ___ go to the dentist.'", answer: "has to" },
+      { prompt: "Fill the gap: 'They ___ write an email.'", answer: "have to" },
+      { prompt: "Fill the gap: 'My brother ___ clean his room.'", answer: "has to" },
+      { prompt: "Fill the gap: 'You ___ go to your guitar lesson.'", answer: "have to" },
+      { prompt: "Fill the gap: 'Mia ___ wash the dishes.'", answer: "has to" },
+      { prompt: "Do or does? 'What ___ you have to do after school?'", answer: "do" },
+      { prompt: "Do or does? 'What ___ he have to do?'", answer: "does" },
+      { prompt: "His or her? 'Ben has to feed ___ dog.'", answer: "his" },
+      { prompt: "His or her? 'Lily has to do ___ homework.'", answer: "her" },
+      { prompt: "Fill the gap: 'My mum ___ go to work.'", answer: "has to" },
+      { prompt: "Do or does? 'What ___ your sister have to do?'", answer: "does" },
+      { prompt: "Fill the gap: 'My friends ___ make their beds.'", answer: "have to" }
+    ]
   }
 };
 

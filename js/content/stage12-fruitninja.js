@@ -284,6 +284,26 @@ const LESSON_CONTENT = {
       { prompt: "Is this correct? 'E is for egg.'", answer: "Yes — that's correct!",
         scene: {"bg":"plain","bgOpts":{"color":"#FFF4D6"},"items":[["tile",110,220,2.2,{"text":"Ee","size":34}],["egg",285,274.8,3.4,{}]]} }
     ]
+  },
+
+  'chores-1': {
+    FRUIT_QUESTIONS: [
+      { prompt: "Is this correct? 'I have to do my homework.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'She have to feed her dog.'", answer: "No — 'She has to feed her dog.'" },
+      { prompt: "Is this correct? 'He has to goes to the dentist.'", answer: "No — 'He has to go to the dentist.'" },
+      { prompt: "Is this correct? 'We have to water the plants.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'What does she has to do?'", answer: "No — 'What does she have to do?'" },
+      { prompt: "Is this correct? 'What do you have to do after school?'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'Tom has to feed her dog.'", answer: "No — 'Tom has to feed his dog.'" },
+      { prompt: "Is this correct? 'They has to write an email.'", answer: "No — 'They have to write an email.'" },
+      { prompt: "Is this correct? 'Mia has to go to her guitar lesson.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'What do he have to do?'", answer: "No — 'What does he have to do?'" },
+      { prompt: "Is this correct? 'I has to clean my room.'", answer: "No — 'I have to clean my room.'" },
+      { prompt: "Is this correct? 'My sister has to wash the dishes.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'She has to writes an email.'", answer: "No — 'She has to write an email.'" },
+      { prompt: "Is this correct? 'Ben has to walk his dog.'", answer: "Yes — that's correct!" },
+      { prompt: "Is this correct? 'What does your brother have to do?'", answer: "Yes — that's correct!" }
+    ]
   }
 };
 

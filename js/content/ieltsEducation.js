@@ -488,6 +488,78 @@ const BAND_4 = {
     }
   },
 
+  // ---- Don't Say It! (2026-12-11): answer a Part 1 question WITHOUT
+  // its key words (examiners reward paraphrase). `banned` are the words
+  // not to say; `starts` are good first sentences that avoid them.
+  paraphrase: [
+    { q: 'What do you study?', banned: ['study'],
+      starts: ['My subject is business, at a university in the city.', 'I’m doing a course in English, and I go to classes every day.'] },
+    { q: 'Do you like your teachers?', banned: ['like', 'teachers'],
+      starts: ['Yes, I really enjoy their classes.', 'Yes, most of them are friendly and very helpful.'] },
+    { q: 'Is English difficult to learn?', banned: ['difficult', 'learn'],
+      starts: ['Yes, it’s quite hard for me, especially the grammar.', 'Some parts are not easy, for example spelling.'] },
+    { q: 'Do you prefer studying alone or with friends?', banned: ['prefer', 'alone', 'friends'],
+      starts: ['I’d rather work on my own, because it’s quiet.', 'I usually do better in a group with my classmates.'] },
+    { q: 'What was your favourite subject at school?', banned: ['favourite', 'subject'],
+      starts: ['I loved art the most.', 'The lessons I enjoyed most were history lessons.'] },
+    { q: 'Did you wear a uniform at school?', banned: ['wear', 'uniform'],
+      starts: ['Yes, we all had the same clothes: a white shirt and a blue jacket.', 'No, we could choose our own clothes.'] },
+    { q: 'Would you like to learn a new skill?', banned: ['like', 'learn', 'skill'],
+      starts: ['Yes, I’d love to be able to cook well.', 'Yes, I really want to know how to swim.'] },
+    { q: 'Do you use the internet to study?', banned: ['internet', 'study'],
+      starts: ['Yes, I go online every day for my homework.', 'Yes, I watch videos to practise my English.'] }
+  ],
+
+  // ---- Opinion Line (2026-12-11): a Part 3 statement; the class stands
+  // on a line from Strongly disagree to Strongly agree, then says why,
+  // then argues the other side. Three ideas each way, at the band's level.
+  opinions: [
+    { statement: 'Students should wear a school uniform.',
+      for: ['Everyone looks the same, so nobody feels poor.', 'It is quick to get dressed in the morning.', 'Students feel part of the school.'],
+      against: ['Students can’t show their personality.', 'Uniforms can be expensive for families.', 'They are often uncomfortable.'] },
+    { statement: 'Online lessons are better than lessons in a classroom.',
+      for: ['You can study at home and save time.', 'You can watch a lesson again.', 'It is cheaper: no bus or train.'],
+      against: ['It is easy to lose focus at home.', 'You can’t talk to classmates face to face.', 'Some students don’t have a good computer.'] },
+    { statement: 'Homework should be banned.',
+      for: ['Students need time to relax and do sport.', 'Families can spend more time together.', 'Some homework is boring and not useful.'],
+      against: ['Homework helps you remember the lesson.', 'It teaches you to work alone.', 'Teachers can see what students don’t understand.'] },
+    { statement: 'Everyone should go to university.',
+      for: ['A degree can help you get a better job.', 'You meet new people and learn a lot.', 'University teaches you to think for yourself.'],
+      against: ['University is very expensive.', 'Some jobs need practical skills, not a degree.', 'Not everyone enjoys studying.'] }
+  ],
+  opinionPhrases: [
+    { head: 'Agree', items: ['I agree, because...', 'I think this is true, because...'] },
+    { head: 'Disagree', items: ['I don’t agree, because...', 'I don’t think so, because...'] },
+    { head: 'In the middle', items: ['It depends. On one hand..., but on the other hand...', 'I’m not sure. Maybe...'] }
+  ],
+
+  // ---- Be the Examiner (2026-12-11): four answers to Part 1 questions,
+  // at bands 4, 5, 6 and 7. The class guesses each one's band, then sees
+  // it and why. `marks` are phrases in the answer, marked good or fix
+  // when the band is shown.
+  examiner: [
+    { q: 'Do you like learning new things?', band: 4,
+      a: 'Yes. I like. I like learn English and computer. Is good for job.',
+      good: ['It answers the question.'],
+      fix: ['Grammar: "I like learn" should be "I like learning".', 'No reason with because, and no example.', 'It repeats "I like" and stops quickly.'],
+      marks: [['I like learn', 'fix'], ['Is good for job', 'fix']] },
+    { q: 'What do you study?', band: 5,
+      a: 'I study business at university. I chose it because my father has a company and I want to help him. It is quite difficult but interesting.',
+      good: ['A clear reason with because.', 'Simple linking words: and, but.'],
+      fix: ['Simple words: difficult, interesting.', 'No example to show what it is like.'],
+      marks: [['because my father has a company', 'good'], ['difficult but interesting', 'fix']] },
+    { q: 'Did you like your secondary school?', band: 6,
+      a: 'Yes, I really enjoyed it, mostly because of my teachers. They were strict but very supportive. For example, my maths teacher stayed after class to help us revise for exams, so my grades improved a lot.',
+      good: ['A reason and an example.', 'Topic words: supportive, revise, grades.', 'Easy to follow: For example..., so...'],
+      fix: ['Could show more grammar, like used to or if.'],
+      marks: [['mostly because of my teachers', 'good'], ['For example', 'good'], ['supportive', 'good'], ['revise for exams', 'good']] },
+    { q: 'Is English difficult to learn?', band: 7,
+      a: 'In some ways, yes. Pronunciation can be quite tricky, because English spelling doesn’t always match the sound. Having said that, I think it gets much easier if you hear it every day. I’ve picked up a lot of words just from watching series with subtitles.',
+      good: ['A balanced answer: In some ways... Having said that...', 'Less common words: tricky, picked up.', 'Different grammar: if, the present perfect.'],
+      fix: ['Nothing big. Keep going like this!'],
+      marks: [['In some ways, yes', 'good'], ['tricky', 'good'], ['Having said that', 'good'], ['I’ve picked up', 'good']] }
+  ],
+
   followUps: [
     'Now answer it like Part 1: add a reason with because.',
     'Now add an example: For example, ...',

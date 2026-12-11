@@ -1,6 +1,12 @@
 /* =========================================================
    LESSON CONTENT — Stage 8 (Reading)
-   A short reading (about 100 words) using the lesson's language, and
+   A short reading using the lesson's language, its length matched to
+   the lesson's level (2026-12-11: "reading sections should be of
+   differing lengths according to complexity of lesson ... misunderstood
+   animals reading is super short"): about 45 words for the Grade 1
+   lesson, about 100 for A1, 150-170 for A2 (comparatives &
+   superlatives, will / won't, present perfect, the amusement park) and
+   about 290 for B1+ (misunderstood animals). Then
    six questions graded from easy to harder: two "find it in the text",
    two details, one "why", and a last one about the students themselves
    (its answer is an example; any sensible answer is right).
@@ -42,13 +48,14 @@ const LESSON_CONTENT = {
     title: 'The Animal Sports Day',
     paragraphs: [
       'Every year the animals have a big sports day. This year the cheetah was the fastest animal in the race. She was faster than the horse and much faster than the tortoise! In the high jump, the kangaroo jumped higher than the frog.',
-      'The elephant was the strongest animal. It lifted a heavy tree! The tortoise was the slowest, but he was the happiest animal at the end because everyone cheered for him. “This is the best day of my life!” he said.'
+      'After lunch there was a swimming race in the lake. The dolphin was the best swimmer, of course, but the duck was much more confident than everyone thought, and she came second. The giraffe was the tallest animal, so he was the referee. He could see the whole field from up there!',
+      'The elephant was the strongest animal. It lifted a heavy tree! The tortoise was the slowest, but he was the happiest animal at the end because everyone cheered for him. “This is the best day of my life!” he said. Next year the animals want an even bigger sports day, with a football match and a dance competition.'
     ],
     questions: [
       { q: 'Who was the fastest animal in the race?', a: 'The cheetah.' },
-      { q: 'Was the horse faster than the cheetah?', a: 'No, it wasn’t. The cheetah was faster.' },
       { q: 'Who jumped higher, the kangaroo or the frog?', a: 'The kangaroo.' },
-      { q: 'What did the elephant lift?', a: 'A heavy tree.' },
+      { q: 'Who came second in the swimming race?', a: 'The duck.' },
+      { q: 'Why was the giraffe the referee?', a: 'Because he was the tallest animal, so he could see the whole field.' },
       { q: 'Why was the tortoise the happiest animal?', a: 'Because everyone cheered for him.' },
       { q: 'What is the best sport, in your opinion? Why?', a: `${OWN}, e.g. Football is the best sport because it’s the most exciting.` }
     ]
@@ -57,14 +64,15 @@ const LESSON_CONTENT = {
     title: 'Life in 2050',
     paragraphs: [
       'What will life be like in 2050? My grandpa thinks robots will do all the housework. He says people won’t wash the dishes or clean their rooms any more! My sister thinks cars will fly, so there won’t be any traffic jams.',
-      'I think children will still go to school, but they will learn with computers, not books. Maybe we will go on holiday to the Moon! I hope people will look after the planet, and the air will be cleaner. One thing is sure: I won’t stop eating pizza!'
+      'I think children will still go to school, but they will learn with computers, not books. Maybe we will go on holiday to the Moon! I hope people will look after the planet, and the air will be cleaner. One thing is sure: I won’t stop eating pizza!',
+      'My teacher has a different idea. She thinks the weather will be hotter, so our cities will need more trees. She says schools will grow their own food on the roof, and the students will look after the gardens. Will it really happen? Nobody knows, but I’ll be thirty-six in 2050, so I will find out!'
     ],
     questions: [
-      { q: 'Which year is the text about?', a: '2050.' },
       { q: 'What does grandpa think robots will do?', a: 'All the housework.' },
       { q: 'Why won’t there be any traffic jams?', a: 'Because cars will fly.' },
       { q: 'How will children learn?', a: 'With computers, not books.' },
-      { q: 'What does the writer hope?', a: 'That people will look after the planet and the air will be cleaner.' },
+      { q: 'Why will cities need more trees, in the teacher’s opinion?', a: 'Because the weather will be hotter.' },
+      { q: 'Where will schools grow their own food?', a: 'On the roof.' },
       { q: 'What will you do in 2050?', a: `${OWN}, e.g. I will be a doctor.` }
     ]
   },
@@ -72,14 +80,15 @@ const LESSON_CONTENT = {
     title: 'Ella’s Adventures',
     paragraphs: [
       'Ella is twelve, but she has already had lots of adventures. She has been to six countries. She has seen the Eiffel Tower in Paris and she has swum in the sea in Greece. She has never been on a very long flight, but she wants to fly to Australia one day.',
-      'Ella has tried lots of different foods too. She has eaten sushi in Japan, but she has never tried snails! Her brother Ben has never left his country, but he has just bought a map of the world. “Have you ever been to China?” he asks Ella. “Not yet!” she says.'
+      'Ella has tried lots of different foods too. She has eaten sushi in Japan, but she has never tried snails! Her brother Ben has never left his country, but he has just bought a map of the world. “Have you ever been to China?” he asks Ella. “Not yet!” she says.',
+      'Ella keeps a travel diary. She has written about every trip, and she has stuck tickets and photos in it. Last summer she visited her aunt in Canada. It was the best trip she has ever had, because she saw a bear! Ben has read the diary three times. “I’ve decided,” he tells Ella. “Next year I’m coming with you!”'
     ],
     questions: [
-      { q: 'How old is Ella?', a: 'Twelve.' },
       { q: 'How many countries has Ella been to?', a: 'Six.' },
       { q: 'Where has she swum in the sea?', a: 'In Greece.' },
       { q: 'Which food has Ella never tried?', a: 'Snails.' },
-      { q: 'What has Ben just bought?', a: 'A map of the world.' },
+      { q: 'What has Ella stuck in her travel diary?', a: 'Tickets and photos.' },
+      { q: 'Why was Canada Ella’s best trip?', a: 'Because she saw a bear.' },
       { q: 'Have you ever been to another country? Where?', a: `${OWN}, e.g. Yes, I have. I’ve been to Spain.` }
     ]
   },
@@ -87,14 +96,15 @@ const LESSON_CONTENT = {
     title: 'A Day at Fun Land',
     paragraphs: [
       'Last Saturday, Mia and her family went to Fun Land. First they went on the roller coaster. It was really exciting, but Mia’s dad was frightened! Then they rode the bumper cars. Mia laughed a lot because her brother crashed into everyone. At lunchtime they ate hot dogs and candy floss.',
-      'In the afternoon they waited in a long queue for the ghost train. The queue was boring, but the ride was amazing. Mia screamed when a skeleton jumped out! In the evening they watched the fireworks. Everyone was tired but happy when they got home.'
+      'After lunch Mia wanted to go on the Big Drop, the tallest ride in the park. Her brother was too scared, so he stayed with Mum and bought a balloon. The ride went up very slowly and then fell really fast. Mia was terrified for a second, but then she felt amazing! She wanted to go again, but Dad said no.',
+      'Later they waited in a long queue for the ghost train. The queue was boring, but the ride was brilliant. Mia screamed when a skeleton jumped out! In the evening they watched the fireworks. Everyone was tired but happy when they got home.'
     ],
     questions: [
       { q: 'When did Mia go to Fun Land?', a: 'Last Saturday.' },
       { q: 'Who was frightened on the roller coaster?', a: 'Mia’s dad.' },
       { q: 'Why did Mia laugh on the bumper cars?', a: 'Because her brother crashed into everyone.' },
-      { q: 'What did they eat at lunchtime?', a: 'Hot dogs and candy floss.' },
-      { q: 'How did they feel when they got home?', a: 'They were tired but happy.' },
+      { q: 'Why didn’t Mia’s brother go on the Big Drop?', a: 'Because he was too scared.' },
+      { q: 'How did Mia feel on the Big Drop?', a: 'Terrified for a second, then amazing.' },
       { q: 'Which ride would you like to go on? Why?', a: `${OWN}, e.g. The roller coaster, because it’s exciting.` }
     ]
   },
@@ -192,15 +202,17 @@ const LESSON_CONTENT = {
   'misunderstood-animals': {
     title: 'Vampire Bats: The Truth Exposed!',
     paragraphs: [
-      'Vampire bats have a terrible name. In films they attack people and suck their blood. But that is a myth. There are about 1,200 kinds of bat in the world, and only three of them drink blood. Most bats eat insects or fruit.',
-      'Vampire bats don’t suck blood, either. At night, a bat finds a sleeping farm animal, like a cow. It makes a tiny cut with its sharp fangs and gently licks the blood. The cow usually doesn’t wake up! Scientists even study bat saliva to make new medicine. So next time you see a bat, keep an open mind.'
+      'Vampire bats have a terrible reputation. In horror films they fly out of the dark to attack people and suck their blood. But this picture is completely unfair. There are about 1,400 kinds of bat in the world, and only three of them feed on blood. Most bats eat insects or fruit, and many of them help farmers by eating pests or spreading the seeds of new trees.',
+      'Vampire bats don’t suck blood, either. At night, a bat lands near a sleeping farm animal, such as a cow or a horse, and walks up to it quietly. It makes a tiny cut with its sharp front teeth and gently licks the blood. Its saliva stops the blood from drying, so the bat can drink for about twenty minutes. The cow usually doesn’t even wake up!',
+      'So where did the scary stories come from? Experts think that early explorers in Central and South America must have seen bats feeding on animals at night, and they told frightening stories when they got home. Later, writers may have used those stories to make their vampire books more exciting. The explorers probably didn’t mean to mislead anyone, but the myth spread quickly, and it is still hard to change.',
+      'In fact, vampire bats are surprisingly kind. They live in large groups, and if one bat can’t find food, a friend will share its meal so that it doesn’t go hungry. Scientists have even learned to use something in bat saliva to make a medicine for people. So next time you see a bat, try not to judge it too quickly. It might be one of the most misunderstood animals on the planet.'
     ],
     questions: [
-      { q: 'What do vampire bats do in films?', a: 'They attack people and suck their blood.' },
-      { q: 'How many kinds of bat are there?', a: 'About 1,200.' },
-      { q: 'How many kinds of bat drink blood?', a: 'Only three.' },
-      { q: 'Do vampire bats suck blood?', a: 'No, they don’t. They lick it.' },
-      { q: 'Why do scientists study bat saliva?', a: 'To make new medicine.' },
+      { q: 'What do vampire bats do in horror films?', a: 'They fly out of the dark to attack people and suck their blood.' },
+      { q: 'How many kinds of bat feed on blood?', a: 'Only three (out of about 1,400).' },
+      { q: 'How does a vampire bat drink blood?', a: 'It makes a tiny cut with its teeth and licks the blood. It doesn’t suck it.' },
+      { q: 'Find a word in paragraph 3 that means “make someone believe something that is not true”.', a: 'Mislead.' },
+      { q: 'Why do experts think the scary stories began?', a: 'Early explorers must have seen bats feeding on animals at night, and they told frightening stories at home.' },
       { q: 'Which animal do you think is misunderstood? Why?', a: `${OWN}, e.g. Sharks. Most sharks never attack people.` }
     ]
   },
@@ -218,6 +230,22 @@ const LESSON_CONTENT = {
       { q: 'What colour does Nick like?', a: 'Blue.' },
       { q: 'What has Nick got?', a: 'A dog.' },
       { q: 'What colour do you like?', a: `${OWN}, e.g. I like green.` }
+    ]
+  },
+
+  'chores-1': {
+    title: 'A Busy Week for Sam',
+    paragraphs: [
+      'Sam is ten, and he is very busy after school. On Monday, he has to go to his guitar lesson. On Tuesday, he has to go to the dentist. He doesn’t like the dentist! Every day, he has to feed his dog, Max, and do his homework.',
+      'Sam’s sister, Lily, is busy too. She has to water the plants in the garden, and she has to write an email to her grandma in London. On Friday, Sam and Lily have no jobs. They play football in the park!'
+    ],
+    questions: [
+      { q: 'How old is Sam?', a: 'He is ten.' },
+      { q: 'What does Sam have to do on Monday?', a: 'He has to go to his guitar lesson.' },
+      { q: 'What is the name of Sam’s dog?', a: 'Max.' },
+      { q: 'What does Lily have to do?', a: 'She has to water the plants and write an email to her grandma.' },
+      { q: 'Why do Sam and Lily like Friday?', a: 'Because they have no jobs. They play football in the park.' },
+      { q: 'What do you have to do after school?', a: `${OWN}, e.g. I have to do my homework and feed my cat.` }
     ]
   }
 };

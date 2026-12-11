@@ -32,6 +32,17 @@ import { startGameMusic } from '../music.js';
    chef pops a cherry on top, SERVED! (+3), and a fresh cake starts.
    The chef flies faster with every layer. 30 seconds a turn.
 
+   No reward for spamming (2026-12-11: "students were spamming and it
+   seemed to reward them"). Hammering the button dropped layers anywhere:
+   each still scored, the cake got thin fast and was SERVED (+3) sooner,
+   and a SPLAT cost nothing. Now:
+   - a press while the layer is still falling or the chef is fetching the
+     next one makes the chef DIZZY (TOO FAST!) for DIZZY_MS: no drop;
+   - a SLOPPY layer (more than a third chopped off) scores 0;
+   - SERVED is worth a point for every SERVE_PER layers of the cake, so a
+     tall careful cake pays and a quick thin one hardly does;
+   - a SPLAT costs a point (the turn's score never goes below 0).
+
    The turn, the keys and the questions work as in Frog Feast: the
    teacher picks 1-4 players between turns, each answers a question,
    "Get ready!", Go. Keys: 1 player Space (or A, or Up); 2 players A
@@ -62,6 +73,10 @@ const HOLD_GAP = 15;        // how far above the tower the chef carries the next
 const PERFECT_TOL = 1.1;    // this close (world units) counts as dead on
 const SERVE_BELOW = 3.5;    // a layer this thin finishes the cake
 const GRAVITY = 420;        // units/s² for a dropped layer
+const DIZZY_MS = 1300;      // a press too early: the chef is dizzy this long
+const NEAT_KEEP = 0.66;     // a layer keeping less of its width than this is SLOPPY: 0 points
+const SERVE_PER = 3;        // SERVED: +1 for every this many layers in the cake
+const SPLAT_PTS = -1;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 /* =========================================================
@@ -78,12 +93,12 @@ renderGameIntro('cakeSetup', {
     'Anything hanging over the edge gets chopped off, so line it up! Build as high as you can in 30 seconds.'
   ],
   scoring: [
-    { swatch: '<span class="cake-legend-swatch layer"></span>', label: 'Each layer', points: '+1' },
+    { swatch: '<span class="cake-legend-swatch layer"></span>', label: 'A neat layer', points: '+1' },
     { swatch: '<span class="cake-legend-swatch perfect"></span>', label: 'PERFECT: right on top', points: '+2', tone: 'bonus' },
-    { swatch: '<span class="cake-legend-swatch cherry"></span>', label: 'Cake SERVED (too thin to build on)', points: '+3', tone: 'bonus' },
-    { swatch: '<span class="cake-legend-swatch splat"></span>', label: 'SPLAT: missed the cake', points: '0', tone: 'bad' }
+    { swatch: '<span class="cake-legend-swatch cherry"></span>', label: `Cake SERVED: +1 for every ${SERVE_PER} layers`, points: '+1 to +5', tone: 'bonus' },
+    { swatch: '<span class="cake-legend-swatch splat"></span>', label: 'SPLAT: missed the cake (a sloppy layer scores 0)', points: `${SPLAT_PTS}`, tone: 'bad' }
   ],
-  tip: 'Three perfects in a row and your layer grows back bigger!'
+  tip: 'Wait for your chef! Press too fast and the chef gets dizzy.'
 });
 
 export function renderCakeTeamInputs(count){
@@ -186,7 +201,7 @@ function makeLanes(n, worldW){
       i, laneW, cx: laneW * (i + 0.5), keys: KEYSETS[n][i], look: CHEF_LOOKS[i],
       layers: [], cur: null, cam: 0, speed: 30, perfectRun: 0,
       score: 0, layersPlaced: 0, perfects: 0, served: 0, splats: 0,
-      mood: 'happy', moodMs: 0, hop: 0, servedMs: 0, flavour: i * 2
+      mood: 'happy', moodMs: 0, hop: 0, servedMs: 0, flavour: i * 2, dizzyMs: 0, dizzies: 0, cakeLayers: 0
     };
     newCake(lane);
     return lane;
@@ -198,6 +213,7 @@ function newCake(lane){
   lane.layers = [{ x: lane.cx, w: baseWidth(lane.laneW), color: '#F7D58B', landed: -9999 }];
   lane.speed = 30 + lane.served * 5;
   lane.perfectRun = 0;
+  lane.cakeLayers = 0;
   nextLayer(lane, 0);
 }
 const towerTop = (lane) => BASE_Y - lane.layers.length * LH;
@@ -267,6 +283,7 @@ function stepCakeRound(r, dt){
   if(r.goMs > 0) r.goMs -= dt;
   for(const lane of r.lanes){
     if(lane.moodMs > 0){ lane.moodMs -= dt; if(lane.moodMs <= 0) lane.mood = 'happy'; }
+    if(lane.dizzyMs > 0) lane.dizzyMs -= dt;
     if(lane.hop > 0) lane.hop = Math.max(0, lane.hop - s * 2.5);
     // The camera keeps the top of the tower in view.
     const want = Math.max(0, 58 - towerTop(lane));
@@ -323,7 +340,19 @@ function stepCakeRound(r, dt){
 function press(pi){
   if(!state.cakeRoundActive || !round) return;
   const lane = round.lanes[pi];
-  if(!lane || lane.servedMs > 0 || lane.cur.st !== 'hold') return;
+  if(!lane || lane.servedMs > 0) return;
+  if(lane.dizzyMs > 0) return;
+  // Too early (the last layer still falling, or the chef still fetching
+  // the next): the chef gets dizzy and can't drop for a moment.
+  if(lane.cur.st !== 'hold'){
+    lane.dizzyMs = DIZZY_MS;
+    lane.dizzies++;
+    lane.mood = 'dizzy'; lane.moodMs = DIZZY_MS;
+    floatText(round, lane.cx, towerTop(lane) - LH - HOLD_GAP - 10, 'TOO FAST!', '#FFB04D', 4.5);
+    beep(240, 0.12, 'square', 0.05);
+    beep(200, 0.14, 'square', 0.045, 0.1);
+    return;
+  }
   lane.cur.st = 'fall';
   lane.cur.vy = 20;
   beep(700, 0.05, 'triangle', 0.07);
@@ -340,7 +369,9 @@ function land(r, lane){
     lane.splats++;
     lane.perfectRun = 0;
     lane.mood = 'oops'; lane.moodMs = 900;
-    floatText(r, lane.cx, topY - 8, 'SPLAT!', '#FF6B6B', 6);
+    const lost = Math.min(-SPLAT_PTS, lane.score);
+    if(lost > 0) addScore(r, lane, -lost);
+    floatText(r, lane.cx, topY - 8, lost > 0 ? `SPLAT! -${lost}` : 'SPLAT!', '#FF6B6B', 6);
     beep(160, 0.18, 'sawtooth', 0.08);
     beep(110, 0.22, 'sawtooth', 0.07, 0.12);
     nextLayer(lane, 450);
@@ -365,16 +396,22 @@ function land(r, lane){
   }
   lane.layers.push({ x, w, color: c.color, landed: r.elapsed });
   lane.layersPlaced++;
+  lane.cakeLayers++;
   lane.speed = Math.min(85, lane.speed * 1.055);
   lane.hop = 1;
-  const pts = perfect ? 2 : 1;
-  addScore(r, lane, pts);
+  const sloppy = !perfect && w < c.w * NEAT_KEEP;
+  if(sloppy) lane.sloppy = (lane.sloppy || 0) + 1;
+  const pts = perfect ? 2 : sloppy ? 0 : 1;
+  if(pts) addScore(r, lane, pts);
   const ty = towerTop(lane);
   if(perfect){
     lane.mood = 'wow'; lane.moodMs = 800;
     floatText(r, x, ty - 4, lane.perfectRun >= 3 && lane.perfectRun % 3 === 0 ? 'PERFECT! BIGGER!' : 'PERFECT! +2', '#FFD84D', 5);
     burst(x, ty, ['#FFD84D', '#FFFFFF', c.color], 10);
     sfxRisingChime([660 + lane.perfectRun * 40, 880 + lane.perfectRun * 40, 1100 + lane.perfectRun * 40], { stagger: 0.04, volume: 0.1 });
+  } else if(sloppy){
+    floatText(r, x, ty - 4, 'SLOPPY! 0', '#FFB04D', 4.5);
+    beep(260, 0.08, 'triangle', 0.08);
   } else {
     floatText(r, x, ty - 4, '+1', '#FFFFFF', 4.5);
     beep(420, 0.06, 'sine', 0.12);
@@ -384,9 +421,10 @@ function land(r, lane){
   if(w < SERVE_BELOW){
     lane.served++;
     lane.servedMs = 1100;
-    addScore(r, lane, 3);
+    const bonus = Math.floor(lane.cakeLayers / SERVE_PER);
+    if(bonus) addScore(r, lane, bonus);
     lane.mood = 'wow'; lane.moodMs = 1100;
-    floatText(r, x, ty - 12, 'SERVED! +3', '#7CFF8A', 6);
+    floatText(r, x, ty - 12, bonus ? `SERVED! +${bonus}` : 'SERVED!', '#7CFF8A', 6);
     burst(x, ty - 2, ['#FF3B5C', '#7CFF8A', '#FFD84D', '#FFFFFF'], 18);
     sfxRisingChime([523, 659, 784, 1047, 1319], { stagger: 0.06 });
     lane.cur = { ...lane.cur, st: 'served' };
@@ -511,6 +549,8 @@ function drawChef(ctx, lane, x, y, holdW, u, now){
   const hop = Math.sin(lane.hop * Math.PI) * 1.5;
   const bob = Math.sin(now / 260 + lane.i) * 0.6;
   const cy = y - r - 1.6 - hop + bob;
+  // Dizzy: the chef sways from side to side.
+  if(lane.mood === 'dizzy') x += Math.sin(now / 70) * 1.2;
   // Arms, stretched to the layer's corners (sillier the wider it is).
   if(holdW > 0){
     ctx.strokeStyle = body; ctx.lineWidth = 0.9 * u; ctx.lineCap = 'round';
@@ -533,7 +573,19 @@ function drawChef(ctx, lane, x, y, holdW, u, now){
   // Face by mood.
   const ink = '#2B2140';
   ctx.strokeStyle = ink; ctx.lineWidth = 0.45 * u; ctx.lineCap = 'round';
-  if(lane.mood === 'oops'){
+  if(lane.mood === 'dizzy'){
+    // Swirly eyes and a wobbly mouth.
+    const t = now / 120;
+    for(const ex of [x - 1.3, x + 1.3]){
+      ctx.beginPath(); ctx.arc(ex * u, (cy - 0.9) * u, 0.75 * u, t, t + Math.PI * 1.5); ctx.stroke();
+      circle(ctx, ex * u, (cy - 0.9) * u, 0.22 * u, ink);
+    }
+    ctx.beginPath();
+    ctx.moveTo((x - 1.1) * u, (cy + 0.6) * u);
+    ctx.quadraticCurveTo((x - 0.55) * u, (cy + 0.1) * u, x * u, (cy + 0.6) * u);
+    ctx.quadraticCurveTo((x + 0.55) * u, (cy + 1.1) * u, (x + 1.1) * u, (cy + 0.6) * u);
+    ctx.stroke();
+  } else if(lane.mood === 'oops'){
     ctx.beginPath();
     ctx.moveTo((x - 1.8) * u, (cy - 1.2) * u); ctx.lineTo((x - 0.8) * u, (cy - 0.4) * u);
     ctx.moveTo((x - 0.8) * u, (cy - 1.2) * u); ctx.lineTo((x - 1.8) * u, (cy - 0.4) * u);
@@ -782,7 +834,7 @@ export function debugCakeInternals(){
   return {
     active: state.cakeRoundActive,
     score: round ? round.score : 0,
-    lanes: round ? round.lanes.map(l => ({ score: l.score, layers: l.layers.length, placed: l.layersPlaced, perfects: l.perfects, served: l.served, splats: l.splats, st: l.cur ? l.cur.st : '', curX: l.cur ? l.cur.x : 0, topX: topLayer(l).x, width: topLayer(l).w })) : []
+    lanes: round ? round.lanes.map(l => ({ score: l.score, layers: l.layers.length, placed: l.layersPlaced, perfects: l.perfects, served: l.served, splats: l.splats, dizzy: l.dizzyMs > 0, dizzies: l.dizzies, sloppy: l.sloppy || 0, st: l.cur ? l.cur.st : '', curX: l.cur ? l.cur.x : 0, topX: topLayer(l).x, width: topLayer(l).w })) : []
   };
 }
 // Lines the next layer up exactly over the tower (so a test can drop a perfect).

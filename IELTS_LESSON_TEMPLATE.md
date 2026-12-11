@@ -66,6 +66,10 @@ support to it. Don't rename a key once bands use it.
 | `part1` | 1 per exam key | `{ <key>: { phrases, words, model, levelUp, extend } }`, see below. |
 | `part2` | 1 per exam key | `{ <key>: { plan, phrases, words, model } }`, see below. |
 | `part3` | 1 per exam key | Same as `part1`. |
+| `paraphrase` | 8 | Don't Say It!: `{ q, banned, starts }`. `q` is a Part 1 question; `banned` 1–3 of its key words (each must be in `q`); `starts` 2 good first sentences that say none of them. |
+| `opinions` | 4 | Opinion Line: `{ statement, for (3), against (3) }`. A Part 3 statement ending in a full stop, with three short ideas each way at the band's level. |
+| `opinionPhrases` | 3 | `{ head, items (2) }`, heads exactly Agree, Disagree, In the middle. |
+| `examiner` | 4 | Be the Examiner: `{ q, band, a, good, fix, marks }` at bands 4, 5, 6 and 7 in that order (for a high band, keep 4–7 or move the range up and change the test). `marks` are `[phrase, 'good' \| 'fix']`, each phrase copied exactly from `a`. |
 | `followUps` | 6 | Short instructions the games say after a question ("Now add an example: For example, ..."). |
 | `games` | see below | The shared games ask these. |
 

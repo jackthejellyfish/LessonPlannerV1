@@ -293,6 +293,26 @@ const LESSON_CONTENT = {
       { prompt: "Which is correct? 'I see one / two hats.'", answer: "one", choices: ["one","two"],
         scene: {"bg":"plain","bgOpts":{"color":"#FFE9F0"},"items":[["hat",200,263.8,3.2,{"color":"#FFC93C"}]]} }
     ]
+  },
+
+  'chores-1': {
+    WHACK_QUESTIONS: [
+      { prompt: "Which is correct? 'I have to / has to do my homework.'", answer: "have to", choices: ["have to", "has to"] },
+      { prompt: "Which is correct? 'She have to / has to feed her dog.'", answer: "has to", choices: ["have to", "has to"] },
+      { prompt: "Which is correct? 'What do / does you have to do?'", answer: "do", choices: ["do", "does"] },
+      { prompt: "Which is correct? 'What do / does he have to do?'", answer: "does", choices: ["do", "does"] },
+      { prompt: "Which is correct? 'He has to write / writes an email.'", answer: "write", choices: ["write", "writes"] },
+      { prompt: "Which is correct? 'Tom has to feed his / her dog.'", answer: "his", choices: ["his", "her"] },
+      { prompt: "Which is correct? 'Mia has to do his / her homework.'", answer: "her", choices: ["his", "her"] },
+      { prompt: "Which is correct? 'We have to / has to water the plants.'", answer: "have to", choices: ["have to", "has to"] },
+      { prompt: "Which is correct? 'I have to water / write the plants.'", answer: "water", choices: ["water", "write"] },
+      { prompt: "Which is correct? 'I have to feed / do my dog.'", answer: "feed", choices: ["feed", "do"] },
+      { prompt: "Which is correct? 'She has to do / make her homework.'", answer: "do", choices: ["do", "make"] },
+      { prompt: "Which is correct? 'He has to write / water an email.'", answer: "write", choices: ["write", "water"] },
+      { prompt: "Which is correct? 'What does she have to / has to do?'", answer: "have to", choices: ["have to", "has to"] },
+      { prompt: "Which is correct? 'They have to / has to go to the dentist.'", answer: "have to", choices: ["have to", "has to"] },
+      { prompt: "Which is correct? 'My mum have to / has to go to work.'", answer: "has to", choices: ["have to", "has to"] }
+    ]
   }
 };
 

@@ -105,6 +105,14 @@ const LESSON_CONTENT = {
       { icon: 'tile', sentenceHtml: '<span class="hl">A</span> is for apple. <span class="hl">B</span> is for bear.' },
       { icon: 'apple', sentenceHtml: '<span class="hl">One</span>, <span class="hl">two</span>, <span class="hl">three</span>! Three <span class="hl">red</span> apples.' }
     ]
+  },
+
+  'chores-1': {
+    AIM_EXAMPLES: [
+      { icon: 'guitar', sentenceHtml: 'What do you have to do after school? I <span class="hl">have to</span> go to my guitar lesson.' },
+      { icon: 'dog', sentenceHtml: 'What does she have to do? She <span class="hl">has to</span> feed her dog.' },
+      { icon: 'computer', sentenceHtml: 'What does he have to do? He <span class="hl">has to</span> write an email.' }
+    ]
   }
 };
 

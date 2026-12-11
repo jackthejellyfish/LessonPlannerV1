@@ -26,10 +26,12 @@ import { questionMode } from '../questionMode.js';
    A round is for every team at once:
    1. Show the picture: 3, 2, 1, then a new simple line picture
       (js/drawPictures.js) and 20 seconds. Everybody copies it.
-   2. Pens down. Each team answers a question in turn: right +1.
-   3. The teacher taps the team with the best picture: +3. Only a
-      team that answered right can win the round (a team that didn't
-      is greyed out); if none did, nobody wins it.
+   2. Pens down. The teacher taps the team with the best picture: +3
+      (several for a tie, or nobody).
+   3. Then each team answers a question in turn: right +1.
+   Reordered 2026-12-11 ("they draw, then see questions, then judge the
+   drawing: it feels a little janky"): the picture is judged while the
+   boards are still up, and the questions come after the points.
    The rounds picker sets how many pictures. The picture stays up while
    the teacher compares the boards with it.
 
@@ -52,13 +54,13 @@ renderGameIntro(`${P}Setup`, {
   steps: [
     'Every team has a whiteboard and a pen. A picture comes up on the board.',
     'You have 20 seconds to copy it! Look carefully: how many windows, petals or balloons?',
-    'Pens down! Each team answers a question. Then the teacher picks the best picture: that team wins the round.'
+    'Pens down! Hold up your boards: the teacher picks the best picture. Then each team answers a question.'
   ],
   scoring: [
-    { swatch: '<span class="draw-legend draw-legend-q">?</span>', label: 'A right answer', points: `+${RIGHT_PTS}` },
-    { swatch: '<span class="draw-legend draw-legend-board"></span>', label: 'The best picture (with a right answer)', points: `+${WIN_PTS}`, tone: 'bonus' }
+    { swatch: '<span class="draw-legend draw-legend-board"></span>', label: 'The best picture', points: `+${WIN_PTS}`, tone: 'bonus' },
+    { swatch: '<span class="draw-legend draw-legend-q">?</span>', label: 'A right answer', points: `+${RIGHT_PTS}` }
   ],
-  tip: 'A team that answers wrong can’t win the round, however good its picture is.'
+  tip: 'Look carefully before you draw: how many? which way? The details win it.'
 });
 export function renderDrawTeamInputs(count){
   renderTeamSetupRows(`${P}TeamInputs`, `${P}AddTeamBtn`, count, rowColors, renderDrawTeamInputs);
@@ -119,7 +121,7 @@ function toIdle(){
   el('Board').innerHTML = `<div class="draw-cover"><span class="draw-cover-q">?</span><p>What will you draw?</p></div>`;
   el('Side').innerHTML = `
     <p class="draw-side-title">Round ${state.drawRound + 1}</p>
-    <ol class="draw-how"><li>Whiteboards and pens ready!</li><li>Copy the picture: ${DRAW_S} seconds.</li>${questionMode() === 'none' ? '' : '<li>Answer a question.</li>'}<li>Best picture wins.</li></ol>`;
+    <ol class="draw-how"><li>Whiteboards and pens ready!</li><li>Copy the picture: ${DRAW_S} seconds.</li><li>Best picture wins.</li>${questionMode() === 'none' ? '' : '<li>Answer a question.</li>'}</ol>`;
   el('BeginTurnBtn').disabled = false;
   el('TimeDisplay').textContent = String(DRAW_S);
   setTimerFill(el('TimerFill'), 1);
@@ -130,6 +132,7 @@ el('BeginTurnBtn').addEventListener('click', () => {
   el('BeginTurnBtn').disabled = true;
   snapshot = state.drawTeams.map(t => t.total);
   state.drawRight = state.drawTeams.map(() => null);
+  state.drawWinners = [];
   state.drawPicture = nextPicture();
   readyCountdown(++token);
 });
@@ -196,9 +199,7 @@ async function pensDown(my){
   el('Side').innerHTML = '<p class="draw-side-title">Pens down!</p><p class="draw-side-note">Hold up your boards.</p>';
   await wait(1400);
   if(my !== token) return;
-  // Questions off (js/questionMode.js): every team can win the picture.
-  if(questionMode() === 'none'){ state.drawRight = state.drawTeams.map(() => true); judge(my); return; }
-  askQuestions(my);
+  judge(my);
 }
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -221,11 +222,15 @@ async function askQuestions(my){
     state.drawRight[i] = !!right;
     if(right){ t.total += RIGHT_PTS; renderScoreboard(i); }
   }
-  judge(my);
+  renderSideQuestions(-1);
+  await wait(900);
+  if(my !== token) return;
+  endRound(my);
 }
 function renderSideQuestions(now){
   el('Side').innerHTML = `
     <p class="draw-side-title">Questions</p>
+    ${state.drawWinners && state.drawWinners.length ? `<p class="draw-side-note">Best picture: ${state.drawWinners.map(w => escapeHtml(state.drawTeams[w].name)).join(' &amp; ')} +${WIN_PTS}</p>` : ''}
     <ul class="draw-teams">${state.drawTeams.map((t, i) => {
       const r = state.drawRight[i];
       const mark = r === true ? '<span class="draw-mark good">Right +1</span>' : r === false ? '<span class="draw-mark bad">Wrong</span>' : i === now ? '<span class="draw-mark">Answering...</span>' : '';
@@ -239,16 +244,15 @@ function renderSideQuestions(now){
 function judge(my){
   setPhase('judge');
   renderScoreboard();
-  const any = state.drawRight.some(Boolean);
   el('Side').innerHTML = `
     <p class="draw-side-title">Who drew it best?</p>
-    <p class="draw-side-note">${any ? 'Compare the boards with the picture. Tap the winner, or every team in a tie.' : 'Nobody answered right, so nobody wins this round.'}</p>
+    <p class="draw-side-note">Boards up! Compare them with the picture. Tap the winner, or every team in a tie.</p>
     <div class="draw-pick">${state.drawTeams.map((t, i) => `
-      <button class="draw-pick-btn" type="button" data-team="${i}" aria-pressed="false" style="${teamColorVars(t.color)}" ${state.drawRight[i] ? '' : 'disabled'}>
-        <i></i><b>${escapeHtml(t.name)}</b><span>${state.drawRight[i] ? `+${WIN_PTS}` : 'Wrong answer'}</span>
+      <button class="draw-pick-btn" type="button" data-team="${i}" aria-pressed="false" style="${teamColorVars(t.color)}">
+        <i></i><b>${escapeHtml(t.name)}</b><span>+${WIN_PTS}</span>
       </button>`).join('')}</div>
-    ${any ? `<button class="btn btn-primary draw-award" id="drawAwardBtn" type="button" disabled>Pick the winner</button>` : ''}
-    <button class="btn btn-ghost draw-nobody" type="button">${any ? 'No winner this round' : 'Next round'}</button>`;
+    <button class="btn btn-primary draw-award" id="drawAwardBtn" type="button" disabled>Pick the winner</button>
+    <button class="btn btn-ghost draw-nobody" type="button">No winner this round</button>`;
   const chosen = () => Array.from(el('Side').querySelectorAll('.draw-pick-btn.chosen')).map(b => Number(b.dataset.team));
   el('Side').onclick = (e) => {
     if(my !== token || state.drawPhase !== 'judge') return;
@@ -280,6 +284,7 @@ function judge(my){
 
 async function win(winners, my){
   setPhase('won');
+  state.drawWinners = winners;
   if(winners.length){
     for(const i of winners){
       const t = state.drawTeams[i];
@@ -295,6 +300,14 @@ async function win(winners, my){
     await wait(1500);
   }
   if(my !== token) return;
+  // Then the questions (none when the teacher has them off,
+  // js/questionMode.js).
+  if(questionMode() === 'none'){ endRound(my); return; }
+  askQuestions(my);
+}
+
+async function endRound(my){
+  const winners = state.drawWinners || [];
   snapshot = null;
   state.drawRound++;
   // The scores, with the winner's pill lit (no pill, with no winner).
@@ -333,7 +346,7 @@ export function ensureDrawLayout(){ /* DOM only: nothing to size */ }
 
 // Test hooks (nothing in the app calls these).
 export function debugDraw(){
-  return { phase: state.drawPhase, round: state.drawRound, picture: state.drawPicture ? state.drawPicture.name : null, right: state.drawRight ? state.drawRight.slice() : [], totals: state.drawTeams.map(t => t.total), kinds: PICTURES.length };
+  return { phase: state.drawPhase, round: state.drawRound, winners: (state.drawWinners || []).slice(), picture: state.drawPicture ? state.drawPicture.name : null, right: state.drawRight ? state.drawRight.slice() : [], totals: state.drawTeams.map(t => t.total), kinds: PICTURES.length };
 }
 // Every picture kind, drawn a few times: for checking they're all valid.
 export function debugDrawAll(times = 3){

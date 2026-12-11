@@ -22,7 +22,7 @@
    is fitted in CSS instead.
 ========================================================= */
 
-const FIT_STAGES = new Set([3, 4, 5, 6, 7, 8, 9, 11, 12, 33, 34, 35, 36, 37, 38, 39, 41]);
+const FIT_STAGES = new Set([3, 4, 5, 6, 7, 8, 9, 11, 12, 33, 34, 35, 36, 37, 38, 39, 41, 44, 45, 46, 47]);
 const MIN_ZOOM = 0.6;
 // On a narrow screen (a tablet held upright) a page scrolls instead
 // (css/base.css): zooming a stacked page down made its text tiny
