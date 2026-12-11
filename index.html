@@ -255,17 +255,24 @@
          starts that lesson at Stage 1. See js/lessons.js. -->
     <div class="lesson-select" id="lessonSelect">
       <div class="lesson-select-inner">
-        <div class="brand">
-          <img class="brand-mark" src="img/jellyfish.svg" alt="" width="64" height="64" />
-          <h1 class="brand-name">Teacher Jack’s Lesson Planner</h1>
-        </div>
-        <p class="lesson-select-sub">Choose a lesson to teach today.</p>
+        <!-- The hero (2026-12-12, the deck look): Jack and the title in a
+             coloured panel, IELTS Speaking beside them. -->
+        <header class="ls-hero">
+          <div class="brand">
+            <img class="brand-mark" src="img/jellyfish.svg" alt="" width="64" height="64" />
+            <div class="ls-hero-text">
+              <span class="deck-kicker">Lesson planner</span>
+              <h1 class="brand-name">Teacher Jack’s Lesson Planner</h1>
+              <p class="lesson-select-sub">Choose a lesson to teach today.</p>
+            </div>
+          </div>
+          <button class="ielts-entry" id="ieltsEntryBtn" type="button">
+            <span class="ielts-entry-tag">IELTS</span>
+            <span class="ielts-entry-text"><b>IELTS Speaking</b><span>12 topics, bands 2.0 to 8.0: vocabulary, tips, Parts 1, 2 and 3, printouts and games</span></span>
+            <span class="ielts-entry-go" aria-hidden="true">→</span>
+          </button>
+        </header>
         <div class="lesson-cards" id="lessonCards"></div>
-        <button class="ielts-entry" id="ieltsEntryBtn" type="button">
-          <span class="ielts-entry-tag">IELTS</span>
-          <span class="ielts-entry-text"><b>IELTS Speaking</b><span>12 topics, bands 2.0 to 8.0: vocabulary, tips, Parts 1, 2 and 3, printouts and games</span></span>
-          <span class="ielts-entry-go" aria-hidden="true">→</span>
-        </button>
       </div>
     </div>
 

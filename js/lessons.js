@@ -10,6 +10,7 @@
 ========================================================= */
 import { state } from './state.js';
 import { isIeltsId, ieltsMeta } from './ielts.js';
+import { SEA_CHARACTERS, charSvg } from './seaCharacters.js';
 
 export const LESSONS = [
   {
@@ -345,28 +346,33 @@ export function getLesson(id){
   return LESSONS.find(l => l.id === id) || (isIeltsId(id) && ieltsMeta(id)) || LESSONS[0];
 }
 
-// One accent color per card, cycling through the same 4 rule colors used
-// throughout the rest of the app (rule cards, aim-page examples) rather
-// than inventing a new palette just for this screen. `onSelect(id)` is
-// supplied by main.js, which owns the actual lesson-switch/full-reset
-// flow — this module only knows how to list and render lessons.
-// Seven lessons now (the seventh reuses card 1's colour, which sits on
-// the row above it, so no two neighbours match), and the four --rule accents would make cards 5-6
-// repeats of cards 1-2 — so the cycle gets two more entries, both
-// already in the palette (--primary-dark is the button hover colour,
-// --timer the countdown amber), rather than inventing new colours.
-const CARD_COLORS = ['var(--rule-a)', 'var(--rule-b)', 'var(--rule-c)', 'var(--rule-d)', 'var(--primary-dark)', 'var(--timer)'];
+// Each lesson's sea character and colour (2026-12-12, the deck look):
+// the Learn deck's cast in lesson order. The same one hosts its card on
+// the lesson picker and its Aim page, so the two match at a glance.
+const LESSON_CAST = ['shark', 'octopus', 'narwhal', 'jelly', 'turtle', 'puffer', 'crab', 'seahorse'];
+export function lessonCharacter(id){
+  const i = Math.max(0, LESSONS.findIndex(l => l.id === id));
+  return SEA_CHARACTERS.find(c => c.id === LESSON_CAST[i % LESSON_CAST.length]);
+}
 
+// The picker's cards, in rows of equal width: up to three rows, so
+// --cols-auto grows with the lessons (15 -> 5 a row). The last row is
+// centred. `onSelect(id)` is main.js's: it owns the lesson switch.
 export function renderLessonCards(onSelect){
   const container = document.getElementById('lessonCards');
-  container.innerHTML = LESSONS.map((lesson, i) => `
-    <button class="lesson-card" type="button" style="--card-color:${CARD_COLORS[i % CARD_COLORS.length]}" data-id="${lesson.id}">
-      <span class="lesson-card-dot"></span>
-      <h2>${lesson.title}</h2>
+  container.style.setProperty('--cols-auto', String(Math.min(6, Math.max(3, Math.ceil(LESSONS.length / 3)))));
+  container.innerHTML = LESSONS.map((lesson, i) => {
+    const c = lessonCharacter(lesson.id);
+    return `
+    <button class="lesson-card" type="button" style="--deck:${c.color};--i:${i}" data-id="${lesson.id}">
+      <span class="lesson-card-head">
+        <span class="lesson-card-art">${charSvg(c, 'lesson-card-char')}</span>
+        <h2>${lesson.title}</h2>
+      </span>
       <p>${lesson.tagline}</p>
-      <span class="lesson-card-cta">Start this lesson →</span>
-    </button>
-  `).join('');
+      <span class="lesson-card-cta">Start this lesson <span aria-hidden="true">→</span></span>
+    </button>`;
+  }).join('');
   container.querySelectorAll('.lesson-card').forEach(btn => {
     btn.addEventListener('click', () => onSelect(btn.dataset.id));
   });

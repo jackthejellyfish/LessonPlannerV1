@@ -745,10 +745,16 @@ worst frame, and whether lite mode is on.
   across and the result screen lays out 3 + 3 (`:has()` rules in
   `game-intro.css` / `modals.css`). Every game is still 10 turns, so with
   6 teams some teams get one more turn than others.
-- **Lesson picker** wraps 5 cards a row once there are 9 lessons (5 + 4),
-  6 from 11 (6 + 6), 7 from 13 (7 + 7) and 8 from 15 (8 + 7, smaller
-  cards: `:nth-child(15)`), so it stays two rows with
-  the IELTS card in view at 1366 x 768 (`css/lesson-select.css`).
+- **Lesson picker** (reworked 2026-12-12 in the deck look: "rework the
+  lesson selector screen according to the new design"): a teal hero
+  panel (Jack, the title, IELTS Speaking as a white card on the right),
+  then the lessons as cards in rows of equal width, each hosted by its
+  sea character in its colour, the same one as its Aim page
+  (`lessonCharacter()` in `js/lessons.js`). `renderLessonCards` sets
+  `--cols-auto` to keep it three rows (15 lessons: 5 a row; up to 18 at
+  6 a row); the old one-`:has()`-rule-per-count CSS is gone. Fits with
+  no scroll at 1280 x 720, 1366 x 768 and 1920 x 1080; 2 a row at 900px
+  or less (`css/lesson-select.css`).
 - **Teacher pickers on a play area** (`.game-picker` in `css/base.css`):
   Whack-a-Jelly's lanes, Balloon Pop's players and Ninja Jump's round
   length (`state.jumpSeconds`). Shown only while the play area is `.idle`.

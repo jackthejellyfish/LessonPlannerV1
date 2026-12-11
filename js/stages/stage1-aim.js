@@ -1,6 +1,6 @@
 import { goToStage } from '../navigation.js';
-import { getCurrentLesson, LESSONS } from '../lessons.js';
-import { SEA_CHARACTERS, charSvg } from '../seaCharacters.js';
+import { getCurrentLesson, lessonCharacter } from '../lessons.js';
+import { charSvg } from '../seaCharacters.js';
 import { AIM_EXAMPLES } from '../content/stage1-aim.js';
 import { partIcon } from '../questionPictures.js';
 
@@ -240,18 +240,11 @@ function buildAimIcon(type){
   return partIcon(type);
 }
 
-// Each lesson has its own colour and character on the Aim (the Learn
-// deck's cast, in lesson order), so the first page says which lesson
-// this is at a glance.
-const AIM_CAST = ['shark', 'octopus', 'narwhal', 'jelly', 'turtle', 'puffer', 'crab', 'seahorse'];
-function aimCharacter(lesson){
-  const i = Math.max(0, LESSONS.findIndex(l => l.id === lesson.id));
-  return SEA_CHARACTERS.find(c => c.id === AIM_CAST[i % AIM_CAST.length]);
-}
-
+// Each lesson has its own colour and character on the Aim, the same
+// one as its card on the lesson picker (lessonCharacter in lessons.js).
 export function renderAimHeader(){
   const lesson = getCurrentLesson();
-  const c = aimCharacter(lesson);
+  const c = lessonCharacter(lesson.id);
   document.getElementById('aimDeck').style.setProperty('--deck', c.color);
   document.getElementById('aimHeader').innerHTML = `
     <h1>${lesson.title}</h1>
