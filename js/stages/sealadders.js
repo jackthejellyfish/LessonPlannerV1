@@ -4,7 +4,7 @@ import { askTeamQuestion } from '../questionChoices.js';
 import { pickQuestions } from '../questionDeck.js';
 import { beginRounds, gameTurns } from '../gameRounds.js';
 import { beep, sfxRisingChime, sfxIncorrect } from '../audio.js';
-import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard, teamColorVars, teamInk } from '../teamColorPicker.js';
+import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard, teamColorVars, teamInk, registerTeamFiller } from '../teamColorPicker.js';
 import { renderGameIntro } from '../gameIntro.js';
 import { ZOMBIE_QUESTIONS, bankOf } from '../content/stage17-zombies.js';
 import { finishTeamGame, wireTeamManagementButtons, readTeamsFromSetup, showGameScreen, renderTurnBanner } from '../teamGameFlow.js';
@@ -233,26 +233,25 @@ function rowChar(i){ return charByColor(seaRowColors[i]); }
 
 export function renderSeaTeamInputs(count){
   renderTeamSetupRows('seaTeamInputs', 'seaAddTeamBtn', count, seaRowColors, renderSeaTeamInputs);
-  // Every row gets a character: its own if its colour is one, else the
-  // first one nobody has.
+  // Teams start with no character (2026-12-12, as the colours do): a row
+  // keeps its own if nobody above has it, else it shows a "?" to tap.
   for(let i = 0; i < count; i++){
     const mine = rowChar(i);
-    if(!mine || seaRowColors.slice(0, i).includes(mine.color)){
-      const used = new Set(seaRowColors.slice(0, count).filter((_, k) => k !== i));
-      seaRowColors[i] = SEA_CHARACTERS.find(c => !used.has(c.color)).color;
-    }
+    if(seaRowColors[i] && (!mine || seaRowColors.slice(0, i).includes(mine.color))) seaRowColors[i] = null;
   }
   document.querySelectorAll('#seaTeamInputs .pop-team-row').forEach((row, i) => decorateRow(row, i));
 }
+// Start game: a team with no character gets the first one free.
+registerTeamFiller('sea', () => {
+  document.querySelectorAll('#seaTeamInputs .pop-team-row').forEach((row, i, rows) => {
+    if(rowChar(i)) return;
+    const used = new Set(seaRowColors.slice(0, rows.length).filter(Boolean));
+    seaRowColors[i] = (SEA_CHARACTERS.find(c => !used.has(c.color)) || SEA_CHARACTERS[i]).color;
+    decorateRow(row, i);
+  });
+});
 
-function decorateRow(row, i){
-  const c = rowChar(i);
-  row.style.setProperty('--tc', c.color);
-  row.style.setProperty('--tc-ink', teamInk(c.color));
-  row.style.borderColor = teamInk(c.color);
-  row.style.background = `color-mix(in srgb, ${c.color} 10%, var(--surface))`;
-  const sw = row.querySelector('.team-color-swatch');
-  if(sw){ sw.dataset.color = c.color; sw.style.background = c.color; }
+function seaCharButton(row, i){
   let btn = row.querySelector('.sea-char-btn');
   if(!btn){
     btn = document.createElement('button');
@@ -261,6 +260,34 @@ function decorateRow(row, i){
     row.insertBefore(btn, row.firstChild);
     btn.addEventListener('click', (e) => { e.stopPropagation(); openCharPicker(btn, i); });
   }
+  return btn;
+}
+
+function decorateRow(row, i){
+  const c = rowChar(i);
+  if(!c){
+    ['--tc', '--tc-ink'].forEach(p => row.style.removeProperty(p));
+    row.style.borderColor = '';
+    row.style.background = '';
+    const sw = row.querySelector('.team-color-swatch');
+    if(sw){ sw.dataset.color = ''; sw.style.background = ''; }
+    const btn = seaCharButton(row, i);
+    btn.classList.add('unset');
+    btn.innerHTML = '';
+    btn.setAttribute('aria-label', 'Pick a character');
+    btn.title = 'Pick a character';
+    const input = row.querySelector('input');
+    if(input && SEA_CHARACTERS.some(o => o.name === input.value)) input.value = `Team ${i + 1}`;
+    return;
+  }
+  row.style.setProperty('--tc', c.color);
+  row.style.setProperty('--tc-ink', teamInk(c.color));
+  row.style.borderColor = teamInk(c.color);
+  row.style.background = `color-mix(in srgb, ${c.color} 10%, var(--surface))`;
+  const sw = row.querySelector('.team-color-swatch');
+  if(sw){ sw.dataset.color = c.color; sw.style.background = c.color; }
+  const btn = seaCharButton(row, i);
+  btn.classList.remove('unset');
   btn.innerHTML = charSvg(c);
   btn.setAttribute('aria-label', `Character: ${c.name}. Change it`);
   btn.title = c.name;

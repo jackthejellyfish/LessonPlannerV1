@@ -1,7 +1,8 @@
 import { escapeHtml } from './utils.js';
 import { sfxFanfare, beep } from './audio.js';
 import { confirmDialog } from './confirmDialog.js';
-import { renderResultStandings, teamColorVars, renderTeamScoreboard, scoreboardOf, fillTeamColors } from './teamColorPicker.js';
+import { renderResultStandings, teamColorVars, renderTeamScoreboard, scoreboardOf, fillTeamColors, runTeamFiller, refreshScoreboardsOf } from './teamColorPicker.js';
+import { teamSize, boostsFor, fairPoints } from './fairTeams.js';
 import { showGameIntroMenu } from './gameIntro.js';
 import { burstFromElement } from './particles.js';
 import { setTimerFill } from './hud.js';
@@ -51,12 +52,21 @@ import { showVictory } from './victory.js';
 // The team rows on a game's setup screen, as fresh team objects.
 // A team that picked no colour gets one now (js/teamColorPicker.js).
 export function readTeamsFromSetup(prefix, rowColors){
+  runTeamFiller(prefix);
   const inputs = Array.from(document.querySelectorAll(`#${prefix}TeamInputs input`));
   const colors = fillTeamColors(inputs.map((_, i) => rowColors[i] || null));
+  // Players in each team, and so each team's fair-score boost
+  // (js/fairTeams.js). Sea Ladders has no Players count: its points are
+  // the square a team is on.
+  const sized = !!document.querySelector(`#${prefix}TeamInputs .team-size`) && prefix !== 'sea';
+  const sizes = inputs.map((_, i) => sized ? teamSize(i) : 1);
+  const boosts = boostsFor(sizes);
   return inputs.map((input, i) => ({
     name: input.value.trim() || 'Team',
     color: colors[i],
-    total: 0
+    total: 0,
+    size: sizes[i],
+    boost: boosts[i]
   }));
 }
 
@@ -87,21 +97,31 @@ export function renderTurnBanner(prefix, team, turnNumber){
 // since then means the scores were reset, so it counts from zero.
 const lastShownTotal = new WeakMap();
 
-export function showTurnResultModal(nextBtnId, { teams, currentTeamIndex } = {}){
+// `fair: false` for a game that has already scaled its points itself
+// (Draw It!), so the team-size bonus isn't given twice.
+export function showTurnResultModal(nextBtnId, { teams, currentTeamIndex, fair = true } = {}){
   // The turn is over: its music stops (js/music.js).
   stopGameMusic();
   return new Promise(resolve => {
     const modalBody = document.getElementById('popResultBody');
     const currentTeam = teams ? teams[currentTeamIndex] : null;
-    let turnPoints = null;
+    let turnPoints = null, bonus = 0;
     if(currentTeam){
       const before = lastShownTotal.get(currentTeam);
       turnPoints = before == null || before > currentTeam.total ? currentTeam.total : currentTeam.total - before;
+      // Teams of different sizes: a smaller team's points this turn are
+      // scaled up now (js/fairTeams.js), and the footer catches up.
+      if(fair) bonus = fairPoints(currentTeam, turnPoints) - turnPoints;
+      if(bonus > 0){
+        currentTeam.total += bonus;
+        turnPoints += bonus;
+        refreshScoreboardsOf(teams);
+      }
     }
     if(teams) teams.forEach(t => lastShownTotal.set(t, t.total));
     modalBody.style.cssText = currentTeam ? teamColorVars(currentTeam.color) : '';
     modalBody.innerHTML = `
-      ${teams ? `<p class="result-title">Scores</p>${renderResultStandings(teams, currentTeamIndex, turnPoints)}` : ''}
+      ${teams ? `<p class="result-title">Scores</p>${renderResultStandings(teams, currentTeamIndex, turnPoints, bonus)}` : ''}
       <div class="modal-actions">
         <button class="btn btn-primary" id="${nextBtnId}" type="button">Continue</button>
       </div>

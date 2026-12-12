@@ -16,8 +16,7 @@
 ========================================================= */
 import { charById, charSvg } from './seaCharacters.js';
 
-// stage -> [pill, character, what the character says]. The IELTS
-// activity pages (44-47) have characters of their own, so no host.
+// stage -> [pill, character, what the character says].
 const HEADS = {
   3: ['Practice', 'turtle', 'Pick the right answer!'],
   4: ['Practice', 'octopus', 'Put the words in order!'],
@@ -31,32 +30,27 @@ const HEADS = {
   12: ['Pair work', 'octopus', 'Spin it and say it!'],
   13: ['Moving', 'shark', 'Look, walk and write!'],
   14: ['Writing', 'narwhal', 'Answer, then check!'],
-  33: ['IELTS Speaking', 'seahorse', 'Here’s what we’ll do today.'],
-  34: ['Vocabulary', 'narwhal', 'Guess the word from the picture!'],
-  41: ['Vocabulary', 'turtle', 'Answer, then check!'],
-  35: ['Strategy', 'puffer', 'Make your answers longer.'],
-  36: ['Part 1', 'shark', 'Answer, reason, example!'],
-  37: ['Part 2', 'octopus', 'One minute to plan, two to speak.'],
-  38: ['Part 3', 'jelly', 'Give your opinion and say why.'],
-  44: ['Class game', null],
-  45: ['Class game', null],
-  46: ['Class game', null],
-  47: ['Role-play', null]
+  // IELTS pages: the title alone (2026-12-12, "super cluttered ... so
+  // many colours"). Each page's slide has its own character, and the
+  // colour is the IELTS violet for every page (css/ielts.css).
+  33: null, 34: null, 41: null, 35: null, 36: null, 37: null, 38: null,
+  44: null, 45: null, 46: null, 47: null
 };
 
 export function initDeckHeads(){
-  for(const [n, [pill, who, say]] of Object.entries(HEADS)){
+  for(const [n, spec] of Object.entries(HEADS)){
     const stage = document.getElementById(`stage${n}`);
     const h2 = stage && stage.querySelector(':scope > h2');
     if(!h2 || stage.querySelector(':scope > .deck-head')) continue;
+    const [pill, who, say] = spec || [];
     const c = who ? charById(who) : null;
     const head = document.createElement('header');
     head.className = 'deck-head';
-    head.innerHTML = `<div class="deck-head-title"><span class="deck-kicker">${pill}</span></div>` +
+    head.innerHTML = `<div class="deck-head-title">${pill ? `<span class="deck-kicker">${pill}</span>` : ''}</div>` +
       (c ? `<div class="deck-head-host">${charSvg(c, 'deck-head-char')}<p class="deck-head-bubble">${say}</p></div>` : '');
     stage.insertBefore(head, h2);
     head.firstChild.appendChild(h2);
     stage.classList.add('decked');
-    stage.style.setProperty('--deck', c ? c.color : '#0E9594');
+    if(spec) stage.style.setProperty('--deck', c ? c.color : '#0E9594');
   }
 }

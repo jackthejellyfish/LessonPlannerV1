@@ -26,11 +26,36 @@ const LESSON_CONTENT = {
   'chores-1': ['GUITAR', 'DENTIST', 'EMAIL', 'HOMEWORK', 'PLANTS', 'WATER', 'FEED', 'DOG', 'LESSON', 'WRITE']
 };
 
+/* Super hard (2026-12-12: "add a super hard wordsearch with additional
+   vocabulary"): six more words per lesson, hidden with the ten above in
+   a 15 x 15 grid that goes every way. Same rules: capitals, letters
+   only, up to 15 letters, none of them already in the ten. */
+const EXTRA_CONTENT = {
+  comparatives: ['STRONGER', 'SHORTER', 'SLOWER', 'THINNER', 'WIDER', 'BUSIER'],
+  health: ['EARACHE', 'SNEEZE', 'NURSE', 'PILLS', 'TEMPERATURE', 'HOSPITAL'],
+  'comparatives-superlatives': ['STRONGEST', 'SHORTEST', 'HAPPIEST', 'CHEAPEST', 'LARGEST', 'SLOWEST'],
+  'will-wont': ['FUTURE', 'PROMISE', 'CAMPING', 'SNOW', 'FESTIVAL', 'MOUNTAIN'],
+  'present-perfect': ['NEVER', 'JUST', 'ALREADY', 'TAKEN', 'RIDDEN', 'BROKEN'],
+  'amusement-park': ['EXCITED', 'BORED', 'AMAZING', 'ROLLERCOASTER', 'CAROUSEL', 'FRIGHTENED'],
+  'party-fun': ['INVITE', 'SNACKS', 'DECORATE', 'COSTUME', 'GUESTS', 'CLEAN'],
+  'at-school': ['SHARPENER', 'BACKPACK', 'MARKER', 'CANTEEN', 'TEXTBOOK', 'STAPLER'],
+  'months-weather': ['FEBRUARY', 'MARCH', 'DECEMBER', 'SUMMER', 'WINTER', 'CLOUDY'],
+  'food-drink': ['CHICKEN', 'CARROT', 'BUTTER', 'MENU', 'WAITER', 'SALAD'],
+  'at-the-buffet': ['BREAKFAST', 'DESSERT', 'TASTED', 'CEREAL', 'YUMMY', 'CURRY'],
+  'at-the-market': ['LETTUCE', 'CABBAGE', 'PEACHES', 'FARMER', 'STRAWBERRIES', 'MUSHROOMS'],
+  'misunderstood-animals': ['PREDATOR', 'MISUNDERSTOOD', 'HARMLESS', 'VAMPIRE', 'NOCTURNAL', 'SPECIES'],
+  'hello-abc': ['TWO', 'THREE', 'FIVE', 'CAT', 'EGG', 'SUN'],
+  'chores-1': ['DISHES', 'TIDY', 'BEDROOM', 'COOK', 'SWEEP', 'RUBBISH']
+};
+
 export const WORDSEARCH_WORDS = [];
+export const WORDSEARCH_EXTRA = [];
 
 export function applyLesson(id){
   const words = LESSON_CONTENT[id] || LESSON_CONTENT.comparatives;
   WORDSEARCH_WORDS.length = 0;
   WORDSEARCH_WORDS.push(...words);
+  WORDSEARCH_EXTRA.length = 0;
+  WORDSEARCH_EXTRA.push(...(EXTRA_CONTENT[id] || []));
 }
 applyLesson('comparatives');

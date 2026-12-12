@@ -101,12 +101,6 @@ body.low-quality .brand-mark{ animation:none; }
 }
 .lesson-card:active{ transform:translateY(-1px) scale(0.99); transition-duration:0.08s; }
 .lesson-card-head{ display:flex; align-items:center; gap:clamp(8px, .8vw, 12px); min-width:0; }
-.lesson-card-art{
-  flex:none; display:grid; place-items:center;
-  width:clamp(40px, 6.6vh, 62px); aspect-ratio:1; border-radius:clamp(12px, 1.8vh, 18px);
-  background:color-mix(in srgb, var(--deck) 15%, #fff);
-}
-.lesson-card-char{ display:block; width:86%; height:auto; overflow:visible; }
 .lesson-card h2{
   margin:0; min-width:0; font-size:clamp(15px, 2.3vh, 21px); font-weight:800; line-height:1.15;
   color:color-mix(in srgb, var(--deck) 50%, var(--ink));

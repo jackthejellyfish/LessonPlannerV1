@@ -8,6 +8,7 @@ import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard, teamColor
 import { renderGameIntro } from '../gameIntro.js';
 import { ZOMBIE_QUESTIONS, bankOf } from '../content/stage17-zombies.js';
 import { showTurnResultModal, finishTeamGame, wireTeamManagementButtons, readTeamsFromSetup, showGameScreen } from '../teamGameFlow.js';
+import { fairPoints } from '../fairTeams.js';
 import { createTimerHud, setTimerFill } from '../hud.js';
 import { burstFromElement } from '../particles.js';
 import { startGameMusic, stopGameMusic } from '../music.js';
@@ -220,7 +221,7 @@ async function askQuestions(my){
     const right = await askTeamQuestion(q, bankOf(q), n, { label: `${t.name}'s question` });
     if(my !== token || el('Game').classList.contains('hidden')) return;
     state.drawRight[i] = !!right;
-    if(right){ t.total += RIGHT_PTS; renderScoreboard(i); }
+    if(right){ t.total += fairPoints(t, RIGHT_PTS); renderScoreboard(i); }
   }
   renderSideQuestions(-1);
   await wait(900);
@@ -288,7 +289,7 @@ async function win(winners, my){
   if(winners.length){
     for(const i of winners){
       const t = state.drawTeams[i];
-      t.total += WIN_PTS;
+      t.total += fairPoints(t, WIN_PTS);
       const btn = el('Side').querySelector(`.draw-pick-btn[data-team="${i}"]`);
       if(btn) burstFromElement(btn, el('PlayArea'), t.color);
     }
@@ -311,7 +312,7 @@ async function endRound(my){
   snapshot = null;
   state.drawRound++;
   // The scores, with the winner's pill lit (no pill, with no winner).
-  await showTurnResultModal(`${P}NextTeamBtn`, { teams: state.drawTeams, currentTeamIndex: winners.length === 1 ? winners[0] : undefined });
+  await showTurnResultModal(`${P}NextTeamBtn`, { teams: state.drawTeams, currentTeamIndex: winners.length === 1 ? winners[0] : undefined, fair: false });
   if(my !== token) return;
   if(state.drawRound >= roundsOf(P)){ endGame(); return; }
   toIdle();

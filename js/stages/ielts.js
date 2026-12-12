@@ -37,6 +37,7 @@ import { printActivity } from './activityPrint.js';
 import { startClassTimer } from '../classTimer.js';
 import { showIeltsMenu } from '../ieltsMenu.js';
 import { renderIeltsExtra, isIeltsExtra, IELTS_EXTRA_PRINTABLES } from './ieltsExtra.js';
+import { kicker, host, setDots } from './ieltsUi.js';
 
 const el = (id) => document.getElementById(id);
 const esc = escapeHtml;
@@ -60,42 +61,28 @@ function markWord(sentence, word){
 const stressed = (w) => w.syl.map((s, i) => (i === w.stress ? `<b>${esc(s.toUpperCase())}</b>` : esc(s))).join('<span class="ie-dot">&middot;</span>');
 const stressedText = (w) => w.syl.map((s, i) => (i === w.stress ? s.toUpperCase() : s)).join('·');
 
-// The Speaking dice's six colours (css/reading-dice.css): each word,
-// tip and question gets one, so the card, its badge and its tile match.
-const FACES = [['#E8453C', '#B32D25'], ['#F28C28', '#C0651A'], ['#E5A50A', '#A97803'], ['#2FA866', '#1E7A48'], ['#3A86FF', '#2560C4'], ['#8E5CF5', '#6537C4']];
-const face = (i) => `--face:${FACES[i % 6][0]};--face-dark:${FACES[i % 6][1]};`;
-
-// The strip of tiles under a card (the dice's six questions): one per
-// word / tip / question, the open one raised.
-function strip(items, active, attr, label, { hideText = false } = {}){
-  return `<ol class="ie-tiles" style="--n:${items.length}" aria-label="${label}">${items.map((t, k) => `
-    <li><button class="ie-tile${k === active ? ' active' : ''}" type="button" ${attr}="${k}" style="${face(k)}" aria-current="${k === active}">
-      <span class="ie-tile-num">${k + 1}</span><span class="ie-tile-text">${hideText ? '?' : esc(t)}</span></button></li>`).join('')}</ol>`;
-}
-
 /* =========================================================
    33  AIMS
 ========================================================= */
+// The Aim page's slide (css/deck.css .aim-deck): the lesson in a panel
+// with a character | what the class can do by the end, then the warm-up.
 function renderAims(){
   const c = lesson();
   const a = c.aims;
+  const p = ieltsParts(state.currentLesson);
   el('ieAims').innerHTML = `
-    <div class="ie-aims-grid">
-      <div class="ie-card ie-aims-card" style="${face(4)}">
-        <p class="ie-eyebrow">${eyebrow()}</p>
-        <h3 class="ie-aims-title">${esc(c.title)}</h3>
-        <p class="ie-objective">${esc(a.objective)}</p>
-        <div class="ie-divider"></div>
-        <p class="ie-label">By the end of this lesson, you can</p>
-        <ul class="ie-cando">${a.canDo.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="ie-deck ie-aims-deck">
+      <div class="ie-panel">
+        ${kicker(p ? `${esc(p.theme.name)} &middot; Band ${esc(p.band.range)}` : 'IELTS Speaking')}
+        <h3 class="ie-panel-title">${esc(c.title)}</h3>
+        <p class="ie-panel-text">${esc(a.objective)}</p>
+        ${host('seahorse', 'Here’s what we’ll do today.')}
       </div>
-      <div class="ie-aims-side">
-        <div class="ie-frame">${galleryPicture(a.scene, c.title)}</div>
-        <div class="ie-card ie-warmer" style="${face(2)}"><p class="ie-label">Warm-up</p><p class="ie-warmer-q">${esc(a.warmer)}</p></div>
+      <div class="ie-side">
+        <p class="ie-side-label">By the end of this lesson, you can</p>
+        <ul class="ie-cando">${a.canDo.map((t, i) => `<li style="--i:${i}"><span class="ie-tick" aria-hidden="true"></span><span>${esc(t)}</span></li>`).join('')}</ul>
+        <div class="ie-warmer"><p class="ie-side-label">Warm-up question</p><p class="ie-warmer-q">${esc(a.warmer)}</p></div>
       </div>
-    </div>
-    <div class="ie-focus">${a.focus.map((f, i) => `
-      <div class="ie-focus-card" style="${face(i * 2)}"><span>${esc(f.head)}</span><p>${esc(f.text)}</p></div>`).join('')}
     </div>`;
 }
 
@@ -123,26 +110,26 @@ function renderVocab(){
     body = `<ul class="ie-uses">${w.uses.map(([p, s]) => `
       <li><span class="ie-use-phrase">${markWord(p, w.word)}</span>${s ? `<span class="ie-use-say">${markWord(s, w.word)}</span>` : ''}</li>`).join('')}</ul>`;
   }
+  // The Learn deck's picture slide: the picture in a tilted frame on a
+  // blob | the word and one thing about it at a time.
   el('ieVocab').innerHTML = `
-    <div class="ie-vocab-layout">
-      <div class="ie-frame">${galleryPicture(w.scene, w.alt)}</div>
-      <div class="ie-card ie-word-card${hide ? ' covered' : ''}" style="${face(i)}">
-        <div class="ie-word-head">
-          <span class="ie-badge">${i + 1}</span>
-          <div class="ie-word-main">
-            <h3 class="ie-word"><span class="ie-word-text">${esc(w.word)}</span><span class="ie-word-cover" aria-hidden="true">?</span></h3>
-            <p class="ie-pron"><span class="ie-form">${esc(w.form)}</span><span class="ie-ipa">${esc(w.ipa)}</span><span class="ie-syl">${stressed(w)}</span></p>
-          </div>
-          <button class="btn btn-ghost ie-cover-btn" type="button" id="ieCoverBtn" aria-pressed="${hide}">${hide ? 'Show the word' : 'Hide the word'}</button>
+    <div class="ie-deck ie-vocab-deck">
+      <div class="ie-art"><div class="ie-art-in"><span class="ie-blob" aria-hidden="true"></span><div class="ie-frame">${galleryPicture(w.scene, w.alt)}</div></div></div>
+      <div class="ie-word-card${hide ? ' covered' : ''}">
+        <div class="ie-word-top">
+          ${kicker(`Word ${i + 1} of ${words.length}`)}
+          <button class="ie-ghost-btn" type="button" id="ieCoverBtn" aria-pressed="${hide}">${hide ? 'Show the word' : 'Hide the word'}</button>
         </div>
+        <h3 class="ie-word"><span class="ie-word-text">${esc(w.word)}</span><span class="ie-word-cover" aria-hidden="true">?</span></h3>
+        <p class="ie-pron"><span class="ie-form">${esc(w.form)}</span><span class="ie-ipa">${esc(w.ipa)}</span><span class="ie-syl">${stressed(w)}</span></p>
         <div class="ie-views" role="tablist" aria-label="About the word">
           ${VOCAB_VIEWS.map((v, k) => `<button class="ie-view${k === view ? ' active' : ''}" type="button" role="tab" aria-selected="${k === view}" data-view="${k}">${v}</button>`).join('')}
         </div>
         <div class="ie-view-body" data-shown="${view}">${body}</div>
       </div>
-    </div>
-    ${strip(words.map(x => x.word), i, 'data-word', 'The words', { hideText: hide })}`;
-  el('ieVocabCount').textContent = `${i + 1} / ${words.length}`;
+    </div>`;
+  // Hidden word: the dots say "Word 3", never the word.
+  setDots('ieVocabDots', words.map((x, k) => (hide ? `Word ${k + 1}` : `Word ${k + 1}: ${x.word}`)), i, 'data-word');
   el('ieVocabPrevSlide').disabled = i === 0 && view === 0;
   el('ieVocabNextSlide').disabled = i === words.length - 1 && view === VOCAB_VIEWS.length - 1;
   el('ieVocabNextBtn').classList.toggle('nudge', i === words.length - 1 && view === VOCAB_VIEWS.length - 1);
@@ -161,7 +148,8 @@ function stepVocab(d){
   if(v < 0){ if(i <= 0) return; i--; v = last; }
   showWord(i, v);
 }
-el('ieVocab').addEventListener('click', (e) => {
+// On the stage, so the footer's dots work too.
+el('stage34').addEventListener('click', (e) => {
   const b = e.target.closest('[data-word]');
   if(b){ showWord(Number(b.dataset.word)); return; }
   const v = e.target.closest('[data-view]');
@@ -253,7 +241,7 @@ function renderPractice(){
   const board = el('iePractice');
   board.dataset.page = String(page);
   board.innerHTML = PRACTICE_PAGES[page].map(k => practiceColumn(k, exs[k])).join('');
-  el('iePracticeCount').textContent = `${page + 1} / ${PRACTICE_PAGES.length}`;
+  setDots('iePracticeDots', ['Exercise 1', 'Exercises 2 to 4'], page, 'data-page');
   el('iePracticePrevSlide').disabled = page === 0;
   el('iePracticeNextSlide').disabled = page === PRACTICE_PAGES.length - 1;
   el('iePracticeNextBtn').classList.toggle('nudge', page === PRACTICE_PAGES.length - 1);
@@ -311,6 +299,10 @@ el('iePracticeRevealAllBtn').addEventListener('click', () => {
   Object.keys(exs).forEach(k => setExercise(exs, k, on));
   syncPractice(exs);
 });
+el('iePracticeDots').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-page]');
+  if(b) showPracticePage(Number(b.dataset.page));
+});
 el('iePracticePrevSlide').addEventListener('click', () => showPracticePage(state.ieltsPracticePage - 1));
 el('iePracticeNextSlide').addEventListener('click', () => showPracticePage(state.ieltsPracticePage + 1));
 
@@ -322,39 +314,36 @@ el('iePracticeNextSlide').addEventListener('click', () => showPracticePage(state
    Each part not shown yet is a dashed box: tap it, or press →.
 ========================================================= */
 const TIP_STEPS = 3;   // parts after the tip itself
+// A Learn rule slide: the tip in the panel | its example, built up as
+// cards one at a time.
 function renderTips(){
   const tips = lesson().tips;
   const i = Math.min(state.ieltsTip, tips.length - 1);
   const t = tips[i];
   const s = state.ieltsTipStep;
   const slot = (n, label, html) => (s >= n
-    ? `<div class="ie-reveal shown" data-step="${n}">${html}</div>`
+    ? `<div class="ie-card ie-reveal shown" data-step="${n}">${html}</div>`
     : `<button class="ie-reveal" type="button" data-step="${n}"><span class="ie-reveal-label">${label}</span><span class="ie-reveal-tap">Tap to show</span></button>`);
   el('ieTips').innerHTML = `
-    <div class="ie-card ie-tip-card" style="${face(i)}">
-      <div class="ie-tip-head">
-        <span class="ie-badge">${i + 1}</span>
-        <div>
-          <h3 class="ie-tip-title">${esc(t.title)}</h3>
-          <p class="ie-tip-text">${esc(t.text)}</p>
-        </div>
+    <div class="ie-deck ie-tip-deck">
+      <div class="ie-panel">
+        ${kicker(`Tip ${i + 1} of ${tips.length}`)}
+        <h3 class="ie-panel-title">${esc(t.title)}</h3>
+        <p class="ie-panel-text">${esc(t.text)}</p>
+        ${host('puffer', 'Make your answers longer.')}
       </div>
-      <div class="ie-divider"></div>
-      <div class="ie-tip-grid">
-        <div class="ie-tip-answers">
-          ${slot(1, 'The question, and a short answer', `
-            <p class="ie-label">Question</p><p class="ie-ex-q">${esc(t.example.q)}</p>
-            <div class="ie-ex weak"><span class="ie-ex-tag">Too short</span><p>${esc(t.example.weak)}</p></div>`)}
-          ${slot(2, 'A better answer', `
-            <div class="ie-ex better"><span class="ie-ex-tag">Better</span><p>${esc(t.example.better)}</p></div>`)}
-        </div>
+      <div class="ie-side ie-steps">
+        ${slot(1, 'The question, and a short answer', `
+          <p class="ie-side-label">The question</p><p class="ie-ex-q">${esc(t.example.q)}</p>
+          <div class="ie-ex weak"><span class="ie-ex-tag">Too short</span><p>${esc(t.example.weak)}</p></div>`)}
+        ${slot(2, 'A better answer', `
+          <div class="ie-ex better"><span class="ie-ex-tag">Better</span><p>${esc(t.example.better)}</p></div>`)}
         ${slot(3, 'Say it like this', `
-          <p class="ie-label">Say it like this</p>
+          <p class="ie-side-label">Say it like this</p>
           <ul class="ie-phrases">${t.phrases.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`)}
       </div>
-    </div>
-    ${strip(tips.map(x => x.title), i, 'data-tip', 'The tips')}`;
-  el('ieTipCount').textContent = `${i + 1} / ${tips.length}`;
+    </div>`;
+  setDots('ieTipDots', tips.map((x, k) => `Tip ${k + 1}: ${x.title}`), i, 'data-tip');
   el('ieTipPrevSlide').disabled = i === 0 && s === 0;
   el('ieTipNextSlide').disabled = i === tips.length - 1 && s === TIP_STEPS;
   el('ieTipsNextBtn').classList.toggle('nudge', i === tips.length - 1 && s === TIP_STEPS);
@@ -372,7 +361,7 @@ function stepTip(d){
   if(s < 0){ if(i <= 0) return; i--; s = TIP_STEPS; }
   showTip(i, s);
 }
-el('ieTips').addEventListener('click', (e) => {
+el('stage35').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tip]');
   if(b){ showTip(Number(b.dataset.tip)); return; }
   const r = e.target.closest('button.ie-reveal');
@@ -383,10 +372,11 @@ el('ieTipNextSlide').addEventListener('click', () => stepTip(1));
 
 /* =========================================================
    36-38  PARTS 1, 2 AND 3
-   Parts 1 and 3 are the Speaking dice's card: the question being
-   asked, big, with the phrases and word bank under it, and the set's
-   questions as tiles below (tap one, or ← →). Part 2 is the cue card
-   beside a card of help, one thing at a time.
+   Parts 1 and 3 are a Learn rule slide: the question being asked, big,
+   in the panel | the phrases and word bank (or the model answer) as
+   white cards. The set's questions are the footer's dots (tap one, or
+   ← →). Part 2 is the cue card beside a card of help, one thing at a
+   time.
 ========================================================= */
 const phraseCols = (groups) => `<div class="ie-pcols">${groups.map(g => `
   <div class="ie-pcol"><p class="ie-pcol-head">${esc(g.head)}</p><ul>${g.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
@@ -399,31 +389,29 @@ function setTabs(num, sets, si){
     </div>`;
 }
 
+const PART_HOST = { 36: ['shark', 'Answer, reason, example!'], 38: ['jelly', 'Give your opinion and say why.'] };
 function renderQuestions(num, sets, si){
   const set = sets[si];
   const id = `${num}-${si}`;
   const k = Math.min(state.ieltsAsking[id] || 0, set.questions.length - 1);
   const showModel = state.ieltsModel.has(id);
   const help = showModel
-    ? `<div class="ie-model"><p class="ie-label">Model answer</p><p class="ie-model-q">${esc(set.model.q)}</p><p class="ie-model-a">${esc(set.model.a)}</p></div>`
-    : `<div class="ie-help-grid">
-        <div><p class="ie-label">Helpful phrases</p>${phraseCols(set.phrases)}</div>
-        <div><p class="ie-label">Word bank</p>${wordChips(set.words)}</div>
-      </div>`;
+    ? `<div class="ie-card ie-model"><p class="ie-side-label">Model answer</p><p class="ie-model-q">${esc(set.model.q)}</p><p class="ie-model-a">${esc(set.model.a)}</p></div>`
+    : `<div class="ie-card"><p class="ie-side-label">Helpful phrases</p>${phraseCols(set.phrases)}</div>
+       <div class="ie-card"><p class="ie-side-label">Word bank</p>${wordChips(set.words)}</div>`;
+  const [who, say] = PART_HOST[num];
   el(`iePart${num - 35}`).innerHTML = `${setTabs(num, sets, si)}
-    <div class="ie-card ie-q-card" style="${face(k)}">
-      <div class="ie-q-head">
-        <span class="ie-badge">${k + 1}</span>
+    <div class="ie-deck ie-q-deck">
+      <div class="ie-panel">
+        ${kicker(`Question ${k + 1} of ${set.questions.length}`)}
         <p class="ie-question">${esc(set.questions[k])}</p>
-        <button class="btn btn-ghost ie-model-btn" type="button" data-model aria-pressed="${showModel}">${showModel ? 'Back to the phrases' : 'Model answer'}</button>
+        <button class="ie-panel-btn" type="button" data-model aria-pressed="${showModel}">${showModel ? 'Back to the phrases' : 'Show a model answer'}</button>
+        ${host(who, say)}
       </div>
-      <div class="ie-divider"></div>
-      ${help}
-    </div>
-    ${strip(set.questions, k, 'data-q', 'The questions')}`;
+      <div class="ie-side">${help}</div>
+    </div>`;
   const n = set.questions.length;
-  const c = el(`ieP${num - 35}Count`);
-  if(c) c.textContent = `${k + 1} / ${n}`;
+  setDots(`ieP${num - 35}Dots`, set.questions.map((q, j) => `Question ${j + 1}: ${q}`), k, 'data-q');
   const prev = el(`ieP${num - 35}PrevSlide`), next = el(`ieP${num - 35}NextSlide`);
   if(prev) prev.disabled = k === 0;
   if(next) next.disabled = k === n - 1;
@@ -438,11 +426,11 @@ function renderPart2(sets, si){
     const [k, ...rest] = p.split(': ');
     return `<li><b>${esc(k)}</b><span>${esc(rest.join(': '))}</span></li>`;
   }).join('')}</ol>`;
-  else if(view === 'phrases') body = `${phraseCols(set.phrases)}<p class="ie-label ie-gap-top">Word bank</p>${wordChips(set.words)}`;
+  else if(view === 'phrases') body = `${phraseCols(set.phrases)}<p class="ie-side-label">Word bank</p>${wordChips(set.words)}`;
   else if(view === 'model') body = `<p class="ie-model-a">${esc(set.model)}</p>`;
   else body = `<ul class="ie-ask">${set.followUps.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
   el('iePart2').innerHTML = `${setTabs(37, sets, si)}
-    <div class="ie-p2-layout">
+    <div class="ie-deck ie-p2-deck">
       <div class="ie-p2-left">
         <div class="ie-cuecard">
           <p class="ie-cuecard-tag">Part 2 &middot; Card ${LETTERS[si]}</p>
@@ -456,7 +444,7 @@ function renderPart2(sets, si){
           <button class="btn btn-primary ie-timer-btn" type="button" data-timer="120" data-label="Speak">2 minutes to speak</button>
         </div>
       </div>
-      <div class="ie-card ie-p2-card" style="${face(si * 2 + 1)}">
+      <div class="ie-card ie-p2-card">
         <div class="ie-views" role="tablist" aria-label="Help with the talk">
           ${P2_VIEWS.map(([k, t]) => `<button class="ie-view${k === view ? ' active' : ''}" type="button" role="tab" aria-selected="${k === view}" data-p2view="${k}">${t}</button>`).join('')}
         </div>
@@ -481,7 +469,7 @@ function stepQuestion(num, d){
 }
 
 [36, 37, 38].forEach(num => {
-  el(`iePart${num - 35}`).addEventListener('click', (e) => {
+  el(`stage${num}`).addEventListener('click', (e) => {
     const si = state.ieltsSet[num] || 0;
     const id = `${num}-${si}`;
     const set = e.target.closest('[data-set]');

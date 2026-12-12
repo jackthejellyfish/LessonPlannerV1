@@ -55,6 +55,7 @@
     <link rel="modulepreload" href="js/content/roleplay.js" />
     <link rel="modulepreload" href="js/content/wordsearch.js" />
     <link rel="modulepreload" href="js/content/bingo.js" />
+    <link rel="modulepreload" href="js/fairTeams.js" />
     <link rel="modulepreload" href="js/fpsMeter.js" />
     <link rel="modulepreload" href="js/fullscreenLayout.js" />
     <link rel="modulepreload" href="js/gameIntro.js" />
@@ -133,6 +134,7 @@
     <link rel="modulepreload" href="js/content/ieltsTheme.js" />
     <link rel="modulepreload" href="js/stages/ielts.js" />
     <link rel="modulepreload" href="js/stages/ieltsExtra.js" />
+    <link rel="modulepreload" href="js/stages/ieltsUi.js" />
     <link rel="modulepreload" href="js/stages/wordrace.js" />
     <link rel="modulepreload" href="js/stages/wordsnake.js" />
     <link rel="modulepreload" href="js/stages/reef.js" />
@@ -606,6 +608,7 @@
                 <button class="fd-level-btn" type="button" data-level="easy" aria-pressed="false">Easy</button>
                 <button class="fd-level-btn active" type="button" data-level="medium" aria-pressed="true">Medium</button>
                 <button class="fd-level-btn" type="button" data-level="hard" aria-pressed="false">Hard</button>
+                <button class="fd-level-btn" type="button" data-level="super" aria-pressed="false">Super hard</button>
               </div>
               <p class="fd-how">Find the words! They go <b>across</b>, <b>down</b> and <b>diagonally</b>. Drag across a word, or tap its first and last letter.</p>
               <div class="fd-progress">
@@ -616,7 +619,11 @@
               <p class="fd-done hidden" id="findDone">All found! Well done!</p>
               <div class="fd-btns">
                 <button class="btn btn-ghost" id="findShowBtn" type="button">Show answers</button>
-                <button class="btn btn-ghost" id="findNewBtn" type="button">New puzzle</button>
+                <div class="fd-puzzle" role="group" aria-label="Puzzle number" title="A printout says its level and puzzle number at the top: pick the same ones here to show the same grid">
+                  <button class="fd-puzzle-btn" id="findPrevBtn" type="button" aria-label="Previous puzzle">&lsaquo;</button>
+                  <span class="fd-puzzle-label">Puzzle <b id="findPuzzleNo">1</b></span>
+                  <button class="fd-puzzle-btn" id="findNewBtn" type="button" aria-label="Next puzzle (a new one)">&rsaquo;</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2394,7 +2401,7 @@
           <button class="btn btn-ghost" id="ieVocabBackBtn" type="button">← Back</button>
           <div class="slide-nav">
             <button class="slide-arrow" id="ieVocabPrevSlide" type="button" aria-label="Previous word">←</button>
-            <span class="ie-count" id="ieVocabCount"></span>
+            <div class="learn-dots ie-dots" id="ieVocabDots"></div>
             <button class="slide-arrow" id="ieVocabNextSlide" type="button" aria-label="Next word">→</button>
           </div>
           <div class="footer-actions">
@@ -2419,7 +2426,7 @@
           <button class="btn btn-ghost" id="iePracticeBackBtn" type="button">← Back</button>
           <div class="slide-nav">
             <button class="slide-arrow" id="iePracticePrevSlide" type="button" aria-label="Exercise 1">←</button>
-            <span class="ie-count" id="iePracticeCount"></span>
+            <div class="learn-dots ie-dots" id="iePracticeDots"></div>
             <button class="slide-arrow" id="iePracticeNextSlide" type="button" aria-label="Exercises 2 to 4">→</button>
           </div>
           <div class="footer-actions">
@@ -2441,7 +2448,7 @@
           <button class="btn btn-ghost" id="ieTipsBackBtn" type="button">← Back</button>
           <div class="slide-nav">
             <button class="slide-arrow" id="ieTipPrevSlide" type="button" aria-label="Previous tip">←</button>
-            <span class="ie-count" id="ieTipCount"></span>
+            <div class="learn-dots ie-dots" id="ieTipDots"></div>
             <button class="slide-arrow" id="ieTipNextSlide" type="button" aria-label="Next tip">→</button>
           </div>
           <div class="footer-actions">
@@ -2461,7 +2468,7 @@
           <button class="btn btn-ghost" id="ieP1BackBtn" type="button">← Back</button>
           <div class="slide-nav">
             <button class="slide-arrow" id="ieP1PrevSlide" type="button" aria-label="Previous question">←</button>
-            <span class="ie-count" id="ieP1Count"></span>
+            <div class="learn-dots ie-dots" id="ieP1Dots"></div>
             <button class="slide-arrow" id="ieP1NextSlide" type="button" aria-label="Next question">→</button>
           </div>
           <div class="footer-actions">
@@ -2502,7 +2509,7 @@
           <button class="btn btn-ghost" id="ieP3BackBtn" type="button">← Back</button>
           <div class="slide-nav">
             <button class="slide-arrow" id="ieP3PrevSlide" type="button" aria-label="Previous question">←</button>
-            <span class="ie-count" id="ieP3Count"></span>
+            <div class="learn-dots ie-dots" id="ieP3Dots"></div>
             <button class="slide-arrow" id="ieP3NextSlide" type="button" aria-label="Next question">→</button>
           </div>
           <div class="footer-actions">
@@ -2520,7 +2527,7 @@
           <button class="btn btn-ghost" id="ieSayBackBtn" type="button">← Back</button>
           <div class="slide-nav">
             <button class="slide-arrow" id="ieSayPrevSlide" type="button" aria-label="Previous question">←</button>
-            <span class="ie-count" id="ieSayCount"></span>
+            <div class="learn-dots ie-dots" id="ieSayDots"></div>
             <button class="slide-arrow" id="ieSayNextSlide" type="button" aria-label="Next question">→</button>
           </div>
           <div class="footer-actions">
@@ -2538,7 +2545,7 @@
           <button class="btn btn-ghost" id="ieOpBackBtn" type="button">← Back</button>
           <div class="slide-nav">
             <button class="slide-arrow" id="ieOpPrevSlide" type="button" aria-label="Previous statement">←</button>
-            <span class="ie-count" id="ieOpCount"></span>
+            <div class="learn-dots ie-dots" id="ieOpDots"></div>
             <button class="slide-arrow" id="ieOpNextSlide" type="button" aria-label="Next statement">→</button>
           </div>
           <div class="footer-actions">
@@ -2556,7 +2563,7 @@
           <button class="btn btn-ghost" id="ieExamBackBtn" type="button">← Back</button>
           <div class="slide-nav">
             <button class="slide-arrow" id="ieExamPrevSlide" type="button" aria-label="Previous answer">←</button>
-            <span class="ie-count" id="ieExamCount"></span>
+            <div class="learn-dots ie-dots" id="ieExamDots"></div>
             <button class="slide-arrow" id="ieExamNextSlide" type="button" aria-label="Next answer">→</button>
           </div>
           <div class="footer-actions">
@@ -2574,7 +2581,7 @@
           <button class="btn btn-ghost" id="ieMockBackBtn" type="button">← Back</button>
           <div class="slide-nav">
             <button class="slide-arrow" id="ieMockPrevSlide" type="button" aria-label="Previous part">←</button>
-            <span class="ie-count" id="ieMockCount"></span>
+            <div class="learn-dots ie-dots" id="ieMockDots"></div>
             <button class="slide-arrow" id="ieMockNextSlide" type="button" aria-label="Next part">→</button>
           </div>
           <div class="footer-actions">

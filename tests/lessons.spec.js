@@ -142,6 +142,16 @@ test('every lesson has a well-formed role-play, word search and bingo', async ({
       for (const level of ['easy', 'medium', 'hard']) {
         try { buildWordsearch(words, `${id}:1:${level}`, level); } catch (e) { out.push(`${id} (${level}): ${e.message}`); }
       }
+      // Super hard (2026-12-12): six more words, new to the list, 3 to 15
+      // letters, none inside another word (it would be found twice).
+      const extra = [...ws.WORDSEARCH_EXTRA];
+      const all = words.concat(extra);
+      if (extra.length !== 6 || new Set(all).size !== 16) out.push(`${id}: Super hard needs 6 more different words`);
+      for (const w of extra) if (!/^[A-Z]{3,15}$/.test(w)) out.push(`${id}: Super hard word "${w}"`);
+      for (const a of all) for (const b of all) if (a !== b && (b.includes(a) || b.includes([...a].reverse().join('')))) out.push(`${id}: "${a}" is inside "${b}"`);
+      for (const n of [1, 2, 3]) {
+        try { buildWordsearch(all, `${id}:${n}:super`, 'super'); } catch (e) { out.push(`${id} (super ${n}): ${e.message}`); }
+      }
 
       // Bingo: twenty different answers (a card has 16 of them), each
       // with a clue that doesn't give it away.

@@ -142,9 +142,10 @@ test('IELTS pages: vocabulary slides, tips, question sets, model answers', async
   await expect(page.locator('#ieAims .ie-cando li')).toHaveCount(4);
   await page.click('#ieAimsNextBtn');
 
-  // Vocabulary: ten words, one a slide; the meaning, examples and
-  // collocations one view at a time; -> walks through them.
-  await expect(page.locator('#ieVocab .ie-tile')).toHaveCount(10);
+  // Vocabulary: ten words, one a slide (a dot each in the footer); the
+  // meaning, examples and collocations one view at a time; -> walks
+  // through them.
+  await expect(page.locator('#ieVocabDots .demo-dot')).toHaveCount(10);
   await expect(page.locator('#ieVocab .ie-word-text')).toHaveText('subject');
   for (const sel of ['.ie-form', '.ie-ipa', '.ie-syl b', '.ie-meaning', '.ie-frame svg']) await expect(page.locator(`#ieVocab ${sel}`).first()).toBeVisible();
   await page.click('#ieVocabNextSlide');
@@ -157,15 +158,16 @@ test('IELTS pages: vocabulary slides, tips, question sets, model answers', async
   await expect(page.locator('#ieVocab .ie-meaning')).toBeVisible();
   await page.click('#ieVocab [data-view="2"]');
   await expect(page.locator('#ieVocab .ie-uses')).toBeVisible();
-  await page.click('#ieVocab [data-word="2"]');
-  await expect(page.locator('#ieVocabCount')).toHaveText('3 / 10');
+  await page.click('#ieVocabDots [data-word="2"]');
+  await expect(page.locator('#ieVocabDots .demo-dot.active')).toHaveAttribute('data-word', '2');
+  await expect(page.locator('#ieVocab .ie-kicker')).toHaveText('Word 3 of 10');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#ieVocab .ie-examples')).toBeVisible();
-  // Hide the word: the word and the word strip go.
+  // Hide the word: the word goes, and the dots stop naming it.
   await page.click('#ieCoverBtn');
   await expect(page.locator('#ieVocab .ie-word-text')).toBeHidden();
   await expect(page.locator('#ieVocab .ie-word-cover')).toBeVisible();
-  await expect(page.locator('#ieVocab .ie-tile-text').first()).toHaveText('?');
+  await expect(page.locator('#ieVocabDots .demo-dot').first()).toHaveAttribute('aria-label', 'Word 1');
   await page.click('#ieCoverBtn');
   await expect(page.locator('#ieVocab .ie-word-text')).toBeVisible();
   await page.click('#ieVocabNextBtn');
@@ -173,7 +175,7 @@ test('IELTS pages: vocabulary slides, tips, question sets, model answers', async
   await page.click('#iePracticeNextBtn');
 
   // Tips: six, each built up a tap at a time.
-  await expect(page.locator('#ieTips .ie-tile')).toHaveCount(6);
+  await expect(page.locator('#ieTipDots .demo-dot')).toHaveCount(6);
   await expect(page.locator('#ieTips button.ie-reveal')).toHaveCount(3);
   await expect(page.locator('#ieTips .ie-ex.weak')).toHaveCount(0);
   await page.locator('#ieTips button.ie-reveal').first().click();
@@ -184,31 +186,32 @@ test('IELTS pages: vocabulary slides, tips, question sets, model answers', async
   await expect(page.locator('#ieTips .ie-phrases li').first()).toBeVisible();
   await expect(page.locator('#ieTips button.ie-reveal')).toHaveCount(0);
   await page.click('#ieTipNextSlide');
-  await expect(page.locator('#ieTipCount')).toHaveText('2 / 6');
+  await expect(page.locator('#ieTips .ie-kicker')).toHaveText('Tip 2 of 6');
   await expect(page.locator('#ieTips button.ie-reveal')).toHaveCount(3);
   await page.click('#ieTipsNextBtn');
 
   // Parts 1 and 3: three sets; one question at a time, big, with the
-  // phrases and word bank; tiles and arrows move through the set.
+  // phrases and word bank; the dots and arrows move through the set.
   for (const [n, qs] of [[1, 5], [3, 4]]) {
     if (n === 3) { await page.click('#ieP1NextBtn'); await page.click('#ieP2NextBtn'); }
     const part = page.locator(`#iePart${n}`);
     await expect(part.locator('.ie-set-btn')).toHaveCount(3);
-    await expect(part.locator('.ie-tile')).toHaveCount(qs);
+    const dots = page.locator(`#ieP${n}Dots .demo-dot`);
+    await expect(dots).toHaveCount(qs);
     await expect(part.locator('.ie-pcol').first()).toBeVisible();
     await expect(part.locator('.ie-words span').first()).toBeVisible();
     const q1 = await part.locator('.ie-question').textContent();
-    await part.locator('.ie-tile').nth(1).click();
-    await expect(part.locator('.ie-tile.active')).toHaveCount(1);
+    await dots.nth(1).click();
+    await expect(page.locator(`#ieP${n}Dots .demo-dot.active`)).toHaveCount(1);
     await expect(part.locator('.ie-question')).not.toHaveText(q1);
-    await expect(page.locator(`#ieP${n}Count`)).toHaveText(`2 / ${qs}`);
+    await expect(part.locator('.ie-kicker')).toHaveText(`Question 2 of ${qs}`);
     await page.click(`#ieP${n}NextSlide`);
-    await expect(page.locator(`#ieP${n}Count`)).toHaveText(`3 / ${qs}`);
+    await expect(part.locator('.ie-kicker')).toHaveText(`Question 3 of ${qs}`);
     await part.locator('[data-model]').click();
     await expect(part.locator('.ie-model-a')).not.toBeEmpty();
-    const first = await part.locator('.ie-tile-text').first().textContent();
     await part.locator('.ie-set-btn').nth(2).click();
-    await expect(part.locator('.ie-tile-text').first()).not.toHaveText(first);
+    await expect(part.locator('.ie-kicker')).toHaveText(/^Question 1 of/);
+    await expect(part.locator('.ie-question')).not.toHaveText(q1);
     await expect(part.locator('.ie-model')).toHaveCount(0);
   }
 
@@ -234,7 +237,7 @@ test('IELTS Practice: the handout questions on the board, answers one at a time'
   const revealed = board.locator('.ws-item.revealed');
 
   // Screen 1: matching, ten words and ten meanings, answers hidden.
-  await expect(page.locator('#iePracticeCount')).toHaveText('1 / 2');
+  await expect(page.locator('#iePracticeDots .demo-dot.active')).toHaveAttribute('data-page', '0');
   await expect(page.locator('#iePracticePrevSlide')).toBeDisabled();
   await expect(board.locator('[data-ex="match"] .ws-item')).toHaveCount(10);
   await expect(board.locator('.ipq-means li')).toHaveCount(10);
@@ -262,7 +265,7 @@ test('IELTS Practice: the handout questions on the board, answers one at a time'
 
   // Screen 2: gap fill, circle the word, stress, side by side.
   await page.click('#iePracticeNextSlide');
-  await expect(page.locator('#iePracticeCount')).toHaveText('2 / 2');
+  await expect(page.locator('#iePracticeDots .demo-dot.active')).toHaveAttribute('data-page', '1');
   await expect(page.locator('#iePracticeNextSlide')).toBeDisabled();
   for (const k of ['gap', 'circle', 'stress']) expect(await board.locator(`[data-ex="${k}"] .ws-item`).count(), k).toBeGreaterThanOrEqual(3);
   await expect(board.locator('.ipq-box span').first()).toBeVisible();
@@ -273,13 +276,13 @@ test('IELTS Practice: the handout questions on the board, answers one at a time'
   await expect(board.locator('.ws-item:not(.revealed)')).toHaveCount(0);
   await expect(page.locator('#iePracticeRevealAllBtn')).toHaveText('Hide all answers');
   await page.keyboard.press('ArrowLeft');
-  await expect(page.locator('#iePracticeCount')).toHaveText('1 / 2');
+  await expect(page.locator('#iePracticeDots .demo-dot.active')).toHaveAttribute('data-page', '0');
   await expect(revealed).toHaveCount(10);
   await page.click('#iePracticeRevealAllBtn');
   await expect(revealed).toHaveCount(0);
   await expect(page.locator('#iePracticeRevealAllBtn')).toHaveText('Show all answers');
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#iePracticeCount')).toHaveText('2 / 2');
+  await expect(page.locator('#iePracticeDots .demo-dot.active')).toHaveAttribute('data-page', '1');
 
   // Print worksheet: the questions without the answers; Print answers: the key.
   await page.evaluate(() => { window.__prints = []; window.print = () => { const a = document.querySelector('.active-print'); window.__prints.push(a ? a.textContent.replace(/\s+/g, ' ').trim() : ''); }; });
@@ -458,7 +461,8 @@ test('IELTS class activities: Don’t Say It!, Opinion Line, Be the Examiner, Mo
   expect(await visibleStage(page)).toBe('stage44');
   await expect(page.locator('#ieSay .ie-question')).toHaveText('What do you study?');
   await expect(page.locator('#ieSay .iex-banned li')).toHaveText(['study']);
-  await expect(page.locator('#ieSayCount')).toHaveText('1 / 8');
+  await expect(page.locator('#ieSayDots .demo-dot')).toHaveCount(8);
+  await expect(page.locator('#ieSay .ie-kicker')).toHaveText('Question 1 of 8');
   await page.click('#ieSay [data-starts]');
   await expect(page.locator('#ieSay .iex-starts li')).toHaveCount(2);
   await page.click('#ieSay [data-pt="1"][data-d="1"]');

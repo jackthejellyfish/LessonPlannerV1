@@ -17,7 +17,7 @@
    a fair set of options, and the question is then asked the usual way.
 ========================================================= */
 import { pictureFor } from './questionPictures.js';
-import { shuffle, showQuestionModal, escapeHtml } from './utils.js';
+import { shuffle, showQuestionModal, escapeHtml, seededRandom } from './utils.js';
 import { markAsked, homeBank } from './questionDeck.js';
 import { getCurrentLesson } from './lessons.js';
 import { questionMode, askOwnQuestion } from './questionMode.js';
@@ -248,6 +248,51 @@ export function buildChoices(q, bank){
    brackets ("(read)") on its own line. A prompt with no instruction in
    front ("What is the comparative of 'tall'?") is shown whole. */
 const QUOTE_OPEN = /^['‘"“]/;
+
+/* Word-order chunks, properly jumbled (2026-12-12: "some of the jumble
+   questions are not jumbled"). The banks were written by hand, and some
+   were already in the right order ("a bus / is / slower / than / a
+   train") or only had the first two chunks swapped. Now the chunks are
+   put in the answer's order and then mixed from a seed (the answer), so
+   a question always shows the same jumble, and a good one: the first
+   chunk is never first, and at least 40% of the pairs (two for three
+   chunks) are out of order. A closing "?" stays at the end. */
+export function jumbleChunks(chunks, answer){
+  const tail = chunks.length > 2 && /^[?.!]$/.test(chunks[chunks.length - 1]) ? [chunks[chunks.length - 1]] : [];
+  const items = tail.length ? chunks.slice(0, -1) : chunks.slice();
+  if(items.length < 2) return chunks.slice();
+  // Each chunk's place in the answer (the same chunk twice, like "do",
+  // takes the earliest free place), so the start order never matters
+  // and a repeated chunk can't make a jumble look better than it is.
+  const aw = norm(stripNote(answer)).split(' ');
+  const placesOf = (list) => {
+    const used = new Set();
+    return list.map(c => {
+      const cw = norm(c).split(' ');
+      for(let i = 0; i + cw.length <= aw.length; i++){
+        if(!used.has(i) && cw.every((w, k) => aw[i + k] === w)){ used.add(i); return i; }
+      }
+      return 1e9;
+    });
+  };
+  const at = placesOf(items);
+  const canon = items.map((_, i) => i).sort((a, b) => at[a] - at[b]).map(i => items[i]);
+  const n = canon.length, maxInv = n * (n - 1) / 2;
+  const need = n === 2 ? 1 : Math.max(2, Math.ceil(maxInv * 0.4));
+  const rand = seededRandom(`jumble:${norm(answer)}`);
+  let best = canon.slice().reverse(), bestScore = -1;
+  for(let t = 0; t < 120; t++){
+    const cand = shuffle(canon, rand);
+    const pos = placesOf(cand);
+    let inv = 0;
+    for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++) if(pos[i] > pos[j]) inv++;
+    const firstMoved = pos[0] !== Math.min(...pos);
+    if(inv >= need && firstMoved && inv < maxInv){ best = cand; break; }
+    const score = inv + (firstMoved ? n : 0);
+    if(score > bestScore){ best = cand; bestScore = score; }
+  }
+  return best.concat(tail);
+}
 export function promptParts(q){
   let p = String(q.prompt || '').trim();
   let kind = '', body = p, hint = '';
@@ -262,7 +307,7 @@ export function promptParts(q){
   kind = kind.replace(/:$/, '');
   let html;
   if(/^put the words in order/i.test(kind)){
-    html = body.split(' / ').map(c => `<span class="q-chip">${escapeHtml(c.trim())}</span>`).join(' ');
+    html = jumbleChunks(body.split(' / ').map(c => c.trim()), q.answer).map(c => `<span class="q-chip">${escapeHtml(c)}</span>`).join(' ');
   } else {
     html = escapeHtml(body);
     // Mark the two options of "a / b".

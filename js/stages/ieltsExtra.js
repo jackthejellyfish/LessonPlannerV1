@@ -29,32 +29,20 @@ import { IELTS_SAY, IELTS_OPINION, IELTS_EXAMINER, IELTS_MOCK, IELTS_EXTRA } fro
 import { printActivity } from './activityPrint.js';
 import { startClassTimer } from '../classTimer.js';
 import { charById, charSvg } from '../seaCharacters.js';
+import { kicker, host, setDots } from './ieltsUi.js';
 
 const el = (id) => document.getElementById(id);
 const esc = escapeHtml;
 const lesson = () => ieltsContent(state.currentLesson);
 const LETTERS = ['A', 'B', 'C', 'D'];
-// The Speaking dice's colours, as on the other IELTS pages.
-const FACES = [['#E8453C', '#B32D25'], ['#F28C28', '#C0651A'], ['#E5A50A', '#A97803'], ['#2FA866', '#1E7A48'], ['#3A86FF', '#2560C4'], ['#8E5CF5', '#6537C4']];
-const face = (i) => `--face:${FACES[i % 6][0]};--face-dark:${FACES[i % 6][1]};`;
 const clamp = (v, n) => Math.max(0, Math.min(n - 1, v));
 
 function eyebrow(){
   const p = ieltsParts(state.currentLesson);
   return p ? `IELTS Speaking &middot; ${esc(p.theme.name)} &middot; Band ${esc(p.band.range)}` : 'IELTS Speaking';
 }
-// A sea character with a speech bubble (the games' cast).
-function host(id, say, cls = ''){
-  return `<div class="iex-host ${cls}">${charSvg(charById(id), 'iex-char')}<p class="iex-bubble">${say}</p></div>`;
-}
-function strip(items, active, attr, label){
-  return `<ol class="ie-tiles" style="--n:${items.length}" aria-label="${label}">${items.map((t, k) => `
-    <li><button class="ie-tile${k === active ? ' active' : ''}" type="button" ${attr}="${k}" style="${face(k)}" aria-current="${k === active}">
-      <span class="ie-tile-num">${k + 1}</span><span class="ie-tile-text">${esc(t)}</span></button></li>`).join('')}</ol>`;
-}
-function setCount(prefix, k, n){
-  const c = el(`${prefix}Count`);
-  if(c) c.textContent = `${k + 1} / ${n}`;
+// The arrows at either end of the footer's dots.
+function setArrows(prefix, k, n){
   const prev = el(`${prefix}PrevSlide`), next = el(`${prefix}NextSlide`);
   if(prev) prev.disabled = k === 0;
   if(next) next.disabled = k === n - 1;
@@ -70,30 +58,30 @@ function renderSay(){
   const p = list[i];
   const shown = state.ieltsSayShown;
   const scores = state.ieltsSayScores;
+  // The question in the panel | how to play, the timer and the scores.
   el('ieSay').innerHTML = `
-    <div class="iex-say-grid">
-      <div class="ie-card iex-say-card" style="${face(i)}">
-        <div class="ie-q-head">
-          <span class="ie-badge">${i + 1}</span>
-          <p class="ie-question">${esc(p.q)}</p>
-        </div>
-        <p class="ie-label iex-gap">Don’t say</p>
+    <div class="ie-deck iex-say-deck">
+      <div class="ie-panel">
+        ${kicker(`Question ${i + 1} of ${list.length}`)}
+        <p class="ie-question">${esc(p.q)}</p>
+        <p class="ie-panel-label">Don’t say</p>
         <ul class="iex-banned">${p.banned.map(w => `<li><span>${esc(w)}</span></li>`).join('')}</ul>
-        <div class="ie-divider"></div>
         ${shown
-          ? `<div class="iex-starts"><p class="ie-label">Good starts</p><ul>${p.starts.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>`
-          : `<button class="ie-reveal iex-reveal" type="button" data-starts><span class="ie-reveal-label">Stuck? Show two good starts</span><span class="ie-reveal-tap">tap to show</span></button>`}
+          ? `<div class="iex-starts"><p class="ie-panel-label">Good starts</p><ul>${p.starts.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>`
+          : `<button class="ie-panel-btn" type="button" data-starts>Stuck? Show two good starts</button>`}
       </div>
-      <div class="iex-side">
-        ${host('puffer', 'Say it <b>another way</b>!')}
-        <ol class="iex-rules">
-          <li>One student answers for <b>30 seconds</b>.</li>
-          <li>Say a red word? <b>Buzz!</b> The next team tries.</li>
-          <li>30 seconds with no red words: <b>1 point</b>.</li>
-        </ol>
-        <button class="btn btn-primary iex-timer" type="button" data-timer="30" data-label="Don’t say it!">Start 30 seconds</button>
+      <div class="ie-side">
+        <div class="ie-card iex-how">
+          ${host('puffer', 'Say it <b>another way</b>!')}
+          <ol class="iex-rules">
+            <li>One student answers for <b>30 seconds</b>.</li>
+            <li>Say a red word? <b>Buzz!</b> The next team tries.</li>
+            <li>30 seconds with no red words: <b>1 point</b>.</li>
+          </ol>
+          <button class="btn btn-primary iex-timer" type="button" data-timer="30" data-label="Don’t say it!">Start 30 seconds</button>
+        </div>
         <div class="iex-teams" style="--n:${scores.length}">${scores.map((s, t) => `
-          <div class="iex-team" style="${face(t * 2 + 1)}">
+          <div class="iex-team">
             <span class="iex-team-name">${TEAM_NAMES[t]}</span>
             <span class="iex-team-score" data-score="${t}">${s}</span>
             <span class="iex-team-btns">
@@ -107,16 +95,16 @@ function renderSay(){
           <button type="button" class="btn btn-ghost" data-teams="1"${scores.length >= 4 ? ' disabled' : ''}>+ Team</button>
         </div>
       </div>
-    </div>
-    ${strip(list.map(x => x.q), i, 'data-say', 'The questions')}`;
-  setCount('ieSay', i, list.length);
+    </div>`;
+  setDots('ieSayDots', list.map((x, k) => `Question ${k + 1}: ${x.q}`), i, 'data-say');
+  setArrows('ieSay', i, list.length);
 }
 function showSay(i){
   state.ieltsSay = clamp(i, lesson().paraphrase.length);
   state.ieltsSayShown = false;
   renderSay();
 }
-el('ieSay').addEventListener('click', (e) => {
+el(`stage${IELTS_SAY}`).addEventListener('click', (e) => {
   const q = e.target.closest('[data-say]');
   if(q){ showSay(Number(q.dataset.say)); return; }
   if(e.target.closest('[data-starts]')){ state.ieltsSayShown = true; renderSay(); return; }
@@ -165,42 +153,43 @@ function renderOpinion(){
       <button class="btn btn-primary iex-timer" type="button" data-timer="60" data-label="Switch sides!">Start 1 minute</button>
     </div>`;
   else body = `<ul class="iex-ideas ${view}">${o[view].map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  // The statement in the panel | the line to vote on and the help.
   el('ieOpinion').innerHTML = `
-    <div class="ie-card iex-statement" style="${face(i + 4)}">
-      ${host('seahorse', 'Where do you <b>stand</b>?')}
-      <div class="iex-statement-main">
-        <p class="ie-label">Statement ${i + 1}</p>
+    <div class="ie-deck iex-op-deck">
+      <div class="ie-panel iex-statement">
+        ${kicker(`Statement ${i + 1} of ${list.length}`)}
         <p class="iex-statement-text">${esc(o.statement)}</p>
+        ${host('seahorse', 'Where do you <b>stand</b>?')}
       </div>
-    </div>
-    <div class="iex-op-grid">
-      <div class="ie-card iex-line-card" style="${face(i + 4)}">
-        <p class="ie-label">Stand on the line, then tap your place</p>
-        <ol class="iex-scale">${SCALE.map(([t, col], k) => `
-          <li><button type="button" class="iex-point${total && votes[k] === top ? ' top' : ''}" data-vote="${k}" style="--pc:${col}">
-            <span class="iex-point-n">${votes[k]}</span><span class="iex-point-dot"></span><span class="iex-point-t">${t}</span></button></li>`).join('')}
-        </ol>
-        <div class="iex-line-foot">
-          <span class="iex-votes">${total ? `${total} vote${total === 1 ? '' : 's'}` : 'No votes yet'}</span>
-          <button type="button" class="btn btn-ghost" data-votes-reset${total ? '' : ' disabled'}>Clear votes</button>
+      <div class="ie-side">
+        <div class="ie-card iex-line-card">
+          <p class="ie-side-label">Stand on the line, then tap your place</p>
+          <ol class="iex-scale">${SCALE.map(([t, col], k) => `
+            <li><button type="button" class="iex-point${total && votes[k] === top ? ' top' : ''}" data-vote="${k}" style="--pc:${col}">
+              <span class="iex-point-n">${votes[k]}</span><span class="iex-point-dot"></span><span class="iex-point-t">${t}</span></button></li>`).join('')}
+          </ol>
+          <div class="iex-line-foot">
+            <span class="iex-votes">${total ? `${total} vote${total === 1 ? '' : 's'}` : 'No votes yet'}</span>
+            <button type="button" class="ie-ghost-btn" data-votes-reset${total ? '' : ' disabled'}>Clear votes</button>
+          </div>
+        </div>
+        <div class="ie-card iex-op-help">
+          <div class="ie-views" role="tablist" aria-label="Help with your opinion">
+            ${OP_VIEWS.map(([k, t]) => `<button class="ie-view${k === view ? ' active' : ''}" type="button" role="tab" aria-selected="${k === view}" data-opview="${k}">${t}</button>`).join('')}
+          </div>
+          <div class="ie-view-body">${body}</div>
         </div>
       </div>
-      <div class="ie-card iex-op-help" style="${face(i + 4)}">
-        <div class="ie-views" role="tablist" aria-label="Help with your opinion">
-          ${OP_VIEWS.map(([k, t]) => `<button class="ie-view${k === view ? ' active' : ''}" type="button" role="tab" aria-selected="${k === view}" data-opview="${k}">${t}</button>`).join('')}
-        </div>
-        <div class="ie-view-body">${body}</div>
-      </div>
-    </div>
-    ${strip(list.map(x => x.statement), i, 'data-op', 'The statements')}`;
-  setCount('ieOp', i, list.length);
+    </div>`;
+  setDots('ieOpDots', list.map((x, k) => `Statement ${k + 1}: ${x.statement}`), i, 'data-op');
+  setArrows('ieOp', i, list.length);
 }
 function showOpinion(i){
   state.ieltsOpinion = clamp(i, lesson().opinions.length);
   state.ieltsOpinionView = 'say';
   renderOpinion();
 }
-el('ieOpinion').addEventListener('click', (e) => {
+el(`stage${IELTS_OPINION}`).addEventListener('click', (e) => {
   const s = e.target.closest('[data-op]');
   if(s){ showOpinion(Number(s.dataset.op)); return; }
   const v = e.target.closest('[data-vote]');
@@ -251,24 +240,24 @@ function renderExam(){
         <p>${line}</p>
       </div>
       <div class="iex-why">
-        <div class="iex-why-col good"><p class="ie-label">What’s good</p><ul>${x.good.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>
-        <div class="iex-why-col fix"><p class="ie-label">Make it better</p><ul>${x.fix.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>
+        <div class="iex-why-col good"><p class="ie-side-label">What’s good</p><ul>${x.good.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>
+        <div class="iex-why-col fix"><p class="ie-side-label">Make it better</p><ul>${x.fix.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>
       </div>`;
   }
+  // The question and the answer in the panel | the class judges it.
   el('ieExam').innerHTML = `
-    <div class="iex-exam-grid">
-      <div class="ie-card iex-answer-card" style="${face(i * 2)}">
-        <div class="iex-asked">
-          ${charSvg(charById('narwhal'), 'iex-char iex-char-sm')}
-          <div><p class="ie-label">The examiner asks</p><p class="iex-asked-q">${esc(x.q)}</p></div>
-        </div>
+    <div class="ie-deck iex-exam-deck">
+      <div class="ie-panel iex-answer-card">
+        ${kicker(`Answer ${i + 1} of ${list.length}`)}
+        <p class="ie-panel-label">The examiner asks</p>
+        <p class="iex-asked-q">${esc(x.q)}</p>
         <div class="iex-said">
-          ${charSvg(charById('octopus'), 'iex-char')}
+          ${charSvg(charById('turtle'), 'iex-char')}
           <blockquote class="iex-said-a${shown ? ' marked' : ''}">${shown ? markAnswer(x) : esc(x.a)}</blockquote>
         </div>
       </div>
-      <div class="ie-card iex-judge" style="${face(i * 2)}">
-        <p class="ie-label">You are the examiner: what band is it?</p>
+      <div class="ie-card iex-judge">
+        <p class="ie-side-label">You are the examiner: what band is it?</p>
         <div class="iex-bands">${BANDS.map(b => `
           <button type="button" class="iex-band${guess === b ? ' picked' : ''}${shown && b === x.band ? ' answer' : ''}" data-guess="${b}"${shown ? ' disabled' : ''} aria-pressed="${guess === b}">${b}</button>`).join('')}
         </div>
@@ -282,11 +271,11 @@ function renderExam(){
           <button type="button" class="btn btn-primary iex-show-band" data-show-band>Show the band</button>`}
         <p class="iex-class-score">Class score: <b>${right} / ${judged}</b></p>
       </div>
-    </div>
-    ${strip(list.map((y, k) => `Answer ${k + 1}: ${y.q}`), i, 'data-exam', 'The answers')}`;
-  setCount('ieExam', i, list.length);
+    </div>`;
+  setDots('ieExamDots', list.map((y, k) => `Answer ${k + 1}: ${y.q}`), i, 'data-exam');
+  setArrows('ieExam', i, list.length);
 }
-el('ieExam').addEventListener('click', (e) => {
+el(`stage${IELTS_EXAMINER}`).addEventListener('click', (e) => {
   const a = e.target.closest('[data-exam]');
   if(a){ state.ieltsExam = Number(a.dataset.exam); renderExam(); return; }
   const g = e.target.closest('[data-guess]');
@@ -313,8 +302,9 @@ function mockSets(t){
   return { p1: pick(c.part1), p2: pick(c.part2), p3: pick(c.part3) };
 }
 const flatPhrases = (groups, n = 6) => groups.flatMap(g => g.items).slice(0, n);
+// The examiner's card is the panel, the candidate's a white card.
 const role = (who, id, name, inner, cls) => `
-  <div class="ie-card iex-role ${cls}">
+  <div class="${cls === 'examiner' ? 'ie-panel' : 'ie-card'} iex-role ${cls}">
     <div class="iex-role-head">${charSvg(charById(id), 'iex-char')}<div><p class="iex-role-who">${who}</p><p class="iex-role-name">${esc(name)}</p></div></div>
     <div class="iex-role-body">${inner}</div>
   </div>`;
@@ -360,17 +350,20 @@ function renderMock(){
   const s = mockSets(t);
   const cards = mockPart(part, s);
   const main = cards
-    ? `<div class="iex-roles">
+    ? `<div class="ie-deck iex-roles">
         ${role('Examiner', 'seahorse', 'Professor Neigh', cards[0], 'examiner')}
         ${role('Candidate', 'octopus', 'You!', cards[1], 'candidate')}
       </div>`
-    : `<div class="ie-card iex-feedback" style="${face(3)}">
-        <div class="iex-feedback-head">
-          ${host('seahorse', 'Fascinating! Now, <b>how did they do?</b>')}
+    : `<div class="ie-deck iex-feedback">
+        <div class="ie-panel">
+          ${kicker('Feedback')}
           <p class="iex-feedback-how">The examiner gives a tick or a cross for each one, then <b>two stars and a wish</b>: two things that were good and one thing to do better.</p>
+          ${host('seahorse', 'Fascinating! Now, <b>how did they do?</b>')}
         </div>
-        <ol class="iex-check">${FEEDBACK.map(([h, q], k) => `<li style="${face(k)}"><b>${esc(h)}</b><span>${esc(q)}</span></li>`).join('')}</ol>
-        <button type="button" class="btn btn-primary iex-swap" data-swap>Swap roles: Test ${LETTERS[1 - t]} &rarr;</button>
+        <div class="ie-side">
+          <ol class="iex-check">${FEEDBACK.map(([h, q]) => `<li class="ie-card"><span class="ie-tick" aria-hidden="true"></span><b>${esc(h)}</b><span>${esc(q)}</span></li>`).join('')}</ol>
+          <button type="button" class="btn btn-primary iex-swap" data-swap>Swap roles: Test ${LETTERS[1 - t]} &rarr;</button>
+        </div>
       </div>`;
   el('ieMock').innerHTML = `
     <div class="iex-mock-bar">
@@ -382,9 +375,10 @@ function renderMock(){
       </ol>
     </div>
     ${main}`;
-  setCount('ieMock', part, MOCK_PARTS.length);
+  setDots('ieMockDots', MOCK_PARTS.map(([p]) => p), part, 'data-part');
+  setArrows('ieMock', part, MOCK_PARTS.length);
 }
-el('ieMock').addEventListener('click', (e) => {
+el(`stage${IELTS_MOCK}`).addEventListener('click', (e) => {
   const tb = e.target.closest('[data-test]');
   if(tb){ state.ieltsMockTest = Number(tb.dataset.test); state.ieltsMockPart = 0; renderMock(); return; }
   const pb = e.target.closest('[data-part]');

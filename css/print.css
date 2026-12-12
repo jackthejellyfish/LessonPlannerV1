@@ -206,6 +206,14 @@
       font-size:12pt; font-weight:700; letter-spacing:0.03em;
     }
     #printableActivity .pa-fd-words li::before{ content:''; width:3.4mm; height:3.4mm; border:1.2px solid #555; border-radius:0.6mm; }
+    /* The puzzle's code, top right (2026-12-12): set the board to it to
+       show this same grid on any computer. */
+    #printableActivity .pa-fd-top{ display:flex; align-items:center; justify-content:space-between; gap:6mm; margin-bottom:3mm; }
+    #printableActivity .pa-fd-top h1{ text-align:left; }
+    #printableActivity .pa-fd-top .pa-subtitle{ text-align:left; margin:0; }
+    #printableActivity .pa-fd-code{ margin:0; flex:none; padding:2mm 4mm; border:1.5px solid #333; border-radius:2mm; font-size:12pt; font-weight:700; white-space:nowrap; }
+    #printableActivity .pa-fd-words.many{ gap:2mm 2.5mm; }
+    #printableActivity .pa-fd-words.many li{ padding:1.4mm 2.5mm; font-size:11pt; }
 
     /* Bingo: four blank cards to a page (the role cards' page), cut
        along the dashed lines. */

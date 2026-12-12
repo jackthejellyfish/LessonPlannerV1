@@ -202,77 +202,141 @@
 
 
 /* =========================================================
-   TEAMS, QUESTIONS AND ROUNDS (reworked again 2026-12-10: "game start
-   screens ... look so convoluted now"). One card, one row per choice:
-   the name on the left, the choices on the right, and Back / Start game
-   along the bottom. No numbered badges and no sums: one line says how
-   many turns the game will be.
+   WHO IS PLAYING? (redesigned 2026-12-12: "could do with a redesign
+   according to the new design patterns we are using: functionality is
+   great but good visuals really boost engagement"). The deck look of
+   the start screen and the lesson pages: the game's colour wash, its
+   name in the pill over a big heading with a small tilted picture of the
+   game, then white cards edged in the game's colour: Teams (each team a
+   card with its colour or character, its name and its Players count),
+   and Questions beside Rounds. Back / Start game along the bottom.
+   Nothing moves here: it is a form.
 ========================================================= */
-.game-intro[data-view="teams"] .gi-teams{ justify-content:flex-start; padding-top:clamp(4px,1.5vh,20px); }
-.gi-teams-head{ display:flex; flex-direction:column; align-items:center; margin-bottom:clamp(10px,2vh,24px); }
-.gi-eyebrow{
-  font-family:var(--font-display); font-weight:800; letter-spacing:.08em; text-transform:uppercase;
-  font-size:clamp(12px,1.7vh,16px); color:var(--muted); margin-bottom:clamp(2px,.6vh,6px);
+.game-intro[data-view="teams"] .gi-teams{
+  justify-content:safe center; padding:clamp(4px,1.2vh,16px) clamp(8px,1.6vw,28px) 0;
+  --acc:var(--accent, var(--primary));
+  --acc-dark:color-mix(in srgb, var(--acc) 72%, #000);
+  background:
+    radial-gradient(55% 60% at 100% 0%, color-mix(in srgb, var(--acc) 13%, transparent), transparent 70%),
+    radial-gradient(45% 55% at 0% 100%, color-mix(in srgb, var(--acc) 9%, transparent), transparent 70%);
+  border-radius:var(--radius);
 }
-.gi-teams-head .gi-slide-title{ margin:0; font-size:clamp(26px,5vh,46px); }
+.gi-teams-head{
+  width:100%; max-width:1360px; display:flex; align-items:center; justify-content:space-between; gap:24px;
+  margin-bottom:clamp(8px,1.6vh,20px);
+}
+.gi-teams-titles{ display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
+.gi-teams-titles .gi-kicker{ margin-bottom:clamp(4px,1vh,10px); }
+.gi-teams-head .gi-slide-title{ margin:0; text-align:left; font-size:clamp(28px,5.4vh,54px); line-height:1.02; letter-spacing:-.01em; }
+.gi-teams-head .gi-slide-title::after{ display:none; }
+.gi-teams-art{ margin:0; flex:none; height:clamp(56px,11vh,128px); aspect-ratio:16 / 9; }
+.gi-teams-frame{
+  height:100%; overflow:hidden; border-radius:clamp(10px,1.4vh,16px); border:clamp(3px,.5vh,6px) solid #fff;
+  box-shadow:0 12px 26px rgba(20,20,40,.18), 0 0 0 2px color-mix(in srgb, var(--acc) 40%, transparent);
+  transform:rotate(2.5deg); background:#e9ecef;
+}
+.gi-teams-frame img{ display:block; width:100%; height:100%; object-fit:cover; }
 
-.gi-form{
-  width:100%; max-width:min(1360px, 100%);
-  background:var(--surface); border:2px solid var(--line); border-radius:22px;
-  box-shadow:0 10px 30px rgba(0,0,0,0.06);
-  padding:0 clamp(16px,2vw,32px);
+.gi-form{ width:100%; max-width:1360px; display:flex; flex-direction:column; gap:clamp(8px,1.6vh,18px); }
+.gi-card{
+  background:var(--surface); border-radius:clamp(16px,2.4vh,24px);
+  border:2px solid color-mix(in srgb, var(--acc) 22%, var(--line));
+  box-shadow:0 6px 0 color-mix(in srgb, var(--acc) 22%, var(--line)), 0 14px 28px rgba(30,40,50,.05);
+  padding:clamp(10px,1.8vh,20px) clamp(12px,1.6vw,24px);
+  min-width:0;
 }
-.gi-row{
-  display:grid; grid-template-columns:clamp(150px,14vw,230px) minmax(0, 1fr);
-  gap:clamp(12px,1.6vw,24px); align-items:start;
-  padding:clamp(12px,2.2vh,24px) 0;
-}
-.gi-row + .gi-row{ border-top:2px solid var(--paper); }
 .gi-row-label{
-  margin:0; padding-top:clamp(6px,1vh,12px);
-  display:flex; flex-direction:column; gap:4px;
-  font-family:var(--font-display); font-weight:800; font-size:clamp(17px,2.6vh,24px); color:var(--ink);
+  margin:0 0 clamp(6px,1.2vh,12px); display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
 }
-.gi-panel-hint{ font-family:var(--font-body); font-weight:600; font-size:clamp(12px,1.5vh,14px); color:var(--muted); line-height:1.25; }
+.gi-card-label{
+  font-family:var(--font-display); font-weight:800; letter-spacing:.07em; text-transform:uppercase;
+  font-size:clamp(13px,1.9vh,18px); color:var(--acc-dark);
+}
+.gi-panel-hint{ font-family:var(--font-body); font-weight:600; font-size:clamp(12px,1.6vh,15px); color:var(--muted); line-height:1.25; }
 .gi-row-body{ min-width:0; }
 
 /* The team cards: the rows renderTeamSetupRows builds become grid cells
    (display:contents on their container), with the Add tile after them. */
 .gi-team-grid{
-  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:clamp(8px,1.4vh,14px);
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap:clamp(8px,1.4vh,14px);
 }
 .game-intro .gi-team-grid .pop-team-inputs{ display:contents; }
 .game-intro .gi-team-grid .pop-team-row{
-  min-width:0; padding:clamp(6px,1.1vh,12px) clamp(8px,0.9vw,12px);
-  gap:clamp(8px,0.8vw,10px);
+  background:var(--surface); min-width:0; padding:clamp(6px,1vh,12px) clamp(8px,0.9vw,12px);
+  gap:clamp(8px,0.8vw,12px);
+  border-width:3px; border-radius:clamp(14px,2vh,20px);
+  box-shadow:0 5px 0 var(--tc-ink, var(--line));
 }
+.game-intro .gi-team-grid .pop-team-row:focus-within{ box-shadow:0 5px 0 var(--tc-ink, var(--line)), 0 0 0 3px color-mix(in srgb, var(--tc, var(--acc)) 22%, transparent); }
+.team-row-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:clamp(4px,.7vh,8px); }
 .game-intro .gi-team-grid .pop-team-row input{
-  min-width:0; font-size:clamp(15px,2.2vh,20px); padding:clamp(7px,1vh,10px) 10px;
+  width:100%; min-width:0; font-size:clamp(15px,2.2vh,20px); font-weight:700; padding:clamp(5px,.8vh,9px) 10px;
+  border-radius:10px;
 }
 .gi-add-team{
   display:flex; align-items:center; justify-content:center; gap:10px;
-  min-height:clamp(52px,7.6vh,76px);
-  border:2.5px dashed var(--line); border-radius:18px; background:transparent;
-  font-family:var(--font-display); font-weight:800; font-size:clamp(15px,2.2vh,20px); color:var(--muted);
-  cursor:pointer; transition:border-color .15s ease, color .15s ease, background-color .15s ease;
+  min-height:clamp(64px,10vh,100px);
+  border:2.5px dashed color-mix(in srgb, var(--acc) 35%, var(--line)); border-radius:clamp(14px,2vh,20px); background:transparent;
+  font-family:var(--font-display); font-weight:800; font-size:clamp(15px,2.2vh,20px); color:var(--acc-dark);
+  cursor:pointer; transition:border-color .15s ease, background-color .15s ease;
 }
 .gi-add-team:hover, .gi-add-team:focus-visible{
-  border-color:var(--primary); color:var(--primary); outline:none;
-  background:color-mix(in srgb, var(--primary) 6%, transparent);
+  border-color:var(--acc); outline:none;
+  background:color-mix(in srgb, var(--acc) 7%, transparent);
 }
 .gi-add-plus{
-  width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
-  background:var(--paper); font-size:20px; line-height:1;
+  width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  background:var(--acc); color:#fff; font-size:20px; line-height:1;
 }
 /* Six teams is the most: the tile goes once the last one is added. */
 .gi-add-team:disabled{ display:none; }
 
+/* Players: − n + under the name, and the team's multiplier when the
+   teams are different sizes (js/fairTeams.js). */
+.team-size{ display:flex; align-items:center; gap:6px; min-width:0; white-space:nowrap; }
+.team-size-label{
+  font-family:var(--font-display); font-weight:800; font-size:clamp(11px,1.5vh,13px); letter-spacing:.05em; text-transform:uppercase;
+  color:var(--muted); margin-right:2px;
+}
+.team-size-btn{
+  width:clamp(24px,3.2vh,30px); height:clamp(24px,3.2vh,30px); border-radius:50%; padding:0; flex:none;
+  border:2px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer;
+  font-weight:800; font-size:clamp(14px,2vh,18px); line-height:1;
+}
+.team-size-btn:hover, .team-size-btn:focus-visible{ border-color:var(--tc-ink, var(--acc, var(--primary))); outline:none; }
+.team-size-n{ min-width:1.6em; text-align:center; font-family:var(--font-display); font-size:clamp(15px,2.2vh,20px); color:var(--ink); }
+.team-size-boost:empty{ display:none; }
+/* The multiplier sits on the card's top edge, like a label on a folder. */
+.game-intro .gi-team-grid .pop-team-row{ position:relative; }
+.team-size-boost{
+  position:absolute; top:0; right:14px; transform:translateY(-55%);
+  padding:2px 10px; border-radius:99px; font-weight:800; font-size:clamp(11px,1.5vh,14px);
+  background:var(--tc, var(--acc)); color:var(--tc-on, #fff); box-shadow:0 2px 0 rgba(0,0,0,.15);
+}
+/* Sea Ladders' points are the square a team is on: no Players there. */
+#seaTeamInputs .team-size{ display:none; }
+
+.gi-fair-note{
+  margin:clamp(8px,1.4vh,14px) 0 0; font-size:clamp(12px,1.7vh,15px); font-weight:600; color:var(--muted); line-height:1.35;
+}
+.gi-fair-note.on{
+  padding:clamp(5px,.8vh,8px) 12px; border-radius:12px; color:var(--ink);
+  background:color-mix(in srgb, var(--acc) 9%, var(--surface));
+  box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--acc) 22%, transparent);
+}
+.gi-fair-note b{ color:var(--acc-dark); }
+#seaSetup .gi-fair-note{ display:none; }
+
+/* Questions beside Rounds (one card full width when a game has no
+   Questions choice). */
+.gi-card-pair{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap:clamp(8px,1.6vh,18px); }
+
 /* Rounds and Questions: one row of chips each. */
 .gi-rounds{ display:block; margin:0; }
 .gi-rounds-label, .gi-rounds-note{ display:none; }
-.gi-rounds-choices{ display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:8px; max-width:640px; }
+.gi-rounds-choices{ display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:clamp(5px,.6vw,8px); max-width:640px; }
 .gi-round-btn, .gi-qmode-btn{
-  height:clamp(40px,5.8vh,52px); padding:0 6px;
+  height:clamp(38px,5.4vh,50px); padding:0 6px;
   border-radius:14px; border:2px solid var(--line); background:var(--surface);
   font-family:var(--font-display); font-weight:800; font-size:clamp(16px,2.5vh,22px);
   color:var(--muted); cursor:pointer;
@@ -280,8 +344,11 @@
 }
 .gi-qmode-btn{ font-size:clamp(14px,2.1vh,19px); }
 .gi-round-btn:hover, .gi-round-btn:focus-visible,
-.gi-qmode-btn:hover, .gi-qmode-btn:focus-visible{ border-color:var(--primary); color:var(--ink); outline:none; }
-.gi-round-btn.active, .gi-qmode-btn.active{ background:var(--primary); border-color:var(--primary); color:#fff; }
+.gi-qmode-btn:hover, .gi-qmode-btn:focus-visible{ border-color:var(--acc, var(--primary)); color:var(--ink); outline:none; }
+.gi-round-btn.active, .gi-qmode-btn.active{
+  background:var(--acc, var(--primary)); border-color:var(--acc, var(--primary)); color:#fff;
+  box-shadow:0 4px 0 var(--acc-dark, rgba(0,0,0,.2));
+}
 
 .gi-summary{
   margin:clamp(8px,1.4vh,14px) 0 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
@@ -298,26 +365,29 @@
 
 .gi-form-foot{
   display:flex; align-items:center; justify-content:space-between; gap:16px;
-  border-top:2px solid var(--paper); padding:clamp(12px,2vh,20px) 0;
+  padding:clamp(2px,.6vh,8px) 0 clamp(8px,1.6vh,18px);
 }
 .game-intro .gi-start{
-  min-width:min(320px, 50%); font-size:clamp(18px,3vh,26px); padding:clamp(10px,1.9vh,18px) 28px;
-  border-radius:16px; box-shadow:0 8px 22px color-mix(in srgb, var(--primary) 35%, transparent);
+  min-width:min(320px, 50%); font-size:clamp(18px,3vh,26px); padding:clamp(10px,1.8vh,18px) 28px;
+  border-radius:16px; background:var(--acc, var(--primary)); border-color:var(--acc, var(--primary));
+  box-shadow:0 6px 0 var(--acc-dark, rgba(0,0,0,.2)), 0 14px 26px color-mix(in srgb, var(--acc, var(--primary)) 32%, transparent);
 }
+.game-intro .gi-start:hover:not(:disabled){ background:color-mix(in srgb, var(--acc, var(--primary)) 86%, #000); }
 .game-intro .gi-start span{ font-size:.7em; margin-left:6px; vertical-align:middle; }
 .gi-back-link{
-  background:none; border:none; cursor:pointer;
-  font-family:var(--font-body); font-weight:600;
+  background:var(--surface); border:2px solid var(--line); cursor:pointer;
+  font-family:var(--font-display); font-weight:800;
   font-size:clamp(14px,2vh,18px); color:var(--muted);
-  padding:8px 14px; border-radius:10px;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  padding:8px 16px; border-radius:12px;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
-.gi-back-link:hover{ color:var(--ink); background:var(--paper); }
+.gi-back-link:hover{ color:var(--ink); border-color:var(--acc, var(--primary)); }
 
 @media (max-width: 900px){
-  .gi-row{ grid-template-columns:1fr; }
+  .gi-teams-art{ display:none; }
   .gi-team-grid{ grid-template-columns:1fr 1fr; }
 }
+@media (max-width: 560px){ .gi-team-grid{ grid-template-columns:1fr; } }
 
 /* =========================================================
    THE START SCREEN (2026-12-10: "game start needs to show what the

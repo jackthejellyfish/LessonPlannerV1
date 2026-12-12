@@ -10,7 +10,7 @@
 ========================================================= */
 import { state } from './state.js';
 import { isIeltsId, ieltsMeta } from './ielts.js';
-import { SEA_CHARACTERS, charSvg } from './seaCharacters.js';
+import { SEA_CHARACTERS } from './seaCharacters.js';
 
 export const LESSONS = [
   {
@@ -358,6 +358,9 @@ export function lessonCharacter(id){
 // The picker's cards, in rows of equal width: up to three rows, so
 // --cols-auto grows with the lessons (15 -> 5 a row). The last row is
 // centred. `onSelect(id)` is main.js's: it owns the lesson switch.
+// No sea characters on the cards (2026-12-12: "remove the characters on
+// the lesson picker page, aside from Jack the jellyfish"): only the
+// lesson's colour; Jack stays in the banner.
 export function renderLessonCards(onSelect){
   const container = document.getElementById('lessonCards');
   container.style.setProperty('--cols-auto', String(Math.min(6, Math.max(3, Math.ceil(LESSONS.length / 3)))));
@@ -366,7 +369,6 @@ export function renderLessonCards(onSelect){
     return `
     <button class="lesson-card" type="button" style="--deck:${c.color};--i:${i}" data-id="${lesson.id}">
       <span class="lesson-card-head">
-        <span class="lesson-card-art">${charSvg(c, 'lesson-card-char')}</span>
         <h2>${lesson.title}</h2>
       </span>
       <p>${lesson.tagline}</p>

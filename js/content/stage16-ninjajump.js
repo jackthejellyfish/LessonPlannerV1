@@ -28,7 +28,7 @@ const LESSON_CONTENT = {
       { prompt: "Put the words in order: should / you / some medicine / take", answer: "You should take some medicine." },
       { prompt: "Put the words in order: in bed / he / stay / should", answer: "He should stay in bed." },
       { prompt: "Put the words in order: shouldn't / she / sweets / eat", answer: "She shouldn't eat sweets." },
-      { prompt: "Put the words in order: the matter / what's / ?", answer: "What's the matter?" },
+      { prompt: "Put the words in order: matter / the / what's / ?", answer: "What's the matter?" },
       { prompt: "Put the words in order: a dentist / see / they / should", answer: "They should see a dentist." },
       { prompt: "Put the words in order: got / I've / a sore throat", answer: "I've got a sore throat." },
       { prompt: "Put the words in order: shouldn't / you / football / play", answer: "You shouldn't play football." },

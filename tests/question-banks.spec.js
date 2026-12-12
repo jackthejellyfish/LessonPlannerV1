@@ -111,3 +111,47 @@ test('no open question shows its answer in its label or hint', async ({ page }) 
   }, { BANKS });
   expect(problems).toEqual([]);
 });
+
+// Feedback 2026-12-12: "some of the jumble questions are not jumbled and
+// some questions still have the answers in them". Every word-order
+// question is shown properly jumbled (js/questionChoices.js
+// jumbleChunks: the first chunk never first, at least 40% of the pairs
+// out of order, three chunks or more), and no open question carries its
+// whole answer ("Tell your partner Tom wants fish." -> "Tom wants fish.").
+test('word-order questions are jumbled and no question holds its own answer', async ({ page }) => {
+  await page.goto('/index.html');
+  const problems = await page.evaluate(async ({ BANKS }) => {
+    const { LESSONS } = await import('/js/lessons.js');
+    const { promptParts } = await import('/js/questionChoices.js');
+    const norm = (t) => String(t).toLowerCase().replace(/&#39;|&#x27;|[’']/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const out = [];
+    for (const lesson of LESSONS) {
+      for (const [file, name] of BANKS) {
+        const mod = await import(`/js/content/${file}.js`);
+        mod.applyLesson(lesson.id);
+        for (const q of mod[name]) {
+          const a = String(q.answer);
+          if (/^put the words in order/i.test(q.prompt)) {
+            const shown = [...promptParts(q).html.matchAll(/q-chip">([^<]*)</g)].map((m) => norm(m[1])).filter(Boolean);
+            const aw = norm(a.replace(/\s*\([^)]*\)\s*$/, '')).split(' ');
+            const used = new Set();
+            const at = shown.map((c) => { const cw = c.split(' '); for (let i = 0; i + cw.length <= aw.length; i++) if (!used.has(i) && cw.every((w, k) => aw[i + k] === w)) { used.add(i); return i; } return -1; });
+            if (shown.length < 3) { out.push(`${lesson.id} ${name}: only ${shown.length} chunks: ${q.prompt}`); continue; }
+            if (at.includes(-1)) { out.push(`${lesson.id} ${name}: a chunk isn't in the answer: ${q.prompt}`); continue; }
+            let inv = 0;
+            for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) if (at[i] > at[j]) inv++;
+            const n = at.length, need = Math.max(2, Math.ceil(n * (n - 1) / 2 * 0.4));
+            if (at[0] === Math.min(...at) || inv < need) out.push(`${lesson.id} ${name}: barely jumbled (${shown.join(' / ')}): ${q.prompt}`);
+            continue;
+          }
+          // Choice questions show their options on purpose ("a / b", "a or b").
+          if (/^e\.g\./i.test(a) || /^(yes|no)\b/i.test(a) || /^say /i.test(q.prompt) || / \/ | or |, .* or /.test(q.prompt)) continue;
+          const na = norm(a.replace(/\s*\([^)]*\)\s*$/, ''));
+          if (na.split(' ').length >= 3 && (' ' + norm(q.prompt.replace(/\s*\([^)]*\)\s*$/, '')) + ' ').includes(' ' + na + ' ')) out.push(`${lesson.id} ${name}: the answer is in the question: ${q.prompt}`);
+        }
+      }
+    }
+    return out;
+  }, { BANKS });
+  expect(problems).toEqual([]);
+});

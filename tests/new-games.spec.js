@@ -1368,16 +1368,20 @@ test('Sea Ladders: teams pick characters, a right answer rolls, lifts go up, eel
   test.setTimeout(40000);
   const errors = watchErrors(page);
   await openSetup(page, 32, 'sea');
-  // Every team row has a character, all different.
+  // Every team row has a character button; teams start with none
+  // (2026-12-12, like the colours), so nothing is taken yet.
   await expect(page.locator('#seaTeamInputs .sea-char-btn')).toHaveCount(2);
+  await expect(page.locator('#seaTeamInputs .sea-char-btn.unset')).toHaveCount(2);
   await page.locator('.sea-char-btn').nth(1).click();
   await expect(page.locator('.sea-char-opt')).toHaveCount(8);
-  await expect(page.locator('.sea-char-opt[disabled]')).toHaveCount(1);
+  await expect(page.locator('.sea-char-opt[disabled]')).toHaveCount(0);
   await page.locator('.sea-char-opt[data-char="octopus"]').click();
   await expect(page.locator('#seaTeamInputs input').nth(1)).toHaveValue('Squidgy');
-  // Team 1 keeps the character it was given (teams start with no colour, so the first free one).
-  const firstName = await page.locator('#seaTeamInputs input').nth(0).inputValue();
+  // Team 1 never picked: Start gives it the first free character (and
+  // that character's name).
   await page.click('#seaStartBtn');
+  const firstName = await page.evaluate(() => import('/js/state.js').then((m) => m.state.seaTeams[0].name));
+  expect(firstName).not.toBe('Team 1');
   const sea = (src) => page.evaluate(async (s) => { const m = await import('/js/stages/sealadders.js'); return new Function('m', `return m.${s}`)(m); }, src);
   let d = await sea('debugSeaInternals()');
   expect(d.chars[1]).toBe('octopus');
@@ -1711,9 +1715,11 @@ test('characters in place of colours: Jelly Dance, Rocket Road, Jelly Sledge and
     await page.click(`#${p}NewGameBtn`);
     await expect(page.locator(`#${p}TeamInputs .char-btn`), p).toHaveCount(2);
     await expect(page.locator(`#${p}TeamInputs .team-color-swatch`).first(), p).toBeHidden();
-    // Pick another character for team 2: its name and colour follow.
+    // Teams start with no character (2026-12-12): nothing is taken yet.
+    await expect(page.locator(`#${p}TeamInputs .char-btn.unset`), p).toHaveCount(2);
+    // Pick a character for team 2: its name and colour follow.
     await page.locator(`#${p}TeamInputs .char-btn`).nth(1).click();
-    await expect(page.locator('.char-opt[disabled]'), p).toHaveCount(1);
+    await expect(page.locator('.char-opt[disabled]'), p).toHaveCount(0);
     const opt = page.locator('.char-opt:not([disabled]):not(.on)').first();
     const name = (await opt.locator('.char-name').textContent()).trim();
     await opt.click();

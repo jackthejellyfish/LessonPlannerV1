@@ -4,7 +4,7 @@ import { escapeHtml } from '../utils.js';
 import { getCurrentLesson } from '../lessons.js';
 import { confirmDialog } from '../confirmDialog.js';
 import { sfxCorrect, sfxFanfare } from '../audio.js';
-import { WORDSEARCH_WORDS } from '../content/wordsearch.js';
+import { WORDSEARCH_WORDS, WORDSEARCH_EXTRA } from '../content/wordsearch.js';
 import { buildWordsearch, lineCells, LEVELS } from '../wordsearchGrid.js';
 import { printActivity } from './activityPrint.js';
 
@@ -19,6 +19,15 @@ import { printActivity } from './activityPrint.js';
    the teacher's key. Easy / Medium / Hard (2026-12-10) pick the grid's
    size and directions (js/wordsearchGrid.js LEVELS); the teacher's
    choice is remembered on this computer.
+
+   Same puzzle on every computer (2026-12-12: "I printed it on a
+   different computer, then used the classroom computer and the word
+   search was different"): the level is remembered per computer and the
+   puzzle number started at 1 on every load, so the two didn't match.
+   Every printout now carries its code at the top ("Medium · puzzle 2"),
+   and the board has < Puzzle 2 > beside the level, so the teacher can
+   set the board to match the paper on any computer.
+   Super hard (same day) adds the lesson's six extra words.
 ========================================================= */
 const COLORS = ['#F2994A', '#56CCF2', '#6FCF97', '#BB6BD9', '#EB5757', '#F2C94C', '#2D9CDB', '#3DBB7A', '#FF8FB1', '#9B8AFB'];
 
@@ -28,18 +37,23 @@ const linesEl = document.getElementById('findLines');
 let puzzle = null;
 let puzzleKey = '';
 // Medium keeps the seed it always had, so its puzzles didn't change.
+// The words to find: the lesson's ten, and six more on Super hard.
+function findWords(){ return findLevel === 'super' ? [...WORDSEARCH_WORDS, ...WORDSEARCH_EXTRA] : WORDSEARCH_WORDS; }
 function currentPuzzle(){
   const level = findLevel;
   const key = `${state.currentLesson}:${state.findPuzzle}${level === 'medium' ? '' : `:${level}`}`;
-  if(key !== puzzleKey){ puzzle = buildWordsearch(WORDSEARCH_WORDS, key, level); puzzleKey = key; }
+  if(key !== puzzleKey){ puzzle = buildWordsearch(findWords(), key, level); puzzleKey = key; }
   return puzzle;
 }
+const LEVEL_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard', super: 'Super hard' };
+const puzzleCode = () => `${LEVEL_NAME[findLevel]} · puzzle ${state.findPuzzle}`;
 const HOW = {
   easy: 'They go <b>across</b> and <b>down</b>.',
   medium: 'They go <b>across</b>, <b>down</b> and <b>diagonally</b>.',
-  hard: '<b>Across</b>, <b>down</b>, <b>diagonally</b> and <b>backwards</b>!'
+  hard: '<b>Across</b>, <b>down</b>, <b>diagonally</b> and <b>backwards</b>!',
+  super: '<b>Every way</b>, and lots of them <b>backwards</b>!'
 };
-const HOW_PRINT = { easy: 'They go across and down.', medium: 'They go across, down and diagonally.', hard: 'They go across, down, diagonally and backwards.' };
+const HOW_PRINT = { easy: 'They go across and down.', medium: 'They go across, down and diagonally.', hard: 'They go across, down, diagonally and backwards.', super: 'They go every way: across, down, diagonally and backwards.' };
 const LEVEL_KEY = 'lessonPlanner.findLevel';
 // The level lives here, not in state, so a lesson restart keeps it.
 let findLevel = 'medium';
@@ -51,6 +65,8 @@ function renderLevel(){
     b.setAttribute('aria-pressed', String(on));
   });
   document.querySelector('#stage10 .fd-how').innerHTML = `Find the words! ${HOW[findLevel]} Drag across a word or tap its first and last letter.`;
+  document.getElementById('findPuzzleNo').textContent = state.findPuzzle;
+  document.getElementById('findPrevBtn').disabled = state.findPuzzle <= 1;
 }
 
 // A band over a word: from the middle of its first letter to the middle of its last.
@@ -67,8 +83,10 @@ function drawBands(){
 }
 
 function renderWords(){
-  const n = WORDSEARCH_WORDS.length, found = state.findFound.size;
-  document.getElementById('findWords').innerHTML = WORDSEARCH_WORDS.map((w, i) => {
+  const words = findWords();
+  const n = words.length, found = state.findFound.size;
+  document.getElementById('findWords').classList.toggle('many', n > 12);
+  document.getElementById('findWords').innerHTML = words.map((w, i) => {
     const f = state.findFound.has(i);
     return `<li class="fd-word${f ? ' found' : ''}${!f && state.findShowAll ? ' shown' : ''}" style="--c:${COLORS[i % COLORS.length]}">${escapeHtml(w)}</li>`;
   }).join('');
@@ -138,7 +156,8 @@ function trySelect(x1, y1, x2, y2){
   const rows = currentPuzzle().rows;
   const text = cells.map(([x, y]) => rows[y][x]).join('');
   const back = [...text].reverse().join('');
-  const i = WORDSEARCH_WORDS.findIndex((w, k) => !state.findFound.has(k) && (w === text || w === back));
+  const words = findWords();
+  const i = words.findIndex((w, k) => !state.findFound.has(k) && (w === text || w === back));
   if(i < 0){
     // Not a word: show the line in red for a moment.
     showLive(x1, y1, x2, y2, 'fd-live fd-miss');
@@ -149,7 +168,7 @@ function trySelect(x1, y1, x2, y2){
   state.findFound.add(i);
   drawBands();
   renderWords();
-  if(state.findFound.size === WORDSEARCH_WORDS.length) sfxFanfare(); else sfxCorrect();
+  if(state.findFound.size === words.length) sfxFanfare(); else sfxCorrect();
 }
 
 gridEl.addEventListener('pointerdown', (e) => {
@@ -195,7 +214,7 @@ document.getElementById('findLevel').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-level]');
   if(!b || b.dataset.level === findLevel) return;
   const found = state.findFound.size;
-  if(found > 0 && found < WORDSEARCH_WORDS.length
+  if(found > 0 && found < findWords().length
     && !(await confirmDialog('Change the level? The words found so far will be cleared.', { confirmLabel: 'Change level' }))) return;
   findLevel = b.dataset.level;
   try { localStorage.setItem(LEVEL_KEY, findLevel); } catch(err){ /* private mode */ }
@@ -203,15 +222,21 @@ document.getElementById('findLevel').addEventListener('click', async (e) => {
   state.findShowAll = false;
   renderWordsearch();
 });
-document.getElementById('findNewBtn').addEventListener('click', async () => {
+// < and > pick the puzzle number (the next one is a new puzzle; going
+// back matches a printout made earlier or on another computer).
+async function stepPuzzle(d){
+  const n = state.findPuzzle + d;
+  if(n < 1) return;
   const found = state.findFound.size;
-  if(found > 0 && found < WORDSEARCH_WORDS.length
-    && !(await confirmDialog('Start a new puzzle? The words found so far will be cleared.', { confirmLabel: 'New puzzle' }))) return;
-  state.findPuzzle++;
+  if(found > 0 && found < findWords().length
+    && !(await confirmDialog(`Go to puzzle ${n}? The words found so far will be cleared.`, { confirmLabel: d > 0 ? 'New puzzle' : `Puzzle ${n}` }))) return;
+  state.findPuzzle = n;
   state.findFound = new Set();
   state.findShowAll = false;
   renderWordsearch();
-});
+}
+document.getElementById('findNewBtn').addEventListener('click', () => stepPuzzle(1));
+document.getElementById('findPrevBtn').addEventListener('click', () => stepPuzzle(-1));
 
 /* ---------- Printing ---------- */
 function printGrid(p, answers){
@@ -222,14 +247,20 @@ function printGrid(p, answers){
 function printPuzzle(answers){
   const lesson = getCurrentLesson();
   const p = currentPuzzle();
+  const words = findWords();
   printActivity(`
     <div class="pa-fd">
-      <h1>Word search${answers ? ': answers' : ''}</h1>
-      <p class="pa-subtitle">${escapeHtml(lesson.title)} &middot; puzzle ${state.findPuzzle} &middot; ${findLevel}</p>
+      <div class="pa-fd-top">
+        <div>
+          <h1>Word search${answers ? ': answers' : ''}</h1>
+          <p class="pa-subtitle">${escapeHtml(lesson.title)}</p>
+        </div>
+        <p class="pa-fd-code" title="Set the board to this level and puzzle number to show the same grid">${escapeHtml(puzzleCode())}</p>
+      </div>
       ${answers ? '' : '<p class="pa-line">Name: ______________________________</p>'}
       ${printGrid(p, answers)}
-      <p class="pa-fd-how">Find these ${WORDSEARCH_WORDS.length} words. ${HOW_PRINT[p.level] || HOW_PRINT.medium}</p>
-      <ul class="pa-fd-words">${WORDSEARCH_WORDS.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>
+      <p class="pa-fd-how">Find these ${words.length} words. ${HOW_PRINT[p.level] || HOW_PRINT.medium}</p>
+      <ul class="pa-fd-words${words.length > 12 ? ' many' : ''}">${words.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>
       <p class="pa-footer">${lesson.printFooter}</p>
     </div>`);
 }

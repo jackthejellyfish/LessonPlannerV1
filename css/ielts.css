@@ -77,214 +77,291 @@
 }
 
 /* =========================================================
-   LESSON PAGES (2026-12-08, second pass: "text needs to be MUCH
-   bigger ... use the speaking dice section as the example")
-   The Speaking dice's language (css/reading-dice.css): one big card
-   with a thick border and a solid shadow in its own colour (--face),
-   big display text, small capital labels, pill chips, and a strip of
-   tiles under it. Sizes follow the screen height, like the dice.
+   LESSON PAGES IN THE LEARN DECK'S LOOK (2026-12-12)
+   "I feel like the IELTS pages feel super cluttered and so many colours
+   and a bit confusing ... redo the IELTS stuff according to the new
+   design styles in the other parts of the course."
+   Every page is one slide like Learn's and Aim's (css/stage2-rules.css,
+   css/deck.css): a frame with a faint wash, a panel in the IELTS violet
+   (the big thing: the lesson, the tip, the question) beside plain white
+   cards (the help), one sea character, and the Learn deck's dots in the
+   footer. One colour for every page; red and green only where they mean
+   something (a weak / better answer, the words you mustn't say).
+   Text stays big (2026-12-08: "text needs to be MUCH bigger"). Sizes
+   follow the screen height; js/pageFit.js zooms a page that runs over.
+   Only transform and opacity animate, once, on the way in.
 ========================================================= */
-.ie-stage .stage-body > *{ flex:none; }
-.ie-stage .stage-body{ font-size:clamp(15px, 2.6vh, 28px); justify-content:safe center; }
-.ie-vocab, .ie-tips, .ie-part, .ie-aims{ display:flex; flex-direction:column; gap:clamp(10px, 2vh, 22px); }
+.ie-stage, .ie-practice-stage{
+  --deck:#6F5FB8;
+  --c-dark:color-mix(in srgb, var(--deck) 70%, #000);
+  --c-soft:color-mix(in srgb, var(--deck) 11%, #fff);
+  --c-line:color-mix(in srgb, var(--deck) 26%, var(--line));
+}
+.ie-stage .stage-body{ font-size:clamp(15px, 2.6vh, 28px); }
+/* The page's content grows to fill the page, and past it when it must
+   (pageFit then zooms it down): nothing inside is ever clipped. */
+.ie-stage .stage-body > *{ flex:1 0 auto; display:flex; flex-direction:column; gap:clamp(8px, 1.6vh, 18px); }
 
+/* ---- The slide ---- */
+.ie-deck{
+  flex:1 0 auto; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); align-items:stretch;
+  gap:clamp(14px, 2.2vw, 40px);
+  padding:clamp(12px, 2vh, 28px) clamp(14px, 2vw, 36px);
+  border-radius:clamp(18px, 2.8vh, 34px);
+  border:2px solid color-mix(in srgb, var(--deck) 18%, var(--line));
+  background:
+    radial-gradient(55% 75% at 78% 50%, color-mix(in srgb, var(--deck) 11%, transparent), transparent 70%),
+    radial-gradient(38% 55% at 6% 94%, color-mix(in srgb, var(--deck) 8%, transparent), transparent 70%),
+    color-mix(in srgb, var(--deck) 3%, var(--surface));
+  animation:ieIn .4s cubic-bezier(.2,.8,.3,1) both;
+  /* The deck grows with its content, so this only trims decoration (the
+     picture's tilt and blob) that would otherwise make the page scroll. */
+  overflow:hidden;
+}
+/* Grows in from 98%: sliding up from below would poke past the page's
+   foot while it ran, and make a page that fits scroll for a moment. */
+@keyframes ieIn{ from{ opacity:0; transform:scale(.98); } }
+
+/* The pill ("Word 3 of 10"): the Learn deck's kicker. */
+.ie-kicker{
+  align-self:flex-start; display:inline-flex; align-items:center; gap:8px; flex:none;
+  padding:5px 13px; border-radius:99px; background:var(--deck); color:#fff;
+  font-family:var(--font-display); font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  font-size:clamp(11px, 1.7vh, 17px); line-height:1.2;
+}
+.ie-kicker::before{ content:''; width:7px; height:7px; border-radius:50%; background:#fff; opacity:.85; }
+
+/* The panel in the page's colour (the Aim and Learn rule slides'). */
+.ie-panel{
+  position:relative; overflow:hidden; min-width:0;
+  display:flex; flex-direction:column; align-items:flex-start; gap:clamp(8px, 1.6vh, 18px);
+  padding:clamp(14px, 2.6vh, 36px) clamp(16px, 2vw, 34px) clamp(10px, 1.6vh, 20px);
+  border-radius:clamp(18px, 2.8vh, 32px); color:#fff;
+  background:linear-gradient(155deg, var(--deck), var(--c-dark));
+  box-shadow:0 14px 32px color-mix(in srgb, var(--deck) 28%, transparent), inset 0 -8px 0 rgba(0,0,0,.12);
+}
+.ie-panel::before, .ie-panel::after{ content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.09); pointer-events:none; }
+.ie-panel::before{ width:44%; aspect-ratio:1; right:-14%; top:-18%; }
+.ie-panel::after{ width:18%; aspect-ratio:1; right:22%; top:8%; }
+.ie-panel > *{ position:relative; }
+.ie-panel .ie-kicker{ background:rgba(255,255,255,.22); }
+.ie-panel-title{
+  margin:0; color:#fff; font-size:clamp(26px, 5.4vh, 60px); font-weight:800; line-height:1.08;
+  letter-spacing:-.01em; text-shadow:0 3px 0 rgba(0,0,0,.14);
+}
+.ie-panel-text{ margin:0; color:rgba(255,255,255,.94); font-weight:600; font-size:clamp(16px, 3.1vh, 36px); line-height:1.4; }
+.ie-panel-label{
+  margin:clamp(2px, .6vh, 8px) 0 0; color:rgba(255,255,255,.82); font-family:var(--font-display); font-weight:800;
+  letter-spacing:.07em; text-transform:uppercase; font-size:clamp(12px, 1.8vh, 18px);
+}
+.ie-panel-btn{
+  cursor:pointer; flex:none; font-family:var(--font-display); font-weight:800; font-size:clamp(14px, 2.2vh, 22px);
+  color:var(--c-dark); background:#fff; border:none; border-radius:99px; padding:.45em 1.1em;
+  box-shadow:0 5px 0 rgba(0,0,0,.16); transition:transform .15s ease;
+}
+.ie-panel-btn:hover{ transform:translateY(-2px); }
+.ie-panel-btn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.16); }
+.ie-panel-btn:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
+.ie-panel-btn[aria-pressed="true"]{ background:rgba(255,255,255,.2); color:#fff; box-shadow:inset 0 0 0 2px rgba(255,255,255,.6); }
+
+/* A character and its bubble, at the foot of a panel. */
+.ie-host{ margin-top:auto; display:flex; align-items:flex-end; gap:clamp(8px, 1vw, 14px); padding-top:clamp(4px, 1vh, 12px); }
+.ie-host-char{ display:block; flex:none; width:clamp(52px, 14vh, 150px); height:auto; overflow:visible; animation:ieHop .55s cubic-bezier(.34,1.6,.64,1) .15s both; }
+@keyframes ieHop{ from{ opacity:0; transform:translateY(20%) scale(.85); } }
+.ie-bubble{
+  position:relative; margin:0 0 clamp(12px, 4vh, 48px);
+  padding:.4em .8em; border-radius:18px; background:#fff; color:var(--ink);
+  font-family:var(--font-display); font-weight:800; font-size:clamp(14px, 2.4vh, 28px); line-height:1.15;
+  box-shadow:0 6px 0 rgba(0,0,0,.14);
+}
+.ie-bubble::before{ content:''; position:absolute; left:-13px; bottom:12px; border:8px solid transparent; border-right:13px solid #fff; border-left:0; }
+.ie-bubble b{ color:var(--c-dark); }
+
+/* The other side: white cards. */
+.ie-side{ min-width:0; display:flex; flex-direction:column; justify-content:center; gap:clamp(8px, 1.6vh, 18px); }
+.ie-side-label{
+  margin:0 0 clamp(4px, .8vh, 10px); color:var(--c-dark); font-family:var(--font-display); font-weight:800;
+  letter-spacing:.06em; text-transform:uppercase; font-size:clamp(12px, 1.9vh, 19px);
+}
 .ie-card{
   box-sizing:border-box; min-width:0;
-  background:var(--surface); border:4px solid var(--face, var(--line)); border-radius:24px;
-  padding:clamp(14px, 2.6vh, 32px) clamp(16px, 2.2vw, 38px);
-  box-shadow:0 7px 0 color-mix(in srgb, var(--face, #9AA3B2) 45%, transparent);
-  animation:ie-in .32s cubic-bezier(.2,.9,.3,1.25);
+  background:#fff; border:3px solid var(--c-line); border-radius:clamp(16px, 2.4vh, 26px);
+  padding:clamp(10px, 1.9vh, 24px) clamp(14px, 1.6vw, 28px);
+  box-shadow:0 6px 0 color-mix(in srgb, var(--deck) 30%, var(--line)), 0 12px 24px rgba(30,40,50,.05);
 }
-@keyframes ie-in{ from{ transform:translateY(12px); opacity:0; } }
-.ie-divider{ border-top:3px dashed color-mix(in srgb, var(--face, #9AA3B2) 35%, transparent); margin:clamp(10px, 2.2vh, 26px) 0; }
-.ie-label{
-  margin:0 0 clamp(6px, 1vh, 12px); font-size:clamp(12px, 1.9vh, 18px); font-weight:800;
-  letter-spacing:0.08em; text-transform:uppercase; color:var(--muted);
+.ie-ghost-btn{
+  cursor:pointer; flex:none; font-family:var(--font-display); font-weight:700; font-size:clamp(12px, 1.8vh, 17px);
+  color:var(--c-dark); background:#fff; border:2px solid var(--c-line); border-radius:99px; padding:.35em .95em;
 }
-.ie-gap-top{ margin-top:clamp(10px, 2vh, 22px); }
-.ie-eyebrow{
-  font-family:var(--font-display); font-weight:700; color:var(--rule-b);
-  letter-spacing:0.05em; text-transform:uppercase; font-size:clamp(12px, 1.9vh, 18px); margin:0 0 0.3em;
+.ie-ghost-btn:hover:not(:disabled){ border-color:var(--deck); }
+.ie-ghost-btn:disabled{ opacity:.45; cursor:default; }
+/* A tick in a soft circle (can-do points, the feedback checklist). */
+.ie-tick{
+  position:relative; flex:none; display:inline-block; width:1.5em; height:1.5em; border-radius:50%; background:var(--c-soft);
 }
-.ie-badge{
-  flex-shrink:0; display:grid; place-items:center; box-sizing:border-box;
-  width:clamp(48px, 9vh, 88px); height:clamp(48px, 9vh, 88px); border-radius:22%;
-  background:var(--face); color:#fff; font-family:var(--font-display); font-weight:800; font-size:clamp(24px, 4.8vh, 46px);
-  box-shadow:inset 0 -4px 0 rgba(0,0,0,0.22);
-}
-.ie-frame{
-  border-radius:20px; overflow:hidden; background:#fff;
-  border:clamp(6px, 1.1vh, 12px) solid #A86B32; box-shadow:0 7px 0 #7A4A1E;
-}
-.ie-frame svg{ display:block; width:100%; height:auto; }
-.ie-count{ font-family:var(--font-display); font-weight:700; color:var(--muted); min-width:4.2em; text-align:center; }
-
-/* The strip of tiles under a card (the dice's question strip). */
-.ie-tiles{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:clamp(6px, 0.8vw, 12px); }
-.ie-tile{
-  width:100%; height:100%; display:flex; align-items:center; gap:clamp(5px, 0.6vw, 9px); cursor:pointer; text-align:left;
-  font-family:var(--font-body); background:var(--surface); border:2px solid var(--line); border-radius:14px;
-  padding:clamp(5px, 0.9vh, 9px) clamp(6px, 0.6vw, 10px);
-  transition:border-color .2s ease, background-color .2s ease, transform .2s ease;
-}
-.ie-tile:hover{ border-color:var(--face); }
-.ie-tile:focus-visible{ outline:3px solid var(--primary); outline-offset:2px; }
-.ie-tile.active{ border-color:var(--face); background:color-mix(in srgb, var(--face) 12%, var(--surface)); transform:translateY(-3px); }
-.ie-tile-num{
-  flex-shrink:0; display:grid; place-items:center; width:clamp(24px, 4vh, 36px); height:clamp(24px, 4vh, 36px);
-  border-radius:22%; background:var(--face); color:#fff; font-family:var(--font-display); font-weight:800; font-size:clamp(13px, 2vh, 18px);
-  box-shadow:inset 0 -3px 0 rgba(0,0,0,0.22);
-}
-.ie-tile-text{
-  min-width:0; font-weight:700; color:var(--ink); font-size:clamp(12px, 1.8vh, 17px); line-height:1.2;
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+.ie-tick::after{
+  content:''; position:absolute; left:.52em; top:.3em; width:.36em; height:.68em;
+  border:solid var(--deck); border-width:0 .16em .16em 0; transform:rotate(40deg);
 }
 
-/* Segmented buttons inside a card: one view at a time. */
-.ie-views{ display:flex; flex-wrap:wrap; gap:clamp(6px, 0.8vw, 10px); margin:clamp(10px, 2vh, 22px) 0 clamp(10px, 1.8vh, 20px); }
+/* One view at a time: pills, the open one filled. */
+.ie-views{ display:flex; flex-wrap:wrap; gap:clamp(6px, .7vw, 10px); }
 .ie-view{
-  cursor:pointer; font-family:var(--font-display); font-weight:800; font-size:clamp(14px, 2.3vh, 22px);
-  color:var(--face-dark, var(--ink)); background:color-mix(in srgb, var(--face) 10%, var(--surface));
-  border:2px solid color-mix(in srgb, var(--face) 40%, transparent); border-radius:999px; padding:clamp(4px, 0.8vh, 9px) clamp(14px, 1.4vw, 22px);
+  cursor:pointer; font-family:var(--font-display); font-weight:800; font-size:clamp(14px, 2.2vh, 22px);
+  color:var(--c-dark); background:#fff; border:2px solid var(--c-line); border-radius:99px; padding:.3em 1em;
 }
-.ie-view:hover{ border-color:var(--face); }
-.ie-view.active{ background:var(--face); border-color:var(--face); color:#fff; }
-.ie-view-body{ animation:ie-in .28s ease-out; }
+.ie-view:hover{ border-color:var(--deck); }
+.ie-view.active{ background:var(--deck); border-color:var(--deck); color:#fff; }
+.ie-view-body{ animation:ieIn .28s ease-out both; }
+
+/* The footer's dots (css/stage2-rules.css .demo-dot), in the violet. */
+.ie-dots{ max-width:min(40vw, 420px); }
+.ie-dots .demo-dot{ --c:var(--deck); }
 
 /* ---- 33 Aims ---- */
-.ie-aims-grid{ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:clamp(16px, 2.2vw, 36px); align-items:start; }
-.ie-aims-title{ font-size:clamp(26px, 5vh, 54px); font-weight:800; margin:0 0 0.3em; line-height:1.1; }
-.ie-objective{ font-size:clamp(17px, 2.9vh, 30px); line-height:1.45; margin:0; }
-.ie-cando{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0.45em; font-size:clamp(16px, 2.7vh, 28px); font-weight:600; }
-.ie-cando li{ position:relative; padding-left:1.6em; line-height:1.35; }
-.ie-cando li::before{
-  content:''; position:absolute; left:0.25em; top:0.18em; width:0.5em; height:0.9em;
-  border:solid var(--success); border-width:0 0.18em 0.18em 0; transform:rotate(40deg);
+.ie-aims-deck{ grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); }
+.ie-cando{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(8px, 1.4vh, 16px); }
+.ie-cando li{
+  display:flex; align-items:center; gap:.7em; background:#fff; border:3px solid var(--c-line); border-radius:clamp(14px, 2vh, 22px);
+  padding:clamp(8px, 1.4vh, 16px) clamp(12px, 1.2vw, 20px);
+  box-shadow:0 5px 0 color-mix(in srgb, var(--deck) 28%, var(--line));
+  font-family:var(--font-display); font-weight:800; font-size:clamp(16px, 2.8vh, 30px); line-height:1.25; color:var(--ink);
+  animation:ieUp .4s ease-out both; animation-delay:calc(.1s + var(--i) * .07s);
 }
-.ie-aims-side{ display:flex; flex-direction:column; gap:clamp(12px, 2.2vh, 24px); }
-.ie-aims-side .ie-frame{ max-width:min(100%, 52vh); align-self:center; width:100%; }
-.ie-warmer-q{ margin:0; font-family:var(--font-display); font-weight:800; font-size:clamp(18px, 3.2vh, 34px); line-height:1.25; color:var(--face-dark); }
-.ie-focus{ display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(10px, 1.4vw, 18px); }
-.ie-focus-card{ border:2px solid color-mix(in srgb, var(--face) 40%, var(--line)); border-top:6px solid var(--face); border-radius:16px; padding:0.6em 0.9em; background:color-mix(in srgb, var(--face) 5%, var(--surface)); }
-.ie-focus-card span{ font-family:var(--font-display); font-weight:800; color:var(--face-dark); font-size:clamp(16px, 2.6vh, 26px); }
-.ie-focus-card p{ margin:0.2em 0 0; font-size:clamp(13px, 2vh, 20px); line-height:1.4; }
+@keyframes ieUp{ from{ opacity:0; transform:translateY(12px); } }
+.ie-warmer{ margin-top:clamp(2px, .6vh, 8px); background:var(--c-soft); border-radius:clamp(14px, 2vh, 22px); padding:clamp(10px, 1.8vh, 20px) clamp(14px, 1.4vw, 24px); }
+.ie-warmer-q{ margin:0; font-family:var(--font-display); font-weight:800; font-size:clamp(18px, 3.2vh, 36px); line-height:1.25; color:var(--c-dark); }
 
-/* ---- 34 Vocabulary ---- */
-.ie-vocab-layout{ display:grid; grid-template-columns:minmax(0, 0.85fr) minmax(0, 1.25fr); gap:clamp(16px, 2.2vw, 36px); align-items:stretch; }
-.ie-word-card{ display:flex; flex-direction:column; }
-/* The picture is sized by its column's width, and page fitting zooms
-   the column wider as it zooms down, so the picture never got shorter:
-   on a wide, short screen (1910x900) it pushed the word tiles past the
-   footer (2026-12-08). Capped by the screen height instead, which does
-   scale with the zoom. */
-.ie-vocab-layout > .ie-frame{ align-self:center; justify-self:center; width:100%; max-width:min(100%, 68vh); }
-.ie-word-head{ display:flex; align-items:center; gap:clamp(12px, 1.4vw, 22px); }
-.ie-word-main{ flex:1; min-width:0; }
-.ie-word{ font-size:clamp(38px, 8.4vh, 96px); font-weight:800; margin:0; line-height:1; color:var(--face-dark); }
-.ie-word-cover{ display:none; }
-.ie-cover-btn{ align-self:flex-start; font-size:clamp(12px, 1.8vh, 16px); padding:0.4em 0.9em; }
-.ie-pron{ display:flex; flex-wrap:wrap; align-items:baseline; gap:0.2em 0.9em; margin:0.35em 0 0; font-size:clamp(17px, 3vh, 32px); }
-.ie-form{ font-style:italic; color:var(--muted); font-size:0.8em; }
-.ie-ipa{ font-family:'Segoe UI', 'Arial Unicode MS', Arial, sans-serif; color:var(--ink); }
-.ie-syl{ font-family:var(--font-display); letter-spacing:0.02em; color:var(--muted); }
-.ie-syl b{ color:var(--face-dark); }
-.ie-dot{ color:var(--line); margin:0 0.1em; }
-.ie-meaning{ margin:0; font-size:clamp(24px, 5vh, 58px); line-height:1.3; font-weight:700; }
-.ie-examples{ margin:0; padding-left:1.3em; font-size:clamp(18px, 3.4vh, 38px); line-height:1.4; font-weight:600; display:flex; flex-direction:column; gap:0.35em; }
-.ie-examples li::marker{ color:var(--face); font-weight:800; }
-.ie-uses{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:clamp(8px, 1.4vh, 16px) clamp(10px, 1.2vw, 20px); }
-.ie-uses li{ display:flex; flex-direction:column; gap:0.15em; }
-.ie-use-phrase{
-  align-self:flex-start; font-weight:800; font-size:clamp(16px, 2.9vh, 30px); color:var(--ink);
-  background:color-mix(in srgb, var(--face) 14%, var(--surface)); border:2px solid color-mix(in srgb, var(--face) 40%, transparent);
-  border-radius:999px; padding:0.1em 0.7em;
+/* ---- 34 Vocabulary: the Learn deck's picture slide ---- */
+.ie-vocab-deck{ grid-template-columns:minmax(0, .95fr) minmax(0, 1.15fr); }
+.ie-art{ min-width:0; display:flex; align-items:center; justify-content:center; padding:clamp(6px, 1.4vh, 18px); }
+/* Capped by the screen height: page fitting widens the column as it
+   zooms down, so a width-sized picture never got shorter (2026-12-08). */
+.ie-art-in{ position:relative; width:100%; max-width:min(100%, 64vh); }
+.ie-blob{
+  position:absolute; inset:-7% -6%; border-radius:44% 56% 52% 48% / 52% 44% 56% 48%;
+  background:color-mix(in srgb, var(--deck) 20%, transparent); transform:rotate(-6deg);
 }
-.ie-use-say{ font-size:clamp(14px, 2.3vh, 24px); color:var(--muted); padding-left:0.8em; line-height:1.35; }
-.ie-word-card mark{ background:color-mix(in srgb, var(--face) 22%, transparent); color:inherit; border-radius:6px; padding:0 0.12em; font-weight:800; }
-.ie-use-phrase mark{ background:none; padding:0; }
+.ie-frame{
+  position:relative; border-radius:18px; overflow:hidden; background:#fff;
+  border:clamp(6px, 1vh, 10px) solid #fff; box-shadow:0 14px 30px rgba(30,40,60,.16), 0 0 0 2px color-mix(in srgb, var(--deck) 20%, transparent);
+  transform:rotate(-1.5deg);
+}
+.ie-frame svg{ display:block; width:100%; height:auto; }
+.ie-word-card{ min-width:0; display:flex; flex-direction:column; justify-content:center; gap:clamp(6px, 1.2vh, 14px); }
+.ie-word-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.ie-word{ font-size:clamp(40px, 9vh, 104px); font-weight:800; margin:0; line-height:1; color:var(--c-dark); letter-spacing:-.01em; }
+.ie-word-cover{ display:none; }
+.ie-pron{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.2em .9em; margin:0 0 clamp(4px, 1vh, 12px); font-size:clamp(17px, 3vh, 32px); }
+.ie-form{ font-style:italic; color:var(--muted); font-size:.8em; }
+.ie-ipa{ font-family:'Segoe UI', 'Arial Unicode MS', Arial, sans-serif; color:var(--ink); }
+.ie-syl{ font-family:var(--font-display); letter-spacing:.02em; color:var(--muted); }
+.ie-syl b{ color:var(--deck); }
+.ie-dot{ color:var(--line); margin:0 .1em; }
+.ie-word-card .ie-view-body{ margin-top:clamp(4px, 1vh, 12px); }
+.ie-meaning{ margin:0; font-size:clamp(24px, 4.8vh, 56px); line-height:1.28; font-weight:700; color:var(--ink); }
+.ie-examples{ margin:0; padding-left:1.3em; font-size:clamp(18px, 3.3vh, 38px); line-height:1.4; font-weight:600; display:flex; flex-direction:column; gap:.35em; }
+.ie-examples li::marker{ color:var(--deck); font-weight:800; }
+.ie-uses{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:clamp(8px, 1.4vh, 16px) clamp(10px, 1.2vw, 20px); }
+.ie-uses li{ display:flex; flex-direction:column; gap:.15em; }
+.ie-use-phrase{
+  align-self:flex-start; font-weight:800; font-size:clamp(16px, 2.8vh, 30px); color:var(--c-dark);
+  background:var(--c-soft); border-radius:99px; padding:.1em .7em;
+}
+.ie-use-say{ font-size:clamp(14px, 2.3vh, 24px); color:var(--muted); padding-left:.8em; line-height:1.35; }
+.ie-word-card mark{ background:var(--c-soft); color:var(--c-dark); border-radius:6px; padding:0 .12em; font-weight:800; box-shadow:inset 0 -.1em 0 var(--deck); }
+.ie-use-phrase mark{ background:none; padding:0; box-shadow:none; }
 /* The word covered, to elicit it from the picture: everything that
    would give it away is blanked. */
 .ie-word-card.covered .ie-word-text, .ie-word-card.covered .ie-ipa, .ie-word-card.covered .ie-syl{ display:none; }
-.ie-word-card.covered .ie-word-cover{ display:inline-grid; place-items:center; min-width:3em; border-bottom:6px dashed var(--line); color:var(--muted); }
-.ie-word-card.covered mark{ color:transparent; background:none; border-bottom:4px solid var(--muted); border-radius:0; }
+.ie-word-card.covered .ie-word-cover{ display:inline-grid; place-items:center; min-width:3em; border-bottom:6px dashed var(--c-line); color:var(--deck); }
+.ie-word-card.covered mark{ color:transparent; background:none; box-shadow:none; border-bottom:4px solid var(--muted); border-radius:0; }
 
-/* ---- 35 Speaking tips ---- */
-.ie-tip-head{ display:flex; align-items:center; gap:clamp(12px, 1.4vw, 22px); }
-.ie-tip-title{ font-size:clamp(28px, 5.6vh, 60px); font-weight:800; margin:0 0 0.15em; line-height:1.1; }
-.ie-tip-text{ margin:0; font-size:clamp(17px, 3vh, 32px); line-height:1.4; }
-.ie-tip-grid{ display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:clamp(12px, 1.6vw, 28px); align-items:stretch; }
-.ie-tip-answers{ display:flex; flex-direction:column; gap:clamp(8px, 1.4vh, 16px); }
-.ie-reveal{ border-radius:16px; min-height:clamp(70px, 12vh, 140px); }
+/* ---- 35 Speaking tips: a Learn rule slide ---- */
+.ie-tip-deck{ grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); }
+.ie-steps{ justify-content:center; }
+.ie-reveal{ min-height:clamp(70px, 13vh, 150px); }
 button.ie-reveal{
-  width:100%; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.2em;
-  font-family:var(--font-body); background:color-mix(in srgb, var(--face) 5%, var(--surface));
-  border:3px dashed color-mix(in srgb, var(--face) 45%, var(--line)); color:var(--face-dark);
+  width:100%; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2em;
+  font-family:var(--font-body); color:var(--c-dark); border-radius:clamp(16px, 2.4vh, 26px);
+  background:color-mix(in srgb, var(--deck) 4%, #fff); border:3px dashed var(--c-line);
+  transition:background-color .2s ease, border-color .2s ease;
 }
-button.ie-reveal:hover{ background:color-mix(in srgb, var(--face) 12%, var(--surface)); }
-.ie-reveal-label{ font-family:var(--font-display); font-weight:800; font-size:clamp(16px, 2.8vh, 30px); }
+button.ie-reveal:hover{ background:var(--c-soft); border-color:var(--deck); }
+.ie-reveal-label{ font-family:var(--font-display); font-weight:800; font-size:clamp(16px, 2.7vh, 30px); }
 .ie-reveal-tap{ font-size:clamp(12px, 1.8vh, 17px); color:var(--muted); font-weight:600; }
-.ie-reveal.shown{ animation:ie-in .3s ease-out; }
-.ie-ex-q{ margin:0 0 0.4em; font-family:var(--font-display); font-weight:800; font-size:clamp(19px, 3.4vh, 36px); line-height:1.2; }
-.ie-ex{ border-radius:16px; padding:0.5em 0.8em; border:2px solid var(--line); }
-.ie-ex p{ margin:0; line-height:1.35; font-size:clamp(16px, 2.9vh, 30px); font-weight:600; }
-.ie-ex-tag{ display:block; font-size:clamp(11px, 1.7vh, 16px); font-weight:800; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.15em; }
-.ie-ex.weak{ background:var(--error-bg); border-color:color-mix(in srgb, var(--error) 35%, var(--line)); }
+.ie-reveal.shown{ min-height:0; animation:ieUp .3s ease-out both; }
+.ie-ex-q{ margin:0 0 .45em; font-family:var(--font-display); font-weight:800; font-size:clamp(19px, 3.3vh, 36px); line-height:1.2; color:var(--ink); }
+.ie-ex{ border-radius:14px; padding:.45em .8em; border-left:6px solid var(--line); background:var(--paper); }
+.ie-ex p{ margin:0; line-height:1.35; font-size:clamp(16px, 2.8vh, 30px); font-weight:600; }
+.ie-ex-tag{ display:block; font-size:clamp(11px, 1.7vh, 16px); font-weight:800; text-transform:uppercase; letter-spacing:.08em; margin-bottom:.15em; }
+.ie-ex.weak{ background:var(--error-bg); border-left-color:var(--error); }
 .ie-ex.weak .ie-ex-tag{ color:var(--error); }
-.ie-ex.better{ background:var(--success-bg); border-color:color-mix(in srgb, var(--success) 40%, var(--line)); }
+.ie-ex.better{ background:var(--success-bg); border-left-color:var(--success); }
 .ie-ex.better .ie-ex-tag{ color:var(--success); }
-.ie-phrases{ margin:0; padding-left:1.1em; display:flex; flex-direction:column; gap:0.15em; }
-.ie-phrases li{ font-size:clamp(17px, 3.2vh, 34px); font-weight:700; color:var(--face-dark); line-height:1.35; }
+.ie-phrases{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:clamp(6px, 1vh, 12px); }
+.ie-phrases li{
+  font-size:clamp(16px, 2.9vh, 32px); font-weight:800; color:var(--c-dark); line-height:1.25;
+  background:var(--c-soft); border-radius:99px; padding:.15em .75em;
+}
 
 /* ---- 36-38 Parts ---- */
-.ie-sets{ display:flex; justify-content:center; flex-wrap:wrap; gap:0.5em; }
+.ie-sets{ display:flex; flex-wrap:wrap; gap:.5em; }
 .ie-set-btn{
-  display:inline-flex; align-items:center; gap:0.5em; cursor:pointer;
-  font-family:var(--font-display); font-size:clamp(14px, 2.2vh, 21px); font-weight:800; color:var(--ink);
-  background:var(--surface); border:2px solid var(--line); border-radius:14px; padding:0.3em 1em 0.3em 0.35em;
+  display:inline-flex; align-items:center; gap:.5em; cursor:pointer;
+  font-family:var(--font-display); font-size:clamp(14px, 2.1vh, 21px); font-weight:800; color:var(--ink);
+  background:#fff; border:2px solid var(--c-line); border-radius:99px; padding:.25em 1em .25em .3em;
 }
-.ie-set-btn:hover{ border-color:var(--rule-b); }
-.ie-set-btn.active{ background:var(--rule-b); border-color:var(--rule-b); color:#fff; }
-.ie-set-letter{ display:inline-grid; place-items:center; width:1.7em; height:1.7em; border-radius:8px; background:var(--paper); color:var(--rule-b); }
-.ie-set-btn.active .ie-set-letter{ background:rgba(255,255,255,0.22); color:#fff; }
-.ie-q-head{ display:flex; align-items:center; gap:clamp(12px, 1.4vw, 22px); }
-.ie-question{ flex:1; margin:0; font-family:var(--font-display); font-weight:800; font-size:clamp(26px, 5.4vh, 58px); line-height:1.15; }
-.ie-model-btn{ align-self:flex-start; flex-shrink:0; font-size:clamp(12px, 1.8vh, 16px); padding:0.45em 1em; }
-.ie-help-grid{ display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); gap:clamp(14px, 2vw, 34px); }
-.ie-pcols{ display:grid; grid-template-columns:repeat(auto-fit, minmax(10em, 1fr)); gap:clamp(8px, 1.4vh, 14px) clamp(12px, 1.4vw, 22px); font-size:clamp(15px, 2.7vh, 30px); }
-.ie-pcol-head{ margin:0 0 0.15em; font-weight:800; color:var(--face-dark); }
-.ie-pcol ul{ margin:0; padding-left:1.1em; line-height:1.4; font-weight:600; }
+.ie-set-btn:hover{ border-color:var(--deck); }
+.ie-set-btn.active{ background:var(--deck); border-color:var(--deck); color:#fff; }
+.ie-set-letter{ display:inline-grid; place-items:center; width:1.6em; height:1.6em; border-radius:50%; background:var(--c-soft); color:var(--c-dark); }
+.ie-set-btn.active .ie-set-letter{ background:rgba(255,255,255,.24); color:#fff; }
+.ie-q-deck{ grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); }
+.ie-question{ margin:0; font-family:var(--font-display); font-weight:800; font-size:clamp(28px, 6vh, 70px); line-height:1.1; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.14); }
+.ie-pcols{ display:grid; grid-template-columns:repeat(auto-fit, minmax(9em, 1fr)); gap:clamp(8px, 1.4vh, 14px) clamp(12px, 1.4vw, 22px); font-size:clamp(15px, 2.6vh, 29px); }
+.ie-pcol-head{ margin:0 0 .15em; font-family:var(--font-display); font-weight:800; color:var(--c-dark); }
+.ie-pcol ul{ margin:0; padding-left:1.05em; line-height:1.38; font-weight:600; }
+.ie-pcol li::marker{ color:var(--deck); }
 .ie-words{ display:flex; flex-wrap:wrap; gap:clamp(6px, 1vh, 12px); }
 .ie-words span{
-  background:color-mix(in srgb, var(--face, #9AA3B2) 14%, var(--surface)); border:2px solid color-mix(in srgb, var(--face, #9AA3B2) 40%, transparent);
-  border-radius:999px; padding:clamp(3px, 0.5vh, 6px) clamp(10px, 1vw, 16px); font-size:clamp(15px, 2.7vh, 30px); font-weight:700;
+  background:var(--c-soft); color:var(--c-dark); border-radius:99px;
+  padding:clamp(3px, .5vh, 6px) clamp(10px, 1vw, 16px); font-size:clamp(15px, 2.6vh, 29px); font-weight:800;
 }
-.ie-model{ animation:ie-in .28s ease-out; }
-.ie-model-q{ margin:0 0 0.3em; font-weight:800; font-size:clamp(15px, 2.5vh, 26px); color:var(--muted); }
-.ie-model-a{ margin:0; line-height:1.45; font-size:clamp(17px, 3.1vh, 34px); font-weight:600; }
+.ie-model{ animation:ieUp .28s ease-out both; }
+.ie-model-q{ margin:0 0 .3em; font-weight:800; font-size:clamp(15px, 2.5vh, 26px); color:var(--muted); }
+.ie-model-a{ margin:0; line-height:1.45; font-size:clamp(17px, 3vh, 33px); font-weight:600; color:var(--ink); }
 
 /* Part 2: the cue card, styled like the exam's, beside a card of help. */
-.ie-p2-layout{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); gap:clamp(14px, 2vw, 34px); align-items:start; }
-.ie-p2-left{ display:flex; flex-direction:column; gap:clamp(10px, 1.8vh, 20px); }
-.ie-cuecard{ background:#FFFDF6; border:3px solid var(--ink); border-radius:8px; padding:clamp(12px, 2.2vh, 28px) clamp(14px, 1.8vw, 30px); box-shadow:0 7px 0 rgba(0,0,0,0.12); }
-.ie-cuecard-tag{ margin:0; font-weight:800; font-size:clamp(11px, 1.7vh, 16px); color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; }
-.ie-cuecard-topic{ font-size:clamp(22px, 4.2vh, 46px); font-weight:800; margin:0.15em 0 0.4em; line-height:1.15; }
+.ie-p2-deck{ grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); }
+.ie-p2-left{ min-width:0; display:flex; flex-direction:column; justify-content:center; gap:clamp(10px, 1.8vh, 20px); }
+.ie-cuecard{ background:#FFFDF6; border:3px solid var(--ink); border-radius:8px; padding:clamp(12px, 2.2vh, 28px) clamp(14px, 1.8vw, 30px); box-shadow:0 7px 0 rgba(0,0,0,.12); transform:rotate(-.6deg); }
+.ie-cuecard-tag{ margin:0; font-weight:800; font-size:clamp(11px, 1.7vh, 16px); color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+.ie-cuecard-topic{ font-size:clamp(22px, 4.2vh, 46px); font-weight:800; margin:.15em 0 .4em; line-height:1.15; }
 .ie-cuecard-say, .ie-cuecard-explain{ margin:0; font-size:clamp(16px, 2.8vh, 30px); line-height:1.4; }
-.ie-cuecard-points{ margin:0.1em 0; padding-left:1.3em; line-height:1.4; font-size:clamp(16px, 2.8vh, 30px); font-weight:600; }
-.ie-p2-bar{ display:flex; flex-wrap:wrap; gap:0.6em; }
+.ie-cuecard-points{ margin:.1em 0; padding-left:1.3em; line-height:1.4; font-size:clamp(16px, 2.8vh, 30px); font-weight:600; }
+.ie-p2-bar{ display:flex; flex-wrap:wrap; gap:.6em; }
 .ie-p2-bar .btn{ font-size:clamp(14px, 2.2vh, 20px); }
-.ie-p2-card .ie-views{ margin-top:0; }
+.ie-p2-card{ display:flex; flex-direction:column; gap:clamp(10px, 1.8vh, 20px); align-self:center; }
 .ie-plan{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:clamp(6px, 1.2vh, 14px); }
-.ie-plan li{ display:flex; flex-direction:column; border-left:5px solid var(--face); padding-left:0.7em; }
-.ie-plan b{ font-family:var(--font-display); font-size:clamp(15px, 2.5vh, 26px); color:var(--face-dark); }
+.ie-plan li{ display:flex; flex-direction:column; border-left:5px solid var(--deck); padding-left:.7em; }
+.ie-plan b{ font-family:var(--font-display); font-size:clamp(15px, 2.5vh, 26px); color:var(--c-dark); }
 .ie-plan span{ font-size:clamp(15px, 2.5vh, 26px); font-weight:600; line-height:1.35; }
-.ie-ask{ margin:0; padding-left:1.1em; display:flex; flex-direction:column; gap:0.3em; }
-.ie-ask li{ font-family:var(--font-display); font-weight:800; font-size:clamp(19px, 3.6vh, 40px); line-height:1.2; }
+.ie-ask{ margin:0; padding-left:1.1em; display:flex; flex-direction:column; gap:.3em; }
+.ie-ask li{ font-family:var(--font-display); font-weight:800; font-size:clamp(19px, 3.5vh, 40px); line-height:1.2; }
+.ie-ask li::marker{ color:var(--deck); }
+.ie-p2-card .ie-pcols + .ie-side-label{ margin-top:clamp(6px, 1.2vh, 14px); }
+
+/* Lite mode and reduced motion: no entrances. */
+body.low-quality .ie-stage *{ animation:none !important; }
+@media (prefers-reduced-motion: reduce){
+  .ie-stage *{ animation:none !important; transition:none !important; }
+}
 
 /* A narrow screen: one column, scrolling (css/base.css). */
 @media (max-width: 900px){
-  .ie-aims-grid, .ie-vocab-layout, .ie-tip-grid, .ie-help-grid, .ie-p2-layout{ grid-template-columns:1fr; }
-  .ie-focus, .ie-uses{ grid-template-columns:1fr; }
-  .ie-tiles{ grid-template-columns:repeat(auto-fill, minmax(7.5em, 1fr)); }
+  .ie-deck{ grid-template-columns:1fr !important; }
+  .ie-uses{ grid-template-columns:1fr; }
+  .ie-dots{ max-width:none; }
 }
 
 /* =========================================================

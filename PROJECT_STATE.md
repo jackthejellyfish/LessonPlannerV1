@@ -1,7 +1,7 @@
 # Teacher Jack’s Lesson Planner — Project State
 
 > Handover summary: what the app is, how it's built, the rules that keep it
-> fast and stable, and how to change it. Current as of **v3.20 (2026-12-12)**, working towards prototype-v2
+> fast and stable, and how to change it. Current as of **v3.21 (2026-12-12)**, working towards prototype-v2
 > (`prototype-v1` is the git tag for the version before it).
 > The full design history (why things are the way they are, per-game deep
 > dives, superseded decisions) is in
@@ -17,6 +17,51 @@ or large board). Students don't use their own devices. The teacher picks a
 lesson, then steps through 34 stages: teaching first, then team games that
 quiz the same language.
 
+- **Fairer scores for teams of different sizes** (2026-12-12, "in some
+  classes teams will have different numbers of members ... needs to be
+  more fair and balanced"): every team row on a team screen has a
+  **Players** stepper (1-30, default 4, kept for the session in
+  `sessionStorage` 'tj-team-sizes', `js/fairTeams.js`). A smaller team's
+  points are multiplied by biggest ÷ its size (4 v 3: ×1.33), shown as a
+  "×1.33 points" tag on its card and a note under the teams; the turn
+  result says "incl. +N team-size bonus". All-equal sizes change nothing.
+  `readTeamsFromSetup` adds `size` / `boost`; `showTurnResultModal` adds
+  the bonus (`fairPoints`); Quiz Show and Draw It! add their own points,
+  so they call `fairPoints` themselves (Draw It! passes `fair:false` to
+  the result modal). Sea Ladders has no stepper (a race, not points).
+- **No character until picked** (2026-12-12): the character games' teams
+  start like the colour picker, with a dashed "?" button; Start gives
+  any team still without one the first free character
+  (`registerTeamFiller` / `runTeamFiller` in `js/teamColorPicker.js`;
+  `js/characterPicker.js`, Sea Ladders in `js/stages/sealadders.js`).
+- **Who is playing?** (2026-12-12, redesigned "according to the new
+  design patterns"): the game's picture and title in a header, the teams
+  as raised cards in a grid on a white "Teams" card (each with its
+  colour or character, name and Players stepper), Questions and Rounds
+  cards side by side, then Back / Start (`js/gameIntro.js` teams view,
+  `css/game-intro.css` "WHO IS PLAYING?").
+- **Lesson picker**: the cards lost their sea characters (2026-12-12:
+  "remove the characters ... aside from Jack the jellyfish"); each keeps
+  its colour.
+- **Word search: Super hard, and the same puzzle on every computer**
+  (2026-12-12: "I printed it out on a different computer then used the
+  classroom computer and the WS was different"). The level is
+  remembered per computer and the puzzle number restarts at 1, so two
+  computers could show different grids. The printout now says its level
+  and puzzle number ("Medium · puzzle 3"), and the board has ‹ Puzzle N ›
+  to go to it. **Super hard**: 15 x 15, every direction, the ten words
+  plus six more (`WORDSEARCH_EXTRA`, `EXTRA_CONTENT` in
+  `js/content/wordsearch.js`).
+- **Jumbled questions** (2026-12-12, "some of the jumble questions are
+  not jumbled and some questions still have the answers in them"): "Put
+  the words in order" chips are shuffled by `jumbleChunks()` in
+  `js/questionChoices.js`, seeded by the answer (always the same order,
+  never the answer's order, a final ?/./! stays last). 33 Hoop Shot
+  prompts that held their answer were rewritten with their own
+  `choices`. `tests/question-banks.spec.js` checks both for every bank.
+- **IELTS pages in the deck look** (2026-12-12, "super cluttered and so
+  many colours ... redo the IELTS stuff according to the new design
+  styles"): see the IELTS paragraph in section 3.
 - **Any word** (2026-12-12, "an option for the sushi spell and deep sea
   spell where students spell any word not just the ones required"): a
   fourth choice on the spelling games' Words picker. No word is set:
@@ -32,10 +77,10 @@ quiz the same language.
   lesson" pill, the title, the objective and a sea character saying
   "Hello! Let's learn!", beside "You will say" with the three examples as
   white cards, each icon on a soft tile; the character goes by the
-  lesson's place in `LESSONS`). Pages 3-14, the IELTS pages 33-38, 41 and
-  44-47 get a deck header at load: a small pill naming the kind of page,
-  the title, and (not on 44-47) a sea character with a one-line bubble,
-  plus a faint wash in that character's colour (`js/deckHead.js`
+  lesson's place in `LESSONS`). Pages 3-14 get a deck header at load: a
+  small pill naming the kind of page, the title, and a sea character
+  with a one-line bubble, plus a faint wash in that character's colour
+  (the IELTS pages get the title alone: `null` in `HEADS`) (`js/deckHead.js`
   `HEADS`, `initDeckHeads()` wraps each stage's `> h2`; `css/deck.css`;
   the colour is `--deck`, not `--c`, which other styles already use).
   Static: nothing animates after load. Add a new page to `HEADS`.
@@ -137,7 +182,7 @@ quiz the same language.
 | 7 | Reading | A reading matched to the lesson's level (2026-12-11: about 45 words for Grade 1, 100 for A1, 150-170 for A2, 250-300 for B1+; `readingLength()` sets `data-length` short / mid / long, and a long text sits in two columns) and six graded questions; tap a card once for the question, again for the answer. Prints: reading + answer sheet (2 pages, double-sided) and the six questions as cut-out strips (`js/stages/reading.js`, content `js/content/reading.js`) |
 | 8 | Speaking dice | Six questions; click the small felt tray (left column) to roll a colour-per-face dice (one Web Animations hop-spin-land, ~0.8s, faces flick past on timers; the physics simulation was dropped 2026-12-02 as laggy); the question it lands on opens in the big card that fills most of the page, with phrases and a word bank; the six questions are a strip under it; the same number twice in a row crosses that question out. Tiles can be opened by hand too (`js/stages/dice.js`, content `js/content/dice.js`). Reworked 2026-12-02: question bigger, dice smaller, less repainting |
 | 9 | Role-play | An information gap (added 2026-12-05): pairs get a Student A card and a Student B card, each holding what the other needs, so they have to ask and answer with the lesson's language, then do a last job together ("Choose one hotel. Say why"). The board shows the situation, both roles, a six-line model conversation (A left, B right) whose lines are covered until tapped, so the class can guess the next line, the job to finish together, and useful language. The cards are on paper only (on the board there'd be no gap). **Print role cards**: four cards on one A4 page (two pairs, A and B side by side), each with what you know, what to ask with a line to write the answer, and the job together (`js/stages/roleplay.js`, content `js/content/roleplay.js`, `css/roleplay.css`). 2026-12-07 ("role play printable cards are overlapping at the bottom"): an answer line sits BESIDE a short question and drops under a long one (five lines under five questions ran "Together" off the card); `full-regression` checks every lesson's cards fit, in print layout at the A4 width |
-| 10 | Word search | Ten of the lesson's words hidden in a 12 x 12 grid (added 2026-12-05), across, down and diagonally, forwards only (backwards words are too hard for young classes). On the board a student drags across a word, or taps its first and last letter (the first one is marked); a found word gets a coloured band and is crossed off the list, a bar shows the progress, and with all ten found "All found! Well done!" takes the how-to's place. **Show answers** bands the rest; **New puzzle** builds the next one (asking first if some are found). **Print puzzle**: the same grid on an A4 handout with the ten words to tick; **Print answers**: the teacher's key, every word banded. A puzzle comes from the lesson id and the puzzle number (`seededRandom`), so the board and every printed copy match, even after a refresh; a grid where the filler letters spell a word a second time is thrown away and built again (`js/wordsearchGrid.js`, no DOM; `js/stages/wordsearch.js`, content `js/content/wordsearch.js`, `css/wordsearch-bingo.css`) |
+| 10 | Word search | Ten of the lesson's words hidden in a 12 x 12 grid (added 2026-12-05), across, down and diagonally, forwards only (backwards words are too hard for young classes). On the board a student drags across a word, or taps its first and last letter (the first one is marked); a found word gets a coloured band and is crossed off the list, a bar shows the progress, and with all ten found "All found! Well done!" takes the how-to's place. **Show answers** bands the rest; **‹ Puzzle N ›** goes to the next or last one (asking first if some are found; the printout names its level and number, so another computer can open the same grid). **Print puzzle**: the same grid on an A4 handout with the ten words to tick; **Print answers**: the teacher's key, every word banded. A puzzle comes from the lesson id and the puzzle number (`seededRandom`), so the board and every printed copy match, even after a refresh; a grid where the filler letters spell a word a second time is thrown away and built again (`js/wordsearchGrid.js`, no DOM; `js/stages/wordsearch.js`, content `js/content/wordsearch.js`, `css/wordsearch-bingo.css`) |
 | 11 | Bingo | Added 2026-12-05, made simpler 2026-12-06 ("just a 3 x 3 grid, and the students write the words on their own card"). **Print blank cards**: four empty 3 x 3 cards to an A4 page. The board opens on the **word list**: twelve of the lesson's twenty answers, big, and the students copy any nine into their squares in any order. **Everyone ready? Start the game** switches to the caller: **First clue / Next clue** rolls in a numbered ball with a clue (a gapped sentence, a question or a definition, never the word itself), **Show answer** reveals it and crosses it off the list ("Clue k of 12"). Three in a row is BINGO, all nine a FULL HOUSE. **New game** picks another twelve words. Only the word crossed off just now pops (2026-12-06: the pop of every crossed word, re-run on each clue, poked past the list and flashed up a scrollbar) (`js/stages/bingo.js`, content `js/content/bingo.js`, `css/wordsearch-bingo.css`) |
 | 12 | Picture Spinner | Class activity in pairs, with a paper handout (added 2026-12-06 as a board team game; made simple the same day: "the interactive page is overwhelming, strip it back ... just have the printout shown with the instructions, as students will work in pairs"). The teacher's paper spinner game: a circle of eight slices, six pictures with a word (`js/content/spinner.js`: a language frame, a note, a task and six `{ word, say, scene }` slices per lesson, scenes in the Gallery walk's shorthand; `say` is unused since the game went) and two "?" slices, with points 1-5 by the middle, and 6 on each "?" (2026-12-07: "make these 6"; they showed "?"). The board shows the handout's own spinner (white slices, a paperclip on a pencil drawn on it) as big as the page allows, with four steps for pairs and the language box (task, frame, note) beside it; nothing moves. **Print the spinner**: an A4 sheet like the teacher's own, title, frame box and note, a pencil-and-paperclip picture, the wheel, and two "Name:" points boxes with tally space (`js/stages/spinner.js`, `css/spinner.css`, print CSS in `css/print.css`; not a game, so not in `GAMES`) |
 | 13 | Gallery walk | Six pictures, each with a question about it in the lesson's language (added 2026-12-04). **Print pictures**: one A4 page per picture and question, filling the page, to stick round the room; **Print answer sheets**: numbered 1-6 with lines, two to an A4 page (cut in half). Students walk round and write their answers; back at their seats the teacher opens each station on the board (picture, question, then the answer on a tap). Revealed answers stay revealed for the lesson. Since 2026-12-05 the board's cards start **covered** ("Find picture N on the wall!"), so the class has to explore the room: the teacher uncovers a card with a tap (a second tap opens it big), or all at once with **Show all** / **Hide all**; a station opened with Prev / Next or the dots is uncovered too (`state.galleryShown`). Pictures are SVG scenes drawn by `js/galleryArt.js` from `js/content/gallery.js` (`js/stages/gallery.js`, `css/gallery.css`). Since 2026-12-05 the six cards always fit the screen (pictures 4-6 used to drop under the footer at 1560x809, more with the answers showing): the two rows share the height left, and each picture shrinks (staying 4:3, cq units) to leave room for its whole question and answer. The one-station view (Check the answers) sizes its picture from its own cell the same way (2026-12-06: it was sized from the window height minus 300px and ran under the footer on a board) |
@@ -237,7 +282,7 @@ data/words.txt        Word Shake's dictionary (ENABLE 3-8 letters, rude words re
 js/classroomGuard.js  no right-click menu, dev-tools keys or accidental Back; ?dev turns it off
 js/roadSim.js         Rocket Road's tracks, rules and autopilot (no DOM; Node can import it)
 js/sledgeSim.js       Jelly Sledge's levels, ink and physics (no DOM; Node can import it)
-js/wordsearchGrid.js  the Word search's grids: buildWordsearch(words, seed, level), LEVELS (easy 10x10 across / down; medium 12x12 + diagonals; hard 14x14 + backwards), findAll(), lineCells() (no DOM)
+js/wordsearchGrid.js  the Word search's grids: buildWordsearch(words, seed, level), LEVELS (easy 10x10 across / down; medium 12x12 + diagonals; hard 14x14 + backwards; super 15x15, every direction, 16 words), findAll(), lineCells() (no DOM)
 js/timerRing.js, audio.js, particles.js, confirmDialog.js, icons.js, utils.js
 js/stages/stageN-*.js game and stage logic
 js/content/stageN-*.js lesson content (plain data, keyed by lesson id)
@@ -450,9 +495,9 @@ have no picker. The game footer's Reset scores and Change teams became
 one **Restart game** (asks first, then the team screen with the teams
 kept, scores back to 0). The start screen (menu view) is a hero: the
 picture, the kind (Team / Single-player / Word game), the title, the
-tagline and **Let's play!**. The Word search has Easy / Medium / Hard
-(`lessonPlanner.findLevel`, kept across lessons; Medium keeps the old
-seeds).
+tagline and **Let's play!**. The Word search has Easy / Medium / Hard /
+Super hard (`lessonPlanner.findLevel`, kept across lessons; Medium keeps
+the old seeds).
 
 **IELTS Speaking (2026-12-08).** The IELTS button under the lesson cards
 opens `#ieltsSelect`: 12 themes, then 6 bands (2.0-3.0 ... 7.0-8.0). Only
@@ -468,10 +513,19 @@ mapped to the track's neighbour, so games need no IELTS code; a step bar
 or Printables jump passes `{ direct: true }`. Every Next button is
 relabelled for the track on each move (`relabelNextButtons()` in
 `js/navigation.js`); Quiz Show's Finish and Change lesson go back to the
-theme's bands. The pages (reworked 2026-12-08, "text needs to be MUCH
-bigger ... click to reveal more info ... the speaking dice section is a
-fantastic example") use the dice's look: a big white card with a thick
-face-colour border, a strip of numbered tiles under it. Vocabulary is
+theme's bands. The pages (big text since 2026-12-08: "text needs to be
+MUCH bigger ... click to reveal more info"; redone 2026-12-12 in the
+Learn deck's look, "super cluttered and so many colours") are each one
+slide like Learn's and Aim's: a frame (`.ie-deck`), a panel in the IELTS
+violet (`--deck` on `.ie-stage`, the only colour; red / green only for
+too short / better and the words you mustn't say) holding the main
+thing (the lesson, the tip, the question, the statement) with a "Word 3
+of 10"-style pill and one sea character, beside white cards
+(`.ie-card`) with the help. The rainbow tile strips are gone: the
+footer has the Learn deck's dots (`setDots()` in
+`js/stages/ieltsUi.js`, each dot carries the page's `data-word` /
+`data-q` ..., and each page's click handler sits on its stage so the
+dots work). Headers are the title alone. Vocabulary is
 one word at a time with Meaning / Examples (3) / Use it with (4-5
 collocations in sentences) as views; → walks the views, then the next
 word. A tip builds up a tap at a time (question + too-short answer,
@@ -485,7 +539,10 @@ main Practice questions page's look, `ws-*` classes plus
 (matching; then gap fill, circle the word, stress), each answer hidden
 until tapped, Show per section, Show all answers, ←/→ between screens;
 Print worksheet and Print answers live there. The Vocabulary tiles are
-capped at 68vh wide so they never run under the footer. Printouts
+picture is capped at 64vh wide so it never runs under the footer; the
+deck is `overflow:hidden` (it grows with its content, so that only trims
+the picture's tilt) and enters with a scale, not a slide, so a page that
+fits never scrolls for a moment. Printouts
 (2026-12-08): the vocabulary handout is
 the reference page and two pages of practice (match the meaning, gap
 fill, collocations, stress, your turn); its answers are their own
@@ -569,7 +626,9 @@ Adding at the end needs no renumbering: prefer that.
    for Grade 1, ~100 for A1, 150-170 for A2, 250-300 in four paragraphs
    for B1+; over 200 words lays out in two columns), six dice questions (phrases + words)
    in `js/content/dice.js`, ten word-search words (capitals, 3-11
-   letters) in `js/content/wordsearch.js`, twenty bingo answers with a
+   letters) plus six more for Super hard (`EXTRA_CONTENT`, 3-15
+   letters, none inside another word, forwards or backwards) in
+   `js/content/wordsearch.js`, twenty bingo answers with a
    clue each (`[answer, clue]`, no clue containing its answer; a
    `(base)` hint is fine unless it IS the answer) in
    `js/content/bingo.js`, a role-play (A and B cards whose `know` /

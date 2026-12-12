@@ -36,6 +36,7 @@
 
 import { roundPickerHtml, wireRoundPicker, chosenRounds } from './gameRounds.js';
 import { questionModeHtml, wireQuestionMode } from './questionMode.js';
+import { refreshTeamSizes } from './teamColorPicker.js';
 
 // Games that ask no lesson questions before a turn: no Questions picker.
 const NO_QUESTIONS = new Set(['shake', 'snake', 'quiz']);
@@ -226,26 +227,34 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
 
     <section class="gi-view gi-teams" aria-label="Team setup">
       <header class="gi-teams-head">
-        <span class="gi-eyebrow">${title}</span>
-        <h3 class="gi-slide-title">Who is playing?</h3>
+        <div class="gi-teams-titles">
+          <span class="gi-kicker">${title}</span>
+          <h3 class="gi-slide-title">Who is playing?</h3>
+        </div>
+        <figure class="gi-teams-art" aria-hidden="true">
+          <div class="gi-teams-frame"><img src="img/games/${prefix}.webp" alt="" width="720" height="405" loading="lazy" decoding="async"></div>
+        </figure>
       </header>
       <div class="gi-form">
-        <div class="gi-row">
-          <p class="gi-row-label">Teams<span class="gi-panel-hint">Tap the circle to pick a colour</span></p>
+        <div class="gi-row gi-card gi-card-teams">
+          <p class="gi-row-label"><span class="gi-card-label">Teams</span><span class="gi-panel-hint">Tap the circle to pick a colour</span></p>
           <div class="gi-team-grid">
             <div class="pop-team-inputs" id="${prefix}TeamInputs"></div>
             <button class="gi-add-team" id="${prefix}AddTeamBtn" type="button"><span class="gi-add-plus">+</span>Add team</button>
           </div>
+          <p class="gi-fair-note" aria-live="polite"></p>
         </div>
-        ${NO_QUESTIONS.has(prefix) ? '' : `<div class="gi-row">
-          <p class="gi-row-label">Questions</p>
-          ${questionModeHtml(prefix)}
-        </div>`}
-        <div class="gi-row">
-          <p class="gi-row-label">Rounds</p>
-          <div class="gi-row-body">
-            ${roundPickerHtml(prefix)}
-            <p class="gi-summary" id="${prefix}SetupSummary" aria-live="polite"></p>
+        <div class="gi-card-pair">
+          ${NO_QUESTIONS.has(prefix) ? '' : `<div class="gi-row gi-card">
+            <p class="gi-row-label"><span class="gi-card-label">Questions</span></p>
+            ${questionModeHtml(prefix)}
+          </div>`}
+          <div class="gi-row gi-card">
+            <p class="gi-row-label"><span class="gi-card-label">Rounds</span></p>
+            <div class="gi-row-body">
+              ${roundPickerHtml(prefix)}
+              <p class="gi-summary" id="${prefix}SetupSummary" aria-live="polite"></p>
+            </div>
           </div>
         </div>
         <div class="gi-form-foot">
@@ -270,7 +279,7 @@ export function renderGameIntro(setupId, { prefix, title, steps, scoring = [], t
 
   /* ---- view switching ---- */
   const setView = (view) => { host.dataset.view = view; };
-  document.getElementById(`${prefix}NewGameBtn`).addEventListener('click', () => { renderSummary(); setView('teams'); });
+  document.getElementById(`${prefix}NewGameBtn`).addEventListener('click', () => { refreshTeamSizes(`${prefix}TeamInputs`); renderSummary(); setView('teams'); });
   document.getElementById(`${prefix}TeamsBackBtn`).addEventListener('click', () => setView('menu'));
   wireRoundPicker(prefix);
   wireQuestionMode(prefix);

@@ -8,6 +8,7 @@
    picking a color closes it.
 ========================================================= */
 import { escapeHtml } from './utils.js';
+import { teamSize, setTeamSize, removeTeamSize, fairOn, boostsFor, boostLabel } from './fairTeams.js';
 
 /* The palette teams pick from. The original set was 12 desaturated
    mid-tones derived from the app's own muted accent colours — which is
@@ -37,6 +38,13 @@ export const MAX_TEAMS = 6;
 // picked one by Start game gets the first of these nobody has
 // (fillTeamColors), so every team still has a colour in the game.
 const DEFAULT_TEAM_COLORS = ["#1C64D6", "#E01B24", "#2F9E44", "#F59F00", "#8B5CF6", "#22C3DD"];
+// A character game's own gap-filler (js/characterPicker.js, Sea Ladders):
+// readTeamsFromSetup runs it first, so a team with no character gets a
+// character (whose colour is the team's), not a plain default colour.
+const teamFillers = new Map(); // prefix -> fill()
+export function registerTeamFiller(prefix, fill){ teamFillers.set(prefix, fill); }
+export function runTeamFiller(prefix){ const f = teamFillers.get(prefix); if(f) f(); }
+
 export function fillTeamColors(colors){
   const out = colors.slice();
   out.forEach((c, i) => {
@@ -239,8 +247,15 @@ export function renderTeamSetupRows(containerId, addBtnId, count, rowColors, ren
     input.maxLength = 16;
     input.setAttribute('aria-label', `Name for team ${i + 1}`);
 
+    // The name, and under it how many players the team has (fair scores
+    // for teams of different sizes, js/fairTeams.js).
+    const main = document.createElement('div');
+    main.className = 'team-row-main';
+    main.appendChild(input);
+    main.appendChild(createSizeStepper(i, wrap));
+
     row.appendChild(swatch);
-    row.appendChild(input);
+    row.appendChild(main);
 
     if(count > min && renderFn){
       const removeBtn = document.createElement('button');
@@ -252,6 +267,7 @@ export function renderTeamSetupRows(containerId, addBtnId, count, rowColors, ren
         const names = Array.from(wrap.querySelectorAll('input')).map(inp => inp.value);
         names.splice(i, 1);
         rowColors.splice(i, 1);
+        removeTeamSize(i);
         renderFn(count - 1);
         document.querySelectorAll(`#${containerId} input`).forEach((inp, idx) => { if(names[idx]) inp.value = names[idx]; });
       });
@@ -262,6 +278,55 @@ export function renderTeamSetupRows(containerId, addBtnId, count, rowColors, ren
   }
   rowColors.length = count;
   document.getElementById(addBtnId).disabled = count >= MAX_TEAMS;
+  renderFairNote(wrap);
+}
+
+// Players: − n +. A change re-tells every row its multiplier.
+function createSizeStepper(i, wrap){
+  const box = document.createElement('div');
+  box.className = 'team-size';
+  box.innerHTML = `<span class="team-size-label">Players</span>
+    <button type="button" class="team-size-btn" data-step="-1" aria-label="One player fewer">&minus;</button>
+    <b class="team-size-n" aria-live="polite">${teamSize(i)}</b>
+    <button type="button" class="team-size-btn" data-step="1" aria-label="One player more">+</button>
+    <span class="team-size-boost"></span>`;
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.team-size-btn');
+    if(!b) return;
+    e.stopPropagation();
+    setTeamSize(i, teamSize(i) + Number(b.dataset.step));
+    box.querySelector('.team-size-n').textContent = teamSize(i);
+    renderFairNote(wrap);
+  });
+  return box;
+}
+
+// The sizes are shared by every game (js/fairTeams.js): a team screen
+// shows the latest ones whenever it opens.
+export function refreshTeamSizes(containerId){
+  const wrap = document.getElementById(containerId);
+  if(!wrap) return;
+  wrap.querySelectorAll('.team-size-n').forEach((n, i) => { n.textContent = teamSize(i); });
+  renderFairNote(wrap);
+}
+
+// Each row's "x1.25" tag, and the line under the teams that says what
+// fair scoring does, only while the teams are different sizes.
+function renderFairNote(wrap){
+  const rows = Array.from(wrap.querySelectorAll('.pop-team-row'));
+  const on = fairOn(rows.length);
+  const boosts = boostsFor(rows.map((_, i) => teamSize(i)));
+  rows.forEach((row, i) => {
+    const tag = row.querySelector('.team-size-boost');
+    if(tag) tag.textContent = on && boosts[i] > 1 ? `${boostLabel(boosts[i])} points` : '';
+  });
+  const note = wrap.closest('.gi-form')?.querySelector('.gi-fair-note');
+  if(note){
+    note.classList.toggle('on', on);
+    note.innerHTML = on
+      ? '<b>Fair scores are on.</b> The teams are different sizes, so a smaller team’s points are scaled up to match the biggest team.'
+      : 'Teams the same size? Nothing changes. Different sizes? Set the players and the scores stay fair.';
+  }
 }
 
 // Wires the "+ Add team" click handler shared by every stage's setup
@@ -288,6 +353,12 @@ export function wireAddTeamButton(containerId, addBtnId, renderFn, max = MAX_TEA
 const scoreboards = new Map(); // containerId -> { teams, currentIndex }
 export function scoreboardOf(containerId){ return scoreboards.get(containerId) || null; }
 
+// Redraws every footer board showing these teams (the team-size bonus
+// is added on the result screen, after the game drew its board).
+export function refreshScoreboardsOf(teams){
+  for(const [id, b] of scoreboards) if(b.teams === teams && document.getElementById(id)) renderTeamScoreboard(id, b.teams, b.currentIndex);
+}
+
 export function renderTeamScoreboard(containerId, teams, currentIndex){
   scoreboards.set(containerId, { teams, currentIndex });
   document.getElementById(containerId).innerHTML = teams.map((t, i) => `
@@ -312,7 +383,8 @@ export function renderTeamScoreboard(containerId, teams, currentIndex){
 // centred grid sized to the team count, so the modal hugs its contents).
 // `turnPoints` is what the team that just played scored this turn (shown
 // as a small tag on its card); the leader gets a tag of its own.
-export function renderResultStandings(teams, currentIndex, turnPoints = null){
+// `bonus`: the part of turnPoints that was the team-size bonus (js/fairTeams.js).
+export function renderResultStandings(teams, currentIndex, turnPoints = null, bonus = 0){
   const top = Math.max(...teams.map(t => t.total));
   const leaders = teams.filter(t => t.total === top).length;
   const showLead = top > 0 && leaders < teams.length;
@@ -332,6 +404,7 @@ export function renderResultStandings(teams, currentIndex, turnPoints = null){
           ${tag}
           <span class="result-pill-score">${t.total}</span>
           <span class="result-pill-name"><span class="result-pill-dot" style="background:${t.color}"></span>${escapeHtml(t.name)}</span>
+          ${active && bonus > 0 ? `<span class="result-pill-bonus">incl. +${bonus} team-size bonus</span>` : ''}
           ${lead}
         </div>`;
       }).join('')}

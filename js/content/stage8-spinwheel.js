@@ -284,7 +284,7 @@ const LESSON_CONTENT = {
       { prompt: "What does your mum or dad have to do at home?", answer: "e.g. My dad has to wash the dishes." },
       { prompt: "Point to a classmate. What does he or she have to do after school? Guess!", answer: "e.g. She has to feed her cat." },
       { prompt: "Make a sentence: he / have to / go to the dentist", answer: "He has to go to the dentist." },
-      { prompt: "Make a sentence: we / have to / water the plants", answer: "We have to water the plants." },
+      { prompt: "Make a sentence: she / have to / water the plants", answer: "She has to water the plants." },
       { prompt: "Which one is NOT a job: feed my dog, a red apple or do my homework?", answer: "a red apple", choices: ["a red apple", "feed my dog", "do my homework"] },
       { prompt: "What do you have to do on Monday?", answer: "e.g. On Monday, I have to go to my guitar lesson." },
       { prompt: "What does your best friend have to do at home? Guess!", answer: "e.g. He has to clean his room." },

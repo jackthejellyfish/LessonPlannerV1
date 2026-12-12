@@ -19,7 +19,7 @@
    Each game gives its characters as [{ id, name, color }] and a
    `draw(canvas, character)` that paints the little picture.
 ========================================================= */
-import { teamColorVars, teamInk } from './teamColorPicker.js';
+import { teamColorVars, teamInk, registerTeamFiller } from './teamColorPicker.js';
 import { escapeHtml } from './utils.js';
 import { beep } from './audio.js';
 
@@ -66,37 +66,43 @@ export function characterRows({ containerId, rowColors, chars, draw, title = 'Pi
   if(hint) hint.textContent = 'Tap a character to change it';
   container()?.classList.add('char-rows');
 
+  // Teams start with NO character (2026-12-12: "colour picker now has a
+  // default of no colour; this needs to be applied to the games with
+  // characters too"), so team 1 can have any of them. A row keeps its
+  // own character if it has one nobody above has; otherwise it shows a
+  // "?" to tap. Start game fills the gaps (fill, via readTeamsFromSetup).
   function decorate(){
     const rows = Array.from(container().querySelectorAll('.pop-team-row'));
-    // Every row a character: its own if its colour is one (and nobody
-    // above has it), else the first one free.
     rows.forEach((_, i) => {
       const mine = charOf(rowColors[i]);
-      if(!mine || rowColors.slice(0, i).includes(mine.color)){
-        const used = new Set(rowColors.slice(0, rows.length).filter((_, k) => k !== i));
-        rowColors[i] = (chars.find(c => !used.has(c.color)) || chars[i % chars.length]).color;
-      }
+      if(rowColors[i] && (!mine || rowColors.slice(0, i).includes(mine.color))) rowColors[i] = null;
     });
     rows.forEach((row, i) => decorateRow(row, i));
   }
 
+  // Start game: a team that picked nobody gets the first character free.
+  function fill(){
+    const rows = Array.from(container().querySelectorAll('.pop-team-row'));
+    rows.forEach((row, i) => {
+      if(charOf(rowColors[i])) return;
+      const used = new Set(rowColors.slice(0, rows.length).filter(Boolean));
+      rowColors[i] = (chars.find(c => !used.has(c.color)) || chars[i % chars.length]).color;
+      decorateRow(row, i);
+    });
+  }
+  registerTeamFiller(containerId.replace(/TeamInputs$/, ''), fill);
+
   function decorateRow(row, i){
     const c = charOf(rowColors[i]);
+    if(!c){ decorateEmptyRow(row, i); return; }
     row.style.setProperty('--tc', c.color);
     row.style.setProperty('--tc-ink', teamInk(c.color));
     row.style.borderColor = teamInk(c.color);
     row.style.background = `color-mix(in srgb, ${c.color} 10%, var(--surface))`;
     const sw = row.querySelector('.team-color-swatch');
     if(sw){ sw.dataset.color = c.color; sw.style.background = c.color; }
-    let btn = row.querySelector('.char-btn');
-    if(!btn){
-      btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'char-btn';
-      btn.innerHTML = '<canvas aria-hidden="true"></canvas>';
-      row.insertBefore(btn, row.firstChild);
-      btn.addEventListener('click', (e) => { e.stopPropagation(); open(btn, i); });
-    }
+    const btn = charButton(row, i);
+    btn.classList.remove('unset');
     btn.style.cssText = teamColorVars(c.color);
     btn.setAttribute('aria-label', `Character: ${c.name}. Change it`);
     btn.title = c.name;
@@ -108,6 +114,38 @@ export function characterRows({ containerId, rowColors, chars, draw, title = 'Pi
     // character.
     const input = row.querySelector('input');
     if(input && (/^Team \d+$/.test(input.value) || chars.some(o => o.name === input.value))) input.value = c.name;
+  }
+
+  function charButton(row, i){
+    let btn = row.querySelector('.char-btn');
+    if(!btn){
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'char-btn';
+      btn.innerHTML = '<canvas aria-hidden="true"></canvas>';
+      row.insertBefore(btn, row.firstChild);
+      btn.addEventListener('click', (e) => { e.stopPropagation(); open(btn, i); });
+    }
+    return btn;
+  }
+
+  // No character yet: a dashed "?" tile, the row untinted, "Team N".
+  function decorateEmptyRow(row, i){
+    ['--tc', '--tc-ink'].forEach(p => row.style.removeProperty(p));
+    row.style.borderColor = '';
+    row.style.background = '';
+    const sw = row.querySelector('.team-color-swatch');
+    if(sw){ sw.dataset.color = ''; sw.style.background = ''; }
+    const btn = charButton(row, i);
+    btn.classList.add('unset');
+    btn.style.cssText = '';
+    btn.setAttribute('aria-label', 'Pick a character');
+    btn.title = 'Pick a character';
+    const canvas = btn.querySelector('canvas');
+    canvas._ch = null;
+    io.unobserve(canvas);
+    const input = row.querySelector('input');
+    if(input && chars.some(o => o.name === input.value)) input.value = `Team ${i + 1}`;
   }
 
   function close(){

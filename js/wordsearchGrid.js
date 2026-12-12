@@ -14,6 +14,8 @@ import { seededRandom, shuffle } from './utils.js';
      medium  12 x 12, across, down and diagonally, forwards only (the
              only level before)
      hard    14 x 14, all eight directions, backwards too
+     super   15 x 15, every way and mostly diagonal or backwards, with
+             six more words (WORDSEARCH_EXTRA), 2026-12-12
    A grid where a word turns up twice by chance (the filler letters
    spelling it again) is thrown away and built again.
 ========================================================= */
@@ -23,7 +25,10 @@ const BACK = [[-1, 0], [0, -1], [-1, -1], [-1, 1]];
 export const LEVELS = {
   easy: { size: 10, dirs: DIRS.slice(0, 2), plan: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1] },
   medium: { size: GRID_SIZE, dirs: DIRS, plan: [0, 0, 0, 1, 1, 1, 2, 2, 3, 3] },
-  hard: { size: 14, dirs: [...DIRS, ...BACK], plan: [0, 1, 2, 3, 4, 5, 6, 7, 2, 6] }
+  hard: { size: 14, dirs: [...DIRS, ...BACK], plan: [0, 1, 2, 3, 4, 5, 6, 7, 2, 6] },
+  // Super hard (2026-12-12): 15 x 15, every way, mostly diagonal and
+  // backwards, with the lesson's six extra words as well (16 in all).
+  super: { size: 15, dirs: [...DIRS, ...BACK], plan: [2, 3, 6, 7, 4, 5, 2, 3, 6, 7, 0, 1, 4, 5, 6, 7] }
 };
 const FILL = 'ABCDEFGHIKLMNOPRSTUWY'; // the common letters: Q, X, Z... make filler stand out
 
@@ -51,7 +56,7 @@ export function buildWordsearch(words, seedText, level = 'medium'){
   const dirs = L.dirs;
   const size = Math.max(L.size, ...words.map(w => w.length));
   const order = words.map((_, i) => i).sort((a, b) => words[b].length - words[a].length);
-  for(let attempt = 0; attempt < 60; attempt++){
+  for(let attempt = 0; attempt < 200; attempt++){
     const rand = seededRandom(`${seedText}#${attempt}`);
     const grid = Array.from({ length: size }, () => Array(size).fill(''));
     const placed = [];

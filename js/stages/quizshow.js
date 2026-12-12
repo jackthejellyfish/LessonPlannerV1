@@ -8,6 +8,7 @@ import { renderTeamSetupRows, wireAddTeamButton, renderTeamScoreboard, teamColor
 import { renderGameIntro } from '../gameIntro.js';
 import { ZOMBIE_QUESTIONS, bankOf } from '../content/stage17-zombies.js';
 import { finishTeamGame, wireTeamManagementButtons, readTeamsFromSetup, showGameScreen } from '../teamGameFlow.js';
+import { fairPoints } from '../fairTeams.js';
 import { startGameMusic, stopGameMusic } from '../music.js';
 import { escapeHtml } from '../utils.js';
 import { isLowQuality } from '../quality.js';
@@ -324,7 +325,7 @@ function choose(opt){
     const speed = Math.round(SPEED_BONUS * (state.quizTimeLeft / QUIZ_SECONDS) / 10) * 10;
     team.streak = (team.streak || 0) + 1;
     const fire = team.streak === STREAK_AT ? STREAK_BONUS : 0;
-    const pts = (POINTS + speed) * mult + fire;
+    const pts = fairPoints(team, (POINTS + speed) * mult + fire); // a smaller team's points scale up (js/fairTeams.js)
     const before = team.total;
     team.total += pts;
     state.quizTeams.forEach((t, k) => { if(k !== i) t.streak = 0; });
